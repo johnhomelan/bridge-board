@@ -19,7 +19,7 @@ It has not run on hardware yet.
 - LFE5U-45F-6TG144 on the schematic's pins: 54 I/O, 64 of 108 block RAMs, about 1% of logic,
   79 MHz maximum against 50 MHz needed.
 - Schematic: 634 pin connections in KiCad's exported netlist match the design table.
-  KiCad's own ERC has not been run (needs the KiCad GUI, or kicad-cli 8 or later).
+  KiCad 7.0.11's Electrical Rules Checker reports 0 errors and 0 warnings.
 
 Build with Yosys 0.33, run from this folder:
 
@@ -49,7 +49,7 @@ Differences and unknowns to check against a real A2386SX or its schematics:
   Clear the mask at 1FF9 first and you get an INT2, which tests interrupts from the Amiga alone.
 
 ## Before ordering a PCB
-1. Run ERC in KiCad (Inspect > Electrical Rules Checker).
+1. Rerun KiCad's Electrical Rules Checker after any schematic change.
 2. Edge connector: 50 fingers a side at 2.54 mm, even pins on the component side, odd on the back.
    With the fingers down and components facing you, pins 1/2 are at the far right.
    The layout matches three published boards (Sgw32/AmigaSID, call286/AmigaSID, ZoRAM).
