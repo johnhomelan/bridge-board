@@ -1,6 +1,7 @@
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B=os.path.join(ROOT,'build'); os.makedirs(B,exist_ok=True)
+B=os.path.join(ROOT,'build','isa') if os.environ.get('CARD')=='isa' else B
 import json,re,xml.etree.ElementTree as E
 it=json.load(open(B+'/intent.json')); r=E.parse(B+'/netlist.xml').getroot()
 net={}
@@ -32,7 +33,7 @@ def path(z):
 import itertools
 names={'1':{47:2,46:3,44:5,43:6,41:8,40:9,38:11,37:12,36:13,35:14,33:16,32:17,30:19,29:20,27:22,26:23}}['1']
 ze=0
-for n in [x[2:] for x in drv if x.startswith('F_') and x not in('F_SLAVE_n','F_CFGOUT_n')]:
+for n in [x[2:] for x in drv if x.startswith('F_') and x not in('F_SLAVE_n','F_CFGOUT_n') and 'Z_'+x[2:] in drv]:
     b,c,j=path(n)
     if names[int(b[1])]!=int(c[1]): ze+=1; print('channel',n,b,c)
 print('buffer channels wrong:',ze)

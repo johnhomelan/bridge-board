@@ -3,6 +3,8 @@
 The Amiga side of the bridgeboard (FPGA B), for a Zorro-only test card with no 386.
 It has not run on hardware yet.
 
+The next step, the same card with the ISA slots added, is in `isa/`.
+
 ## Files
 - `rtl/z2_janus.v`      Zorro II slave, address windows, read path
 - `rtl/z2_autoconfig.v` manufacturer 513, product 0x67, 512 kB

@@ -1,0 +1,96 @@
+(kicad_sch 
+  (version 20230121) 
+  (generator eeschema) 
+  (uuid d60ca15c-5c09-5a49-9c38-d5ced554b3ca) 
+  (paper "A3") 
+  (title_block 
+    (title "A2000 ISA prototype: overview") 
+    (date "2026-12-26") 
+    (rev "A - UNTESTED") 
+    (comment 1 "Zorro II / Janus / ISA test card, no 386 fitted")) 
+  (lib_symbols) 
+  (sheet 
+    (at 50.8 63.5) 
+    (size 101.6 45.72) 
+    (fields_autoplaced) 
+    (stroke (width 0.1524) (type solid)) 
+    (fill (color 0 0 0 0.0000)) 
+    (uuid a35482e3-7416-5455-abeb-a692df2b45ee) 
+    (property "Sheetname" "Zorro II connector and buffers" 
+      (at 50.8 62.5 0) 
+      (effects (font (size 2 2)) (justify left bottom))) 
+    (property "Sheetfile" "zorro.kicad_sch" (at 50.8 110.0 0) (effects (font (size 2 2)) (justify left top))) 
+    (instances (project "isa_proto" (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca" (page "2"))))) 
+  (sheet 
+    (at 190.5 63.5) 
+    (size 101.6 45.72) 
+    (fields_autoplaced) 
+    (stroke (width 0.1524) (type solid)) 
+    (fill (color 0 0 0 0.0000)) 
+    (uuid c20f1478-1919-5ca3-8ee4-a2c547110278) 
+    (property "Sheetname" "FPGA I/O and clock" 
+      (at 190.5 62.5 0) 
+      (effects (font (size 2 2)) (justify left bottom))) 
+    (property "Sheetfile" "fpga.kicad_sch" (at 190.5 110.0 0) (effects (font (size 2 2)) (justify left top))) 
+    (instances (project "isa_proto" (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca" (page "3"))))) 
+  (sheet 
+    (at 50.8 129.54000000000002) 
+    (size 101.6 45.72) 
+    (fields_autoplaced) 
+    (stroke (width 0.1524) (type solid)) 
+    (fill (color 0 0 0 0.0000)) 
+    (uuid a79847be-befc-54eb-8ba8-4a28c8ecc239) 
+    (property "Sheetname" "FPGA configuration and JTAG" 
+      (at 50.8 128.54000000000002 0) 
+      (effects (font (size 2 2)) (justify left bottom))) 
+    (property "Sheetfile" "config.kicad_sch" 
+      (at 50.8 176.04000000000002 0) 
+      (effects (font (size 2 2)) (justify left top))) 
+    (instances (project "isa_proto" (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca" (page "4"))))) 
+  (sheet 
+    (at 190.5 129.54000000000002) 
+    (size 101.6 45.72) 
+    (fields_autoplaced) 
+    (stroke (width 0.1524) (type solid)) 
+    (fill (color 0 0 0 0.0000)) 
+    (uuid cb535389-0f94-52be-9edc-40373354c837) 
+    (property "Sheetname" "Power and decoupling" 
+      (at 190.5 128.54000000000002 0) 
+      (effects (font (size 2 2)) (justify left bottom))) 
+    (property "Sheetfile" "power.kicad_sch" 
+      (at 190.5 176.04000000000002 0) 
+      (effects (font (size 2 2)) (justify left top))) 
+    (instances (project "isa_proto" (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca" (page "5"))))) 
+  (sheet 
+    (at 50.8 195.58) 
+    (size 101.6 45.72) 
+    (fields_autoplaced) 
+    (stroke (width 0.1524) (type solid)) 
+    (fill (color 0 0 0 0.0000)) 
+    (uuid f4bce02f-3a2e-5cb8-bf12-7c97f2c0383e) 
+    (property "Sheetname" "ISA edge, latches and buffers" 
+      (at 50.8 194.58 0) 
+      (effects (font (size 2 2)) (justify left bottom))) 
+    (property "Sheetfile" "isa.kicad_sch" (at 50.8 242.08 0) (effects (font (size 2 2)) (justify left top))) 
+    (instances (project "isa_proto" (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca" (page "6"))))) 
+  (sheet 
+    (at 190.5 195.58) 
+    (size 101.6 45.72) 
+    (fields_autoplaced) 
+    (stroke (width 0.1524) (type solid)) 
+    (fill (color 0 0 0 0.0000)) 
+    (uuid 8a54fa72-6107-57e4-bfc9-c143dd399f8a) 
+    (property "Sheetname" "ISA interrupts, pull-ups, clock" 
+      (at 190.5 194.58 0) 
+      (effects (font (size 2 2)) (justify left bottom))) 
+    (property "Sheetfile" "isa2.kicad_sch" (at 190.5 242.08 0) (effects (font (size 2 2)) (justify left top))) 
+    (instances (project "isa_proto" (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca" (page "7"))))) 
+  (text "Zorro II + ISA prototype card for the A2000 386DX bridgeboard" 
+    (at 50.8 38.1 0) 
+    (effects (font (size 4 4)) (justify left bottom)) 
+    (uuid ca1986e7-7372-5174-a803-0a518ce2dda9)) 
+  (text "Sheets connect through global labels. Z_ nets are 5 V Zorro signals; F_ nets are 3.3 V FPGA signals." 
+    (at 50.8 48.3 0) 
+    (effects (font (size 2.2 2.2)) (justify left bottom)) 
+    (uuid b2b847e7-1114-51d8-8fd7-ba3373532101)) 
+  (sheet_instances (path "/" (page "1"))))

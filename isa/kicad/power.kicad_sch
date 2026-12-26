@@ -1,0 +1,4073 @@
+(kicad_sch 
+  (version 20230121) 
+  (generator eeschema) 
+  (uuid 8ee9211c-c919-52fd-8bd5-1c937e73aeb4) 
+  (paper "A3") 
+  (title_block 
+    (title "A2000 ISA prototype: Power and decoupling") 
+    (date "2026-12-26") 
+    (rev "A - UNTESTED") 
+    (comment 1 "Zorro II / Janus / ISA test card, no 386 fitted")) 
+  (lib_symbols 
+    (symbol "bridgeboard:LFE5U-45F-TG144" 
+      (pin_names (offset 1.016)) 
+      (in_bom yes) 
+      (on_board yes) 
+      (property "Reference" "U" (at 0 2.54 0) (effects (font (size 1.27 1.27)))) 
+      (property "Value" "LFE5U-45F-TG144" (at 0 5.08 0) (effects (font (size 1.27 1.27)))) 
+      (property "Footprint" "Package_QFP:TQFP-144_20x20mm_P0.5mm" 
+        (at 0 0 0) 
+        (effects (font (size 1.27 1.27)) hide)) 
+      (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (symbol "LFE5U-45F-TG144_1_1" 
+        (rectangle 
+          (start -17.78 0) 
+          (end 17.78 -71.12) 
+          (stroke (width 0.254) (type default)) 
+          (fill (type background))) 
+        (pin bidirectional line 
+          (at 20.32 -2.54 180) 
+          (length 2.54) 
+          (name "PL11A/ULC_GPLL0T_IN" (effects (font (size 1.27 1.27)))) 
+          (number "1" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -5.08 180) 
+          (length 2.54) 
+          (name "PL11B/ULC_GPLL0C_IN" (effects (font (size 1.27 1.27)))) 
+          (number "2" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -7.62 180) 
+          (length 2.54) 
+          (name "PL11C" (effects (font (size 1.27 1.27)))) 
+          (number "3" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -10.16 180) 
+          (length 2.54) 
+          (name "PL11D" (effects (font (size 1.27 1.27)))) 
+          (number "4" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -12.7 180) 
+          (length 2.54) 
+          (name "PL14A" (effects (font (size 1.27 1.27)))) 
+          (number "5" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -15.24 180) 
+          (length 2.54) 
+          (name "PL14B" (effects (font (size 1.27 1.27)))) 
+          (number "6" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -17.78 180) 
+          (length 2.54) 
+          (name "PL14D" (effects (font (size 1.27 1.27)))) 
+          (number "7" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -20.32 180) 
+          (length 2.54) 
+          (name "PL23C/VREF1_7" (effects (font (size 1.27 1.27)))) 
+          (number "10" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -22.86 180) 
+          (length 2.54) 
+          (name "PL32A/PCLKT7_1" (effects (font (size 1.27 1.27)))) 
+          (number "11" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -25.4 180) 
+          (length 2.54) 
+          (name "PL32C/PCLKT7_0" (effects (font (size 1.27 1.27)))) 
+          (number "12" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -27.94 180) 
+          (length 2.54) 
+          (name "PL35A/PCLKT6_1" (effects (font (size 1.27 1.27)))) 
+          (number "13" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -30.48 180) 
+          (length 2.54) 
+          (name "PL35C/PCLKT6_0" (effects (font (size 1.27 1.27)))) 
+          (number "14" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -33.02 180) 
+          (length 2.54) 
+          (name "PL44A" (effects (font (size 1.27 1.27)))) 
+          (number "18" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -35.56 180) 
+          (length 2.54) 
+          (name "PL44B/VREF1_6" (effects (font (size 1.27 1.27)))) 
+          (number "19" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -38.1 180) 
+          (length 2.54) 
+          (name "PL56D" (effects (font (size 1.27 1.27)))) 
+          (number "22" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -40.64 180) 
+          (length 2.54) 
+          (name "PL59A" (effects (font (size 1.27 1.27)))) 
+          (number "23" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -43.18 180) 
+          (length 2.54) 
+          (name "PL59C" (effects (font (size 1.27 1.27)))) 
+          (number "24" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -45.72 180) 
+          (length 2.54) 
+          (name "PL59B" (effects (font (size 1.27 1.27)))) 
+          (number "25" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -48.26 180) 
+          (length 2.54) 
+          (name "PL59D" (effects (font (size 1.27 1.27)))) 
+          (number "26" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -50.8 180) 
+          (length 2.54) 
+          (name "PL62A" (effects (font (size 1.27 1.27)))) 
+          (number "27" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -53.34 180) 
+          (length 2.54) 
+          (name "PL62C" (effects (font (size 1.27 1.27)))) 
+          (number "28" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -55.88 180) 
+          (length 2.54) 
+          (name "PL62D" (effects (font (size 1.27 1.27)))) 
+          (number "30" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -58.42 180) 
+          (length 2.54) 
+          (name "PL65A" (effects (font (size 1.27 1.27)))) 
+          (number "31" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -60.96 180) 
+          (length 2.54) 
+          (name "PL65B" (effects (font (size 1.27 1.27)))) 
+          (number "33" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -63.5 180) 
+          (length 2.54) 
+          (name "PL65C" (effects (font (size 1.27 1.27)))) 
+          (number "34" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -66.04 180) 
+          (length 2.54) 
+          (name "PL68A" (effects (font (size 1.27 1.27)))) 
+          (number "35" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -68.58 180) 
+          (length 2.54) 
+          (name "PL68B" (effects (font (size 1.27 1.27)))) 
+          (number "37" (effects (font (size 1.27 1.27)))))) 
+      (symbol "LFE5U-45F-TG144_2_1" 
+        (rectangle 
+          (start -17.78 0) 
+          (end 17.78 -86.36) 
+          (stroke (width 0.254) (type default)) 
+          (fill (type background))) 
+        (pin bidirectional line 
+          (at -20.32 -2.54 0) 
+          (length 2.54) 
+          (name "PR68B" (effects (font (size 1.27 1.27)))) 
+          (number "67" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -5.08 0) 
+          (length 2.54) 
+          (name "PR68D/LRC_GPLL0C_IN" (effects (font (size 1.27 1.27)))) 
+          (number "68" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -7.62 0) 
+          (length 2.54) 
+          (name "PR65C" (effects (font (size 1.27 1.27)))) 
+          (number "69" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -10.16 0) 
+          (length 2.54) 
+          (name "PR65B" (effects (font (size 1.27 1.27)))) 
+          (number "71" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -12.7 0) 
+          (length 2.54) 
+          (name "PR62C" (effects (font (size 1.27 1.27)))) 
+          (number "72" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -15.24 0) 
+          (length 2.54) 
+          (name "PR65A" (effects (font (size 1.27 1.27)))) 
+          (number "73" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -17.78 0) 
+          (length 2.54) 
+          (name "PR62B" (effects (font (size 1.27 1.27)))) 
+          (number "74" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -20.32 0) 
+          (length 2.54) 
+          (name "PR59D" (effects (font (size 1.27 1.27)))) 
+          (number "76" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -22.86 0) 
+          (length 2.54) 
+          (name "PR62A" (effects (font (size 1.27 1.27)))) 
+          (number "77" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -25.4 0) 
+          (length 2.54) 
+          (name "PR59C" (effects (font (size 1.27 1.27)))) 
+          (number "78" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -27.94 0) 
+          (length 2.54) 
+          (name "PR59B" (effects (font (size 1.27 1.27)))) 
+          (number "79" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -30.48 0) 
+          (length 2.54) 
+          (name "PR59A" (effects (font (size 1.27 1.27)))) 
+          (number "80" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -33.02 0) 
+          (length 2.54) 
+          (name "PR56B" (effects (font (size 1.27 1.27)))) 
+          (number "81" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -35.56 0) 
+          (length 2.54) 
+          (name "PR53B" (effects (font (size 1.27 1.27)))) 
+          (number "82" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -38.1 0) 
+          (length 2.54) 
+          (name "PR53A" (effects (font (size 1.27 1.27)))) 
+          (number "84" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -40.64 0) 
+          (length 2.54) 
+          (name "PR44B/VREF1_3" (effects (font (size 1.27 1.27)))) 
+          (number "88" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -43.18 0) 
+          (length 2.54) 
+          (name "PR44C" (effects (font (size 1.27 1.27)))) 
+          (number "89" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -45.72 0) 
+          (length 2.54) 
+          (name "PR44A" (effects (font (size 1.27 1.27)))) 
+          (number "90" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -48.26 0) 
+          (length 2.54) 
+          (name "PR35C/PCLKT3_0" (effects (font (size 1.27 1.27)))) 
+          (number "91" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -50.8 0) 
+          (length 2.54) 
+          (name "PR35A/PCLKT3_1" (effects (font (size 1.27 1.27)))) 
+          (number "92" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -53.34 0) 
+          (length 2.54) 
+          (name "PR32C/PCLKT2_0" (effects (font (size 1.27 1.27)))) 
+          (number "93" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -55.88 0) 
+          (length 2.54) 
+          (name "PR32A/PCLKT2_1" (effects (font (size 1.27 1.27)))) 
+          (number "94" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -58.42 0) 
+          (length 2.54) 
+          (name "PR26B" (effects (font (size 1.27 1.27)))) 
+          (number "95" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -60.96 0) 
+          (length 2.54) 
+          (name "PR23B" (effects (font (size 1.27 1.27)))) 
+          (number "97" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -63.5 0) 
+          (length 2.54) 
+          (name "PR23C/VREF1_2" (effects (font (size 1.27 1.27)))) 
+          (number "98" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -66.04 0) 
+          (length 2.54) 
+          (name "PR23A" (effects (font (size 1.27 1.27)))) 
+          (number "99" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -68.58 0) 
+          (length 2.54) 
+          (name "PR14B" (effects (font (size 1.27 1.27)))) 
+          (number "102" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -71.12 0) 
+          (length 2.54) 
+          (name "PR14C" (effects (font (size 1.27 1.27)))) 
+          (number "103" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -73.66 0) 
+          (length 2.54) 
+          (name "PR14A" (effects (font (size 1.27 1.27)))) 
+          (number "104" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -76.2 0) 
+          (length 2.54) 
+          (name "PR11D" (effects (font (size 1.27 1.27)))) 
+          (number "105" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -78.74 0) 
+          (length 2.54) 
+          (name "PR11C" (effects (font (size 1.27 1.27)))) 
+          (number "106" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -81.28 0) 
+          (length 2.54) 
+          (name "PR11B/URC_GPLL0C_IN" (effects (font (size 1.27 1.27)))) 
+          (number "107" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -20.32 -83.82 0) 
+          (length 2.54) 
+          (name "PR11A/URC_GPLL0T_IN" (effects (font (size 1.27 1.27)))) 
+          (number "108" (effects (font (size 1.27 1.27)))))) 
+      (symbol "LFE5U-45F-TG144_3_1" 
+        (rectangle 
+          (start -17.78 0) 
+          (end 17.78 -68.58) 
+          (stroke (width 0.254) (type default)) 
+          (fill (type background))) 
+        (pin bidirectional line 
+          (at 20.32 -2.54 180) 
+          (length 2.54) 
+          (name "PT80B" (effects (font (size 1.27 1.27)))) 
+          (number "110" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -5.08 180) 
+          (length 2.54) 
+          (name "PT83A" (effects (font (size 1.27 1.27)))) 
+          (number "111" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -7.62 180) 
+          (length 2.54) 
+          (name "PT78B" (effects (font (size 1.27 1.27)))) 
+          (number "112" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -10.16 180) 
+          (length 2.54) 
+          (name "PT78A" (effects (font (size 1.27 1.27)))) 
+          (number "113" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -12.7 180) 
+          (length 2.54) 
+          (name "PT76B" (effects (font (size 1.27 1.27)))) 
+          (number "114" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -15.24 180) 
+          (length 2.54) 
+          (name "PT76A" (effects (font (size 1.27 1.27)))) 
+          (number "115" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -17.78 180) 
+          (length 2.54) 
+          (name "PT74B" (effects (font (size 1.27 1.27)))) 
+          (number "116" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -20.32 180) 
+          (length 2.54) 
+          (name "PT74A" (effects (font (size 1.27 1.27)))) 
+          (number "117" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -22.86 180) 
+          (length 2.54) 
+          (name "PT69B" (effects (font (size 1.27 1.27)))) 
+          (number "118" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -25.4 180) 
+          (length 2.54) 
+          (name "PT69A" (effects (font (size 1.27 1.27)))) 
+          (number "119" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -27.94 180) 
+          (length 2.54) 
+          (name "PT60B" (effects (font (size 1.27 1.27)))) 
+          (number "120" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -30.48 180) 
+          (length 2.54) 
+          (name "PT60A" (effects (font (size 1.27 1.27)))) 
+          (number "121" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -33.02 180) 
+          (length 2.54) 
+          (name "PT44A/PCLKT1_0" (effects (font (size 1.27 1.27)))) 
+          (number "124" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -35.56 180) 
+          (length 2.54) 
+          (name "PT42A/PCLKT1_1" (effects (font (size 1.27 1.27)))) 
+          (number "125" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -38.1 180) 
+          (length 2.54) 
+          (name "PT38A/PCLKT0_0" (effects (font (size 1.27 1.27)))) 
+          (number "126" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -40.64 180) 
+          (length 2.54) 
+          (name "PT36A/PCLKT0_1" (effects (font (size 1.27 1.27)))) 
+          (number "127" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -43.18 180) 
+          (length 2.54) 
+          (name "PT27B" (effects (font (size 1.27 1.27)))) 
+          (number "128" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -45.72 180) 
+          (length 2.54) 
+          (name "PT20A" (effects (font (size 1.27 1.27)))) 
+          (number "133" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -48.26 180) 
+          (length 2.54) 
+          (name "PT18A" (effects (font (size 1.27 1.27)))) 
+          (number "134" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -50.8 180) 
+          (length 2.54) 
+          (name "PT13B" (effects (font (size 1.27 1.27)))) 
+          (number "135" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -53.34 180) 
+          (length 2.54) 
+          (name "PT13A" (effects (font (size 1.27 1.27)))) 
+          (number "136" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -55.88 180) 
+          (length 2.54) 
+          (name "PT9B" (effects (font (size 1.27 1.27)))) 
+          (number "139" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -58.42 180) 
+          (length 2.54) 
+          (name "PT9A" (effects (font (size 1.27 1.27)))) 
+          (number "140" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -60.96 180) 
+          (length 2.54) 
+          (name "PT4B/ULC_GPLL1C_IN" (effects (font (size 1.27 1.27)))) 
+          (number "141" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -63.5 180) 
+          (length 2.54) 
+          (name "PT6B" (effects (font (size 1.27 1.27)))) 
+          (number "142" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 20.32 -66.04 180) 
+          (length 2.54) 
+          (name "PT4A/ULC_GPLL1T_IN" (effects (font (size 1.27 1.27)))) 
+          (number "143" (effects (font (size 1.27 1.27)))))) 
+      (symbol "LFE5U-45F-TG144_4_1" 
+        (rectangle (start -25.4 0) (end 25.4 -33.02) (stroke (width 0.254) (type default)) (fill (type background))) 
+        (pin bidirectional line 
+          (at -27.94 -2.54 0) 
+          (length 2.54) 
+          (name "PB6A/D5/MISO2/IO5" (effects (font (size 1.27 1.27)))) 
+          (number "39" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -27.94 -5.08 0) 
+          (length 2.54) 
+          (name "PB4A/D7/IO7" (effects (font (size 1.27 1.27)))) 
+          (number "40" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -27.94 -7.62 0) 
+          (length 2.54) 
+          (name "PB6B/D4/MOSI2/IO4" (effects (font (size 1.27 1.27)))) 
+          (number "41" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -27.94 -10.16 0) 
+          (length 2.54) 
+          (name "PB4B/D6/IO6" (effects (font (size 1.27 1.27)))) 
+          (number "44" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -27.94 -12.7 0) 
+          (length 2.54) 
+          (name "PB9A/D3/IO3" (effects (font (size 1.27 1.27)))) 
+          (number "45" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -27.94 -15.24 0) 
+          (length 2.54) 
+          (name "PB11A/D1/MISO/IO1" (effects (font (size 1.27 1.27)))) 
+          (number "46" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -27.94 -17.78 0) 
+          (length 2.54) 
+          (name "PB11B/D0/MOSI/IO0" (effects (font (size 1.27 1.27)))) 
+          (number "47" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -27.94 -20.32 0) 
+          (length 2.54) 
+          (name "PB13A/SN/CSN" (effects (font (size 1.27 1.27)))) 
+          (number "48" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -27.94 -22.86 0) 
+          (length 2.54) 
+          (name "PB15A/HOLDN/DI/BUSY/CSSPIN/CEN" (effects (font (size 1.27 1.27)))) 
+          (number "49" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -27.94 -25.4 0) 
+          (length 2.54) 
+          (name "PB13B/CS1N" (effects (font (size 1.27 1.27)))) 
+          (number "50" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -27.94 -27.94 0) 
+          (length 2.54) 
+          (name "PB15B/DOUT/CSON" (effects (font (size 1.27 1.27)))) 
+          (number "51" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at -27.94 -30.48 0) 
+          (length 2.54) 
+          (name "PB18A/WRITEN" (effects (font (size 1.27 1.27)))) 
+          (number "52" (effects (font (size 1.27 1.27))))) 
+        (pin bidirectional line 
+          (at 27.94 -2.54 180) 
+          (length 2.54) 
+          (name "CCLK" (effects (font (size 1.27 1.27)))) 
+          (number "54" (effects (font (size 1.27 1.27))))) 
+        (pin input line 
+          (at 27.94 -5.08 180) 
+          (length 2.54) 
+          (name "PROGRAMN" (effects (font (size 1.27 1.27)))) 
+          (number "57" (effects (font (size 1.27 1.27))))) 
+        (pin open_collector line 
+          (at 27.94 -7.62 180) 
+          (length 2.54) 
+          (name "INITN" (effects (font (size 1.27 1.27)))) 
+          (number "55" (effects (font (size 1.27 1.27))))) 
+        (pin open_collector line 
+          (at 27.94 -10.16 180) 
+          (length 2.54) 
+          (name "DONE" (effects (font (size 1.27 1.27)))) 
+          (number "56" (effects (font (size 1.27 1.27))))) 
+        (pin input line 
+          (at 27.94 -12.7 180) 
+          (length 2.54) 
+          (name "CFG_0" (effects (font (size 1.27 1.27)))) 
+          (number "62" (effects (font (size 1.27 1.27))))) 
+        (pin input line 
+          (at 27.94 -15.24 180) 
+          (length 2.54) 
+          (name "CFG_1" (effects (font (size 1.27 1.27)))) 
+          (number "59" (effects (font (size 1.27 1.27))))) 
+        (pin input line 
+          (at 27.94 -17.78 180) 
+          (length 2.54) 
+          (name "CFG_2" (effects (font (size 1.27 1.27)))) 
+          (number "58" (effects (font (size 1.27 1.27))))) 
+        (pin input line 
+          (at 27.94 -20.32 180) 
+          (length 2.54) 
+          (name "TCK" (effects (font (size 1.27 1.27)))) 
+          (number "63" (effects (font (size 1.27 1.27))))) 
+        (pin input line 
+          (at 27.94 -22.86 180) 
+          (length 2.54) 
+          (name "TMS" (effects (font (size 1.27 1.27)))) 
+          (number "64" (effects (font (size 1.27 1.27))))) 
+        (pin input line 
+          (at 27.94 -25.4 180) 
+          (length 2.54) 
+          (name "TDI" (effects (font (size 1.27 1.27)))) 
+          (number "61" (effects (font (size 1.27 1.27))))) 
+        (pin output line 
+          (at 27.94 -27.94 180) 
+          (length 2.54) 
+          (name "TDO" (effects (font (size 1.27 1.27)))) 
+          (number "60" (effects (font (size 1.27 1.27)))))) 
+      (symbol "LFE5U-45F-TG144_5_1" 
+        (rectangle (start -12.7 0) (end 12.7 -60.96) (stroke (width 0.254) (type default)) (fill (type background))) 
+        (pin power_in line 
+          (at -15.24 -2.54 0) 
+          (length 2.54) 
+          (name "VCC" (effects (font (size 1.27 1.27)))) 
+          (number "20" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -5.08 0) 
+          (length 2.54) 
+          (name "VCC" (effects (font (size 1.27 1.27)))) 
+          (number "29" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -7.62 0) 
+          (length 2.54) 
+          (name "VCC" (effects (font (size 1.27 1.27)))) 
+          (number "38" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -10.16 0) 
+          (length 2.54) 
+          (name "VCC" (effects (font (size 1.27 1.27)))) 
+          (number "66" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -12.7 0) 
+          (length 2.54) 
+          (name "VCC" (effects (font (size 1.27 1.27)))) 
+          (number "83" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -15.24 0) 
+          (length 2.54) 
+          (name "VCC" (effects (font (size 1.27 1.27)))) 
+          (number "109" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -17.78 0) 
+          (length 2.54) 
+          (name "VCC" (effects (font (size 1.27 1.27)))) 
+          (number "130" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -20.32 0) 
+          (length 2.54) 
+          (name "VCC" (effects (font (size 1.27 1.27)))) 
+          (number "144" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -25.4 0) 
+          (length 2.54) 
+          (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
+          (number "17" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -27.94 0) 
+          (length 2.54) 
+          (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
+          (number "53" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -30.48 0) 
+          (length 2.54) 
+          (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
+          (number "96" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -33.02 0) 
+          (length 2.54) 
+          (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
+          (number "132" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -38.1 0) 
+          (length 2.54) 
+          (name "VCCIO7" (effects (font (size 1.27 1.27)))) 
+          (number "9" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -40.64 0) 
+          (length 2.54) 
+          (name "VCCIO6" (effects (font (size 1.27 1.27)))) 
+          (number "16" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -43.18 0) 
+          (length 2.54) 
+          (name "VCCIO6" (effects (font (size 1.27 1.27)))) 
+          (number "36" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -45.72 0) 
+          (length 2.54) 
+          (name "VCCIO8" (effects (font (size 1.27 1.27)))) 
+          (number "43" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -48.26 0) 
+          (length 2.54) 
+          (name "VCCIO3" (effects (font (size 1.27 1.27)))) 
+          (number "70" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -50.8 0) 
+          (length 2.54) 
+          (name "VCCIO3" (effects (font (size 1.27 1.27)))) 
+          (number "86" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -53.34 0) 
+          (length 2.54) 
+          (name "VCCIO2" (effects (font (size 1.27 1.27)))) 
+          (number "100" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -55.88 0) 
+          (length 2.54) 
+          (name "VCCIO1" (effects (font (size 1.27 1.27)))) 
+          (number "122" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -58.42 0) 
+          (length 2.54) 
+          (name "VCCIO0" (effects (font (size 1.27 1.27)))) 
+          (number "137" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 15.24 -2.54 180) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "8" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 15.24 -5.08 180) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "15" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 15.24 -7.62 180) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "21" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 15.24 -10.16 180) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "32" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 15.24 -12.7 180) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "42" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 15.24 -15.24 180) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "65" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 15.24 -17.78 180) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "75" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 15.24 -20.32 180) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "85" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 15.24 -22.86 180) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "87" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 15.24 -25.4 180) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "101" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 15.24 -27.94 180) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "123" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 15.24 -30.48 180) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "129" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 15.24 -33.02 180) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "131" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 15.24 -35.56 180) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "138" (effects (font (size 1.27 1.27))))))) 
+    (symbol "Regulator_Switching:TLV62569DBV" 
+      (in_bom yes) 
+      (on_board yes) 
+      (property "Reference" "U" (at -5.08 6.35 0) (effects (font (size 1.27 1.27)) (justify left))) 
+      (property "Value" "TLV62569DBV" (at 0 6.35 0) (effects (font (size 1.27 1.27)) (justify left))) 
+      (property "Footprint" "Package_TO_SOT_SMD:SOT-23-5" 
+        (at 1.27 -6.35 0) 
+        (effects (font (size 1.27 1.27) italic) (justify left) hide)) 
+      (property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv62569.pdf" 
+        (at -6.35 11.43 0) 
+        (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_keywords" "Step-Down Buck DC-DC Regulator Adjustable" 
+        (at 0 0 0) 
+        (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_description" "High Efficiency Synchronous Buck Converter, Adjustable Output 0.6V-5.5V, 2A, SOT-23-5" 
+        (at 0 0 0) 
+        (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_fp_filters" "SOT?23*" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (symbol "TLV62569DBV_0_1" 
+        (rectangle 
+          (start -5.08 5.08) 
+          (end 5.08 -5.08) 
+          (stroke (width 0.254) (type default)) 
+          (fill (type background)))) 
+      (symbol "TLV62569DBV_1_1" 
+        (pin input line 
+          (at -7.62 0 0) 
+          (length 2.54) 
+          (name "EN" (effects (font (size 1.27 1.27)))) 
+          (number "1" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 0 -7.62 90) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "2" (effects (font (size 1.27 1.27))))) 
+        (pin power_out line 
+          (at 7.62 2.54 180) 
+          (length 2.54) 
+          (name "SW" (effects (font (size 1.27 1.27)))) 
+          (number "3" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -7.62 2.54 0) 
+          (length 2.54) 
+          (name "VIN" (effects (font (size 1.27 1.27)))) 
+          (number "4" (effects (font (size 1.27 1.27))))) 
+        (pin input line 
+          (at 7.62 0 180) 
+          (length 2.54) 
+          (name "FB" (effects (font (size 1.27 1.27)))) 
+          (number "5" (effects (font (size 1.27 1.27))))))) 
+    (symbol "power:GND" 
+      (power) 
+      (pin_names (offset 0)) 
+      (in_bom yes) 
+      (on_board yes) 
+      (property "Reference" "#PWR" (at 0 -6.35 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Value" "GND" (at 0 -3.81 0) (effects (font (size 1.27 1.27)))) 
+      (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_keywords" "global power" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_description" "Power symbol creates a global label with name \"GND\" , ground" 
+        (at 0 0 0) 
+        (effects (font (size 1.27 1.27)) hide)) 
+      (symbol "GND_0_1" 
+        (polyline 
+          (pts (xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)) 
+          (stroke (width 0) (type default)) 
+          (fill (type none)))) 
+      (symbol "GND_1_1" 
+        (pin power_in line 
+          (at 0 0 270) 
+          (length 0) hide 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "1" (effects (font (size 1.27 1.27))))))) 
+    (symbol "Device:L" 
+      (pin_numbers hide) 
+      (pin_names (offset 1.016) hide) 
+      (in_bom yes) 
+      (on_board yes) 
+      (property "Reference" "L" (at -1.27 0 90) (effects (font (size 1.27 1.27)))) 
+      (property "Value" "L" (at 1.905 0 90) (effects (font (size 1.27 1.27)))) 
+      (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_keywords" "inductor choke coil reactor magnetic" 
+        (at 0 0 0) 
+        (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_description" "Inductor" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_fp_filters" "Choke_* *Coil* Inductor_* L_*" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (symbol "L_0_1" 
+        (arc (start 0 -2.54) (mid 0.6323 -1.905) (end 0 -1.27) (stroke (width 0) (type default)) (fill (type none))) 
+        (arc (start 0 -1.27) (mid 0.6323 -0.635) (end 0 0) (stroke (width 0) (type default)) (fill (type none))) 
+        (arc (start 0 0) (mid 0.6323 0.635) (end 0 1.27) (stroke (width 0) (type default)) (fill (type none))) 
+        (arc (start 0 1.27) (mid 0.6323 1.905) (end 0 2.54) (stroke (width 0) (type default)) (fill (type none)))) 
+      (symbol "L_1_1" 
+        (pin passive line 
+          (at 0 3.81 270) 
+          (length 1.27) 
+          (name "1" (effects (font (size 1.27 1.27)))) 
+          (number "1" (effects (font (size 1.27 1.27))))) 
+        (pin passive line 
+          (at 0 -3.81 90) 
+          (length 1.27) 
+          (name "2" (effects (font (size 1.27 1.27)))) 
+          (number "2" (effects (font (size 1.27 1.27))))))) 
+    (symbol "Device:R" 
+      (pin_numbers hide) 
+      (pin_names (offset 0)) 
+      (in_bom yes) 
+      (on_board yes) 
+      (property "Reference" "R" (at 2.032 0 90) (effects (font (size 1.27 1.27)))) 
+      (property "Value" "R" (at 0 0 90) (effects (font (size 1.27 1.27)))) 
+      (property "Footprint" "" (at -1.778 0 90) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_keywords" "R res resistor" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_description" "Resistor" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_fp_filters" "R_*" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (symbol "R_0_1" 
+        (rectangle (start -1.016 -2.54) (end 1.016 2.54) (stroke (width 0.254) (type default)) (fill (type none)))) 
+      (symbol "R_1_1" 
+        (pin passive line 
+          (at 0 3.81 270) 
+          (length 1.27) 
+          (name "~" (effects (font (size 1.27 1.27)))) 
+          (number "1" (effects (font (size 1.27 1.27))))) 
+        (pin passive line 
+          (at 0 -3.81 90) 
+          (length 1.27) 
+          (name "~" (effects (font (size 1.27 1.27)))) 
+          (number "2" (effects (font (size 1.27 1.27))))))) 
+    (symbol "power:+3V3" 
+      (power) 
+      (pin_names (offset 0)) 
+      (in_bom yes) 
+      (on_board yes) 
+      (property "Reference" "#PWR" (at 0 -3.81 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Value" "+3V3" (at 0 3.556 0) (effects (font (size 1.27 1.27)))) 
+      (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_keywords" "global power" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_description" "Power symbol creates a global label with name \"+3V3\"" 
+        (at 0 0 0) 
+        (effects (font (size 1.27 1.27)) hide)) 
+      (symbol "+3V3_0_1" 
+        (polyline (pts (xy -0.762 1.27) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) 
+        (polyline (pts (xy 0 0) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) 
+        (polyline (pts (xy 0 2.54) (xy 0.762 1.27)) (stroke (width 0) (type default)) (fill (type none)))) 
+      (symbol "+3V3_1_1" 
+        (pin power_in line 
+          (at 0 0 90) 
+          (length 0) hide 
+          (name "+3V3" (effects (font (size 1.27 1.27)))) 
+          (number "1" (effects (font (size 1.27 1.27))))))) 
+    (symbol "Device:C" 
+      (pin_numbers hide) 
+      (pin_names (offset 0.254)) 
+      (in_bom yes) 
+      (on_board yes) 
+      (property "Reference" "C" (at 0.635 2.54 0) (effects (font (size 1.27 1.27)) (justify left))) 
+      (property "Value" "C" (at 0.635 -2.54 0) (effects (font (size 1.27 1.27)) (justify left))) 
+      (property "Footprint" "" (at 0.9652 -3.81 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_keywords" "cap capacitor" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_description" "Unpolarized capacitor" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_fp_filters" "C_*" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (symbol "C_0_1" 
+        (polyline 
+          (pts (xy -2.032 -0.762) (xy 2.032 -0.762)) 
+          (stroke (width 0.508) (type default)) 
+          (fill (type none))) 
+        (polyline (pts (xy -2.032 0.762) (xy 2.032 0.762)) (stroke (width 0.508) (type default)) (fill (type none)))) 
+      (symbol "C_1_1" 
+        (pin passive line 
+          (at 0 3.81 270) 
+          (length 2.794) 
+          (name "~" (effects (font (size 1.27 1.27)))) 
+          (number "1" (effects (font (size 1.27 1.27))))) 
+        (pin passive line 
+          (at 0 -3.81 90) 
+          (length 2.794) 
+          (name "~" (effects (font (size 1.27 1.27)))) 
+          (number "2" (effects (font (size 1.27 1.27))))))) 
+    (symbol "power:+5V" 
+      (power) 
+      (pin_names (offset 0)) 
+      (in_bom yes) 
+      (on_board yes) 
+      (property "Reference" "#PWR" (at 0 -3.81 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Value" "+5V" (at 0 3.556 0) (effects (font (size 1.27 1.27)))) 
+      (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_keywords" "global power" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_description" "Power symbol creates a global label with name \"+5V\"" 
+        (at 0 0 0) 
+        (effects (font (size 1.27 1.27)) hide)) 
+      (symbol "+5V_0_1" 
+        (polyline (pts (xy -0.762 1.27) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) 
+        (polyline (pts (xy 0 0) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) 
+        (polyline (pts (xy 0 2.54) (xy 0.762 1.27)) (stroke (width 0) (type default)) (fill (type none)))) 
+      (symbol "+5V_1_1" 
+        (pin power_in line 
+          (at 0 0 90) 
+          (length 0) hide 
+          (name "+5V" (effects (font (size 1.27 1.27)))) 
+          (number "1" (effects (font (size 1.27 1.27))))))) 
+    (symbol "power:+1V1" 
+      (power) 
+      (pin_names (offset 0)) 
+      (in_bom yes) 
+      (on_board yes) 
+      (property "Reference" "#PWR" (at 0 -3.81 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Value" "+1V1" (at 0 3.556 0) (effects (font (size 1.27 1.27)))) 
+      (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_keywords" "global power" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_description" "Power symbol creates a global label with name \"+1V1\"" 
+        (at 0 0 0) 
+        (effects (font (size 1.27 1.27)) hide)) 
+      (symbol "+1V1_0_1" 
+        (polyline (pts (xy -0.762 1.27) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) 
+        (polyline (pts (xy 0 0) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) 
+        (polyline (pts (xy 0 2.54) (xy 0.762 1.27)) (stroke (width 0) (type default)) (fill (type none)))) 
+      (symbol "+1V1_1_1" 
+        (pin power_in line 
+          (at 0 0 90) 
+          (length 0) hide 
+          (name "+1V1" (effects (font (size 1.27 1.27)))) 
+          (number "1" (effects (font (size 1.27 1.27))))))) 
+    (symbol "Regulator_Linear:AP2112K-2.5" 
+      (pin_names (offset 0.254)) 
+      (in_bom yes) 
+      (on_board yes) 
+      (property "Reference" "U" (at -5.08 5.715 0) (effects (font (size 1.27 1.27)) (justify left))) 
+      (property "Value" "AP2112K-2.5" (at 0 5.715 0) (effects (font (size 1.27 1.27)) (justify left))) 
+      (property "Footprint" "Package_TO_SOT_SMD:SOT-23-5" (at 0 8.255 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2112.pdf" 
+        (at 0 2.54 0) 
+        (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_keywords" "linear regulator ldo fixed positive" 
+        (at 0 0 0) 
+        (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_description" "600mA low dropout linear regulator, with enable pin, 3V-6V input voltage range, 2.5V fixed positive output, SOT-23-5" 
+        (at 0 0 0) 
+        (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_fp_filters" "SOT?23?5*" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (symbol "AP2112K-2.5_0_1" 
+        (rectangle 
+          (start -5.08 4.445) 
+          (end 5.08 -5.08) 
+          (stroke (width 0.254) (type default)) 
+          (fill (type background)))) 
+      (symbol "AP2112K-2.5_1_1" 
+        (pin power_in line 
+          (at -7.62 2.54 0) 
+          (length 2.54) 
+          (name "VIN" (effects (font (size 1.27 1.27)))) 
+          (number "1" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at 0 -7.62 90) 
+          (length 2.54) 
+          (name "GND" (effects (font (size 1.27 1.27)))) 
+          (number "2" (effects (font (size 1.27 1.27))))) 
+        (pin input line 
+          (at -7.62 0 0) 
+          (length 2.54) 
+          (name "EN" (effects (font (size 1.27 1.27)))) 
+          (number "3" (effects (font (size 1.27 1.27))))) 
+        (pin no_connect line 
+          (at 5.08 0 180) 
+          (length 2.54) hide 
+          (name "NC" (effects (font (size 1.27 1.27)))) 
+          (number "4" (effects (font (size 1.27 1.27))))) 
+        (pin power_out line 
+          (at 7.62 2.54 180) 
+          (length 2.54) 
+          (name "VOUT" (effects (font (size 1.27 1.27)))) 
+          (number "5" (effects (font (size 1.27 1.27))))))) 
+    (symbol "power:+2V5" 
+      (power) 
+      (pin_names (offset 0)) 
+      (in_bom yes) 
+      (on_board yes) 
+      (property "Reference" "#PWR" (at 0 -3.81 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Value" "+2V5" (at 0 3.556 0) (effects (font (size 1.27 1.27)))) 
+      (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_keywords" "global power" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_description" "Power symbol creates a global label with name \"+2V5\"" 
+        (at 0 0 0) 
+        (effects (font (size 1.27 1.27)) hide)) 
+      (symbol "+2V5_0_1" 
+        (polyline (pts (xy -0.762 1.27) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) 
+        (polyline (pts (xy 0 0) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) 
+        (polyline (pts (xy 0 2.54) (xy 0.762 1.27)) (stroke (width 0) (type default)) (fill (type none)))) 
+      (symbol "+2V5_1_1" 
+        (pin power_in line 
+          (at 0 0 90) 
+          (length 0) hide 
+          (name "+2V5" (effects (font (size 1.27 1.27)))) 
+          (number "1" (effects (font (size 1.27 1.27))))))) 
+    (symbol "Device:FerriteBead_Small" 
+      (pin_numbers hide) 
+      (pin_names (offset 0)) 
+      (in_bom yes) 
+      (on_board yes) 
+      (property "Reference" "FB" (at 1.905 1.27 0) (effects (font (size 1.27 1.27)) (justify left))) 
+      (property "Value" "FerriteBead_Small" (at 1.905 -1.27 0) (effects (font (size 1.27 1.27)) (justify left))) 
+      (property "Footprint" "" (at -1.778 0 90) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_keywords" "L ferrite bead inductor filter" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_description" "Ferrite bead, small symbol" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_fp_filters" "Inductor_* L_* *Ferrite*" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (symbol "FerriteBead_Small_0_1" 
+        (polyline (pts (xy 0 -1.27) (xy 0 -0.7874)) (stroke (width 0) (type default)) (fill (type none))) 
+        (polyline (pts (xy 0 0.889) (xy 0 1.2954)) (stroke (width 0) (type default)) (fill (type none))) 
+        (polyline 
+          (pts (xy -1.8288 0.2794) (xy -1.1176 1.4986) (xy 1.8288 -0.2032) (xy 1.1176 -1.4224) (xy -1.8288 0.2794)) 
+          (stroke (width 0) (type default)) 
+          (fill (type none)))) 
+      (symbol "FerriteBead_Small_1_1" 
+        (pin passive line 
+          (at 0 2.54 270) 
+          (length 1.27) 
+          (name "~" (effects (font (size 1.27 1.27)))) 
+          (number "1" (effects (font (size 1.27 1.27))))) 
+        (pin passive line 
+          (at 0 -2.54 90) 
+          (length 1.27) 
+          (name "~" (effects (font (size 1.27 1.27)))) 
+          (number "2" (effects (font (size 1.27 1.27))))))) 
+    (symbol "power:PWR_FLAG" 
+      (power) 
+      (pin_numbers hide) 
+      (pin_names (offset 0) hide) 
+      (in_bom yes) 
+      (on_board yes) 
+      (property "Reference" "#FLG" (at 0 1.905 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Value" "PWR_FLAG" (at 0 3.81 0) (effects (font (size 1.27 1.27)))) 
+      (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_keywords" "flag power" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_description" "Special symbol for telling ERC where power comes from" 
+        (at 0 0 0) 
+        (effects (font (size 1.27 1.27)) hide)) 
+      (symbol "PWR_FLAG_0_0" 
+        (pin power_out line 
+          (at 0 0 90) 
+          (length 0) 
+          (name "pwr" (effects (font (size 1.27 1.27)))) 
+          (number "1" (effects (font (size 1.27 1.27)))))) 
+      (symbol "PWR_FLAG_0_1" 
+        (polyline 
+          (pts (xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)) 
+          (stroke (width 0) (type default)) 
+          (fill (type none)))))) 
+  (symbol 
+    (lib_id "bridgeboard:LFE5U-45F-TG144") 
+    (at 330.2 45.72 0) 
+    (unit 5) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid a1099ca2-dc10-53a8-adc7-6ad585544cce) 
+    (property "Reference" "U1" (at 330.2 43.18 0) (effects (font (size 1.27 1.27)))) 
+    (property "Value" "LFE5U-45F-6TG144C" (at 330.2 40.64 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "Package_QFP:TQFP-144_20x20mm_P0.5mm" 
+      (at 330.2 45.72 0) 
+      (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 330.2 45.72 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" (reference "U1") (unit 5))))) 
+  (wire 
+    (pts (xy 314.96 48.26) (xy 312.42 48.26)) 
+    (stroke (width 0) (type default)) 
+    (uuid 20ecd135-86ae-598d-a9d3-fa73bb827805)) 
+  (global_label "+1V1" 
+    (shape bidirectional) 
+    (at 312.42 48.26 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid d78ab1be-a49d-5d6d-b472-b48ba71e2cc1)) 
+  (wire 
+    (pts (xy 314.96 50.8) (xy 312.42 50.8)) 
+    (stroke (width 0) (type default)) 
+    (uuid 2107ba56-fafc-55ad-bee3-73762e882c67)) 
+  (global_label "+1V1" 
+    (shape bidirectional) 
+    (at 312.42 50.8 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 52783cd0-1a47-5b0f-86ee-c9e97682f19b)) 
+  (wire 
+    (pts (xy 314.96 53.34) (xy 312.42 53.34)) 
+    (stroke (width 0) (type default)) 
+    (uuid 9fe6bdbe-f3e2-518d-a221-8f6928fc8fb5)) 
+  (global_label "+1V1" 
+    (shape bidirectional) 
+    (at 312.42 53.34 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 1c5ae25f-8326-5889-b3d5-99c779762faf)) 
+  (wire 
+    (pts (xy 314.96 55.88) (xy 312.42 55.88)) 
+    (stroke (width 0) (type default)) 
+    (uuid e6b1a150-611e-5b1e-a21e-8aa61838685a)) 
+  (global_label "+1V1" 
+    (shape bidirectional) 
+    (at 312.42 55.88 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 2858d161-a015-510d-bb13-171e32fbb623)) 
+  (wire 
+    (pts (xy 314.96 58.42) (xy 312.42 58.42)) 
+    (stroke (width 0) (type default)) 
+    (uuid fdd9c0a3-e4bc-5f00-ab92-b430c9937db6)) 
+  (global_label "+1V1" 
+    (shape bidirectional) 
+    (at 312.42 58.42 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid b8c12a9c-eb15-5d78-bdf2-353edf37fa78)) 
+  (wire 
+    (pts (xy 314.96 60.96) (xy 312.42 60.96)) 
+    (stroke (width 0) (type default)) 
+    (uuid 71fa5fd3-4ca8-5d3a-a940-37acf5a3a870)) 
+  (global_label "+1V1" 
+    (shape bidirectional) 
+    (at 312.42 60.96 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 97364783-5d7b-5143-95f1-b5adddf837ce)) 
+  (wire 
+    (pts (xy 314.96 63.5) (xy 312.42 63.5)) 
+    (stroke (width 0) (type default)) 
+    (uuid b61049d3-7387-5eeb-ad54-ba1f07c220fd)) 
+  (global_label "+1V1" 
+    (shape bidirectional) 
+    (at 312.42 63.5 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid dfa12cfa-91a8-5f26-839f-3d56e1116b77)) 
+  (wire 
+    (pts (xy 314.96 66.04) (xy 312.42 66.04)) 
+    (stroke (width 0) (type default)) 
+    (uuid 421eee45-e47c-54ec-9334-f77c30b67bd3)) 
+  (global_label "+1V1" 
+    (shape bidirectional) 
+    (at 312.42 66.04 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 91b356be-2ad6-593d-9643-b48b530a1b5d)) 
+  (wire 
+    (pts (xy 314.96 71.12) (xy 312.42 71.12)) 
+    (stroke (width 0) (type default)) 
+    (uuid d94a03f0-5da2-5b54-a81c-d296488f91d1)) 
+  (global_label "VCCAUX" 
+    (shape bidirectional) 
+    (at 312.42 71.12 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid d1aafd15-474d-5c49-931c-ebf267b2b56f)) 
+  (wire 
+    (pts (xy 314.96 73.66) (xy 312.42 73.66)) 
+    (stroke (width 0) (type default)) 
+    (uuid 26063c97-3261-57e6-a566-42ed55bdc313)) 
+  (global_label "VCCAUX" 
+    (shape bidirectional) 
+    (at 312.42 73.66 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 494c34ee-074f-59a8-bc5f-f031a9165177)) 
+  (wire 
+    (pts (xy 314.96 76.2) (xy 312.42 76.2)) 
+    (stroke (width 0) (type default)) 
+    (uuid 6ee01b01-ad57-5b8c-9050-0ebe3d6c6062)) 
+  (global_label "VCCAUX" 
+    (shape bidirectional) 
+    (at 312.42 76.2 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 3daff56e-ad4e-5fc8-8ada-6b45951c9be4)) 
+  (wire 
+    (pts (xy 314.96 78.74) (xy 312.42 78.74)) 
+    (stroke (width 0) (type default)) 
+    (uuid b76eafa3-a4fe-5fda-b4a2-e89c2ce08f7e)) 
+  (global_label "VCCAUX" 
+    (shape bidirectional) 
+    (at 312.42 78.74 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid ce78b472-3b13-5612-91b6-bb6dbf79e166)) 
+  (wire 
+    (pts (xy 314.96 83.82) (xy 312.42 83.82)) 
+    (stroke (width 0) (type default)) 
+    (uuid 8a6e161e-4604-5105-bad5-c0c1076e0bbf)) 
+  (global_label "+3V3" 
+    (shape bidirectional) 
+    (at 312.42 83.82 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 5978af3a-8c88-51f9-85a6-25a01d93cb28)) 
+  (wire 
+    (pts (xy 314.96 86.36) (xy 312.42 86.36)) 
+    (stroke (width 0) (type default)) 
+    (uuid 548817a4-3f3d-5825-9e73-627140822b09)) 
+  (global_label "+3V3" 
+    (shape bidirectional) 
+    (at 312.42 86.36 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 1b1325ac-5983-5187-894d-4069e0d639f5)) 
+  (wire 
+    (pts (xy 314.96 88.9) (xy 312.42 88.9)) 
+    (stroke (width 0) (type default)) 
+    (uuid cc8f0ec9-5942-5afd-b08b-11b409a06e88)) 
+  (global_label "+3V3" 
+    (shape bidirectional) 
+    (at 312.42 88.9 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 11527980-e0eb-5917-ba2a-3c26dc01ecfe)) 
+  (wire 
+    (pts (xy 314.96 91.44) (xy 312.42 91.44)) 
+    (stroke (width 0) (type default)) 
+    (uuid 2d742438-3e1a-5dd1-9325-efe740b14fe9)) 
+  (global_label "+3V3" 
+    (shape bidirectional) 
+    (at 312.42 91.44 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 4dd5cc3f-79f1-575f-b063-467ced1921bb)) 
+  (wire 
+    (pts (xy 314.96 93.98) (xy 312.42 93.98)) 
+    (stroke (width 0) (type default)) 
+    (uuid cbd570cb-b9d6-5590-bc1f-a14787ec012a)) 
+  (global_label "+3V3" 
+    (shape bidirectional) 
+    (at 312.42 93.98 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 7be4c385-db3f-5bbf-a0a1-128eea5e9d36)) 
+  (wire 
+    (pts (xy 314.96 96.52) (xy 312.42 96.52)) 
+    (stroke (width 0) (type default)) 
+    (uuid 4dd2d394-4e50-506b-ad22-9bd82813cd79)) 
+  (global_label "+3V3" 
+    (shape bidirectional) 
+    (at 312.42 96.52 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid b32833c6-b504-560f-bfee-da35edf09247)) 
+  (wire 
+    (pts (xy 314.96 99.06) (xy 312.42 99.06)) 
+    (stroke (width 0) (type default)) 
+    (uuid 7427659d-1289-5ed3-8484-45d3a0d017f0)) 
+  (global_label "+3V3" 
+    (shape bidirectional) 
+    (at 312.42 99.06 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 1cd12a64-00bf-5241-8582-d41160ede9e1)) 
+  (wire 
+    (pts (xy 314.96 101.6) (xy 312.42 101.6)) 
+    (stroke (width 0) (type default)) 
+    (uuid 1b34e711-2f49-5d90-a300-a522a1a1cf62)) 
+  (global_label "+3V3" 
+    (shape bidirectional) 
+    (at 312.42 101.6 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 9985068c-1ce3-50f8-835a-34cec351ae78)) 
+  (wire 
+    (pts (xy 314.96 104.14) (xy 312.42 104.14)) 
+    (stroke (width 0) (type default)) 
+    (uuid 3ed6f290-1ebe-5c93-8b77-ce1e0a6b04d8)) 
+  (global_label "+3V3" 
+    (shape bidirectional) 
+    (at 312.42 104.14 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 7fed79d3-5c9e-5f5b-925b-30732bd6bcb5)) 
+  (wire 
+    (pts (xy 345.44 48.26) (xy 347.98 48.26)) 
+    (stroke (width 0) (type default)) 
+    (uuid 9c99b690-05f4-5564-822d-0043a3064a90)) 
+  (global_label "GND" 
+    (shape bidirectional) 
+    (at 347.98 48.26 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 8c8819c8-00da-5e45-9f1b-af7ab8754a04)) 
+  (wire 
+    (pts (xy 345.44 50.8) (xy 347.98 50.8)) 
+    (stroke (width 0) (type default)) 
+    (uuid 1d67b59d-6e8b-5ac1-9332-56ee0ce72458)) 
+  (global_label "GND" 
+    (shape bidirectional) 
+    (at 347.98 50.8 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid c14aefd6-e5a6-53ab-97bf-317f19b38528)) 
+  (wire 
+    (pts (xy 345.44 53.34) (xy 347.98 53.34)) 
+    (stroke (width 0) (type default)) 
+    (uuid 428e4ca4-cb08-5beb-a83c-5d10e37a0cd1)) 
+  (global_label "GND" 
+    (shape bidirectional) 
+    (at 347.98 53.34 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 721cd64c-52b0-524c-adf2-11498d6af15c)) 
+  (wire 
+    (pts (xy 345.44 55.88) (xy 347.98 55.88)) 
+    (stroke (width 0) (type default)) 
+    (uuid 692d8109-423a-51e0-bba6-eee83434cad7)) 
+  (global_label "GND" 
+    (shape bidirectional) 
+    (at 347.98 55.88 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid f4974c8e-329e-518e-ad53-cc606b638068)) 
+  (wire 
+    (pts (xy 345.44 58.42) (xy 347.98 58.42)) 
+    (stroke (width 0) (type default)) 
+    (uuid 9487ea5c-bb7d-5949-b9f3-00a35937bf0f)) 
+  (global_label "GND" 
+    (shape bidirectional) 
+    (at 347.98 58.42 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 0ffc60f0-e7f5-5e95-b1e6-332ef344a173)) 
+  (wire 
+    (pts (xy 345.44 60.96) (xy 347.98 60.96)) 
+    (stroke (width 0) (type default)) 
+    (uuid f9e1541c-93f4-5f33-b5f4-0d5a875a646d)) 
+  (global_label "GND" 
+    (shape bidirectional) 
+    (at 347.98 60.96 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid ff3a47d9-1075-5355-8ac1-dcc6ee2df260)) 
+  (wire 
+    (pts (xy 345.44 63.5) (xy 347.98 63.5)) 
+    (stroke (width 0) (type default)) 
+    (uuid 009c723e-0ce4-5afd-8a62-62fdedfa1b9c)) 
+  (global_label "GND" 
+    (shape bidirectional) 
+    (at 347.98 63.5 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 4c1e1bec-713c-5be9-b24e-a2a5a68b4e9e)) 
+  (wire 
+    (pts (xy 345.44 66.04) (xy 347.98 66.04)) 
+    (stroke (width 0) (type default)) 
+    (uuid 42e361cc-10c8-59bc-8215-45eac0032d5c)) 
+  (global_label "GND" 
+    (shape bidirectional) 
+    (at 347.98 66.04 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 50e5827a-b5ac-5867-95e4-6ad1e2bfb804)) 
+  (wire 
+    (pts (xy 345.44 68.58) (xy 347.98 68.58)) 
+    (stroke (width 0) (type default)) 
+    (uuid 04ead7fb-c13a-5ca1-90b6-228ae5da8d0c)) 
+  (global_label "GND" 
+    (shape bidirectional) 
+    (at 347.98 68.58 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 05b31e47-92ff-5f71-a513-b3d807a102c3)) 
+  (wire 
+    (pts (xy 345.44 71.12) (xy 347.98 71.12)) 
+    (stroke (width 0) (type default)) 
+    (uuid 8a1f8ae2-c3c9-56fd-8187-79a42c134cbc)) 
+  (global_label "GND" 
+    (shape bidirectional) 
+    (at 347.98 71.12 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 85f5840d-bf32-59f7-84b7-1fdca79c674f)) 
+  (wire 
+    (pts (xy 345.44 73.66) (xy 347.98 73.66)) 
+    (stroke (width 0) (type default)) 
+    (uuid b4dff932-fff6-5220-ac2d-4940fd801058)) 
+  (global_label "GND" 
+    (shape bidirectional) 
+    (at 347.98 73.66 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid d77c718b-811b-5376-908e-3438533cea7a)) 
+  (wire 
+    (pts (xy 345.44 76.2) (xy 347.98 76.2)) 
+    (stroke (width 0) (type default)) 
+    (uuid 77f00a61-c9ac-572c-a69c-cf1b73cac6ae)) 
+  (global_label "GND" 
+    (shape bidirectional) 
+    (at 347.98 76.2 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 8f639e3c-57cc-5d00-a4b3-5a0dd2975f44)) 
+  (wire 
+    (pts (xy 345.44 78.74) (xy 347.98 78.74)) 
+    (stroke (width 0) (type default)) 
+    (uuid 0836eb80-a50e-5e8e-aa82-e4f9262a2622)) 
+  (global_label "GND" 
+    (shape bidirectional) 
+    (at 347.98 78.74 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid f0a5e80f-3a6a-543f-88c6-2aef0a8c8499)) 
+  (wire 
+    (pts (xy 345.44 81.28) (xy 347.98 81.28)) 
+    (stroke (width 0) (type default)) 
+    (uuid f2b92534-8e9d-5a54-bacd-bbee53f218d3)) 
+  (global_label "GND" 
+    (shape bidirectional) 
+    (at 347.98 81.28 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 96d9ef23-3f1f-5c1a-83b4-71d2212b8013)) 
+  (symbol 
+    (lib_id "Regulator_Switching:TLV62569DBV") 
+    (at 60.96 55.88 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid d96fb1e1-7a3e-5ed4-8030-a5c02b5c5bdf) 
+    (property "Reference" "U7" (at 55.96 47.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "TLV62569DBV" (at 55.96 49.88 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Package_TO_SOT_SMD:SOT-23-5_HandSoldering" 
+      (at 55.96 49.88 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 55.96 49.88 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" (reference "U7") (unit 1))))) 
+  (wire 
+    (pts (xy 53.34 55.88) (xy 50.8 55.88)) 
+    (stroke (width 0) (type default)) 
+    (uuid c98599cf-682c-5586-a2b6-0d575f79d706)) 
+  (global_label "+5V" 
+    (shape bidirectional) 
+    (at 50.8 55.88 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 806abfb2-3c2b-5ee7-96be-61f9e8453ff4)) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 60.96 63.5 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid a45b5b2e-7654-525b-a283-32270d294783) 
+    (property "Reference" "#PWR134" (at 60.96 69.85 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 60.96 67.31 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 60.96 63.5 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 60.96 63.5 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR134") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 68.58 53.34) (xy 71.12 53.34)) 
+    (stroke (width 0) (type default)) 
+    (uuid ef994114-4ba5-5cbb-80b1-36140f0a12ac)) 
+  (global_label "SW33" 
+    (shape bidirectional) 
+    (at 71.12 53.34 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid b9f39fdd-b64c-5286-b7d3-520d06c299c1)) 
+  (wire 
+    (pts (xy 53.34 53.34) (xy 50.8 53.34)) 
+    (stroke (width 0) (type default)) 
+    (uuid 914383b1-3569-5ed0-823b-6a66b0f9647a)) 
+  (global_label "+5V" 
+    (shape bidirectional) 
+    (at 50.8 53.34 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid db8daf48-ac74-5f7c-a7ce-21c4c20c74c4)) 
+  (wire 
+    (pts (xy 68.58 55.88) (xy 71.12 55.88)) 
+    (stroke (width 0) (type default)) 
+    (uuid b098ba4f-6e1a-578d-a878-bcc5074ce9fe)) 
+  (global_label "FB33" 
+    (shape bidirectional) 
+    (at 71.12 55.88 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 71207b7c-e67b-58e2-97fa-b5e6f99f52b5)) 
+  (symbol 
+    (lib_id "Device:L") 
+    (at 91.44 53.34 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid e7a599ed-e075-5a0e-bda6-5d6a65aeff60) 
+    (property "Reference" "L1" (at 93.44 52.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "2.2u Isat 3A+" (at 93.44 54.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Inductor_SMD:L_Bourns-SRN4018" 
+      (at 93.44 54.64 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 93.44 54.64 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" (reference "L1") (unit 1))))) 
+  (wire 
+    (pts (xy 91.44 49.53) (xy 91.44 46.99)) 
+    (stroke (width 0) (type default)) 
+    (uuid e31e5596-55f7-5a24-b055-b41503eae69c)) 
+  (global_label "SW33" 
+    (shape bidirectional) 
+    (at 91.44 46.99 90) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid efd81bbe-8be2-5fc8-a5dd-db23eb5ed090)) 
+  (wire 
+    (pts (xy 91.44 57.15) (xy 91.44 59.69)) 
+    (stroke (width 0) (type default)) 
+    (uuid da7405f1-170c-5344-b4c5-ec635bdc8c5a)) 
+  (global_label "+3V3" 
+    (shape bidirectional) 
+    (at 91.44 59.69 270) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid eb757d3f-aafb-523f-a9fe-8b7ea5a605bb)) 
+  (symbol 
+    (lib_id "Device:R") 
+    (at 106.68 50.8 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 6c4acb46-b85c-5f93-b18d-637b735cf498) 
+    (property "Reference" "R35" (at 108.68 49.8 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100k 1%" (at 108.68 52.2 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
+      (at 108.68 52.2 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 108.68 52.2 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "R35") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 106.68 46.99 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 29f121c9-8ff3-5bcd-9f10-f95e8e403699) 
+    (property "Reference" "#PWR135" (at 106.68 50.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 106.68 43.434 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 106.68 46.99 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 106.68 46.99 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR135") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 106.68 54.61) (xy 106.68 57.15)) 
+    (stroke (width 0) (type default)) 
+    (uuid 619c73ee-77ea-5d08-86da-6bcad4e4f2fc)) 
+  (global_label "FB33" 
+    (shape bidirectional) 
+    (at 106.68 57.15 270) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 0cd327b5-c32b-5c92-a349-37e766c7a489)) 
+  (symbol 
+    (lib_id "Device:R") 
+    (at 106.68 88.9 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 32ae28e3-c3e4-5e79-875b-deb79d9555d2) 
+    (property "Reference" "R36" (at 108.68 87.9 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "22.1k 1%" (at 108.68 90.3 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
+      (at 108.68 90.3 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 108.68 90.3 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "R36") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 106.68 85.09) (xy 106.68 82.55)) 
+    (stroke (width 0) (type default)) 
+    (uuid f23daaae-6152-5d51-9dd6-82b1c11ca4a9)) 
+  (global_label "FB33" 
+    (shape bidirectional) 
+    (at 106.68 82.55 90) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 617303b5-f865-5f56-b225-3cd208212fda)) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 106.68 92.71 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 07feb423-355a-5005-8195-2a618467abc7) 
+    (property "Reference" "#PWR136" (at 106.68 99.06 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 106.68 96.52 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 106.68 92.71 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 106.68 92.71 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR136") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 38.1 60.96 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid c3d4abfe-86de-518a-b3df-a86677ca6649) 
+    (property "Reference" "C40" (at 40.1 59.96 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "10u 10V" (at 40.1 62.36 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 40.1 62.36 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 40.1 62.36 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C40") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+5V") 
+    (at 38.1 57.15 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 0f5ba6af-d8a8-5e67-80b7-a1faa06084d5) 
+    (property "Reference" "#PWR137" (at 38.1 60.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+5V" (at 38.1 53.594 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 38.1 57.15 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 38.1 57.15 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR137") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 38.1 64.77 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 1463d188-d258-5dbe-92eb-4f50a158b682) 
+    (property "Reference" "#PWR138" (at 38.1 71.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 38.1 68.58 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 38.1 64.77 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 38.1 64.77 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR138") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 121.92 60.96 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 0c463b53-5c8a-5fd0-bee3-b0fd32e98551) 
+    (property "Reference" "C41" (at 123.92 59.96 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "22u 6.3V" (at 123.92 62.36 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 123.92 62.36 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 123.92 62.36 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C41") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 121.92 57.15 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid a9ea7cd6-817c-5c4d-9bea-09c443610320) 
+    (property "Reference" "#PWR139" (at 121.92 60.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 121.92 53.594 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 121.92 57.15 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 121.92 57.15 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR139") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 121.92 64.77 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid ac0c89d0-55aa-5ca2-8d82-b8dc8a0e15b0) 
+    (property "Reference" "#PWR140" (at 121.92 71.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 121.92 68.58 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 121.92 64.77 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 121.92 64.77 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR140") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Regulator_Switching:TLV62569DBV") 
+    (at 193.04 55.88 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid b35d052b-fbb5-5a7c-bd63-c48bf33399fe) 
+    (property "Reference" "U8" (at 188.04 47.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "TLV62569DBV" (at 188.04 49.88 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Package_TO_SOT_SMD:SOT-23-5_HandSoldering" 
+      (at 188.04 49.88 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 188.04 49.88 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" (reference "U8") (unit 1))))) 
+  (wire 
+    (pts (xy 185.42 55.88) (xy 182.88 55.88)) 
+    (stroke (width 0) (type default)) 
+    (uuid 607994fa-d1c2-5a2a-b4e3-8b347531f24e)) 
+  (global_label "+3V3" 
+    (shape bidirectional) 
+    (at 182.88 55.88 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 5ac754a0-d516-53dc-b346-9d57dcab00f6)) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 193.04 63.5 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid e339162e-0577-5787-b267-ec9ecabf119c) 
+    (property "Reference" "#PWR141" (at 193.04 69.85 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 193.04 67.31 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 193.04 63.5 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 193.04 63.5 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR141") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 200.66 53.34) (xy 203.2 53.34)) 
+    (stroke (width 0) (type default)) 
+    (uuid 50348941-b0e6-5e18-820b-f271a2b07d9e)) 
+  (global_label "SW11" 
+    (shape bidirectional) 
+    (at 203.2 53.34 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid a69492a9-70be-5595-8da8-c56145adf2f9)) 
+  (wire 
+    (pts (xy 185.42 53.34) (xy 182.88 53.34)) 
+    (stroke (width 0) (type default)) 
+    (uuid 22eb787c-1295-5a8a-bec8-7aee97482501)) 
+  (global_label "+5V" 
+    (shape bidirectional) 
+    (at 182.88 53.34 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid b63dfdf9-5b47-55d4-b6e7-514182ee354b)) 
+  (wire 
+    (pts (xy 200.66 55.88) (xy 203.2 55.88)) 
+    (stroke (width 0) (type default)) 
+    (uuid 46aaf0ef-24d6-5f81-bdaf-7c60a7001b93)) 
+  (global_label "FB11" 
+    (shape bidirectional) 
+    (at 203.2 55.88 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 3e7ec384-1330-553e-ada9-b70f21b9418a)) 
+  (symbol 
+    (lib_id "Device:L") 
+    (at 223.52 53.34 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 3e860d20-28ff-5fd1-82e1-5d56b36022bc) 
+    (property "Reference" "L2" (at 225.52 52.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "2.2u Isat 3A+" (at 225.52 54.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Inductor_SMD:L_Bourns-SRN4018" 
+      (at 225.52 54.64 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 225.52 54.64 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" (reference "L2") (unit 1))))) 
+  (wire 
+    (pts (xy 223.52 49.53) (xy 223.52 46.99)) 
+    (stroke (width 0) (type default)) 
+    (uuid b5dc2dbe-ecd5-521d-b9c4-87708208031a)) 
+  (global_label "SW11" 
+    (shape bidirectional) 
+    (at 223.52 46.99 90) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid f451cca0-22a2-56d2-8655-a07999e703d9)) 
+  (wire 
+    (pts (xy 223.52 57.15) (xy 223.52 59.69)) 
+    (stroke (width 0) (type default)) 
+    (uuid 8d6bc41e-616e-57f3-b552-74b8a28a923a)) 
+  (global_label "+1V1" 
+    (shape bidirectional) 
+    (at 223.52 59.69 270) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 6b9af301-c78a-54ed-a12d-ae5aa2224044)) 
+  (symbol 
+    (lib_id "Device:R") 
+    (at 238.76 50.8 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 6422aa77-1bb8-5e31-84b7-9a9892efcf06) 
+    (property "Reference" "R37" (at 240.76 49.8 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100k 1%" (at 240.76 52.2 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
+      (at 240.76 52.2 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 240.76 52.2 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "R37") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+1V1") 
+    (at 238.76 46.99 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid eabaa932-7e88-5d27-be30-aab99c6916d2) 
+    (property "Reference" "#PWR142" (at 238.76 50.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+1V1" (at 238.76 43.434 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 238.76 46.99 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 238.76 46.99 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR142") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 238.76 54.61) (xy 238.76 57.15)) 
+    (stroke (width 0) (type default)) 
+    (uuid 669873f6-2f25-59c5-b4c4-a50baa7c3db0)) 
+  (global_label "FB11" 
+    (shape bidirectional) 
+    (at 238.76 57.15 270) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 8e01f36e-89c2-5378-8720-6b9554734d58)) 
+  (symbol 
+    (lib_id "Device:R") 
+    (at 238.76 88.9 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid e625fe8a-21ce-5097-8f19-7ac948a575f3) 
+    (property "Reference" "R38" (at 240.76 87.9 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "120k 1%" (at 240.76 90.3 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
+      (at 240.76 90.3 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 240.76 90.3 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "R38") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 238.76 85.09) (xy 238.76 82.55)) 
+    (stroke (width 0) (type default)) 
+    (uuid 6ac8eabb-fb1c-597c-af38-8161d02ce8ca)) 
+  (global_label "FB11" 
+    (shape bidirectional) 
+    (at 238.76 82.55 90) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 0b540901-8e89-5e55-a6b7-8eea65d206ae)) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 238.76 92.71 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 246ddbc8-1179-5084-933f-91a5dd3e2742) 
+    (property "Reference" "#PWR143" (at 238.76 99.06 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 238.76 96.52 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 238.76 92.71 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 238.76 92.71 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR143") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 170.18 60.96 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 3661dc9f-f7c6-57ba-8b92-516bfb81fab6) 
+    (property "Reference" "C43" (at 172.18 59.96 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "10u 10V" (at 172.18 62.36 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 172.18 62.36 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 172.18 62.36 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C43") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+5V") 
+    (at 170.18 57.15 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid ade077af-10c7-591c-9fb1-d474afffcda2) 
+    (property "Reference" "#PWR144" (at 170.18 60.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+5V" (at 170.18 53.594 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 170.18 57.15 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 170.18 57.15 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR144") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 170.18 64.77 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 45f965b3-5fbe-5a35-befb-87eb61314545) 
+    (property "Reference" "#PWR145" (at 170.18 71.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 170.18 68.58 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 170.18 64.77 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 170.18 64.77 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR145") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 254.0 60.96 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid a4297df1-05eb-569f-a696-475dd058d0aa) 
+    (property "Reference" "C44" (at 256.0 59.96 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "10u" (at 256.0 62.36 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 256.0 62.36 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 256.0 62.36 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C44") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+1V1") 
+    (at 254.0 57.15 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 4a311cd3-b10a-5668-946e-bce73705c3b7) 
+    (property "Reference" "#PWR146" (at 254.0 60.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+1V1" (at 254.0 53.594 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 254.0 57.15 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 254.0 57.15 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR146") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 254.0 64.77 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 84d940b8-a158-5ced-83f7-1d9660f165b1) 
+    (property "Reference" "#PWR147" (at 254.0 71.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 254.0 68.58 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 254.0 64.77 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 254.0 64.77 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR147") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Regulator_Linear:AP2112K-2.5") 
+    (at 60.96 116.84 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 9d170193-0592-561b-a5f9-fa5b32929c5f) 
+    (property "Reference" "U9" (at 55.96 108.24 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "AP2112K-2.5" (at 55.96 110.84 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Package_TO_SOT_SMD:SOT-23-5_HandSoldering" 
+      (at 55.96 110.84 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 55.96 110.84 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" (reference "U9") (unit 1))))) 
+  (wire 
+    (pts (xy 53.34 114.3) (xy 50.8 114.3)) 
+    (stroke (width 0) (type default)) 
+    (uuid 0172a75d-e478-5227-b33c-43bd2970be56)) 
+  (global_label "+3V3" 
+    (shape bidirectional) 
+    (at 50.8 114.3 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 0fab0fc1-d4b8-5ffe-9447-4873724800ec)) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 60.96 124.46 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 8d44c38b-49ba-5c0a-aed0-11c35ff16680) 
+    (property "Reference" "#PWR148" (at 60.96 130.81 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 60.96 128.27 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 60.96 124.46 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 60.96 124.46 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR148") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 53.34 116.84) (xy 50.8 116.84)) 
+    (stroke (width 0) (type default)) 
+    (uuid 3e55e279-467b-5a1f-a71f-04d5ef3ba0a7)) 
+  (global_label "+3V3" 
+    (shape bidirectional) 
+    (at 50.8 116.84 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 202c302b-a16d-5bb2-99fe-30c6e4d7e09a)) 
+  (wire 
+    (pts (xy 68.58 114.3) (xy 71.12 114.3)) 
+    (stroke (width 0) (type default)) 
+    (uuid 1db28dca-67c3-5636-b68b-c9609b8c2626)) 
+  (global_label "+2V5" 
+    (shape bidirectional) 
+    (at 71.12 114.3 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid e3debe31-bb9b-5ba3-9eb5-9f0307f8259a)) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 33.02 121.92 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid cbc5d0ef-e098-5b24-8cb0-6acab9962bc2) 
+    (property "Reference" "C46" (at 35.02 120.92 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "1u" (at 35.02 123.32 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 35.02 123.32 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 35.02 123.32 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C46") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 33.02 118.11 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 8219d9a8-3ce4-521f-9f26-c4cf4a6fbe1e) 
+    (property "Reference" "#PWR149" (at 33.02 121.92 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 33.02 114.554 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 33.02 118.11 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 33.02 118.11 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR149") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 33.02 125.73 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 27fb1e68-1726-5701-84d5-7d5b8e7ca9f9) 
+    (property "Reference" "#PWR150" (at 33.02 132.08 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 33.02 129.54 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 33.02 125.73 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 33.02 125.73 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR150") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 91.44 121.92 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 398c24d0-2d4c-5469-b847-9f728d155d18) 
+    (property "Reference" "C47" (at 93.44 120.92 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "10u" (at 93.44 123.32 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 93.44 123.32 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 93.44 123.32 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C47") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+2V5") 
+    (at 91.44 118.11 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 9f4d03aa-07cf-5f4b-8fc0-3c95c819b574) 
+    (property "Reference" "#PWR151" (at 91.44 121.92 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+2V5" (at 91.44 114.554 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 91.44 118.11 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 91.44 118.11 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR151") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 91.44 125.73 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid a4ff2417-30bf-5d8e-857d-126e3a787870) 
+    (property "Reference" "#PWR152" (at 91.44 132.08 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 91.44 129.54 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 91.44 125.73 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 91.44 125.73 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR152") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:FerriteBead_Small") 
+    (at 111.76 116.84 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid cf59cfef-72ef-5a1d-aa4f-bb10ff02e45c) 
+    (property "Reference" "FB1" (at 114.76 115.54 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "120R @100MHz" (at 114.76 118.14 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Inductor_SMD:L_0805_2012Metric_Pad1.05x1.20mm_HandSolder" 
+      (at 114.76 118.14 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 114.76 118.14 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "FB1") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+2V5") 
+    (at 111.76 114.3 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 84916990-3be8-5312-b80d-01a9282b0873) 
+    (property "Reference" "#PWR153" (at 111.76 118.11 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+2V5" (at 111.76 110.744 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 111.76 114.3 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 111.76 114.3 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR153") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 111.76 119.38) (xy 111.76 121.92)) 
+    (stroke (width 0) (type default)) 
+    (uuid 9bb4fcfc-5fad-5d4b-8311-24524faa8e78)) 
+  (global_label "VCCAUX" 
+    (shape bidirectional) 
+    (at 111.76 121.92 270) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 43c9519e-0c21-5a89-a580-60402dbf79fa)) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 132.08 121.92 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid d0ce3aee-4254-54bc-a152-081bceff6666) 
+    (property "Reference" "C48" (at 134.08 120.92 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "10u" (at 134.08 123.32 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 134.08 123.32 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 134.08 123.32 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C48") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 132.08 118.11) (xy 132.08 115.57)) 
+    (stroke (width 0) (type default)) 
+    (uuid 3b5dce8c-f02b-5ff4-ab39-c7d061c7d510)) 
+  (global_label "VCCAUX" 
+    (shape bidirectional) 
+    (at 132.08 115.57 90) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 083f16ef-962d-56f6-95b3-3cbe2602f934)) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 132.08 125.73 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid a79492c4-2497-5a83-a660-32a6cbcf046a) 
+    (property "Reference" "#PWR154" (at 132.08 132.08 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 132.08 129.54 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 132.08 125.73 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 132.08 125.73 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR154") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 35.56 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid ff0eb403-fd5a-5093-acc6-30ac34a6c06c) 
+    (property "Reference" "C49" (at 37.56 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 37.56 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 37.56 169.04 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 37.56 169.04 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C49") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+1V1") 
+    (at 35.56 163.83 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid ccc62587-61e1-574b-85a5-abafcbfe58ce) 
+    (property "Reference" "#PWR155" (at 35.56 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+1V1" (at 35.56 160.274 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 35.56 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 35.56 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR155") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 35.56 171.45 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 53ffb0c6-9fea-5da2-a93d-69d5b91860f6) 
+    (property "Reference" "#PWR156" (at 35.56 177.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 35.56 175.26 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 35.56 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 35.56 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR156") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 48.26 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 420508ff-c49a-5c6f-a9fb-61c7a3e8b343) 
+    (property "Reference" "C50" (at 50.26 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 50.26 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 50.26 169.04 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 50.26 169.04 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C50") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+1V1") 
+    (at 48.26 163.83 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid d3e30336-80f3-5041-8540-0c22572f17f7) 
+    (property "Reference" "#PWR157" (at 48.26 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+1V1" (at 48.26 160.274 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 48.26 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 48.26 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR157") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 48.26 171.45 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid dc251504-23f7-5055-a38a-c343aaa9b902) 
+    (property "Reference" "#PWR158" (at 48.26 177.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 48.26 175.26 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 48.26 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 48.26 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR158") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 60.96 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid f1134bcb-23fd-575a-b770-4b6e5630c97e) 
+    (property "Reference" "C51" (at 62.96 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 62.96 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 62.96 169.04 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 62.96 169.04 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C51") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+1V1") 
+    (at 60.96 163.83 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid abf6299d-0abd-5223-aae2-5849f4bb5c13) 
+    (property "Reference" "#PWR159" (at 60.96 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+1V1" (at 60.96 160.274 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 60.96 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 60.96 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR159") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 60.96 171.45 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 5f40c6fa-209e-5274-84d1-89b2757bf099) 
+    (property "Reference" "#PWR160" (at 60.96 177.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 60.96 175.26 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 60.96 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 60.96 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR160") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 73.66 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 6f176739-7eab-5463-a88d-b112a04ac64b) 
+    (property "Reference" "C52" (at 75.66 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 75.66 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 75.66 169.04 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 75.66 169.04 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C52") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+1V1") 
+    (at 73.66 163.83 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 30fb8fa8-55b0-5766-97ac-66395e4b536a) 
+    (property "Reference" "#PWR161" (at 73.66 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+1V1" (at 73.66 160.274 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 73.66 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 73.66 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR161") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 73.66 171.45 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 0986640d-f599-5c72-b6ed-448d6e168c3f) 
+    (property "Reference" "#PWR162" (at 73.66 177.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 73.66 175.26 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 73.66 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 73.66 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR162") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 86.36 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid d42c2035-56a3-500f-abf5-f1e28421e45e) 
+    (property "Reference" "C53" (at 88.36 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 88.36 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 88.36 169.04 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 88.36 169.04 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C53") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+1V1") 
+    (at 86.36 163.83 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid a2fddac3-05c0-5d42-8f1e-137564c5c71a) 
+    (property "Reference" "#PWR163" (at 86.36 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+1V1" (at 86.36 160.274 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 86.36 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 86.36 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR163") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 86.36 171.45 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid ac91d110-38b5-591a-a636-505534c6c415) 
+    (property "Reference" "#PWR164" (at 86.36 177.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 86.36 175.26 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 86.36 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 86.36 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR164") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 99.06 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 180c3518-53a2-582a-9ddb-a496b5dcc9ee) 
+    (property "Reference" "C54" (at 101.06 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 101.06 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 101.06 169.04 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 101.06 169.04 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C54") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+1V1") 
+    (at 99.06 163.83 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 0cc487a4-286e-546b-97f9-9e63d7535cf1) 
+    (property "Reference" "#PWR165" (at 99.06 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+1V1" (at 99.06 160.274 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 99.06 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 99.06 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR165") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 99.06 171.45 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid d4f816fd-fb32-5af2-9b76-fcd51a884011) 
+    (property "Reference" "#PWR166" (at 99.06 177.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 99.06 175.26 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 99.06 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 99.06 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR166") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 111.76 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 208c98bd-90e2-5544-bab8-bcc0d865693e) 
+    (property "Reference" "C55" (at 113.76 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "10u" (at 113.76 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 113.76 169.04 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 113.76 169.04 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C55") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+1V1") 
+    (at 111.76 163.83 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 72c094c6-4352-5f22-860a-e8d7779c9445) 
+    (property "Reference" "#PWR167" (at 111.76 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+1V1" (at 111.76 160.274 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 111.76 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 111.76 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR167") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 111.76 171.45 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid d5cc2772-44a6-5a54-88ef-1b54966465be) 
+    (property "Reference" "#PWR168" (at 111.76 177.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 111.76 175.26 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 111.76 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 111.76 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR168") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 124.46 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 2dff41ff-9f7a-5bb2-bcc6-b6087b7da4cf) 
+    (property "Reference" "C56" (at 126.46 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "10u" (at 126.46 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 126.46 169.04 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 126.46 169.04 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C56") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+1V1") 
+    (at 124.46 163.83 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 7ac1af10-ebc9-5773-a399-d50fce76452a) 
+    (property "Reference" "#PWR169" (at 124.46 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+1V1" (at 124.46 160.274 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 124.46 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 124.46 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR169") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 124.46 171.45 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 7670eb04-a019-5118-bb78-2440e5defdb4) 
+    (property "Reference" "#PWR170" (at 124.46 177.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 124.46 175.26 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 124.46 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 124.46 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR170") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 137.16 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid adf0551c-8371-5c13-8cb5-b62a16464492) 
+    (property "Reference" "C57" (at 139.16 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "10u" (at 139.16 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 139.16 169.04 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 139.16 169.04 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C57") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+1V1") 
+    (at 137.16 163.83 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 8fcb60f7-dedf-5fbc-9884-63d33f4ee202) 
+    (property "Reference" "#PWR171" (at 137.16 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+1V1" (at 137.16 160.274 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 137.16 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 137.16 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR171") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 137.16 171.45 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid b099ed22-e437-59e7-b5e1-cc4641bd31b7) 
+    (property "Reference" "#PWR172" (at 137.16 177.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 137.16 175.26 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 137.16 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 137.16 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR172") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 157.48 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 63c51681-ebd2-5775-91f8-86ffdf683e5b) 
+    (property "Reference" "C58" (at 159.48 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 159.48 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 159.48 169.04 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 159.48 169.04 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C58") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 157.48 163.83) (xy 157.48 161.29)) 
+    (stroke (width 0) (type default)) 
+    (uuid c5a82b41-ee35-58d5-a402-e7def23dd2e3)) 
+  (global_label "VCCAUX" 
+    (shape bidirectional) 
+    (at 157.48 161.29 90) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 3ba9bdf9-4e95-52c8-b817-8698dd1c197f)) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 157.48 171.45 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 42fd37f0-e979-5bf0-b977-605d8f702af5) 
+    (property "Reference" "#PWR173" (at 157.48 177.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 157.48 175.26 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 157.48 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 157.48 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR173") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 170.18 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid ef415821-0aab-5354-b567-051d20351523) 
+    (property "Reference" "C59" (at 172.18 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 172.18 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 172.18 169.04 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 172.18 169.04 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C59") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 170.18 163.83) (xy 170.18 161.29)) 
+    (stroke (width 0) (type default)) 
+    (uuid 52f2fb87-73ce-5e30-a51a-2cab4b9ae4c2)) 
+  (global_label "VCCAUX" 
+    (shape bidirectional) 
+    (at 170.18 161.29 90) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid e1f92a7b-fb5c-5001-a21c-8d499c5f1048)) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 170.18 171.45 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 64954f42-8bc1-5fef-9123-057f8642773f) 
+    (property "Reference" "#PWR174" (at 170.18 177.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 170.18 175.26 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 170.18 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 170.18 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR174") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 182.88 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 872e2043-f652-59a0-8f86-1aad15847246) 
+    (property "Reference" "C60" (at 184.88 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 184.88 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 184.88 169.04 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 184.88 169.04 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C60") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 182.88 163.83) (xy 182.88 161.29)) 
+    (stroke (width 0) (type default)) 
+    (uuid 8da5c725-6ef6-50b4-9c56-92e0dd0d912d)) 
+  (global_label "VCCAUX" 
+    (shape bidirectional) 
+    (at 182.88 161.29 90) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 2e169003-140e-5f12-9db6-560b47d219b6)) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 182.88 171.45 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 8410230f-0137-560b-9d4e-0a61d2c9046c) 
+    (property "Reference" "#PWR175" (at 182.88 177.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 182.88 175.26 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 182.88 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 182.88 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR175") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 195.58 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 186f671f-6f07-5781-a7fb-6ce00f4b9a7d) 
+    (property "Reference" "C61" (at 197.58 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 197.58 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 197.58 169.04 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 197.58 169.04 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C61") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 195.58 163.83) (xy 195.58 161.29)) 
+    (stroke (width 0) (type default)) 
+    (uuid b3c4049c-a26c-5dda-9ed4-2962d1f87248)) 
+  (global_label "VCCAUX" 
+    (shape bidirectional) 
+    (at 195.58 161.29 90) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 046b387c-9368-5976-8d87-09e20149b9ed)) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 195.58 171.45 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 12bb8c72-c11b-56ac-b01b-99476ca3250d) 
+    (property "Reference" "#PWR176" (at 195.58 177.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 195.58 175.26 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 195.58 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 195.58 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR176") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 35.56 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid cd0e9576-ae44-5546-ae25-eef17c8d394c) 
+    (property "Reference" "C62" (at 37.56 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 37.56 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 37.56 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 37.56 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C62") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 35.56 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 5ab2ec7f-17bc-5c73-835c-846097a9a455) 
+    (property "Reference" "#PWR177" (at 35.56 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 35.56 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 35.56 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 35.56 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR177") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 35.56 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 8051eb99-369d-5fb3-a145-76336eb9b2c4) 
+    (property "Reference" "#PWR178" (at 35.56 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 35.56 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 35.56 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 35.56 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR178") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 48.26 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 3ec149de-b449-5c64-bbe6-85f4db3bb32d) 
+    (property "Reference" "C63" (at 50.26 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 50.26 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 50.26 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 50.26 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C63") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 48.26 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid d579f3e2-5f24-5e8b-8345-ae7d760c6422) 
+    (property "Reference" "#PWR179" (at 48.26 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 48.26 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 48.26 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 48.26 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR179") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 48.26 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 5b9a6fd5-50df-5415-b6f0-e11c229c2ddb) 
+    (property "Reference" "#PWR180" (at 48.26 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 48.26 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 48.26 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 48.26 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR180") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 60.96 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 997b1df7-d6a7-5822-8fa1-eb614826ec8e) 
+    (property "Reference" "C64" (at 62.96 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 62.96 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 62.96 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 62.96 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C64") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 60.96 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid b5d01a65-83da-5d87-9426-f8cd9b8ca1e4) 
+    (property "Reference" "#PWR181" (at 60.96 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 60.96 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 60.96 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 60.96 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR181") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 60.96 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 067a1431-b853-51be-b170-4d9ace684ffc) 
+    (property "Reference" "#PWR182" (at 60.96 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 60.96 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 60.96 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 60.96 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR182") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 73.66 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 9f13228e-7ce5-5a7e-a114-b9ad4218fdae) 
+    (property "Reference" "C65" (at 75.66 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 75.66 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 75.66 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 75.66 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C65") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 73.66 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 74c50c02-e6fc-504e-8d0d-95c71037ac42) 
+    (property "Reference" "#PWR183" (at 73.66 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 73.66 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 73.66 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 73.66 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR183") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 73.66 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid b9ffb887-5b39-5d3a-bd63-4a9e2014a2de) 
+    (property "Reference" "#PWR184" (at 73.66 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 73.66 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 73.66 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 73.66 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR184") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 86.36 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 2707f43d-1a07-56fc-900c-ebd2568cedc4) 
+    (property "Reference" "C66" (at 88.36 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 88.36 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 88.36 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 88.36 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C66") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 86.36 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 44dc00f4-7501-5254-920f-7abd678c0433) 
+    (property "Reference" "#PWR185" (at 86.36 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 86.36 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 86.36 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 86.36 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR185") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 86.36 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 75b1f8a5-2665-5947-9e73-cbd7037390b2) 
+    (property "Reference" "#PWR186" (at 86.36 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 86.36 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 86.36 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 86.36 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR186") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 99.06 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 4be7df6c-0abd-5f48-969a-195200512d7a) 
+    (property "Reference" "C67" (at 101.06 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 101.06 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 101.06 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 101.06 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C67") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 99.06 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid f1d42b9a-67a1-5111-ad3a-4552abb3faed) 
+    (property "Reference" "#PWR187" (at 99.06 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 99.06 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 99.06 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 99.06 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR187") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 99.06 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 7bc3b210-f782-5b11-bdd3-c6ab39e85119) 
+    (property "Reference" "#PWR188" (at 99.06 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 99.06 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 99.06 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 99.06 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR188") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 111.76 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 65127bd9-6506-5974-973a-946c0a55d820) 
+    (property "Reference" "C68" (at 113.76 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 113.76 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 113.76 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 113.76 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C68") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 111.76 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 0dfd8cfd-d72a-5183-9afd-4c191cec2a47) 
+    (property "Reference" "#PWR189" (at 111.76 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 111.76 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 111.76 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 111.76 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR189") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 111.76 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid d26bdd63-03f4-515f-8e71-f53383176b37) 
+    (property "Reference" "#PWR190" (at 111.76 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 111.76 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 111.76 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 111.76 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR190") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 124.46 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid bebb55a3-fc7d-5ce0-90ef-0fc8e6e9d931) 
+    (property "Reference" "C69" (at 126.46 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 126.46 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 126.46 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 126.46 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C69") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 124.46 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 51763fc6-a287-5309-9bff-de6bc15feff1) 
+    (property "Reference" "#PWR191" (at 124.46 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 124.46 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 124.46 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 124.46 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR191") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 124.46 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 72fc57cf-362b-54b0-a5af-6bfaf99620e5) 
+    (property "Reference" "#PWR192" (at 124.46 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 124.46 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 124.46 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 124.46 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR192") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 137.16 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 0d763b49-f7fe-5fb5-8401-b598f5282265) 
+    (property "Reference" "C70" (at 139.16 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 139.16 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 139.16 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 139.16 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C70") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 137.16 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 32a2491a-2f3c-59f1-84a0-9d3a22db2429) 
+    (property "Reference" "#PWR193" (at 137.16 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 137.16 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 137.16 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 137.16 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR193") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 137.16 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid c7893cd0-b77d-556a-a994-0f888816734f) 
+    (property "Reference" "#PWR194" (at 137.16 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 137.16 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 137.16 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 137.16 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR194") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 157.48 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid c846f0ea-c734-5738-9dd9-c1f89618d5e8) 
+    (property "Reference" "C71" (at 159.48 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "10u" (at 159.48 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 159.48 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 159.48 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C71") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 157.48 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 954db898-a8dd-59f5-9c94-64ea424c3e15) 
+    (property "Reference" "#PWR195" (at 157.48 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 157.48 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 157.48 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 157.48 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR195") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 157.48 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 60061f76-a291-5965-81d2-ddc1c7a18a31) 
+    (property "Reference" "#PWR196" (at 157.48 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 157.48 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 157.48 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 157.48 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR196") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 170.18 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 7773b9a9-e953-589a-8982-69ea0ccb1712) 
+    (property "Reference" "C72" (at 172.18 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "1u" (at 172.18 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 172.18 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 172.18 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C72") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 170.18 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 8aebbd99-c1be-5a7c-acae-42188b14b80e) 
+    (property "Reference" "#PWR197" (at 170.18 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 170.18 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 170.18 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 170.18 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR197") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 170.18 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 68ed8600-2c6f-5e5a-a6c8-eb9e7ecbefe6) 
+    (property "Reference" "#PWR198" (at 170.18 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 170.18 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 170.18 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 170.18 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR198") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 182.88 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 509d29c9-bd48-5a46-a7e1-996b09a1280d) 
+    (property "Reference" "C73" (at 184.88 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "1u" (at 184.88 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 184.88 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 184.88 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C73") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 182.88 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 74ea49a7-2c89-5a11-9916-8f657a56861f) 
+    (property "Reference" "#PWR199" (at 182.88 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 182.88 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 182.88 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 182.88 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR199") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 182.88 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid c5fbae9a-13b5-5d14-aa84-ed69be928ace) 
+    (property "Reference" "#PWR200" (at 182.88 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 182.88 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 182.88 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 182.88 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR200") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 195.58 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 63c74d8b-a5a8-5616-8778-7368fd11a9ae) 
+    (property "Reference" "C74" (at 197.58 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "1u" (at 197.58 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 197.58 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 197.58 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C74") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 195.58 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 722c20c9-1b17-523e-b40a-6aca03e0c626) 
+    (property "Reference" "#PWR201" (at 195.58 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 195.58 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 195.58 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 195.58 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR201") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 195.58 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 0d3f40b7-0fc9-5069-a32a-ac957a24f6d1) 
+    (property "Reference" "#PWR202" (at 195.58 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 195.58 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 195.58 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 195.58 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR202") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 208.28 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid e945f318-8ab8-5579-b21d-383879a7c81a) 
+    (property "Reference" "C75" (at 210.28 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "1u" (at 210.28 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 210.28 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 210.28 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C75") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 208.28 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid ed67fd1b-0975-5e7f-81fa-a72203943c75) 
+    (property "Reference" "#PWR203" (at 208.28 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 208.28 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 208.28 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 208.28 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR203") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 208.28 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid c6bd9dde-e9e4-5d67-9a85-ddd2d6469635) 
+    (property "Reference" "#PWR204" (at 208.28 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 208.28 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 208.28 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 208.28 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR204") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 220.98 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid c0da94af-3b57-5ac8-8db9-8deb3337a878) 
+    (property "Reference" "C76" (at 222.98 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "1u" (at 222.98 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 222.98 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 222.98 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C76") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 220.98 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid da86c9c7-de5b-5f8e-8991-4e6a69efc549) 
+    (property "Reference" "#PWR205" (at 220.98 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 220.98 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 220.98 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 220.98 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR205") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 220.98 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 55c5092d-596f-5437-81b9-b454d2cbbda8) 
+    (property "Reference" "#PWR206" (at 220.98 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 220.98 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 220.98 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 220.98 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR206") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 233.68 208.28 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid d77a643d-dbe6-595e-a51e-4ebc3ca27623) 
+    (property "Reference" "C77" (at 235.68 207.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "1u" (at 235.68 209.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 235.68 209.68 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 235.68 209.68 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C77") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+3V3") 
+    (at 233.68 204.47 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 26c6eb6d-bccb-525b-80d8-5328390c7470) 
+    (property "Reference" "#PWR207" (at 233.68 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+3V3" (at 233.68 200.914 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 233.68 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 233.68 204.47 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR207") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 233.68 212.09 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 127accb8-71c0-5adb-b6f6-1a2a3d712af2) 
+    (property "Reference" "#PWR208" (at 233.68 218.44 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 233.68 215.9 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 233.68 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 233.68 212.09 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR208") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 218.44 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 6469069a-ddcf-5d36-9a83-c12a0caa3d9c) 
+    (property "Reference" "C78" (at 220.44 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 220.44 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 220.44 169.04 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 220.44 169.04 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C78") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+1V1") 
+    (at 218.44 163.83 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 73e5dc1b-f176-5ad7-85d6-dc64b1dc88d9) 
+    (property "Reference" "#PWR209" (at 218.44 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+1V1" (at 218.44 160.274 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 218.44 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 218.44 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR209") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 218.44 171.45 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid e23ad32e-7569-5f21-a4cd-e1ca9fc4ff20) 
+    (property "Reference" "#PWR210" (at 218.44 177.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 218.44 175.26 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 218.44 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 218.44 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR210") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Device:C") 
+    (at 231.14 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid d44f65e9-f63e-5d09-a4f3-0d52a9df1657) 
+    (property "Reference" "C79" (at 233.14 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Value" "100n" (at 233.14 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
+      (at 233.14 169.04 0) 
+      (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (property "Datasheet" "" (at 233.14 169.04 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "C79") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:+1V1") 
+    (at 231.14 163.83 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 636566bd-eff4-5edb-9796-6b762a8102e7) 
+    (property "Reference" "#PWR211" (at 231.14 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "+1V1" (at 231.14 160.274 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 231.14 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 231.14 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR211") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 231.14 171.45 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 35adbb06-3d69-57c7-800e-96477759c184) 
+    (property "Reference" "#PWR212" (at 231.14 177.8 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 231.14 175.26 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 231.14 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 231.14 171.45 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR212") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:PWR_FLAG") 
+    (at 279.4 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 2ae022ee-6c04-548b-9cdc-2420c0e8f02e) 
+    (property "Reference" "#FLG01" (at 279.4 165.735 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "PWR_FLAG" (at 279.4 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Footprint" "" (at 279.4 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 279.4 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#FLG01") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 279.4 167.64) (xy 279.4 170.18)) 
+    (stroke (width 0) (type default)) 
+    (uuid 7fab32d3-f5c8-5961-90c5-d965b0544183)) 
+  (global_label "+5V" 
+    (shape bidirectional) 
+    (at 279.4 170.18 270) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid e6884147-bd21-5317-bc3c-8c20886bc6f2)) 
+  (symbol 
+    (lib_id "power:PWR_FLAG") 
+    (at 299.72 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid a532ac49-7bb8-56ad-8581-7c48dbaad78e) 
+    (property "Reference" "#FLG02" (at 299.72 165.735 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "PWR_FLAG" (at 299.72 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Footprint" "" (at 299.72 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 299.72 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#FLG02") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 299.72 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid e19e6073-1d78-57ec-b5b7-20d6af38c7ad) 
+    (property "Reference" "#PWR213" (at 299.72 173.99 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 299.72 171.45 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 299.72 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 299.72 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#PWR213") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "power:PWR_FLAG") 
+    (at 320.04 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 58629417-2706-52e3-9a36-c9efc31cc104) 
+    (property "Reference" "#FLG03" (at 320.04 165.735 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "PWR_FLAG" (at 320.04 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Footprint" "" (at 320.04 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 320.04 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#FLG03") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 320.04 167.64) (xy 320.04 170.18)) 
+    (stroke (width 0) (type default)) 
+    (uuid f8862256-7b51-51d5-be75-64df5065e494)) 
+  (global_label "+3V3" 
+    (shape bidirectional) 
+    (at 320.04 170.18 270) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 3065c0e2-6f69-5219-8c37-7fde6e3013e6)) 
+  (symbol 
+    (lib_id "power:PWR_FLAG") 
+    (at 340.36 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid fc7e9101-9fbc-58ab-8f23-d239c16e4333) 
+    (property "Reference" "#FLG04" (at 340.36 165.735 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "PWR_FLAG" (at 340.36 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Footprint" "" (at 340.36 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 340.36 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#FLG04") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 340.36 167.64) (xy 340.36 170.18)) 
+    (stroke (width 0) (type default)) 
+    (uuid c7dca59d-b2f8-5ac5-9bcf-8bd3a9dd2287)) 
+  (global_label "+1V1" 
+    (shape bidirectional) 
+    (at 340.36 170.18 270) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid c3d4a15c-b240-5404-935e-8ecf2fd4f337)) 
+  (symbol 
+    (lib_id "power:PWR_FLAG") 
+    (at 360.68 167.64 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 8fd07f5c-8a4b-54a8-8ca6-52f7610f22b4) 
+    (property "Reference" "#FLG05" (at 360.68 165.735 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "PWR_FLAG" (at 360.68 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Footprint" "" (at 360.68 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 360.68 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "isa_proto" 
+        (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca/cb535389-0f94-52be-9edc-40373354c837" 
+          (reference "#FLG05") 
+          (unit 1))))) 
+  (wire 
+    (pts (xy 360.68 167.64) (xy 360.68 170.18)) 
+    (stroke (width 0) (type default)) 
+    (uuid 325b8019-90fe-57ac-ac21-74966be355dd)) 
+  (global_label "VCCAUX" 
+    (shape bidirectional) 
+    (at 360.68 170.18 270) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 5b3a8920-39ec-5f49-b97d-4e9d19a546c9)) 
+  (text "5 V to 3.3 V: 0.6 V x (1 + 100k/22.1k) = 3.31 V" 
+    (at 30.48 30.48 0) 
+    (effects (font (size 1.8 1.8)) (justify left bottom)) 
+    (uuid d52b8c99-728f-5100-8187-f75c5d4413cf)) 
+  (text "5 V to 1.1 V: 0.6 V x (1 + 100k/120k) = 1.10 V. Starts after 3.3 V rises." 
+    (at 167.64 30.48 0) 
+    (effects (font (size 1.8 1.8)) (justify left bottom)) 
+    (uuid b6901754-a56b-5c78-8405-dc141d5d9a20)) 
+  (text "3.3 V to 2.5 V, filtered for VCCAUX" 
+    (at 30.48 101.6 0) 
+    (effects (font (size 1.8 1.8)) (justify left bottom)) 
+    (uuid dafd0f3c-22e0-50ae-8161-26cc417a74e3)) 
+  (text "One 100n beside every FPGA supply pin; larger values spread around the package. Each buck sees 10 to 47 uF in total." 
+    (at 30.48 152.4 0) 
+    (effects (font (size 1.8 1.8)) (justify left bottom)) 
+    (uuid 8b7ea2f6-6cf1-5818-855e-97aa4f2fc7d8)))

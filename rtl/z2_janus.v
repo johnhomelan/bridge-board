@@ -54,10 +54,10 @@ module z2_janus (
     wire cycle_end = as_s[2] & ~as_s[1];
 
     // ---- address decode ----
-    wire [4:0] base;
+    wire [7:0] base;
     wire configured, shutup;
     wire sel_cfg   = cfgin & ~configured & ~shutup & (z_a[23:16] == 8'hE8);
-    wire sel_board = configured & (z_a[23:19] == base);
+    wire sel_board = configured & (z_a[23:19] == base[7:3]);
     wire sel       = (sel_cfg | sel_board) & ~rst;
 
     assign z_slave_n  = ~(sel & ~z_as_n);

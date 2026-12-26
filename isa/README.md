@@ -1,0 +1,59 @@
+# Zorro II + ISA prototype card
+
+The Zorro test card plus the ISA fingers, still with no 386. The Amiga drives the ISA slots through
+the FPGA, so the ISA side can be tested with real cards first. The bus controller
+(`rtl/isa_master.v`) has a plain request interface and is meant to be reused for the 386 design.
+
+**Status: Verilog simulated, schematic drawn, no PCB layout yet. Nothing has been built.**
+
+## What the Amiga sees
+Two boards in one slot: the A2386SX-compatible Janus board, then a 128 kB board, manufacturer 2011,
+product 1. 2011 is the ID set aside for hackers' test boards; get a proper one before sharing hardware.
+
+| Offset | Use |
+|---|---|
+| 00000-0FEFF | ISA I/O ports 0000-FEFF |
+| 0FF00-0FFFF | registers, listed at the top of `rtl/z2_isa.v` |
+| 10000-1FFFF | 64 kB window on ISA memory, address bits 23-16 from the PAGE register |
+
+The Amiga waits (XRDY) while an ISA cycle runs. A card that never answers is given up on after
+about 19 us, reads FF and sets a flag.
+
+## Supported
+- 8 and 16-bit memory and I/O cycles, split automatically for 8-bit cards, IOCHRDY waits, refresh,
+  11 interrupt lines and IOCHCK. BCLK is 8.33 MHz, OSC 14.318 MHz.
+
+Not yet: DMA (so no floppy controllers or Sound Blaster playback), bus-master cards, 0WS (ignored).
+
+## Checks
+- `sim/run.sh`: 582 checks through a model of the whole card with five ISA cards, including bus-rule
+  checks on setup, hold and strobe widths. Planted faults are caught.
+- All 98 ISA fingers traced to the right FPGA pin in KiCad's netlist; 1076 connections match the table.
+- KiCad ERC: 0 errors, 5 expected warnings (unused inputs of the one-way buffer U13 tied to GND).
+- Fits the LFE5U-45F-6TG144 on its real pins: 91 I/O, 3% of logic, 79 MHz against 50 needed.
+- /SLAVE worst case is now about 33 ns against the 35 ns limit (pin-to-pin logic 15.4 ns). Tight:
+  work on this before layout.
+
+## Mechanical
+Measured from the rhaamo/kicad-amiga2000 motherboard, not yet from a real machine. The ISA fingers sit
+in line with the Zorro ones, odd Zorro pins on the same face as ISA rows B and D (the back). Distances
+along the card from Zorro pins 1/2, away from pin 100:
+
+| Finger | mm |
+|---|---|
+| D18/C18 | 12.47 |
+| D1/C1 | 55.65 |
+| B31/A31 | 65.80 |
+| B1/A1 | 142.00 |
+
+Only the two 16-bit ISA slots are in line with a Zorro slot. Still unknown: whether both sets of
+fingers sit at the same depth.
+
+## Measure on the A2000 first (power off, slots empty)
+The recreated motherboard joins C9 (MEMR#), C10 (MEMW#) and B12 (SMEMR#). It also gives each its own
+pull-up, which suggests a labelling mistake in the recreation. If a real A2000 does join them, this
+card's drivers would fight. There should be no direct connection between C9, C10, B11 and B12
+(expect roughly 2k through the pull-ups).
+
+## Rebuild
+`CARD=isa tools/build.sh` regenerates the schematic and `isa_proto.lpf`.
