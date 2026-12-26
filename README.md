@@ -11,12 +11,13 @@ It has not run on hardware yet.
 - `rtl/proto_top.v`     pins for the prototype card
 - `sim/tb.v`, `sim/run.sh`  self-checking testbench (needs Icarus Verilog)
 - `proto.lpf`           clock and pin locations, generated from the same table as the schematic
-- `kicad/`              KiCad schematic (saved in KiCad 7 format), symbols, footprint, BOM, PDF and starter board (outline and J1 only)
+- `kicad/`              KiCad schematic (saved in KiCad 7 format), symbols, footprint, BOM, PDFs and board (parts placed, not routed)
 
 ## Results
+- Placement: 102 parts, no overlaps in KiCad's design rule check. No tracks yet.
 - Simulation: 517 checks pass at 7.09 MHz 68000 timing with a 50 MHz FPGA clock.
 - LFE5U-45F-6TG144 on the schematic's pins: 54 I/O, 64 of 108 block RAMs, about 1% of logic,
-  78 MHz maximum against 50 MHz needed.
+  79 MHz maximum against 50 MHz needed.
 - Schematic: 634 pin connections in KiCad's exported netlist match the design table.
   KiCad's own ERC has not been run (needs the KiCad GUI, or kicad-cli 8 or later).
 
@@ -67,6 +68,7 @@ This package cannot load by quad SPI. The compressed file is about 334 kB, so ro
 62 MHz one bit wide (150 ms uncompressed). The size grows as logic is added.
 
 ## Regenerating the schematic
+`tools/pcb.py` places the parts and discards any layout work in the board file.
 `tools/build.sh` rebuilds the schematic and `proto.lpf` from one connection table in
 `tools/gen.py`, then checks KiCad's netlist against it. It overwrites hand edits to the schematic,
 so stop using it once you start editing in KiCad.

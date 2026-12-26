@@ -73,13 +73,19 @@ inp=[p for p in ZP if clean(ZP[p]) in ['CFGIN_n','BERR_n','RST_n','READ','LDS_n'
 dat=[p for p in ZP if re.fullmatch(r'D\d+',ZP[p])]
 assert len(inp)==32 and len(dat)==16
 in_names=[clean(ZP[p]) for p in inp]; d_names=[ZP[p] for p in dat]
-R_pins=[67,68,69,71,72,73,74,76,77,78,79,80,81,82,84,88,89,90,91,92,93,94,95,97,98,99,102,103,104,105,106,107]
-L_pins=[1,2,3,4,5,6,7,10,11,12,13,14,18,19,22,23]
-fn={}   # FPGA pin -> net
-for n,p in zip(in_names[::-1],R_pins): fn[p]='F_'+n        # reversed: right side runs bottom to top
-for n,p in zip(d_names,L_pins): fn[p]='F_'+n
-fn.update({24:'DBUF_DIR',25:'DBUF_OE_n',26:'F_SLAVE_n',27:'F_CFGOUT_n',28:'INT2_DRV',30:'LED_CFG',31:'LED_PC',126:'CLK50'})
-XP=[110,111,112,113,114,115,116,117,118,119,120,121,124,125]
+# Buffer channels run left to right in the same order as the edge fingers above them
+# (finger x falls as the pin number rises), and FPGA pins 110..143 then 1..37 run the same way
+# with the FPGA turned 90 degrees, so buffer-to-FPGA tracks do not cross.
+col=lambda p:-((p-1)//2)
+inp_u2=sorted([p for p in inp if p<=43],key=lambda p:(col(p),p)); inp_u3=sorted([p for p in inp if p>43],key=lambda p:(col(p),p))
+dat=sorted(dat,key=lambda p:(col(p),p)); assert len(inp_u2)==16 and len(inp_u3)==16
+u2_names,u3_names,d_names=[[clean(ZP[p]) for p in q] for q in (inp_u2,inp_u3,dat)]
+SIDE=[p for p in range(110,145) if p in IO]+[p for p in range(1,38) if p in IO]
+fn=dict(zip(SIDE,['DBUF_OE_n','DBUF_DIR']+['F_'+n for n in d_names+u3_names+u2_names]+['INT2_DRV','F_CFGOUT_n','F_SLAVE_n']))
+assert len(SIDE)==53==len(fn)
+fn.update({93:'CLK50',105:'LED_CFG',106:'LED_PC'})
+# link header order follows the pads of J2 as placed: X12,X13 leftmost
+XP=[73,74,76,77,78,79,80,81,82,84,88,89,90,91]
 for i,p in enumerate(XP): fn[p]=f'X{i}'
 fn.update({46:'SPI_MISO',47:'SPI_MOSI',49:'SPI_CS_n'})
 for p,n in DED.items():
@@ -127,8 +133,8 @@ def bufnets(pairs,dirn,oen):
     n.update({1:dirn,24:dirn,48:oen,25:oen}); n.update({p:'+3V3' for p in (7,18,31,42)}); n.update({p:'GND' for p in (4,10,15,21,28,34,39,45)}); return n
 fz=lambda names:[('F_'+n,'Z_'+n) for n in names]
 FB='Package_SO:TSSOP-48_6.1x12.5mm_P0.5mm'
-add('U2','bridgeboard','74LVC16245A','74LVC16245A',FB,'zorro',[(1,75*g,14*g),(2,96*g,17*g)],bufnets(fz(in_names[:16]),'GND','GND'))
-add('U3','bridgeboard','74LVC16245A','74LVC16245A',FB,'zorro',[(1,75*g,42*g),(2,96*g,45*g)],bufnets(fz(in_names[16:]),'GND','GND'))
+add('U2','bridgeboard','74LVC16245A','74LVC16245A',FB,'zorro',[(1,75*g,14*g),(2,96*g,17*g)],bufnets(fz(u2_names),'GND','GND'))
+add('U3','bridgeboard','74LVC16245A','74LVC16245A',FB,'zorro',[(1,75*g,42*g),(2,96*g,45*g)],bufnets(fz(u3_names),'GND','GND'))
 add('U4','bridgeboard','74LVC16245A','74LVC16245A',FB,'zorro',[(1,75*g,70*g),(2,96*g,73*g)],bufnets(fz(d_names),'DBUF_DIR','DBUF_OE_n'))
 add('U5','74xx','74LS125','74AHCT125','Package_SO:SOIC-14_3.9x8.7mm_P1.27mm','zorro',[(1,120*g,18*g),(2,120*g,29*g),(3,120*g,40*g),(4,120*g,51*g),(5,138*g,18*g)],
     {1:'GND',2:'F_SLAVE_n',3:'Z_SLAVE_n',4:'GND',5:'F_CFGOUT_n',6:'Z_CFGOUT_n',10:'GND',9:'GND',8:None,13:'GND',12:'GND',11:None,14:'+5V',7:'GND'})
@@ -254,7 +260,7 @@ text('zorro','U5 runs from 5 V. Unused gates have inputs tied to GND.',110,10)
 text('zorro','These resistors keep the card silent on the bus\nuntil the FPGA has loaded.',110,73)
 text('zorro','4 x 100n at each of U2, U3, U4',18,95); text('zorro','U5 and bulk',78,95)
 text('zorro','Unconnected Zorro pins are deliberate. J1 seen from the\ncomponent side, fingers down: pin 2 far right, even pins front, odd pins back.',18,74,1.5)
-text('fpga','Banks 7, 6: data and bus control',14,12); text('fpga','Banks 3, 2: address and strobes',66,12); text('fpga','Banks 1, 0: clock and link header',98,12)
+text('fpga','Banks 7, 6: address and strobes',14,12); text('fpga','Banks 3, 2: clock, LEDs, link header',66,12); text('fpga','Banks 1, 0: data and bus control',98,12)
 text('fpga','J2 connects straight to the FPGA. It is NOT 5 V tolerant.',126,59)
 text('config','CFG[2:0] = 010: FPGA loads itself from U6 (master SPI, up to 2 bits wide on this package).',16,12)
 text('config','Pull-ups per Lattice FPGA-TN-02038. R near U6 clock pin is series termination.',16,52)
