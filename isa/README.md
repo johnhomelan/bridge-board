@@ -4,7 +4,7 @@ The Zorro test card plus the ISA fingers, still with no 386. The Amiga drives th
 the FPGA, so the ISA side can be tested with real cards first. The bus controller
 (`rtl/isa_master.v`) has a plain request interface and is meant to be reused for the 386 design.
 
-**Status: Verilog simulated, schematic drawn, no PCB layout yet. Nothing has been built.**
+**Status: Verilog simulated, schematic drawn, parts placed, routing under way. Nothing has been built.**
 
 ## What the Amiga sees
 Two boards in one slot: the A2386SX-compatible Janus board, then a 128 kB board, manufacturer 2011,
@@ -31,11 +31,13 @@ Not yet: DMA (so no floppy controllers or Sound Blaster playback), bus-master ca
 - All 98 ISA fingers traced to the right FPGA pin in KiCad's netlist; 1076 connections match the table.
 - KiCad ERC: 0 errors, 5 expected warnings (unused inputs of the one-way buffer U13 tied to GND).
 - Fits the LFE5U-45F-6TG144 on its real pins: 91 I/O, 3% of logic, 79 MHz against 50 needed.
-- /SLAVE worst case is now about 33 ns against the 35 ns limit (pin-to-pin logic 15.4 ns). Tight:
-  work on this before layout.
+- /SLAVE: about 22 ns after /AS, 27 ns after the address, against the 35 ns limit. U5 is an LVC part
+  here and /AS goes straight to the last gate in the FPGA.
 
 ## Mechanical
-Measured from the rhaamo/kicad-amiga2000 motherboard, not yet from a real machine. The ISA fingers sit
+Measured from the rhaamo/kicad-amiga2000 motherboard and checked on photos of a real A2386SX
+(Big Book of Amiga Hardware): the spacing agrees to 0.3 mm, all three groups of fingers reach the same
+depth, and the notches are about 7.6 mm deep. The ISA fingers sit
 in line with the Zorro ones, odd Zorro pins on the same face as ISA rows B and D (the back). Distances
 along the card from Zorro pins 1/2, away from pin 100:
 
@@ -46,8 +48,7 @@ along the card from Zorro pins 1/2, away from pin 100:
 | B31/A31 | 65.80 |
 | B1/A1 | 142.00 |
 
-Only the two 16-bit ISA slots are in line with a Zorro slot. Still unknown: whether both sets of
-fingers sit at the same depth.
+Only the two 16-bit ISA slots are in line with a Zorro slot.
 
 ## Measure on the A2000 first (power off, slots empty)
 The recreated motherboard joins C9 (MEMR#), C10 (MEMW#) and B12 (SMEMR#). It also gives each its own

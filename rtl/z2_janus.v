@@ -18,7 +18,7 @@ module z2_janus (
     input  wire [15:0] z_d_in,
     output wire [15:0] z_d_out,
     output wire        z_d_oe,       // drive the Zorro data bus
-    output wire        z_slave_n, z_cfgout_n,
+    output wire        z_slave_n, z_cfgout_n, z_sel,
     output wire        z_int2,       // active high, for an open-drain driver
     // PC side, synchronous to clk. Read data arrives one clock after the address.
     input  wire [1:0]  pc_we,
@@ -60,6 +60,7 @@ module z2_janus (
     wire sel_board = configured & (z_a[23:19] == base[7:3]);
     wire sel       = (sel_cfg | sel_board) & ~rst;
 
+    assign z_sel      = sel;                // decode without /AS, for a fast /SLAVE
     assign z_slave_n  = ~(sel & ~z_as_n);
     assign z_cfgout_n = ~(cfgin & (configured | shutup));
     assign z_d_oe     = sel & ds_raw & z_read & z_doe;

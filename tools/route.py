@@ -2,8 +2,9 @@
 # Stage 2 (finish): import the result, fill the zones, run KiCad's design rule check.
 import os,sys
 import pcbnew as P
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D=ROOT+'/kicad/'; B=ROOT+'/build/'; PCB=D+'z2_janus_proto.kicad_pcb'
-mm=P.FromMM; V=lambda x,y:P.VECTOR2I(mm(x),mm(y)); X0,Y0,X1,Y1=50,50,179.8,135
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ISA=os.environ.get('CARD')=='isa'
+D=ROOT+('/isa/kicad/' if ISA else '/kicad/'); B=ROOT+('/build/isa/' if ISA else '/build/'); NAME='isa_proto' if ISA else 'z2_janus_proto'; PCB=D+NAME+'.kicad_pcb'
+mm=P.FromMM; V=lambda x,y:P.VECTOR2I(mm(x),mm(y)); X0,Y0,X1,Y1=(50.27,50,330.0,135) if ISA else (50,50,179.8,135)
 L={'F':P.F_Cu,'G':P.In1_Cu,'P':P.In2_Cu,'B':P.B_Cu}
 def net(b,n): return b.FindNet(n)
 def zone(b,n,l,pts,pr=0,solid=False,clr=.2):
@@ -26,7 +27,7 @@ CORE=[(98.6,79.6),(117.4,79.6),(117.4,81.5),(173.5,81.5),(173.5,88.5),(117.4,88.
 g=.3
 AROUND=[(E0,T),(E1,T),(E1,84.9),(173.5+g,84.9),(173.5+g,81.5-g),(117.4+g,81.5-g),(117.4+g,79.6-g),(98.6-g,79.6-g),(98.6-g,98.4+g),(117.4+g,98.4+g),(117.4+g,88.5+g),(173.5+g,88.5+g),(173.5+g,85.1),(E1,85.1),(E1,BOT),(E0,BOT)]
 FULL=[(E0,T),(E1,T),(E1,BOT),(E0,BOT)]
-FIVE=[(151,81),(E1,81),(E1,BOT),(159.2,BOT),(159.2,107),(151,107)]
+FE=179.3; FIVE=[(151,81),(FE,81),(FE,BOT),(159.2,BOT),(159.2,107),(151,107)]
 def fanout(b):
     """One short track and via from every surface pad on a plane net down to its plane."""
     import math
@@ -52,19 +53,19 @@ def fanout(b):
             c=xy(p.GetPosition())
             if any(v[1]==n and v[0].distance(Point(c))<3.2 for v in vias) and f.GetReference() in('L1','L2','C18','C21'): continue
             if (f.GetReference(),p.GetNumber())==('U8','1'): continue
-            fine=f.GetReference() in('U1','U2','U3','U4'); jobs.append((0 if f.GetReference()=='U1' else 1 if fine else 2,f,p,n,c,fine))
+            fine=f.GetReference() in('U1','U2','U3','U4','U10','U11','U12','U13'); jobs.append((0 if f.GetReference()=='U1' else 1 if fine else 2,f,p,n,c,fine))
     for _,f,p,n,c,fine in sorted(jobs,key=lambda j:j[0]):
         lay=F_ if p.IsOnLayer(F_) else B_; s=xy(p.GetSize()); a=math.radians(p.GetOrientation().AsDegrees()); fc=xy(f.GetPosition())
         ax=(math.cos(a),-math.sin(a)) if s[0]>=s[1] else (math.sin(a),math.cos(a)); L_=max(s)/2
         if (fc[0]-c[0])*ax[0]+(fc[1]-c[1])*ax[1]<0: ax=(-ax[0],-ax[1])
-        if f.GetReference()=='J1': ax=(0,-1)
+        if f.GetReference() in('J1','J4'): ax=(0,-1)
         out=f.GetReference()=='U1' and n=='+3V3'
         if out: ax=(-ax[0],-ax[1])
         d,h,w=(.5,.3,.2) if fine else (.6,.3,.4); best=None
         for r10 in range(0,45):
             for lat10 in ([0]+[q*k for q in range(1,25) for k in(1,-1)]):
-                for sg in ((1,) if (fine or f.GetReference()=='J1') else (1,-1)):
-                    r=r10*.1; lat=lat10*.1; k=L_+.12+r if fine or f.GetReference()=='J1' else r; cost=r+abs(lat)*1.1
+                for sg in ((1,) if (fine or f.GetReference() in('J1','J4')) else (1,-1)):
+                    r=r10*.1; lat=lat10*.1; k=L_+.12+r if fine or f.GetReference() in('J1','J4') else r; cost=r+abs(lat)*1.1
                     if best and cost>=best[0]: continue
                     v=(c[0]+sg*ax[0]*k-ax[1]*lat,c[1]+sg*ax[1]*k+ax[0]*lat); pv=Point(v)
                     if not area.contains(pv): continue
@@ -73,7 +74,7 @@ def fanout(b):
                     if any(pv.distance(q[0])<h+.26 for q in vias): continue
                     if not fine and LineString([c,v]).length<min(s)/2+d/2 +.05: continue       # not in the pad: solder would wick away
                     if not ok(pv.buffer(d/2),None,n): continue
-                    m=(c[0]+ax[0]*(L_+.05),c[1]+ax[1]*(L_+.05)) if fine or f.GetReference()=='J1' else c
+                    m=(c[0]+ax[0]*(L_+.05),c[1]+ax[1]*(L_+.05)) if fine or f.GetReference() in('J1','J4') else c
                     pts=[c,m,v] if m!=c else [c,v]
                     if not ok(LineString(pts).buffer(w/2),{lay},n): continue
                     best=(cost,v,pts)
@@ -81,6 +82,7 @@ def fanout(b):
         _,v,pts=best; via(b,n,*v,d,h); made+=1; vias.append((Point(v),n)); obs.append((Point(v).buffer(d/2),None,n))
         track(b,n,'F' if lay==F_ else 'B',[q for i,q in enumerate(pts) if i==0 or q!=pts[i-1]],w); obs.append((LineString(pts).buffer(w/2),{lay},n))
     print(made,'plane vias placed; left for the router:',miss)
+FIVE_ISA=[(308,105.5),(326,105.5),(326,BOT),(308,BOT)]          # +5 V from ISA finger B3 to C77
 def rules(b):
     s=b.GetDesignSettings(); s.m_TrackMinWidth=mm(.15); s.m_MinClearance=mm(.15); s.m_ViasMinSize=mm(.5); s.m_MinThroughDrill=mm(.3); s.m_CopperEdgeClearance=mm(.2); s.m_MinResolvedSpokes=1  # every plane pad also has its own via
     c=s.m_NetSettings.m_DefaultNetClass; c.SetClearance(mm(.15)); c.SetTrackWidth(mm(.2)); c.SetViaDiameter(mm(.6)); c.SetViaDrill(mm(.3))
@@ -127,6 +129,7 @@ if sys.argv[1]=='prep':
     rules(b); b.SetLayerType(P.In1_Cu,P.LT_POWER); b.SetLayerType(P.In2_Cu,P.LT_POWER); power(b); fanout(b)
     P.SaveBoard(B+'powered.kicad_pcb',b)
     zone(b,'GND','G',FULL,solid=True); zone(b,'+3V3','P',AROUND,solid=True); zone(b,'+1V1','P',CORE,solid=True); zone(b,'+5V','B',FIVE)
+    if ISA: zone(b,'+5V','B',FIVE_ISA)
     k=P.ZONE(b); k.SetIsRuleArea(True); k.SetDoNotAllowVias(True); k.SetDoNotAllowTracks(False); k.SetDoNotAllowPads(False); k.SetDoNotAllowCopperPour(False); k.SetDoNotAllowFootprints(False)
     k.SetLayerSet(P.LSET.AllCuMask()); o=k.Outline(); o.NewOutline()      # no vias among the gold fingers
     for x,y in ((X0,124.2),(X1,124.2),(X1,Y1),(X0,Y1)): o.Append(mm(x),mm(y))
@@ -149,10 +152,11 @@ else:
         if f.IsFlipped() and max(abs(dx),abs(dy))<9:
             t=f.Reference(); t.SetVisible(abs(dx)<=6.6 or abs(dy)>=6 or (abs(dy)<3 and f.GetReference()!="C46"))   # no room at the corners; all are 100n
     zone(b,'GND','G',FULL,0); zone(b,'+3V3','P',FULL,0); zone(b,'+1V1','P',CORE,1,clr=.3); zone(b,'+5V','B',FIVE,2)
+    if ISA: zone(b,'+5V','B',FIVE_ISA,3)
     zone(b,'GND','F',FULL,0); zone(b,'GND','B',FULL,0)
     P.ZONE_FILLER(b).Fill(b.Zones()); P.SaveBoard(PCB,b)
     import json                                               # keep the design rules with the project, or KiCad checks against its defaults
-    pro=D+'z2_janus_proto.kicad_pro'; j=json.load(open(pro))
+    pro=D+NAME+'.kicad_pro'; j=json.load(open(pro))
     j.setdefault('board',{}).setdefault('design_settings',{}).setdefault('rules',{}).update(min_clearance=.15,min_track_width=.15,min_via_diameter=.5,min_through_hole_diameter=.3,min_copper_edge_clearance=.2,min_resolved_spokes=1)
     n=j.setdefault('net_settings',{}); c=n.setdefault('classes',[{'name':'Default'}])[0]; c.update(name='Default',clearance=.15,track_width=.2,via_diameter=.6,via_drill=.3)
     json.dump(j,open(pro,'w'),indent=2)

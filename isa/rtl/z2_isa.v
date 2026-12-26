@@ -23,7 +23,7 @@ module z2_isa (
     input  wire [23:1] z_a,
     input  wire [15:0] z_d_in,
     output wire [15:0] z_d_out,
-    output wire        z_d_oe, z_slave_n, z_cfgout_n, z_int2,
+    output wire        z_d_oe, z_slave_n, z_cfgout_n, z_int2, z_sel,
     output wire        z_wait,          // active high: pull XRDY low
     // ISA pins
     input  wire [15:0] ad_in, output wire [15:0] ad_out, output wire ad_oe,
@@ -45,6 +45,7 @@ module z2_isa (
     wire sel_cfg   = cfgin & ~configured & ~shutup & (z_a[23:16] == 8'hE8);
     wire sel_board = configured & (z_a[23:17] == base[7:1]);
     wire sel       = (sel_cfg | sel_board) & ~rst;
+    assign z_sel      = sel;                // decode without /AS, for a fast /SLAVE
     assign z_slave_n  = ~(sel & ~z_as_n);
     assign z_cfgout_n = ~(cfgin & (configured | shutup));
     assign z_d_oe     = sel & ds_raw & z_read & z_doe;

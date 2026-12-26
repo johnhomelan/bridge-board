@@ -1,8 +1,8 @@
 # Checks the routed board against the netlist, independently of the scripts that drew it.
 import os,collections
 import pcbnew as P, xml.etree.ElementTree as E
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); mm=P.ToMM
-b=P.LoadBoard(ROOT+'/kicad/z2_janus_proto.kicad_pcb'); r=E.parse(ROOT+'/build/netlist.xml').getroot()
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ISA=os.environ.get('CARD')=='isa'; HOME=ROOT+('/isa' if ISA else ''); B=ROOT+('/build/isa' if ISA else '/build'); NAME='isa_proto' if ISA else 'z2_janus_proto'; mm=P.ToMM
+b=P.LoadBoard(HOME+'/kicad/'+NAME+'.kicad_pcb'); r=E.parse(B+'/netlist.xml').getroot()
 w={(x.get('ref'),x.get('pin')):n.get('name') for n in r.iter('net') for x in n.iter('node')}
 h={(f.GetReference(),p.GetNumber()):p.GetNetname() for f in b.GetFootprints() for p in f.Pads() if p.GetNumber()}
 print(len(w),'netlist pins,',sum(h.get(k)!=v for k,v in w.items()),'differ on the board;',len(set(h)-set(w)),'extra pads')

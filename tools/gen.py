@@ -157,8 +157,8 @@ FB='Package_SO:TSSOP-48_6.1x12.5mm_P0.5mm'
 add('U2','bridgeboard','74LVC16245A','74LVC16245A',FB,'zorro',[(1,75*g,14*g),(2,96*g,17*g)],bufnets(fz(u2_names),'GND','GND'))
 add('U3','bridgeboard','74LVC16245A','74LVC16245A',FB,'zorro',[(1,75*g,42*g),(2,96*g,45*g)],bufnets(fz(u3_names),'GND','GND'))
 add('U4','bridgeboard','74LVC16245A','74LVC16245A',FB,'zorro',[(1,75*g,70*g),(2,96*g,73*g)],bufnets(fz(d_names),'DBUF_DIR','DBUF_OE_n'))
-add('U5','74xx','74LS125','74AHCT125','Package_SO:SOIC-14_3.9x8.7mm_P1.27mm','zorro',[(1,120*g,18*g),(2,120*g,29*g),(3,120*g,40*g),(4,120*g,51*g),(5,138*g,18*g)],
-    {1:'GND',2:'F_SLAVE_n',3:'Z_SLAVE_n',4:'GND',5:'F_CFGOUT_n',6:'Z_CFGOUT_n',10:'GND',9:'GND',8:None,13:'GND',12:'GND',11:None,14:'+5V',7:'GND'})
+add('U5','74xx','74LS125','74LVC125A' if ISA else '74AHCT125','Package_SO:SOIC-14_3.9x8.7mm_P1.27mm','zorro',[(1,120*g,18*g),(2,120*g,29*g),(3,120*g,40*g),(4,120*g,51*g),(5,138*g,18*g)],
+    {1:'GND',2:'F_SLAVE_n',3:'Z_SLAVE_n',4:'GND',5:'F_CFGOUT_n',6:'Z_CFGOUT_n',10:'GND',9:'GND',8:None,13:'GND',12:'GND',11:None,14:'+3V3' if ISA else '+5V',7:'GND'})
 add('Q1','Transistor_FET','BSS138','BSS138','Package_TO_SOT_SMD:SOT-23','zorro',[(1,120*g,64*g)],{1:'INT2_DRV',2:'GND',3:'Z_INT2_n'})
 RF='Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder'; CF='Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder'
 CB='Capacitor_SMD:C_1210_3225Metric_Pad1.33x2.70mm_HandSolder'
@@ -168,7 +168,7 @@ def Cz(v,sheet,x,y,a,b='GND',fp=CF): cc[0]+=1; add(f'C{cc[0]}','Device','C',v,fp
 Rz('4.7k','zorro',112,82,'+3V3','F_SLAVE_n'); Rz('4.7k','zorro',119,82,'+3V3','F_CFGOUT_n'); Rz('4.7k','zorro',126,82,'+3V3','DBUF_OE_n')
 Rz('4.7k','zorro',133,82,'DBUF_DIR','GND'); Rz('4.7k','zorro',140,82,'INT2_DRV','GND')
 for i in range(12): Cz('100n','zorro',18+i*5,100,'+3V3')
-Cz('100n','zorro',80,100,'+5V'); Cz('47u 10V','zorro',86,100,'+5V',fp=CB)
+Cz('100n','zorro',80,100,'+3V3' if ISA else '+5V'); Cz('47u 10V','zorro',86,100,'+5V',fp=CB)
 # FPGA
 FU=lambda us:us
 add('U1','bridgeboard','LFE5U-45F-TG144','LFE5U-45F-6TG144C','Package_QFP:TQFP-144_20x20mm_P0.5mm','fpga',[(1,22*g,16*g),(2,78*g,16*g),(3,108*g,16*g)],fn)
@@ -185,36 +185,6 @@ if not ISA:
     for p in range(1,21):
         if p not in hx: hx[p]=f'X{next(it)}'
     add('J2','Connector_Generic','Conn_02x10_Odd_Even','FPGA link, 3.3V ONLY','Connector_PinHeader_2.54mm:PinHeader_2x10_P2.54mm_Vertical','fpga',[(1,140*g,68*g)],hx)
-if ISA:
-    I=lambda n:'I_'+n
-    add('J4','bridgeboard','ISA_AT_Edge','ISA 16-bit edge','','isa',[(1,28*g,14*g)],{})
-    used_isa=lambda n:n in('IOCHCK_n','IOCHRDY','AEN','RESETDRV','SMEMW_n','SMEMR_n','IOW_n','IOR_n','REFRESH_n','BCLK','TC','BALE','OSC','SBHE_n','MEMR_n','MEMW_n','MEMCS16_n','IOCS16_n','MASTER_n') or re.fullmatch(r'(D|SA|LA|IRQ)\d+|DACK\d_n',n)
-    parts[-1]['nets']={k:('GND' if n=='GND' else '+5V' if n=='+5V' else I(n) if used_isa(n) else None) for k,n in ED.items()}
-    def lnets(D_,Q_,le):
-        n={}
-        for i,(d,q) in enumerate(zip(D_,Q_)): gi,k=i//8+1,i%8+1; n[bA[gi][k]]=d; n[bB[gi][k]]=q
-        n.update({48:le,25:le,1:'GND',24:'GND'}); n.update({p:'+3V3' for p in (7,18,31,42)}); n.update({p:'GND' for p in (4,10,15,21,28,34,39,45)}); return n
-    add('U10','bridgeboard','74LVC16373A','74LVC16373A',FB,'isa',[(1,64*g,14*g),(2,83*g,17*g)],lnets([f'AD{i}' for i in range(16)],[I(f'SA{i}') for i in range(16)],'LE_LO'))
-    hi=[('AD0','SA16'),('AD1','SA17'),('AD2','SA18'),('AD3','SA19'),('AD1','LA17'),('AD2','LA18'),('AD3','LA19'),('AD4','LA20'),('AD5','LA21'),('AD6','LA22'),('AD7','LA23'),('AD8','SBHE_n')]
-    add('U11','bridgeboard','74LVC16373A','74LVC16373A',FB,'isa',[(1,64*g,42*g),(2,83*g,45*g)],lnets([a for a,_ in hi]+['GND']*4,[I(q) for _,q in hi]+[None]*4,'LE_HI'))
-    add('U12','bridgeboard','74LVC16245A','74LVC16245A',FB,'isa',[(1,64*g,70*g),(2,83*g,73*g)],bufnets([(f'AD{i}',I(f'D{i}')) for i in range(16)],'SDBUF_DIR','SDBUF_OE_n'))
-    ISAOUT=['BALE','BCLK','IOR_n','IOW_n','MEMR_n','MEMW_n','SMEMR_n','SMEMW_n','REFRESH_n','RESETDRV']
-    add('U13','bridgeboard','74LVC16245A','74LVC16245A',FB,'isa',[(1,108*g,14*g),(2,134*g,17*g)],{**bufnets([('F_'+n,I(n)) for n in ISAOUT]+[('OSC14',I('OSC')),('GND',I('AEN')),('GND',I('TC')),('GND',None),('GND',None),('GND',None)],'+3V3','GND')})
-    add('U14','74xx','74LS245','74LVC245A','Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm','isa',[(1,114*g,52*g)],
-        {1:'GND',19:'GND',10:'GND',20:'+3V3',2:'F_IOCHRDY',18:I('IOCHRDY'),3:'F_MEMCS16_n',17:I('MEMCS16_n'),4:'F_IOCS16_n',16:I('IOCS16_n'),
-         5:None,15:'U14_SPARE',6:None,14:'U14_SPARE',7:None,13:'U14_SPARE',8:None,12:'U14_SPARE',9:None,11:'U14_SPARE'})
-    q=lambda i:{0:I('IOCHCK_n')}.get(i, I(f'IRQ{i}') if i in(3,4,5,6,7,9,10,11,12,14,15) else 'GND')
-    for ref,y,b,ds,q7 in (('U15',18,8,'IRQ_CH','IRQ_D'),('U16',42,0,'GND','IRQ_CH')):
-        add(ref,'74xx','74HC165','74LVC165A','Package_SO:SOIC-16_3.9x9.9mm_P1.27mm','isa2',[(1,30*g,y*g)],{1:'IRQ_LD_n',2:'IRQ_CLK',15:'GND',10:ds,11:q(b),12:q(b+1),13:q(b+2),14:q(b+3),3:q(b+4),4:q(b+5),5:q(b+6),6:q(b+7),9:q7,7:None,8:'GND',16:'+3V3'})
-    add('Q2','Transistor_FET','BSS138','BSS138','Package_TO_SOT_SMD:SOT-23','isa2',[(1,60*g,20*g)],{1:'XRDY_DRV',2:'GND',3:'Z_XRDY'})
-    add('X2','Oscillator','ASV-xxxMHz','14.31818 MHz 3.3V','Oscillator:Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm_HandSoldering','isa2',[(1,62*g,42*g)],{1:'+3V3',2:'GND',3:'OSC14',4:'+3V3'})
-    def Nz(ref,v,x,y,com,p): add(ref,'Device','R_Network08',v,'Resistor_THT:R_Array_SIP9','isa2',[(1,x*g,y*g)],{1:com,**{i+2:n for i,n in enumerate(p)}})
-    Nz('RN1','10k','%d'%92 and 92,22,'+5V',[I(f'D{i}') for i in range(8)]); Nz('RN2','10k',112,22,'+5V',[I(f'D{i}') for i in range(8,16)])
-    Nz('RN3','10k',92,42,'+5V',[I(f'IRQ{i}') for i in (3,4,5,6,7,9,10,11)]); Nz('RN4','10k',112,42,'+5V',[I('IRQ12'),I('IRQ14'),I('IRQ15'),I('IOCHCK_n'),I('MASTER_n'),I('DACK0_n'),I('DACK1_n'),I('DACK2_n')])
-    Nz('RN5','4.7k',92,62,'+3V3',['F_IOR_n','F_IOW_n','F_MEMR_n','F_MEMW_n','F_SMEMR_n','F_SMEMW_n','F_REFRESH_n','F_RESETDRV'])
-    for i,(v,a,b_) in enumerate((('4.7k','+3V3','SDBUF_OE_n'),('4.7k','LE_LO','GND'),('4.7k','LE_HI','GND'),('4.7k','F_BALE','GND'),('4.7k','XRDY_DRV','GND'),('1k','+5V',I('IOCHRDY')),('10k','+5V',I('DACK3_n')),('10k','+5V',I('DACK5_n')),('10k','+5V',I('DACK6_n')),('10k','+5V',I('DACK7_n')),('10k','U14_SPARE','GND'))): Rz(v,'isa2',14+i*8,84,a,b_)
-    for i in range(20): Cz('100n','isa2',14+i*5,97,'+3V3')
-    Cz('47u 10V','isa2',118,84,'+5V',fp=CB); Cz('100n','isa2',124,84,'+5V'); Cz('100n','isa2',130,84,'+5V')
 # config
 add('U6','Memory_Flash','W25Q128JVS','W25Q128JVS','Package_SO:SOIC-8_5.23x5.23mm_P1.27mm','config',[(1,112*g,28*g)],{1:'SPI_CS_n',2:'SPI_MISO',3:'FL_WP_n',4:'GND',5:'SPI_MOSI',6:'SPI_CLK',7:'FL_HOLD_n',8:'+3V3'})
 Cz('100n','config',128,28,'+3V3')
@@ -240,6 +210,36 @@ for i in range(4): Cz('100n','power',62+i*5,yy,'VCCAUX')
 for i in range(9): Cz('100n','power',14+i*5,82,'+3V3')
 for i in range(7): Cz('10u' if i<1 else '1u','power',62+i*5,82,'+3V3')
 for i in range(2): Cz('100n','power',86+i*5,yy,'+1V1')
+if ISA:
+    I=lambda n:'I_'+n
+    add('J4','bridgeboard','ISA_AT_Edge','ISA 16-bit edge','bridgeboard:ISA_AT_CardEdge','isa',[(1,28*g,14*g)],{})
+    used_isa=lambda n:n in('IOCHCK_n','IOCHRDY','AEN','RESETDRV','SMEMW_n','SMEMR_n','IOW_n','IOR_n','REFRESH_n','BCLK','TC','BALE','OSC','SBHE_n','MEMR_n','MEMW_n','MEMCS16_n','IOCS16_n','MASTER_n') or re.fullmatch(r'(D|SA|LA|IRQ)\d+|DACK\d_n',n)
+    parts[-1]['nets']={k:('GND' if n=='GND' else '+5V' if n=='+5V' else I(n) if used_isa(n) else None) for k,n in ED.items()}
+    def lnets(D_,Q_,le):
+        n={}
+        for i,(d,q) in enumerate(zip(D_,Q_)): gi,k=i//8+1,i%8+1; n[bA[gi][k]]=d; n[bB[gi][k]]=q
+        n.update({48:le,25:le,1:'GND',24:'GND'}); n.update({p:'+3V3' for p in (7,18,31,42)}); n.update({p:'GND' for p in (4,10,15,21,28,34,39,45)}); return n
+    add('U10','bridgeboard','74LVC16373A','74LVC16373A',FB,'isa',[(1,64*g,14*g),(2,83*g,17*g)],lnets([f'AD{i}' for i in range(16)],[I(f'SA{i}') for i in range(16)],'LE_LO'))
+    hi=[('AD1','LA17'),('AD2','LA18'),('AD3','LA19'),('AD4','LA20'),('AD5','LA21'),('AD6','LA22'),('AD7','LA23'),('AD8','SBHE_n'),('AD0','SA16'),('AD1','SA17'),('AD2','SA18'),('AD3','SA19')]   # finger order
+    add('U11','bridgeboard','74LVC16373A','74LVC16373A',FB,'isa',[(1,64*g,42*g),(2,83*g,45*g)],lnets([a for a,_ in hi]+['GND']*4,[I(q) for _,q in hi]+[None]*4,'LE_HI'))
+    add('U12','bridgeboard','74LVC16245A','74LVC16245A',FB,'isa',[(1,64*g,70*g),(2,83*g,73*g)],bufnets([(f'AD{i}',I(f'D{i}')) for i in [*range(15,7,-1),*range(8)]],'SDBUF_DIR','SDBUF_OE_n'))
+    ISAOUT=['BALE','BCLK','IOR_n','IOW_n','MEMR_n','MEMW_n','SMEMR_n','SMEMW_n','REFRESH_n','RESETDRV']
+    add('U13','bridgeboard','74LVC16245A','74LVC16245A',FB,'isa',[(1,108*g,14*g),(2,134*g,17*g)],bufnets([({'OSC':'OSC14','TC':'GND','AEN':'GND'}.get(n,'F_'+n),I(n)) for n in 'MEMW_n MEMR_n OSC BALE TC BCLK REFRESH_n IOR_n IOW_n SMEMR_n SMEMW_n AEN RESETDRV'.split()]+[('GND',None)]*3,'+3V3','GND'))
+    add('U14','74xx','74LS245','74LVC245A','Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm','isa',[(1,114*g,52*g)],
+        {1:'GND',19:'GND',10:'GND',20:'+3V3',2:'F_IOCHRDY',18:I('IOCHRDY'),3:'F_MEMCS16_n',17:I('MEMCS16_n'),4:'F_IOCS16_n',16:I('IOCS16_n'),
+         5:None,15:'U14_SPARE',6:None,14:'U14_SPARE',7:None,13:'U14_SPARE',8:None,12:'U14_SPARE',9:None,11:'U14_SPARE'})
+    q=lambda i:{0:I('IOCHCK_n')}.get(i, I(f'IRQ{i}') if i in(3,4,5,6,7,9,10,11,12,14,15) else 'GND')
+    for ref,y,b,ds,q7 in (('U15',18,8,'IRQ_CH','IRQ_D'),('U16',42,0,'GND','IRQ_CH')):
+        add(ref,'74xx','74HC165','74LVC165A','Package_SO:SOIC-16_3.9x9.9mm_P1.27mm','isa2',[(1,30*g,y*g)],{1:'IRQ_LD_n',2:'IRQ_CLK',15:'GND',10:ds,11:q(b),12:q(b+1),13:q(b+2),14:q(b+3),3:q(b+4),4:q(b+5),5:q(b+6),6:q(b+7),9:q7,7:None,8:'GND',16:'+3V3'})
+    add('Q2','Transistor_FET','BSS138','BSS138','Package_TO_SOT_SMD:SOT-23','isa2',[(1,60*g,20*g)],{1:'XRDY_DRV',2:'GND',3:'Z_XRDY'})
+    add('X2','Oscillator','ASV-xxxMHz','14.31818 MHz 3.3V','Oscillator:Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm_HandSoldering','isa2',[(1,62*g,42*g)],{1:'+3V3',2:'GND',3:'OSC14',4:'+3V3'})
+    def Nz(ref,v,x,y,com,p): add(ref,'Device','R_Network08',v,'Resistor_THT:R_Array_SIP9','isa2',[(1,x*g,y*g)],{1:com,**{i+2:n for i,n in enumerate(p)}})
+    Nz('RN1','10k','%d'%92 and 92,22,'+5V',[I(f'D{i}') for i in range(8)]); Nz('RN2','10k',112,22,'+5V',[I(f'D{i}') for i in range(8,16)])
+    Nz('RN3','10k',92,42,'+5V',[I(f'IRQ{i}') for i in (3,4,5,6,7,9,10,11)]); Nz('RN4','10k',112,42,'+5V',[I('IRQ12'),I('IRQ14'),I('IRQ15'),I('IOCHCK_n'),I('MASTER_n'),I('DACK0_n'),I('DACK1_n'),I('DACK2_n')])
+    Nz('RN5','4.7k',92,62,'+3V3',['F_IOR_n','F_IOW_n','F_MEMR_n','F_MEMW_n','F_SMEMR_n','F_SMEMW_n','F_REFRESH_n','F_RESETDRV'])
+    for i,(v,a,b_) in enumerate((('4.7k','+3V3','SDBUF_OE_n'),('4.7k','LE_LO','GND'),('4.7k','LE_HI','GND'),('4.7k','F_BALE','GND'),('4.7k','XRDY_DRV','GND'),('1k','+5V',I('IOCHRDY')),('10k','+5V',I('DACK3_n')),('10k','+5V',I('DACK5_n')),('10k','+5V',I('DACK6_n')),('10k','+5V',I('DACK7_n')),('10k','U14_SPARE','GND'))): Rz(v,'isa2',14+i*8,84,a,b_)
+    for i in range(20): Cz('100n','isa2',14+i*5,97,'+3V3')
+    Cz('47u 10V','isa2',118,84,'+5V',fp=CB); Cz('100n','isa2',124,84,'+5V'); Cz('100n','isa2',130,84,'+5V')
 flags=[('+5V',110,66),('GND',118,66),('+3V3',126,66),('+1V1',134,66),('VCCAUX',142,66)]
 for i,(n,x,y) in enumerate(flags): add(f'#FLG{i+1:02d}','power','PWR_FLAG','PWR_FLAG','','power',[(1,x*g,y*g)],{1:n})
 # ---------- drawing ----------
@@ -309,7 +309,7 @@ for p in parts:
     assert p['drawn']==set(p['nets']),(p['ref'],set(p['nets'])^p['drawn'])
 def text(s,t,x,y,sz=1.8): body[s].append(['text',Q(t.replace('\n','\\n')),['at',R2(x*g),R2(y*g),0],['effects',['font',['size',sz,sz]],['justify','left','bottom']],['uuid',U()]])
 text('zorro','U2, U3: Amiga to card, always on. Their VCC is 3.3 V; the B side accepts 5 V signals.',60,10)
-text('zorro','U5 runs from 5 V. Unused gates have inputs tied to GND.',110,10)
+text('zorro','U5 runs from '+('3.3 V: LVC is about 4 ns faster here than AHCT.' if ISA else '5 V.')+' Unused gates have inputs tied to GND.',110,10)
 text('zorro','These resistors keep the card silent on the bus\nuntil the FPGA has loaded.',110,73)
 text('zorro','4 x 100n at each of U2, U3, U4',18,95); text('zorro','U5 and bulk',78,95)
 text('zorro','Unconnected Zorro pins are deliberate. J1 seen from the\ncomponent side, fingers down: pin 2 far right, even pins front, odd pins back.',18,74,1.5)
