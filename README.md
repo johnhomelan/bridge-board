@@ -70,3 +70,6 @@ This package cannot load by quad SPI. The compressed file is about 334 kB, so ro
 `tools/build.sh` rebuilds the schematic and `proto.lpf` from one connection table in
 `tools/gen.py`, then checks KiCad's netlist against it. It overwrites hand edits to the schematic,
 so stop using it once you start editing in KiCad.
+
+## Licence
+MIT, covering the hardware design files as well as the code. See `LICENSE`.
