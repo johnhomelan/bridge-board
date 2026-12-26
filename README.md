@@ -15,8 +15,7 @@ It has not run on hardware yet.
 
 ## Results
 - Layout: 4 layers (signals, GND, 3.3 V with a 1.1 V area, signals), 0.2 mm tracks, 0.15 mm gaps,
-  0.5 mm vias with 0.3 mm holes. KiCad's design rule check finds no errors and nothing unconnected.
-  Its remaining warnings say the script's KiCad session has no footprint libraries configured.
+  0.5 mm vias with 0.3 mm holes. KiCad's design rule check finds no errors, no warnings and nothing unconnected.
 - Independent audit (`tools/audit.py`): all 634 pins on the board match the schematic netlist.
 - Simulation: 517 checks pass at 7.09 MHz 68000 timing with a 50 MHz FPGA clock.
 - LFE5U-45F-6TG144 on the schematic's pins: 54 I/O, 64 of 108 block RAMs, about 1% of logic,

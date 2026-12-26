@@ -285,7 +285,7 @@ open(OUT+PRJ+'.kicad_sch','w').write(dump(rt))
 open(OUT+'bridgeboard.kicad_sym','w').write(dump(['kicad_symbol_lib',['version','20220914'],['generator','kicad_symbol_editor']]+list(CUST.values())))
 open(OUT+'sym-lib-table','w').write('(sym_lib_table\n  (version 7)\n  (lib (name "bridgeboard")(type "KiCad")(uri "${KIPRJMOD}/bridgeboard.kicad_sym")(options "")(descr "Bridgeboard parts"))\n)\n')
 open(OUT+'fp-lib-table','w').write('(fp_lib_table\n  (version 7)\n  (lib (name "bridgeboard")(type "KiCad")(uri "${KIPRJMOD}/bridgeboard.pretty")(options "")(descr "Bridgeboard footprints"))\n)\n')
-json.dump({"meta":{"filename":PRJ+".kicad_pro","version":1},"sheets":[[root,""]]+[[suid[s],TIT[s]] for s in SHEETS],"schematic":{},"libraries":{"pinned_footprint_libs":[],"pinned_symbol_libs":[]}},open(OUT+PRJ+'.kicad_pro','w'),indent=2)
+if not os.path.exists(OUT+PRJ+'.kicad_pro'): json.dump({"meta":{"filename":PRJ+".kicad_pro","version":1},"sheets":[[root,""]]+[[suid[s],TIT[s]] for s in SHEETS],"schematic":{},"libraries":{"pinned_footprint_libs":[],"pinned_symbol_libs":[]}},open(OUT+PRJ+'.kicad_pro','w'),indent=2)
 # ---------- FPGA constraints from the same table ----------
 port={'CLK50':'clk50','DBUF_DIR':'z_dbuf_dir','DBUF_OE_n':'z_dbuf_oe_n','INT2_DRV':'int2_drive','LED_CFG':'led_configured','LED_PC':'led_pc_running','F_READ':'z_read','F_DOE':'z_doe'}
 lp=['# Generated from the same table as the schematic, rev A.','BLOCK ASYNCPATHS;','FREQUENCY PORT "clk50" 50 MHZ;']; un=[]

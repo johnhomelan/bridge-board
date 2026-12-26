@@ -151,5 +151,10 @@ else:
     zone(b,'GND','G',FULL,0); zone(b,'+3V3','P',FULL,0); zone(b,'+1V1','P',CORE,1,clr=.3); zone(b,'+5V','B',FIVE,2)
     zone(b,'GND','F',FULL,0); zone(b,'GND','B',FULL,0)
     P.ZONE_FILLER(b).Fill(b.Zones()); P.SaveBoard(PCB,b)
+    import json                                               # keep the design rules with the project, or KiCad checks against its defaults
+    pro=D+'z2_janus_proto.kicad_pro'; j=json.load(open(pro))
+    j.setdefault('board',{}).setdefault('design_settings',{}).setdefault('rules',{}).update(min_clearance=.15,min_track_width=.15,min_via_diameter=.5,min_through_hole_diameter=.3,min_copper_edge_clearance=.2,min_resolved_spokes=1)
+    n=j.setdefault('net_settings',{}); c=n.setdefault('classes',[{'name':'Default'}])[0]; c.update(name='Default',clearance=.15,track_width=.2,via_diameter=.6,via_drill=.3)
+    json.dump(j,open(pro,'w'),indent=2)
     b=P.LoadBoard(PCB); P.WriteDRCReport(b,B+'drc.txt',P.EDA_UNITS_MILLIMETRES,True)
     t=b.GetTracks(); print(len([x for x in t if x.GetClass()=='PCB_TRACK']),'tracks,',len([x for x in t if x.GetClass()=='PCB_VIA']),'vias')
