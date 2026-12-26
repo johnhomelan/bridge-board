@@ -1,0 +1,14 @@
+#!/bin/sh
+# Synthesise and place both FPGAs of the full card. Needs yosys and nextpnr-ecp5 (or yowasp-nextpnr-ecp5).
+set -e
+cd "$(dirname "$0")/.."; mkdir -p build/full
+PNR=$(command -v nextpnr-ecp5 || command -v yowasp-nextpnr-ecp5)
+CPU="full/rtl/fpga_cpu.v full/rtl/chipset.v full/rtl/link.v full/rtl/pit8254.v full/rtl/pic8259.v full/rtl/dma8237.v full/rtl/rtc_cmos.v full/rtl/kbc8042.v"
+BR="full/rtl/fpga_bridge.v full/rtl/link.v full/rtl/isa_scan.v isa/rtl/isa_master.v rtl/z2_janus.v rtl/z2_autoconfig.v rtl/janus_regs.v rtl/janus_ram.v"
+for t in ${1:-cpu bridge}; do
+  [ $t = cpu ] && S=$CPU || S=$BR
+  yosys -q -l build/full/$t.syn.log -p "read_verilog -DSYNTHESIS $S; synth_ecp5 -top fpga_$t -json build/full/$t.json"
+  LPF=; [ -f full/$t.lpf ] && LPF="--lpf full/$t.lpf"
+  $PNR --45k --package TQFP144 --speed 6 --json build/full/$t.json $LPF --freq 50 --textcfg build/full/$t.config --timing-allow-fail --report build/full/$t.rpt > build/full/$t.pnr.log 2>&1 || { tail -5 build/full/$t.pnr.log; exit 1; }
+  grep -E "TRELLIS_IO|DP16KD|TRELLIS_COMB|TRELLIS_FF|EHXPLLL|MULT18" build/full/$t.pnr.log | head -8; grep "Max frequency" build/full/$t.pnr.log | tail -2
+done

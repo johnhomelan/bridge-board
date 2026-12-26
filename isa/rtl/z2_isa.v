@@ -115,7 +115,7 @@ module z2_isa (
     assign z_d_out = rdata;
 
     isa_master #(.RESET_CLKS(RESET_CLKS)) u_m (.clk(clk), .rst(rst), .req(req), .we(r_we), .io(r_io), .addr(r_a), .be(r_be),
-        .wdata(r_d), .rdata(m_q), .done(m_done), .timeout(m_tmo), .was16(m_16), .refresh_en(ctrl[1]), .reset_cmd(ctrl[0]),
+        .wdata(r_d), .rdata(m_q), .done(m_done), .timeout(m_tmo), .was16(m_16), .dma(1'b0), .dma_ch(3'd0), .dma_tc(1'b0), .aen(), .tc(), .dack(), .refresh_en(ctrl[1]), .reset_cmd(ctrl[0]),
         .busy_reset(m_rst), .ad_in(ad_in), .ad_out(ad_out), .ad_oe(ad_oe), .le_hi(le_hi), .le_lo(le_lo),
         .dbuf_oe_n(dbuf_oe_n), .dbuf_to_isa(dbuf_to_isa), .bclk(bclk), .bale(bale), .memr_n(memr_n), .memw_n(memw_n),
         .smemr_n(smemr_n), .smemw_n(smemw_n), .ior_n(ior_n), .iow_n(iow_n), .refresh_n(refresh_n), .resetdrv(resetdrv),

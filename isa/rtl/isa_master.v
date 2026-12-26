@@ -3,7 +3,11 @@
 // One request moves a byte or an aligned 16-bit word. The card's own answer (MEMCS16#, IOCS16#)
 // decides the width: a word sent to an 8-bit card becomes two 8-bit cycles.
 // Standard cycles take 3 BCLK (16-bit) or 6 BCLK (8-bit), longer while IOCHRDY is low.
-// 0WS# is ignored, which the bus allows. DMA is not supported yet.
+// 0WS# is ignored, which the bus allows. Bus-master cards are not supported.
+//
+// With dma high a request is one DMA transfer instead: AEN high, DACK out, no address, and IOR# or
+// IOW# only (we = 1 writes to the card). Memory is the caller's business. dma_ch 0-3 are bytes on
+// D7-D0, 5-7 are words. Leave dma, dma_ch and dma_tc at 0 if there is no DMA.
 //
 // Address and data share ad[15:0]; two external latches hold the address:
 //   le_hi: ad[7:0] -> A23-A16, ad[8] -> SBHE#      le_lo: ad[15:0] -> SA15-SA0
@@ -23,6 +27,7 @@ module isa_master #(
     output reg         done,            // one clock
     output reg         timeout,         // valid with done: IOCHRDY never came back
     output reg         was16,           // valid with done: the card answered as 16-bit
+    input  wire        dma, input wire [2:0] dma_ch, input wire dma_tc,
     input  wire        refresh_en, reset_cmd,
     output wire        busy_reset,
     // bus pins
@@ -33,6 +38,7 @@ module isa_master #(
     output reg         dbuf_oe_n, dbuf_to_isa,
     output reg         bclk, bale, memr_n, memw_n, smemr_n, smemw_n, ior_n, iow_n, refresh_n,
     output reg         resetdrv,
+    output reg         aen, tc, output reg [2:0] dack,   // dack 4 = none, for a 74x138
     input  wire        iochrdy, memcs16_n, iocs16_n
 );
     // ---- clocks, reset, input synchronisers ----
@@ -66,10 +72,12 @@ module isa_master #(
     reg        rf, second, wide, cmd, stretched;
     reg [2:0]  t;                                      // BCLKs since TS
     reg [7:0]  tmo;
-    wire       word   = &be;
-    wire       a0     = rf ? rf_row[0] : (second | ~be[0]);
+    wire       dm     = dma & ~rf;
+    wire       dwide  = dma_ch[2];
+    wire       word   = &be & ~dma;
+    wire       a0     = rf ? rf_row[0] : dma ? 1'b0 : (second | ~be[0]);
     wire       sbhe_n = rf | ~be[1];
-    wire [2:0] need   = rf ? 3'd3 : wide ? 3'd2 : 3'd5;
+    wire [2:0] need   = rf ? 3'd3 : dma ? 3'd5 : wide ? 3'd2 : 3'd5;
     wire       below1m = rf | (addr[23:20] == 0);
     // An 8-bit card always listens on the low byte, a 16-bit card takes odd bytes on the high one.
     wire [15:0] wlane = second ? {2{wdata[15:8]}} : word ? wdata : be[1] ? {2{wdata[15:8]}} : {2{wdata[7:0]}};
@@ -80,26 +88,27 @@ module isa_master #(
             done <= 0; timeout <= 0; was16 <= 0; rdata <= 0;
             ad_out <= 0; ad_oe <= 0; le_hi <= 0; le_lo <= 0; dbuf_oe_n <= 1; dbuf_to_isa <= 0;
             bale <= 0; memr_n <= 1; memw_n <= 1; smemr_n <= 1; smemw_n <= 1; ior_n <= 1; iow_n <= 1; refresh_n <= 1;
-            rf_cnt <= 0; rf_pend <= 0; rf_row <= 0;
+            rf_cnt <= 0; rf_pend <= 0; rf_row <= 0; aen <= 0; tc <= 0; dack <= 3'd4;
         end else begin
             done <= 0;
             if (rf_cnt == REFRESH_CLKS-1) begin rf_cnt <= 0; rf_pend <= refresh_en; end
             else rf_cnt <= rf_cnt + 1'b1;
 
             // strobes follow cmd
-            memr_n  <= ~(cmd & (rf | (~io & ~we)));
-            smemr_n <= ~(cmd & (rf | (~io & ~we)) & below1m);
-            memw_n  <= ~(cmd & ~rf & ~io & we);
-            smemw_n <= ~(cmd & ~rf & ~io & we & below1m);
-            ior_n   <= ~(cmd & ~rf & io & ~we);
-            iow_n   <= ~(cmd & ~rf & io & we);
+            memr_n  <= ~(cmd & (rf | (~io & ~we & ~dma)));
+            smemr_n <= ~(cmd & (rf | (~io & ~we & ~dma)) & below1m);
+            memw_n  <= ~(cmd & ~rf & ~io & we & ~dma);
+            smemw_n <= ~(cmd & ~rf & ~io & we & ~dma & below1m);
+            ior_n   <= ~(cmd & ~rf & (io | dma) & ~we);
+            iow_n   <= ~(cmd & ~rf & (io | dma) & we);
+            tc      <= dm & dma_tc & (cmd | (st == HOLD && n < 2));   // still there when the strobe ends
 
             case (st)
             IDLE: begin
                 n <= 0; second <= 0; timeout <= 0;
                 if (!resetdrv) begin
                     if (rf_pend)           begin rf <= 1; rf_pend <= 0; st <= SETUP; end
-                    else if (req & ~done)  begin rf <= 0; st <= SETUP; end
+                    else if (req & ~done)  begin rf <= 0; st <= SETUP; aen <= dma; if (dma) dack <= dma_ch; end
                 end
             end
             SETUP: begin                               // load the two address latches
@@ -107,22 +116,22 @@ module isa_master #(
                 ad_oe <= 1; refresh_n <= ~rf;
                 ad_out <= (n < 4) ? {7'h7F, sbhe_n, rf ? 8'h00 : addr[23:16]}
                                   : {rf ? {8'h00, rf_row[7:1]} : addr[15:1], a0};
-                le_hi <= (n == 1) | (n == 2);
-                le_lo <= (n == 5) | (n == 6);
+                le_hi <= ~dm & ((n == 1) | (n == 2));  // DMA leaves the old address: AEN tells cards to ignore it
+                le_lo <= ~dm & ((n == 5) | (n == 6));
                 if (n == 8) begin st <= ALIGN; n <= 0; end
             end
             ALIGN: begin                               // write data on, then wait for BCLK
-                ad_oe <= we & ~rf; ad_out <= wlane;
+                ad_oe <= we & ~rf; ad_out <= dma ? wdata : wlane;
                 dbuf_to_isa <= we & ~rf;
                 if (we & ~rf) dbuf_oe_n <= 0;
                 if (last) st <= TS;
             end
             TS: begin
-                bale <= (p >= 2) & ~last;              // second half of TS
+                bale <= (dm | p >= 2) & ~last;              // second half of TS
                 wide <= 0; t <= 0; stretched <= 0; tmo <= 0;
                 if (last) begin
                     st <= TC;
-                    if (~io & ~rf & m16_s[1]) begin wide <= 1; cmd <= 1; if (~we) dbuf_oe_n <= 0; end
+                    if (~io & ~rf & ~dma & m16_s[1]) begin wide <= 1; cmd <= 1; if (~we) dbuf_oe_n <= 0; end
                 end
             end
             TC: begin
@@ -130,7 +139,8 @@ module isa_master #(
                 if (last) begin
                     t <= (t == 6) ? t : t + 1'b1;         // stops at 6, so t+1 cannot wrap
                     tmo <= tmo + 1'b1;
-                    if (t == 0 && io && ~rf && i16_s[1]) wide <= 1;
+                    if (dm) wide <= dwide;
+                    else if (t == 0 && io && ~rf && i16_s[1]) wide <= 1;
                     if (t + 1'b1 >= need && t != 0) begin
                         if (!rdy_s[1] && tmo < TIMEOUT_BCLK) stretched <= 1;
                         else if (stretched && rdy_s[1])      stretched <= 0;   // one more BCLK after ready
@@ -138,7 +148,8 @@ module isa_master #(
                             if (!rdy_s[1]) timeout <= 1;
                             cmd <= 0; st <= HOLD; n <= 0;
                             if (~we & ~rf) begin
-                                if (wide) begin
+                                if (dma) rdata <= ad_in;
+                                else if (wide) begin
                                     if (be[0]) rdata[7:0]  <= ad_in[7:0];
                                     if (be[1]) rdata[15:8] <= ad_in[15:8];
                                 end else if (a0) rdata[15:8] <= ad_in[7:0];
@@ -153,6 +164,7 @@ module isa_master #(
                 if (~we | rf) dbuf_oe_n <= 1;
                 if (n == 5) begin
                     dbuf_oe_n <= 1; ad_oe <= 0; refresh_n <= 1; n <= 0;
+                    aen <= 0; dack <= 3'd4;
                     if (rf)                            begin rf_row <= rf_row + 1'b1; st <= IDLE; end
                     else if (word & ~wide & ~second)   begin second <= 1; st <= SETUP; end
                     else                               begin done <= 1; was16 <= wide; st <= IDLE; end

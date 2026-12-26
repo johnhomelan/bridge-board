@@ -23,7 +23,7 @@ about 19 us, reads FF and sets a flag.
 - 8 and 16-bit memory and I/O cycles, split automatically for 8-bit cards, IOCHRDY waits, refresh,
   11 interrupt lines and IOCHCK. BCLK is 8.33 MHz, OSC 14.318 MHz.
 
-Not yet: DMA (so no floppy controllers or Sound Blaster playback), bus-master cards, 0WS (ignored).
+Not on this board: DMA (so no floppy controllers or Sound Blaster playback; see `full/`), bus-master cards, 0WS (ignored).
 
 ## Checks
 - `sim/run.sh`: 582 checks through a model of the whole card with five ISA cards, including bus-rule

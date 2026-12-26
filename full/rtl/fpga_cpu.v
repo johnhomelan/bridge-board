@@ -1,0 +1,341 @@
+// CPU FPGA: 386DX bus controller, SRAM, PC chipset, BIOS loader. Everything runs on 50 MHz = CLK2.
+//
+// Timing. A 386 bus state is two CLK2 periods. ph is 1 in the second one, so a clock edge with
+// ph = 1 ends a state. The PLL sends CLK2 out early enough that the 386 sees its edge about 2 ns
+// before this FPGA does (see TIMING in full/README.md). RAM needs no wait states:
+//
+//   T1 | address, ADS#  | latched at the end of T1
+//   T2 | SRAM on, READY# in the second half; WE# is a 20 ns pulse between two falling edges
+//
+// Anything not in SRAM is split into byte or word steps for the chipset or, over the link, for the
+// shared RAM and the ISA bus, while the 386 waits.
+`default_nettype none
+module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, parameter PHASE = 1'b0,
+    parameter ROM_BYTES = 262144) (
+    input  wire        clk50,
+    // 386
+    output wire        cpu_clk2_src,                        // through a 5 V buffer to CLK2
+    output reg         cpu_reset, cpu_hold, cpu_ready_n, output wire cpu_intr, cpu_nmi,
+    input  wire        cpu_hlda, cpu_ads_n, cpu_wr, cpu_dc, cpu_mio, cpu_a31,
+    // local 3.3 V bus, shared by the 386 buffers, the SRAM and this FPGA
+    inout  wire [23:2] la, inout wire [3:0] lbe_n, inout wire [31:0] ld,
+    output reg         abuf_oe_n, dbuf_oe_n, dbuf_to_cpu,
+    output wire        sr_a20, output reg [1:0] sr_ce_n, output reg sr_oe_n, sr_we_n,
+    // BIOS flash
+    output reg         fl_cs_n, output reg fl_si, input wire fl_so,
+`ifndef SYNTHESIS
+    output wire        fl_sck,
+`endif
+    // link to the bridge FPGA
+    output wire [5:0]  lk_out, input wire [5:0] lk_in,
+    output wire        speaker, led_run
+);
+    wire clk = clk50;
+    localparam EXT_KB = RAM_MB * 1024 - 1024;
+    reg [7:0] por = 0; always @(posedge clk) if (~&por) por <= por + 1'b1;
+    wire rst = ~&por;
+    reg ph = 0; always @(posedge clk) ph <= ~ph;
+    wire bound = ph ^ PHASE;                                // this edge ends a bus state
+
+    // ---- link ----
+    reg lk_v; reg [52:0] lk_d; wire lk_rdy, rx_v; wire [22:0] rx;
+    link_tx #(9) u_tx (.clk(clk), .rst(rst), .valid(lk_v), .data(lk_d), .ready(lk_rdy), .pin(lk_out));
+    link_rx #(4) u_rx (.clk(clk), .rst(rst), .pin(lk_in), .valid(rx_v), .data(rx));
+    reg [15:0] isa_irq; reg [7:0] drq; reg [7:0] jstat; reg jr_ready, jr_reset; reg irq3_stb, irq7_stb, key_stb; reg [7:0] key; reg resp; reg [15:0] resp_d; reg alive;
+    always @(posedge clk) begin
+        irq3_stb <= 0; irq7_stb <= 0; key_stb <= 0; resp <= 0;
+        if (rst) begin isa_irq <= 0; drq <= 0; jstat <= 0; jr_ready <= 0; jr_reset <= 1; alive <= 0; key <= 0; resp_d <= 0; end
+        else if (rx_v) case (rx[22:20])
+            1: begin resp <= 1; resp_d <= rx[15:0]; end
+            2: isa_irq <= rx[15:0];
+            3: drq <= rx[7:0];
+            4: begin key_stb <= 1; key <= rx[7:0]; end
+            5: begin jstat <= rx[7:0]; jr_reset <= rx[8]; jr_ready <= rx[9]; alive <= (rx[19:16] == 4'hA); end
+            6: begin irq3_stb <= rx[0]; irq7_stb <= rx[1]; end
+            default: ;
+        endcase
+    end
+    wire m_mda = jstat[3], m_cga = jstat[4], buf_a0 = jstat[7];
+
+    // ---- chipset ----
+    reg [15:0] io_a; reg io_rd, io_wr; reg [7:0] io_d; wire [7:0] io_q; wire a20, sw_reset, key_ack; reg inta; wire [7:0] vec, post;
+    wire m_req, m_we; wire [23:0] m_addr; wire [1:0] m_be; wire [15:0] m_wd; reg m_ack; reg [15:0] m_rd;
+    wire i_req, i_we, i_tc; wire [2:0] i_ch; wire [15:0] i_wd; reg i_ack; wire intr_i, nmi_i, cs_hit;
+    wire crst = rst | cold;
+    reg cold;                                               // resets the chipset with the 386 on a Janus reset
+    chipset #(.EXT_KB(EXT_KB)) u_c (.clk(clk), .rst(crst), .a(io_a), .rd(io_rd), .wr(io_wr), .d(io_d), .q(io_q), .hit(cs_hit), .isa_irq(isa_irq),
+        .irq3_stb(irq3_stb), .irq7_stb(irq7_stb), .key_stb(key_stb), .key(key), .key_ack(key_ack), .intr(intr_i), .nmi(nmi_i),
+        .inta(inta), .vec(vec), .a20(a20), .cpu_reset(sw_reset), .speaker(speaker), .post(post), .drq(drq),
+        .m_req(m_req), .m_we(m_we), .m_addr(m_addr), .m_be(m_be), .m_wd(m_wd), .m_ack(m_ack), .m_rd(m_rd),
+        .i_req(i_req), .i_we(i_we), .i_ch(i_ch), .i_tc(i_tc), .i_wd(i_wd), .i_ack(i_ack), .i_rd(resp_d));
+    reg intr_r, nmi_r; always @(posedge clk) if (bound) begin intr_r <= intr_i; nmi_r <= nmi_i; end
+    assign cpu_intr = intr_r; assign cpu_nmi = nmi_r;
+
+    // ---- local bus pins ----
+    reg own; reg [23:0] oa; reg [3:0] obe; reg [31:0] od; reg od_oe, we_arm;
+    assign la = own ? oa[23:2] : 22'bz;
+    assign lbe_n = own ? ~obe : 4'bz;
+    assign ld = od_oe ? od : 32'bz;
+    assign sr_a20 = own ? oa[20] : la[20] & a20;            // the A20 gate
+    always @(negedge clk) sr_we_n <= ~we_arm;
+
+    // ---- BIOS loader: 4-byte header (42 42 and a 16-bit shadow map), then 256 KB for C0000-FFFFF ----
+    reg [15:0] shadow; reg [31:0] rv [0:3];                 // rv: the last 16 bytes, for the reset vector
+    reg loaded, bad; reg [18:0] bcnt; reg [7:0] bsh; reg [2:0] bbit; reg fphase, fgo; reg [5:0] ccnt; reg byte_v; reg [15:0] bw;
+`ifdef SYNTHESIS
+    wire tsall = 1'b0; USRMCLK u_mclk (.USRMCLKI(fphase), .USRMCLKTS(tsall));        // the pin belongs to the configuration logic
+`else
+    assign fl_sck = fphase;
+`endif
+    wire [31:0] cmd = {8'h03, FLASH_BASE};
+    reg ld_req; reg [23:0] ld_a; reg [15:0] ld_w; wire ld_ack; reg [1:0] hdr;
+    always @(posedge clk)
+        if (rst) begin fl_cs_n <= 1; fl_si <= 0; fphase <= 0; ccnt <= 0; bcnt <= 0; bbit <= 0; bsh <= 0; loaded <= 0; bad <= 0; shadow <= 0; ld_req <= 0; byte_v <= 0; bw <= 0; ld_a <= 0; ld_w <= 0; end
+        else if (~loaded) begin
+            fl_cs_n <= 0; byte_v <= 0; if (ld_ack) ld_req <= 0;
+            if (fl_cs_n) begin fphase <= 0; fl_si <= cmd[31]; end
+            else begin
+                fphase <= ~fphase;
+                if (fphase) begin                            // falling edge: next command bit
+                    if (ccnt != 32) begin ccnt <= ccnt + 1'b1; fl_si <= cmd[30 - ccnt[4:0]]; end
+                end else if (ccnt == 32) begin               // rising edge: take a bit
+                    bsh <= {bsh[6:0], fl_so}; bbit <= bbit + 1'b1; byte_v <= &bbit;
+                end
+            end
+            if (byte_v) begin
+                bcnt <= bcnt + 1'b1; bw <= {bsh, bw[15:8]};
+                if (bcnt < 2 && bsh != 8'h42) bad <= 1;
+                if (bcnt[0] && bcnt == 3) shadow <= bad ? 16'h0000 : {bsh, bw[15:8]};
+                if (bcnt[0] && bcnt > 3) begin
+                    ld_req <= 1; ld_w <= {bsh, bw[15:8]}; ld_a <= 24'h100000 - ROM_BYTES + bcnt - 24'd5;
+                    if (~bcnt[1]) rv[bcnt[3:2] - 2'd1][15:0] <= {bsh, bw[15:8]}; else rv[bcnt[3:2] - 2'd1][31:16] <= {bsh, bw[15:8]};
+                end
+                if (bcnt == ROM_BYTES + 3) begin fl_cs_n <= 1; end
+            end
+            if (bcnt == ROM_BYTES + 4 && ~ld_req) begin loaded <= 1; fl_cs_n <= 1; end
+        end
+
+    // ---- 386 cycles ----
+    reg [31:0] rvq; always @(posedge clk) rvq <= rv[qa[3:2]];
+    localparam IDLE = 0, FAST = 1, FIN = 2, STEP = 3, CHIP = 4, LINK = 5, WAIT = 6, DONE = 7, CAPT = 8, INTA = 9, MEM = 10;
+    reg [3:0] st; reg [23:2] qa; reg q31, qwr, qdc, qmio; reg [3:0] pend; reg [31:0] qd; reg [1:0] n; reg step16, stepodd; reg [15:0] idx3b, idx3d; reg fcr80;
+    reg lk_cpu; reg lk_busy; reg ka;
+    // decode from the pins at the end of T1; the address has 10 ns or more in hand there
+    wire [23:14] pg = la[23:14];
+    wire a20m = la[20] & a20;
+    wire [23:14] pm = {la[23:21], a20m, la[19:14]};
+    wire low_ram  = (pm[23:16] < 8'h0A);
+    wire ext_ram  = (pm[23:20] != 0) & ({1'b0, pm[23:20]} < RAM_MB);
+    wire rom_area = (pm[23:18] == 6'b000011);
+    wire rom_hit  = rom_area & shadow[pm[17:14]];
+    wire hit      = cpu_mio & (cpu_dc | ~cpu_wr) & ~cpu_a31 & (low_ram | ext_ram | rom_hit);
+    // the 24-bit address of the current step
+    wire        h    = (pend[1:0] == 0);
+    wire [1:0]  hb   = h ? pend[3:2] : pend[1:0];
+    wire [15:0] hd   = h ? qd[31:16] : qd[15:0];
+    wire [23:0] sa   = {qa[23:21], qa[20] & (a20 | ~qmio), qa[19:2], h, ~hb[0]};
+    wire is_io = ~qmio & qdc;
+    // shared memory
+    wire s_buf = (sa[23:16] == (buf_a0 ? 8'h0A : 8'h0D)), s_mono = m_mda & (sa[23:13] == 11'b00001011000), s_col = m_cga & (sa[23:15] == 9'b000010111);
+    wire [16:0] sh_a = s_buf ? {1'b0, sa[15:0]} : s_mono ? {4'b1110, sa[12:0]} : {2'b10, sa[14:0]};
+    wire is_shm = qmio & ~q31 & (s_buf | s_mono | s_col);
+    // ports that live in the Janus I/O page: port -> offset, following WinUAE
+    reg [11:0] aio; reg [3:0] aev; reg aio_hit; wire [15:0] p = sa[15:0];
+    wire mono_p = m_mda & (p[15:4] == 12'h03B), col_p = m_cga & (p[15:4] == 12'h03D), com_p = jstat[0] & (p[15:3] == 13'h005F), lpt_p = jstat[1] & (p[15:3] == 13'h006F) & (p[2:0] < 3);
+    always @* begin
+        aio_hit = is_io; aio = 12'h01F; aev = 0;
+        if (mono_p & (p[3:0] < 8))       begin aio = p[0] ? 12'h2A1 + {idx3b[3:0], 1'b0} : 12'h1FF; aev = (p[0] & qwr) ? 4'd3 : 4'd0; end
+        else if (mono_p & (p[3:0] == 8)) begin aio = 12'h2FF; aev = qwr ? 4'd3 : 4'd0; end
+        else if (mono_p & (p[3:0] >= 11)) aio = 12'h01F;
+        else if (col_p & (p[3:0] < 8))   begin aio = p[0] ? 12'h2C1 + {idx3d[3:0], 1'b0} : 12'h21F; aev = (p[0] & qwr) ? 4'd4 : 4'd0; end
+        else if (col_p & (p[3:0] == 8))  begin aio = 12'h23F; aev = qwr ? 4'd4 : 4'd0; end
+        else if (col_p & (p[3:0] == 9))  begin aio = 12'h25F; aev = qwr ? 4'd4 : 4'd0; end
+        else if (col_p & (p[3:0] == 13)) begin aio = 12'h29F; aev = qwr ? 4'd4 : 4'd0; end
+        else if (col_p & (p[3:0] >= 14)) aio = 12'h01F;
+        else if (com_p) case (p[2:0])
+            0: begin aio = fcr80 ? 12'h07F : qwr ? 12'h07D : 12'h09D; aev = 4'd7; end
+            1: aio = fcr80 ? 12'h09F : qwr ? 12'h0BD : 12'h0DD;
+            2: aio = qwr ? 12'h01F : 12'h0FF;
+            3: aio = qwr ? 12'h11F : 12'h01F;
+            4: aio = qwr ? 12'h13F : 12'h01F;
+            5: aio = qwr ? 12'h01F : 12'h15F;
+            6: aio = qwr ? 12'h01F : 12'h17F;
+            default: aio = 12'h01F;
+        endcase
+        else if (lpt_p) case (p[1:0])
+            0: aio = 12'h19F;
+            1: aio = qwr ? 12'h19F : 12'h1BF;
+            default: begin aio = qwr ? 12'h1DF : 12'h19F; aev = 4'd6; end
+        endcase
+        else if (p == 16'h0062)          begin aio = 12'h03F; aev = qwr ? 4'd8 : 4'd0; end
+        else aio_hit = 0;
+    end
+    wire retr = is_io & ((mono_p & (p[3:0] == 10)) | (col_p & (p[3:0] == 10)));    // 3BA/3DA: made up here, as WinUAE does
+    reg [9:0] line; reg [11:0] dot;                         // 262 lines of 63.5 us
+    always @(posedge clk) if (rst) begin line <= 0; dot <= 0; end
+        else if (dot == 3177) begin dot <= 0; line <= (line == 261) ? 10'd0 : line + 1'b1; end else dot <= dot + 1'b1;
+    // which local ports exist
+    wire byte0_loc = loc({qa[15:2], h, 1'b0}), byte1_loc = loc({qa[15:2], h, 1'b1});
+    function loc(input [15:0] x);                           // must be done by bytes: chipset, Janus ports
+        loc = (x[15:8] == 0 && (x[7:4] == 0 || x[7:1] == 7'h10 || x[7:2] == 6'h10 || x[7:3] == 5'b01100 || x[7:1] == 7'h38 || x[7:4] == 8 ||
+               x[7:0] == 8'h92 || x[7:1] == 7'h50 || x[7:5] == 3'b110 || x[7:1] == 7'h78)) || x[15:3] == 13'h005F || x[15:3] == 13'h006F ||
+               x[15:4] == 12'h03B || x[15:4] == 12'h03D;
+    endfunction
+    wire both = &hb & ~(is_io & (byte0_loc | byte1_loc));
+    wire [7:0] hbyte = hb[0] ? hd[7:0] : hd[15:8];
+
+    // ---- who has the memory for DMA and the loader ----
+    localparam B_CPU = 0, B_HOLD = 1, B_OFF = 2, B_DRV = 3, B_ACC = 4, B_ACC2 = 5, B_REL = 6, B_ON = 7;
+    reg [2:0] bs; reg [1:0] hl; reg is_ld; reg [3:0] rstcnt; reg [7:0] rcnt; reg dack_l;
+    assign ld_ack = m_done & is_ld; reg m_done;
+    wire mem_we = is_ld | m_we; wire [23:0] ma = is_ld ? ld_a : m_addr; wire [1:0] mb = is_ld ? 2'b11 : m_be; wire [15:0] mw = is_ld ? ld_w : m_wd;
+    wire m_low = (ma[23:16] < 8'h0A), m_ext = (ma[23:20] != 0) & ({1'b0, ma[23:20]} < RAM_MB);
+    wire m_ok = is_ld | m_low | m_ext;
+    wire want_rst = ~loaded | ~alive | ~jr_ready | jr_reset;
+    reg [1:0] rst_kind; reg swr, shut;
+
+    always @(posedge clk)
+        if (rst) begin
+            st <= IDLE; cpu_reset <= 1; cpu_hold <= 0; cpu_ready_n <= 1; abuf_oe_n <= 1; dbuf_oe_n <= 1; dbuf_to_cpu <= 0;
+            sr_ce_n <= 2'b11; sr_oe_n <= 1; own <= 1; oa <= 0; obe <= 0; od <= 0; od_oe <= 0; we_arm <= 0; lk_v <= 0; lk_d <= 0; lk_busy <= 0; lk_cpu <= 0;
+            io_a <= 0; io_rd <= 0; io_wr <= 0; io_d <= 0; inta <= 0; bs <= B_OFF; hl <= 0; is_ld <= 0; m_done <= 0; m_ack <= 0; m_rd <= 0; i_ack <= 0;
+            rcnt <= 0; cold <= 1; swr <= 0; shut <= 0; pend <= 0; qd <= 0; n <= 0; idx3b <= 0; idx3d <= 0; fcr80 <= 0; step16 <= 0; stepodd <= 0;
+            qa <= 0; q31 <= 0; qwr <= 0; qdc <= 0; qmio <= 0; dack_l <= 0; ka <= 0;
+        end else begin
+            if (key_ack) ka <= 1;
+            we_arm <= 0; io_rd <= 0; io_wr <= 0; inta <= 0; m_done <= 0; m_ack <= 0; i_ack <= 0; shut <= 0;
+            hl <= {hl[0], cpu_hlda}; if (lk_v & lk_rdy) lk_v <= 0;
+
+            // ---- 386 side ----
+            case (st)
+            IDLE: if (bound & ~cpu_reset & ~cpu_ads_n & (bs == B_CPU | bs == B_HOLD) & ~cpu_hlda) begin   // straight from the pin: HLDA may fall as T1 begins
+                qa <= la; q31 <= cpu_a31; qwr <= cpu_wr; qdc <= cpu_dc; qmio <= cpu_mio; pend <= ~lbe_n; n <= 0;
+                dbuf_to_cpu <= ~cpu_wr; dbuf_oe_n <= 0;
+                if (hit) begin
+                    st <= FAST; sr_oe_n <= cpu_wr; sr_ce_n <= la[23] ? 2'b01 : 2'b10;
+                    we_arm <= cpu_wr & ~rom_hit;
+                end else st <= CAPT;
+            end
+            FAST: begin cpu_ready_n <= 0; st <= FIN; end
+            FIN: begin                                       // the 386 has just sampled READY#
+                cpu_ready_n <= 1; dbuf_oe_n <= 1; sr_oe_n <= 1; sr_ce_n <= 2'b11; od_oe <= 0; st <= IDLE;
+            end
+            CAPT: begin                                      // write data is good two clocks after T1
+                n <= n + 1'b1;
+                if (n == 2) begin
+                    n <= 0; if (qwr) qd <= ld; else qd <= 32'hFFFFFFFF;
+                    if (~qmio & ~qdc) st <= INTA;
+                    else if (qmio & ~qdc & qwr) begin shut <= pend[0]; st <= DONE; end    // halt or shutdown
+                    else if (qmio & q31) begin if (~qwr & (&qa[23:18])) qd <= rvq; st <= DONE; end
+                    else st <= STEP;
+                end
+            end
+            INTA: begin                                      // the second cycle has A2 low and takes the vector
+                if (~qa[2]) begin qd <= {24'hFFFFFF, vec}; inta <= 1; end
+                st <= DONE;
+            end
+            STEP: if (pend == 0) st <= DONE;
+                else begin
+                    step16 <= both; stepodd <= ~hb[0]; n <= 0;
+                    if (retr) begin qd[8*{h, ~hb[0]} +: 8] <= qwr ? hbyte : {4'h0, line < 40, 2'b00, (line < 40) | (dot < 600)}; pend[{h, ~hb[0]}] <= 0; end
+                    else if (is_io & ~aio_hit & (hb[0] ? byte0_loc : byte1_loc) & (p[15:8] == 0)) begin
+                        io_a <= p; io_d <= hbyte; st <= CHIP;
+                    end else if (~lk_busy & ~lk_v & ~(i_req & ~i_ack)) begin
+                        lk_busy <= 1; lk_cpu <= 1; lk_v <= 1; st <= LINK;
+                        if (is_shm)       lk_d <= {4'd5 - {3'd0, ~qwr}, 7'd0, sh_a[16:1], 1'b0, hb, both ? hd : {2{hbyte}}, (qwr & s_mono) ? 4'd1 : (qwr & s_col) ? 4'd2 : 4'd0, 3'd0};
+                        else if (aio_hit) lk_d <= {4'd5 - {3'd0, ~qwr}, 7'd0, 5'b11110, aio[11:1], 1'b0, 2'b10, {2{hbyte}}, aev, 3'd0};
+                        else              lk_d <= {{2'b00, is_io, qwr}, is_io ? 8'h00 : sa[23:16], sa[15:1], 1'b0, both ? 2'b11 : hb[0] ? 2'b01 : 2'b10, both ? hd : {2{hbyte}}, 7'd0};
+                        if (aio_hit & qwr) begin
+                            if (mono_p & (p[3:0] < 8) & ~p[0]) idx3b <= {8'd0, hbyte};
+                            if (col_p & (p[3:0] < 8) & ~p[0])  idx3d <= {8'd0, hbyte};
+                            if (com_p & (p[2:0] == 4)) fcr80 <= hbyte[7];
+                        end
+                    end
+                end
+            CHIP: begin
+                n <= n + 1'b1;
+                if (n == 0) io_wr <= qwr;
+                if (n == 3) begin
+                    io_rd <= ~qwr; if (~qwr) qd[8*{h, stepodd} +: 8] <= io_q;
+                    pend[{h, stepodd}] <= 0; st <= STEP;
+                end
+            end
+            LINK: if (resp & lk_cpu) begin
+                lk_busy <= 0; st <= STEP;
+                if (step16) begin if (~qwr) begin if (h) qd[31:16] <= resp_d; else qd[15:0] <= resp_d; end if (h) pend[3:2] <= 0; else pend[1:0] <= 0; end
+                else begin if (~qwr) qd[8*{h, stepodd} +: 8] <= (stepodd | aio_hit) ? resp_d[15:8] : resp_d[7:0]; pend[{h, stepodd}] <= 0; end
+            end
+            DONE: begin                                      // read data out, then READY# in the second half of a state
+                od <= qd; od_oe <= ~qwr;
+                if (~bound & (od_oe | qwr)) begin cpu_ready_n <= 0; st <= FIN; end
+            end
+            default: st <= IDLE;
+            endcase
+
+            // ---- DMA to and from the ISA bus ----
+            if (i_req & ~i_ack & ~lk_busy & ~lk_v & ~(st == STEP && pend != 0)) begin
+                lk_busy <= 1; lk_cpu <= 0; lk_v <= 1;
+                lk_d <= {i_we ? 4'd7 : 4'd6, 21'd0, i_ch, 2'b11, i_wd, i_tc, 6'd0};
+            end
+            else if (ka & ~lk_busy & ~lk_v & ~(st == STEP && pend != 0)) begin        // tell the Amiga its key was read
+                ka <= 0; lk_v <= 1; lk_d <= {4'd9, 42'd0, 4'd5, 3'd0};     // no answer comes back; lk_v holds the next one off
+            end
+            if (resp & ~lk_cpu) begin lk_busy <= 0; i_ack <= 1; end
+
+            // ---- memory owner ----
+            case (bs)
+            B_CPU: begin
+                own <= 0; abuf_oe_n <= 0;
+                if (m_req & ~m_ack & bound) begin cpu_hold <= 1; is_ld <= 0; bs <= B_HOLD; end
+            end
+            B_HOLD: if (hl[1] & st == IDLE) begin abuf_oe_n <= 1; bs <= B_OFF; end
+            B_OFF: begin                                     // also the resting state while the 386 is in reset
+                if (cpu_reset) begin
+                    is_ld <= ld_req; own <= 1; sr_oe_n <= 1;
+                    if (ld_req & ~m_done) bs <= B_DRV;
+                    else if (m_req & ~m_ack & ~ld_req) bs <= B_DRV;
+                    else if (~want_rst & (&rcnt) & ~ld_req) begin own <= 0; bs <= B_ON; end
+                end else bs <= B_DRV;
+            end
+            B_DRV: begin
+                own <= 1; oa <= ma; obe <= ma[1] ? {mb, 2'b00} : {2'b00, mb}; od <= {2{mw}}; od_oe <= mem_we;
+                sr_ce_n <= ~m_ok ? 2'b11 : ma[23] ? 2'b01 : 2'b10; sr_oe_n <= mem_we; bs <= B_ACC; dack_l <= 0;
+            end
+            B_ACC: begin we_arm <= mem_we & m_ok; bs <= B_ACC2; end
+            B_ACC2: begin
+                dack_l <= 1;
+                if (dack_l) begin
+                    m_rd <= ~m_ok ? 16'hFFFF : ma[1] ? ld[31:16] : ld[15:0];
+                    m_done <= 1; m_ack <= ~is_ld; od_oe <= 0; sr_oe_n <= 1; sr_ce_n <= 2'b11; bs <= B_REL;
+                end
+            end
+            B_REL: begin if (cpu_reset) bs <= B_OFF; else begin own <= 0; bs <= B_ON; end end
+            B_ON: begin abuf_oe_n <= 0; if (bound) begin cpu_hold <= 0; bs <= B_CPU; end end
+            endcase
+
+            // ---- reset ----
+            if (sw_reset | shut) swr <= 1;                    // keyboard controller, port 92, triple fault
+            if (cpu_reset) begin
+                cold <= want_rst; swr <= 0;
+                if (want_rst) rcnt <= 0; else if (~&rcnt) rcnt <= rcnt + 1'b1;
+                if (~want_rst & (&rcnt) & (bs == B_CPU) & ~abuf_oe_n & ~bound) cpu_reset <= 0;   // the next edge starts a state
+            end else if ((want_rst | swr) & (bs == B_CPU) & (st == IDLE || st == DONE) & ~m_req) begin
+                cpu_reset <= 1; rcnt <= 0; bs <= B_OFF; abuf_oe_n <= 1; dbuf_oe_n <= 1; cpu_ready_n <= 1; od_oe <= 0; st <= IDLE; cpu_hold <= 0;
+            end
+        end
+    assign led_run = ~cpu_reset;
+
+`ifdef SYNTHESIS
+    // 100 MHz VCO math is in the README: 50 MHz in, 50 MHz out, shifted early
+    wire fb, lock;
+    (* ICP_CURRENT="12", LPF_RESISTOR="8", MFG_ENABLE_FILTEROPAMP="1", MFG_GMCREF_SEL="2" *)
+    EHXPLLL #(.PLLRST_ENA("DISABLED"), .INTFB_WAKE("DISABLED"), .STDBY_ENABLE("DISABLED"), .DPHASE_SOURCE("DISABLED"),
+        .OUTDIVIDER_MUXA("DIVA"), .OUTDIVIDER_MUXB("DIVB"), .CLKOP_ENABLE("ENABLED"), .CLKOP_DIV(12), .CLKOP_CPHASE(5), .CLKOP_FPHASE(0),
+        .CLKOS_ENABLE("ENABLED"), .CLKOS_DIV(12), .CLKOS_CPHASE(11), .CLKOS_FPHASE(0), .FEEDBK_PATH("CLKOP"), .CLKI_DIV(1), .CLKFB_DIV(1))
+    u_pll (.CLKI(clk50), .CLKFB(fb), .CLKOP(fb), .CLKOS(cpu_clk2_src), .LOCK(lock), .RST(1'b0), .STDBY(1'b0), .PHASESEL0(1'b0), .PHASESEL1(1'b0),
+        .PHASEDIR(1'b1), .PHASESTEP(1'b1), .PHASELOADREG(1'b1), .PLLWAKESYNC(1'b0), .ENCLKOP(1'b0), .ENCLKOS(1'b0));
+`else
+    assign cpu_clk2_src = clk50;
+`endif
+endmodule
+`default_nettype wire

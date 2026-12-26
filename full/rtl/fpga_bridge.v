@@ -1,0 +1,117 @@
+// Bridge FPGA: the Amiga side (Janus board on Zorro II) and the ISA bus, serving the CPU FPGA.
+//
+// A15-A1 and D15-D0 of the Zorro bus share pins. The address buffer is on between cycles; once /AS
+// has been seen twice the address is held here, the buffer goes off and a clock later the data
+// buffer may go on. A23-A16 have their own pins, so /SLAVE does not wait for any of this.
+`default_nettype none
+module fpga_bridge #(parameter RESET_CLKS = 50000) (
+    input  wire        clk50,
+    input  wire        z_rst_n, z_as_n, z_uds_n, z_lds_n, z_read, z_doe, z_cfgin_n,
+    input  wire [23:16] z_ah,
+    inout  wire [15:0] z_ad,
+    output wire        z_abuf_oe_n, z_dbuf_oe_n, z_dbuf_dir, z_slave_n, z_cfgout_n, int2_drive,
+    output wire        led_configured,
+    inout  wire [15:0] isa_ad,
+    output wire        isa_le_hi, isa_le_lo, isa_dbuf_oe_n, isa_dbuf_dir,
+    output wire        isa_bclk, isa_bale, isa_memr_n, isa_memw_n, isa_smemr_n, isa_smemw_n, isa_ior_n, isa_iow_n,
+    output wire        isa_refresh_n, isa_resetdrv, isa_aen, isa_tc, output wire [2:0] isa_dack,
+    input  wire        isa_iochrdy, isa_memcs16_n, isa_iocs16_n,
+    output wire        sh_ld_n, sh_clk, input wire sh_d,
+    input  wire [5:0]  lk_in, output wire [5:0] lk_out
+);
+    wire clk = clk50;
+    reg [7:0] por = 0; always @(posedge clk) if (~&por) por <= por + 1'b1;
+    wire rst = ~&por;
+
+    // ---- Zorro pins ----
+    reg [1:0] as_s = 0; reg aoff = 0, dph = 0; reg [15:1] aq = 0;
+    always @(posedge clk) begin
+        as_s <= {as_s[0], ~z_as_n};
+        aoff <= as_s[1];                                    // address buffer off
+        dph  <= aoff & as_s[1];                             // data phase, one clock later
+        if (~as_s[1]) aq <= z_ad[15:1];
+    end
+    wire [15:0] zd_out; wire zd_oe, sel;
+    wire dgo = dph & ~z_as_n;
+    wire drive = zd_oe & dgo;
+    assign z_ad = drive ? zd_out : 16'hzzzz;
+    assign z_abuf_oe_n = aoff | dph;
+    assign z_dbuf_dir  = drive;
+    assign z_dbuf_oe_n = ~(dgo & sel & (~z_read | drive));
+    (* keep *) wire sel_k = sel;
+    assign z_slave_n = ~(sel_k & ~z_as_n);
+    wire wait_w = ~z_read & ~dph;                           // a write starts only once its data can be seen
+
+    // ---- shared memory ----
+    wire [1:0] pc_we; reg [16:1] pa; reg [15:0] pd; wire [15:0] pq; reg [7:0] evt; reg [1:0] pbe; reg pwe;
+    wire ready, pc_reset, i3, i7, kstb, buf_a0; wire [7:0] kd, mode; wire u0, u1, u2; wire [1:0] u3; wire sl_u;
+    assign pc_we = pwe ? pbe : 2'b00;
+    z2_janus u_j (.clk(clk), .z_rst_n(z_rst_n), .z_as_n(z_as_n), .z_uds_n(z_uds_n | wait_w), .z_lds_n(z_lds_n | wait_w),
+        .z_read(z_read), .z_doe(z_doe), .z_cfgin_n(z_cfgin_n), .z_a({z_ah, aq}), .z_d_in(z_ad), .z_d_out(zd_out), .z_d_oe(zd_oe),
+        .z_slave_n(sl_u), .z_cfgout_n(z_cfgout_n), .z_sel(sel), .z_int2(int2_drive), .pc_we(pc_we), .pc_addr(pa), .pc_d(pd), .pc_q(pq),
+        .pc_evt(evt), .pc_ready(ready), .pc_reset(pc_reset), .irq3_req(i3), .irq7_req(i7), .kbd_stb(kstb), .kbd_data(kd), .mode(mode),
+        .buf_at_a0000(buf_a0), .default_mda(u0), .speaker_on(u1), .drive_to_pc(u2), .flipper(u3));
+    assign led_configured = ~z_cfgout_n;
+
+    // ---- requests from the CPU FPGA, one at a time ----
+    wire rv; wire [52:0] rd; reg tv; reg [22:0] td; wire trdy;
+    link_rx #(9) u_rx (.clk(clk), .rst(rst), .pin(lk_in), .valid(rv), .data(rd));
+    link_tx #(4) u_tx (.clk(clk), .rst(rst), .valid(tv), .data(td), .ready(trdy), .pin(lk_out));
+    wire [3:0] op = rd[52:49]; wire [23:0] ra = rd[48:25]; wire [1:0] rb = rd[24:23]; wire [15:0] rw = rd[22:7]; wire [3:0] re = rd[6:3];
+    reg req, m_we, m_io, m_dma, m_tc; reg [2:0] m_ch; reg [23:0] m_a; reg [1:0] m_be; reg [15:0] m_d; wire m_done; wire [15:0] m_q; wire tmo;
+    reg [2:0] sh; reg p_resp, p_wait; reg [15:0] r_q; reg restart;
+    wire [7:0] drq; wire drq_new; wire [15:0] irq; reg [7:0] drq_l; reg [15:0] irq_l; reg p_drq, p_irq, p_key, p_am3, p_am7, p_st; reg [7:0] key; reg [15:0] tick; reg [9:0] st_l;
+    wire [9:0] st_now = {ready, pc_reset, buf_a0, mode[6:0]};
+    always @(posedge clk)
+        if (rst) begin
+            req <= 0; m_we <= 0; m_io <= 0; m_dma <= 0; m_tc <= 0; m_ch <= 0; m_a <= 0; m_be <= 0; m_d <= 0; sh <= 0; p_resp <= 0; p_wait <= 0; r_q <= 0; restart <= 0;
+            pa <= 0; pd <= 0; pbe <= 0; pwe <= 0; evt <= 0; tv <= 0; td <= 0; drq_l <= 0; irq_l <= 0; p_drq <= 0; p_irq <= 0; p_key <= 0; p_am3 <= 0; p_am7 <= 0; p_st <= 1; key <= 0; tick <= 0; st_l <= 0;
+        end else begin
+            pwe <= 0; evt <= 0; restart <= 0; sh <= {sh[1:0], 1'b0};
+            if (rv) case (op)
+                0, 1, 2, 3: begin req <= 1; m_dma <= 0; m_we <= op[0]; m_io <= op[1]; m_a <= ra; m_be <= rb; m_d <= rw; m_tc <= 0; end
+                4: begin pa <= ra[16:1]; sh[0] <= 1; end
+                5: begin pa <= ra[16:1]; pd <= rw; pbe <= rb; pwe <= 1; if (re != 0) evt[re - 1] <= 1; p_resp <= 1; end
+                6, 7: begin req <= 1; m_dma <= 1; m_we <= op[0]; m_io <= 0; m_be <= 2'b11; m_ch <= ra[2:0]; m_d <= rw; m_tc <= rd[6]; end
+                9: if (re != 0) evt[re - 1] <= 1;
+                default: ;
+            endcase
+            if (sh[1]) begin r_q <= pq; p_resp <= 1; end
+            if (m_done) begin
+                req <= 0; r_q <= tmo ? 16'hFFFF : m_q;
+                if (m_dma) begin restart <= 1; p_wait <= 1; end    // answer once DRQ has been read again
+                else p_resp <= 1;
+            end
+            if (drq_new & ~restart) begin
+                if (drq != drq_l | p_wait) p_drq <= 1;
+                if (p_wait) begin p_wait <= 0; p_resp <= 1; end
+            end
+            if (irq != irq_l) p_irq <= 1;
+            if (kstb) begin p_key <= 1; key <= kd; end
+            if (i3) p_am3 <= 1; if (i7) p_am7 <= 1;
+            tick <= tick + 1'b1; if (&tick | (st_now != st_l)) p_st <= 1;
+            // ---- one packet at a time; DRQ goes ahead of the answer that lets the next transfer start ----
+            if (tv & trdy) tv <= 0;
+            else if (~tv & trdy) begin
+                if (p_drq)       begin tv <= 1; td <= {3'd3, 12'd0, drq};  drq_l <= drq; p_drq <= 0; end
+                else if (p_resp) begin tv <= 1; td <= {3'd1, 4'd0, r_q};   p_resp <= 0; end
+                else if (p_irq)  begin tv <= 1; td <= {3'd2, 4'd0, irq};   irq_l <= irq; p_irq <= 0; end
+                else if (p_st)   begin tv <= 1; td <= {3'd5, 4'hA, 6'd0, st_now[9:8], st_now[7:0]}; st_l <= st_now; p_st <= 0; end
+                else if (p_key)  begin tv <= 1; td <= {3'd4, 12'd0, key};  p_key <= kstb; end
+                else if (p_am3 | p_am7) begin tv <= 1; td <= {3'd6, 18'd0, p_am7, p_am3}; p_am3 <= i3; p_am7 <= i7; end
+            end
+        end
+
+    // ---- ISA bus ----
+    wire [15:0] ado; wire adoe, w16u, bru;
+    assign isa_ad = adoe ? ado : 16'hzzzz;
+    isa_master #(.RESET_CLKS(RESET_CLKS)) u_m (.clk(clk), .rst(rst), .req(req), .we(m_we), .io(m_io), .addr(m_a), .be(m_be),
+        .wdata(m_d), .rdata(m_q), .done(m_done), .timeout(tmo), .was16(w16u), .dma(m_dma), .dma_ch(m_ch), .dma_tc(m_tc), .refresh_en(1'b1), .reset_cmd(pc_reset),
+        .busy_reset(bru), .ad_in(isa_ad), .ad_out(ado), .ad_oe(adoe), .le_hi(isa_le_hi), .le_lo(isa_le_lo),
+        .dbuf_oe_n(isa_dbuf_oe_n), .dbuf_to_isa(isa_dbuf_dir), .bclk(isa_bclk), .bale(isa_bale), .memr_n(isa_memr_n), .memw_n(isa_memw_n),
+        .smemr_n(isa_smemr_n), .smemw_n(isa_smemw_n), .ior_n(isa_ior_n), .iow_n(isa_iow_n), .refresh_n(isa_refresh_n), .resetdrv(isa_resetdrv),
+        .aen(isa_aen), .tc(isa_tc), .dack(isa_dack), .iochrdy(isa_iochrdy), .memcs16_n(isa_memcs16_n), .iocs16_n(isa_iocs16_n));
+    wire [15:0] irq_raw; assign irq = irq_raw ^ 16'h0001;     // IOCHCK# is active low
+    isa_scan u_s (.clk(clk), .rst(rst), .restart(restart), .sh_ld_n(sh_ld_n), .sh_clk(sh_clk), .sh_d(sh_d), .drq(drq), .drq_new(drq_new), .irq(irq_raw));
+endmodule
+`default_nettype wire
