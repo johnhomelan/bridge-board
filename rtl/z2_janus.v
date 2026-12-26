@@ -42,6 +42,10 @@ module z2_janus (
         ds_s  <= {ds_s[1:0], ds_raw};
     end
     wire rst       = rst_s[2];
+    // /CFGIN only changes between cycles. Registering it keeps it out of the fast /SLAVE path.
+    reg [1:0] ci_s = 0;
+    always @(posedge clk) ci_s <= {ci_s[0], ~z_cfgin_n};
+    wire cfgin     = ci_s[1];
     // The third stage gives /UDS and /LDS a clock to settle against each other.
     // Keyed on the data strobe, so TAS (read then write in one /AS) works.
     reg  ds_d = 0;
@@ -52,12 +56,12 @@ module z2_janus (
     // ---- address decode ----
     wire [4:0] base;
     wire configured, shutup;
-    wire sel_cfg   = ~z_cfgin_n & ~configured & ~shutup & (z_a[23:16] == 8'hE8);
+    wire sel_cfg   = cfgin & ~configured & ~shutup & (z_a[23:16] == 8'hE8);
     wire sel_board = configured & (z_a[23:19] == base);
     wire sel       = (sel_cfg | sel_board) & ~rst;
 
     assign z_slave_n  = ~(sel & ~z_as_n);
-    assign z_cfgout_n = ~(~z_cfgin_n & (configured | shutup));
+    assign z_cfgout_n = ~(cfgin & (configured | shutup));
     assign z_d_oe     = sel & ds_raw & z_read & z_doe;
 
     wire [3:0] nib;

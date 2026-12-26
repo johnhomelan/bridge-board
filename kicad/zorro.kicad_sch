@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid 1e25d157-9887-50f7-93c6-bc6e8ce99e18) 
+  (uuid 1c79bfa2-ad91-5b67-adfa-29b0e6c5f29b) 
   (paper "A3") 
   (title_block 
     (title "A2000 bridgeboard prototype: Zorro II connector and buffers") 
@@ -4395,24 +4395,24 @@
   (text "U2, U3: Amiga to card, always on. Their VCC is 3.3 V; the B side accepts 5 V signals." 
     (at 152.4 25.4 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 84033ab5-73ad-5844-a6da-5e6761de5c02)) 
+    (uuid 015487e7-f6a1-5436-b86e-9a7d9955c51e)) 
   (text "U5 runs from 5 V. Unused gates have inputs tied to GND." 
     (at 279.4 25.4 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 30adc7b4-06c8-5e49-9396-405722e575aa)) 
+    (uuid 55d86ba9-5fcb-5b47-a2da-d6f32faa4470)) 
   (text "These resistors keep the card silent on the bus\nuntil the FPGA has loaded." 
     (at 279.4 185.42 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 44b3781b-9f3c-55de-8011-ba1f08e88493)) 
+    (uuid 57cce06b-25ec-5f37-ae23-9b8496c5915a)) 
   (text "4 x 100n at each of U2, U3, U4" 
     (at 45.72 241.3 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid a4169c52-f0ee-5fb6-a75f-d183f6057cfe)) 
+    (uuid 0ee3a737-949d-5166-8d8a-a41b914e7f58)) 
   (text "U5 and bulk" 
     (at 198.12 241.3 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 015487e7-f6a1-5436-b86e-9a7d9955c51e)) 
+    (uuid 1bc0656d-d254-5ebb-b032-3d16435cd338)) 
   (text "Unconnected Zorro pins are deliberate. J1 seen from the\ncomponent side, fingers down: pin 2 far right, even pins front, odd pins back." 
     (at 45.72 187.96 0) 
     (effects (font (size 1.5 1.5)) (justify left bottom)) 
-    (uuid 55d86ba9-5fcb-5b47-a2da-d6f32faa4470)))
+    (uuid f3c4f5da-8bcf-5a87-8b4d-11f0568d83f8)))

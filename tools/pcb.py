@@ -37,7 +37,7 @@ for u,cs in (('U2',(1,2,3,4)),('U3',(5,6,7,8)),('U4',(9,10,11,12))):
 # FPGA decoupling: slots just inside the pin ring on the back, each matched to its nearest supply pin
 slots=[(UX+2.1*i,UY+s*7.5,90) for s in(-1,1) for i in range(-4,5)]+[(UX+s*7.5,UY+2.1*i,0) for s in(-1,1) for i in range(-2,3)]
 want=[]
-for name,cs in (('+1V1',range(26,32)),('VCCAUX',range(35,39)),('+3V3',range(39,48))):
+for name,cs in (('+1V1',[*range(26,32),55,56]),('VCCAUX',range(35,39)),('+3V3',range(39,48))):
     pins=[p for p in F['U1'].Pads() if p.GetNetname()==name]; assert len(pins)==len(cs),(name,len(pins))
     want+=[(f'C{c}',(P.ToMM(p.GetPosition().x),P.ToMM(p.GetPosition().y))) for c,p in zip(cs,pins)]
 cost=lambda w,s:math.dist(w[1],s[:2]); free=list(range(len(slots))); asg={}
@@ -66,8 +66,8 @@ put('SW1',142.5,68)
 put('J2',96.6,58,90); put('X1',88,72); put('R6',80,70); put('C15',80,73); put('R7',97.5,73.5)
 for i,(d,rr) in enumerate((('D1','R8'),('D2','R9'),('D3','R10'))): put(d,56,72+4.5*i,180); put(rr,61.5,72+4.5*i,180)
 # power at the right, near the +5 V fingers
-def buck(u,cin,ind,rt,rb,c1,c2,x,y): put(cin,x,y,90); put(u,x+5,y,180); put(ind,x+11.6,y); put(c1,x+16.6,y,90); put(c2,x+20.2,y,90); put(rt,x+3,y+4.6); put(rb,x+7.5,y+4.6); lab[u]=(0,-2.9,0); lab[ind]=(0,-3.2,0)
-buck('U7','C17','L1','R24','R25','C18','C19',154,99); buck('U8','C20','L2','R26','R27','C21','C22',154,85)
+def buck(u,cin,ind,rt,rb,c1,x,y): put(cin,x,y,90); put(u,x+5,y,180); put(ind,x+11.6,y); put(c1,x+16.6,y,90); put(rt,x+3,y+4.6); put(rb,x+7.5,y+4.6); lab[u]=(0,-2.9,0); lab[ind]=(0,-3.2,0)
+buck('U7','C17','L1','R24','R25','C18',154,99); buck('U8','C20','L2','R26','R27','C21',154,85)
 put('C23',154,71,90); put('U9',159,71); put('C24',164,71,90); put('FB1',168,71); put('C25',172,71,90)
 assert done==set(F),set(F)^done
 for i in range(4):

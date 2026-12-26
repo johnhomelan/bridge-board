@@ -60,9 +60,9 @@
   (text "Zorro-only prototype card for the A2000 386DX bridgeboard" 
     (at 50.8 38.1 0) 
     (effects (font (size 4 4)) (justify left bottom)) 
-    (uuid 1c79bfa2-ad91-5b67-adfa-29b0e6c5f29b)) 
+    (uuid b30192e4-a7e0-515e-b18f-e2c591e5bd2f)) 
   (text "Sheets connect through global labels. Z_ nets are 5 V Zorro signals; F_ nets are 3.3 V FPGA signals." 
     (at 50.8 48.3 0) 
     (effects (font (size 2.2 2.2)) (justify left bottom)) 
-    (uuid 052f994c-a18a-5737-a638-3c5e8eb46b45)) 
+    (uuid e4546a3f-b781-5bf9-ae84-bf28c9cdcfd9)) 
   (sheet_instances (path "/" (page "1"))))

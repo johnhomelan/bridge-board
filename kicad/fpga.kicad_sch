@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid 9b85a4f3-67f1-5778-8d9a-f12ac27a86a6) 
+  (uuid 052f994c-a18a-5737-a638-3c5e8eb46b45) 
   (paper "A3") 
   (title_block 
     (title "A2000 bridgeboard prototype: FPGA I/O and clock") 
@@ -585,7 +585,7 @@
           (name "TDO" (effects (font (size 1.27 1.27)))) 
           (number "60" (effects (font (size 1.27 1.27)))))) 
       (symbol "LFE5U-45F-TG144_5_1" 
-        (rectangle (start -12.7 0) (end 12.7 -55.88) (stroke (width 0.254) (type default)) (fill (type background))) 
+        (rectangle (start -12.7 0) (end 12.7 -60.96) (stroke (width 0.254) (type default)) (fill (type background))) 
         (pin power_in line 
           (at -15.24 -2.54 0) 
           (length 2.54) 
@@ -615,69 +615,79 @@
           (at -15.24 -15.24 0) 
           (length 2.54) 
           (name "VCC" (effects (font (size 1.27 1.27)))) 
+          (number "109" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -17.78 0) 
+          (length 2.54) 
+          (name "VCC" (effects (font (size 1.27 1.27)))) 
           (number "130" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
           (at -15.24 -20.32 0) 
           (length 2.54) 
-          (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
-          (number "17" (effects (font (size 1.27 1.27))))) 
-        (pin power_in line 
-          (at -15.24 -22.86 0) 
-          (length 2.54) 
-          (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
-          (number "53" (effects (font (size 1.27 1.27))))) 
+          (name "VCC" (effects (font (size 1.27 1.27)))) 
+          (number "144" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
           (at -15.24 -25.4 0) 
           (length 2.54) 
           (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
-          (number "96" (effects (font (size 1.27 1.27))))) 
+          (number "17" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
           (at -15.24 -27.94 0) 
           (length 2.54) 
           (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
-          (number "132" (effects (font (size 1.27 1.27))))) 
+          (number "53" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -30.48 0) 
+          (length 2.54) 
+          (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
+          (number "96" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
           (at -15.24 -33.02 0) 
+          (length 2.54) 
+          (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
+          (number "132" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -38.1 0) 
           (length 2.54) 
           (name "VCCIO7" (effects (font (size 1.27 1.27)))) 
           (number "9" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -35.56 0) 
+          (at -15.24 -40.64 0) 
           (length 2.54) 
           (name "VCCIO6" (effects (font (size 1.27 1.27)))) 
           (number "16" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -38.1 0) 
+          (at -15.24 -43.18 0) 
           (length 2.54) 
           (name "VCCIO6" (effects (font (size 1.27 1.27)))) 
           (number "36" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -40.64 0) 
+          (at -15.24 -45.72 0) 
           (length 2.54) 
           (name "VCCIO8" (effects (font (size 1.27 1.27)))) 
           (number "43" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -43.18 0) 
+          (at -15.24 -48.26 0) 
           (length 2.54) 
           (name "VCCIO3" (effects (font (size 1.27 1.27)))) 
           (number "70" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -45.72 0) 
+          (at -15.24 -50.8 0) 
           (length 2.54) 
           (name "VCCIO3" (effects (font (size 1.27 1.27)))) 
           (number "86" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -48.26 0) 
+          (at -15.24 -53.34 0) 
           (length 2.54) 
           (name "VCCIO2" (effects (font (size 1.27 1.27)))) 
           (number "100" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -50.8 0) 
+          (at -15.24 -55.88 0) 
           (length 2.54) 
           (name "VCCIO1" (effects (font (size 1.27 1.27)))) 
           (number "122" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -53.34 0) 
+          (at -15.24 -58.42 0) 
           (length 2.54) 
           (name "VCCIO0" (effects (font (size 1.27 1.27)))) 
           (number "137" (effects (font (size 1.27 1.27))))) 
@@ -750,17 +760,7 @@
           (at 15.24 -35.56 180) 
           (length 2.54) 
           (name "GND" (effects (font (size 1.27 1.27)))) 
-          (number "138" (effects (font (size 1.27 1.27))))) 
-        (pin no_connect line 
-          (at 15.24 -40.64 180) 
-          (length 2.54) 
-          (name "NC" (effects (font (size 1.27 1.27)))) 
-          (number "109" (effects (font (size 1.27 1.27))))) 
-        (pin no_connect line 
-          (at 15.24 -43.18 180) 
-          (length 2.54) 
-          (name "NC" (effects (font (size 1.27 1.27)))) 
-          (number "144" (effects (font (size 1.27 1.27))))))) 
+          (number "138" (effects (font (size 1.27 1.27))))))) 
     (symbol "Oscillator:ASV-xxxMHz" 
       (pin_names (offset 0.254)) 
       (in_bom yes) 
@@ -1805,7 +1805,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 3ed6f290-1ebe-5c93-8b77-ce1e0a6b04d8) 
+    (uuid 1d67b59d-6e8b-5ac1-9332-56ee0ce72458) 
     (property "Reference" "X1" (at 82.7 178.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "50 MHz 3.3V" (at 82.7 180.82 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Oscillator:Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm_HandSoldering" 
@@ -1818,12 +1818,12 @@
   (wire 
     (pts (xy 68.58 172.72) (xy 66.04 172.72)) 
     (stroke (width 0) (type default)) 
-    (uuid 7fed79d3-5c9e-5f5b-925b-30732bd6bcb5)) 
+    (uuid c14aefd6-e5a6-53ab-97bf-317f19b38528)) 
   (global_label "OSC_EN" 
     (shape bidirectional) 
     (at 66.04 172.72 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 9c99b690-05f4-5564-822d-0043a3064a90)) 
+    (uuid 428e4ca4-cb08-5beb-a83c-5d10e37a0cd1)) 
   (symbol 
     (lib_id "power:GND") 
     (at 76.2 180.34 0) 
@@ -1831,7 +1831,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 8c8819c8-00da-5e45-9f1b-af7ab8754a04) 
+    (uuid 721cd64c-52b0-524c-adf2-11498d6af15c) 
     (property "Reference" "#PWR041" (at 76.2 186.69 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 76.2 184.15 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 76.2 180.34 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1844,12 +1844,12 @@
   (wire 
     (pts (xy 83.82 172.72) (xy 86.36 172.72)) 
     (stroke (width 0) (type default)) 
-    (uuid 1d67b59d-6e8b-5ac1-9332-56ee0ce72458)) 
+    (uuid 692d8109-423a-51e0-bba6-eee83434cad7)) 
   (global_label "CLK50_R" 
     (shape bidirectional) 
     (at 86.36 172.72 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid c14aefd6-e5a6-53ab-97bf-317f19b38528)) 
+    (uuid f4974c8e-329e-518e-ad53-cc606b638068)) 
   (symbol 
     (lib_id "power:+3V3") 
     (at 76.2 165.1 0) 
@@ -1857,7 +1857,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 428e4ca4-cb08-5beb-a83c-5d10e37a0cd1) 
+    (uuid 9487ea5c-bb7d-5949-b9f3-00a35937bf0f) 
     (property "Reference" "#PWR042" (at 76.2 168.91 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 76.2 161.544 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 76.2 165.1 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1874,7 +1874,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 721cd64c-52b0-524c-adf2-11498d6af15c) 
+    (uuid 0ffc60f0-e7f5-5e95-b1e6-332ef344a173) 
     (property "Reference" "R6" (at 47.72 169.18 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "10k" (at 47.72 171.58 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -1891,7 +1891,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 692d8109-423a-51e0-bba6-eee83434cad7) 
+    (uuid f9e1541c-93f4-5f33-b5f4-0d5a875a646d) 
     (property "Reference" "#PWR043" (at 45.72 170.18 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 45.72 162.814 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 45.72 166.37 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1904,12 +1904,12 @@
   (wire 
     (pts (xy 45.72 173.99) (xy 45.72 176.53)) 
     (stroke (width 0) (type default)) 
-    (uuid f4974c8e-329e-518e-ad53-cc606b638068)) 
+    (uuid ff3a47d9-1075-5355-8ac1-dcc6ee2df260)) 
   (global_label "OSC_EN" 
     (shape bidirectional) 
     (at 45.72 176.53 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 9487ea5c-bb7d-5949-b9f3-00a35937bf0f)) 
+    (uuid 009c723e-0ce4-5afd-8a62-62fdedfa1b9c)) 
   (symbol 
     (lib_id "Device:R") 
     (at 111.76 172.72 0) 
@@ -1917,7 +1917,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 0ffc60f0-e7f5-5e95-b1e6-332ef344a173) 
+    (uuid 4c1e1bec-713c-5be9-b24e-a2a5a68b4e9e) 
     (property "Reference" "R7" (at 113.76 171.72 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "33" (at 113.76 174.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -1930,21 +1930,21 @@
   (wire 
     (pts (xy 111.76 168.91) (xy 111.76 166.37)) 
     (stroke (width 0) (type default)) 
-    (uuid f9e1541c-93f4-5f33-b5f4-0d5a875a646d)) 
+    (uuid 42e361cc-10c8-59bc-8215-45eac0032d5c)) 
   (global_label "CLK50_R" 
     (shape bidirectional) 
     (at 111.76 166.37 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid ff3a47d9-1075-5355-8ac1-dcc6ee2df260)) 
+    (uuid 50e5827a-b5ac-5867-95e4-6ad1e2bfb804)) 
   (wire 
     (pts (xy 111.76 176.53) (xy 111.76 179.07)) 
     (stroke (width 0) (type default)) 
-    (uuid 009c723e-0ce4-5afd-8a62-62fdedfa1b9c)) 
+    (uuid 04ead7fb-c13a-5ca1-90b6-228ae5da8d0c)) 
   (global_label "CLK50" 
     (shape bidirectional) 
     (at 111.76 179.07 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 4c1e1bec-713c-5be9-b24e-a2a5a68b4e9e)) 
+    (uuid 05b31e47-92ff-5f71-a513-b3d807a102c3)) 
   (symbol 
     (lib_id "Device:C") 
     (at 132.08 172.72 0) 
@@ -1952,7 +1952,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 42e361cc-10c8-59bc-8215-45eac0032d5c) 
+    (uuid 8a1f8ae2-c3c9-56fd-8187-79a42c134cbc) 
     (property "Reference" "C15" (at 134.08 171.72 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 134.08 174.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
@@ -1971,7 +1971,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 50e5827a-b5ac-5867-95e4-6ad1e2bfb804) 
+    (uuid 85f5840d-bf32-59f7-84b7-1fdca79c674f) 
     (property "Reference" "#PWR044" (at 132.08 172.72 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 132.08 165.354 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 132.08 168.91 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1988,7 +1988,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 04ead7fb-c13a-5ca1-90b6-228ae5da8d0c) 
+    (uuid b4dff932-fff6-5220-ac2d-4940fd801058) 
     (property "Reference" "#PWR045" (at 132.08 182.88 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 132.08 180.34 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 132.08 176.53 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -2005,7 +2005,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 05b31e47-92ff-5f71-a513-b3d807a102c3) 
+    (uuid d77c718b-811b-5376-908e-3438533cea7a) 
     (property "Reference" "R8" (at 179.8 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "1k" (at 179.8 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -2018,21 +2018,21 @@
   (wire 
     (pts (xy 177.8 163.83) (xy 177.8 161.29)) 
     (stroke (width 0) (type default)) 
-    (uuid 8a1f8ae2-c3c9-56fd-8187-79a42c134cbc)) 
+    (uuid 77f00a61-c9ac-572c-a69c-cf1b73cac6ae)) 
   (global_label "LED_CFG" 
     (shape bidirectional) 
     (at 177.8 161.29 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 85f5840d-bf32-59f7-84b7-1fdca79c674f)) 
+    (uuid 8f639e3c-57cc-5d00-a4b3-5a0dd2975f44)) 
   (wire 
     (pts (xy 177.8 171.45) (xy 177.8 173.99)) 
     (stroke (width 0) (type default)) 
-    (uuid b4dff932-fff6-5220-ac2d-4940fd801058)) 
+    (uuid 0836eb80-a50e-5e8e-aa82-e4f9262a2622)) 
   (global_label "LED1_A" 
     (shape bidirectional) 
     (at 177.8 173.99 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid d77c718b-811b-5376-908e-3438533cea7a)) 
+    (uuid f0a5e80f-3a6a-543f-88c6-2aef0a8c8499)) 
   (symbol 
     (lib_id "Device:LED") 
     (at 187.96 193.04 0) 
@@ -2040,7 +2040,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 77f00a61-c9ac-572c-a69c-cf1b73cac6ae) 
+    (uuid f2b92534-8e9d-5a54-bacd-bbee53f218d3) 
     (property "Reference" "D1" (at 187.96 189.84 0) (effects (font (size 1.27 1.27)))) 
     (property "Value" "configured" (at 187.96 196.24 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder" 
@@ -2053,21 +2053,21 @@
   (wire 
     (pts (xy 184.15 193.04) (xy 181.61 193.04)) 
     (stroke (width 0) (type default)) 
-    (uuid 8f639e3c-57cc-5d00-a4b3-5a0dd2975f44)) 
+    (uuid 96d9ef23-3f1f-5c1a-83b4-71d2212b8013)) 
   (global_label "GND" 
     (shape bidirectional) 
     (at 181.61 193.04 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 0836eb80-a50e-5e8e-aa82-e4f9262a2622)) 
+    (uuid 257b4e44-d279-5f81-bb0b-1287c2beb34d)) 
   (wire 
     (pts (xy 191.77 193.04) (xy 194.31 193.04)) 
     (stroke (width 0) (type default)) 
-    (uuid f0a5e80f-3a6a-543f-88c6-2aef0a8c8499)) 
+    (uuid f76dfeb3-e5dc-5df9-a303-96f13784ee85)) 
   (global_label "LED1_A" 
     (shape bidirectional) 
     (at 194.31 193.04 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid f2b92534-8e9d-5a54-bacd-bbee53f218d3)) 
+    (uuid 2030a37e-97b2-53b0-9709-e5ce3edac77e)) 
   (symbol 
     (lib_id "Device:R") 
     (at 223.52 167.64 0) 
@@ -2075,7 +2075,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 96d9ef23-3f1f-5c1a-83b4-71d2212b8013) 
+    (uuid 4d96228c-cbff-5976-9a93-807ee28ee323) 
     (property "Reference" "R9" (at 225.52 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "1k" (at 225.52 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -2088,21 +2088,21 @@
   (wire 
     (pts (xy 223.52 163.83) (xy 223.52 161.29)) 
     (stroke (width 0) (type default)) 
-    (uuid 257b4e44-d279-5f81-bb0b-1287c2beb34d)) 
+    (uuid 6f2557c0-9b68-5f00-b905-759506218ddb)) 
   (global_label "LED_PC" 
     (shape bidirectional) 
     (at 223.52 161.29 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid f76dfeb3-e5dc-5df9-a303-96f13784ee85)) 
+    (uuid 1b7d09fa-db42-5c6d-8e7b-615f8c363e1a)) 
   (wire 
     (pts (xy 223.52 171.45) (xy 223.52 173.99)) 
     (stroke (width 0) (type default)) 
-    (uuid 2030a37e-97b2-53b0-9709-e5ce3edac77e)) 
+    (uuid 349945df-8e49-594b-b7d1-f9089dc56ec7)) 
   (global_label "LED2_A" 
     (shape bidirectional) 
     (at 223.52 173.99 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 4d96228c-cbff-5976-9a93-807ee28ee323)) 
+    (uuid beca3b49-a688-5b73-aa9d-b99327698fd9)) 
   (symbol 
     (lib_id "Device:LED") 
     (at 233.68 193.04 0) 
@@ -2110,7 +2110,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 6f2557c0-9b68-5f00-b905-759506218ddb) 
+    (uuid 853b919f-d593-5e31-93fd-02f304b09e2b) 
     (property "Reference" "D2" (at 233.68 189.84 0) (effects (font (size 1.27 1.27)))) 
     (property "Value" "PC running" (at 233.68 196.24 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder" 
@@ -2123,21 +2123,21 @@
   (wire 
     (pts (xy 229.87 193.04) (xy 227.33 193.04)) 
     (stroke (width 0) (type default)) 
-    (uuid 1b7d09fa-db42-5c6d-8e7b-615f8c363e1a)) 
+    (uuid 67a95fe2-2a93-5a8f-bf93-2b1e998f1a62)) 
   (global_label "GND" 
     (shape bidirectional) 
     (at 227.33 193.04 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 349945df-8e49-594b-b7d1-f9089dc56ec7)) 
+    (uuid 33c409ed-25ad-5f60-a001-6bcb7a7ac734)) 
   (wire 
     (pts (xy 237.49 193.04) (xy 240.03 193.04)) 
     (stroke (width 0) (type default)) 
-    (uuid beca3b49-a688-5b73-aa9d-b99327698fd9)) 
+    (uuid 06cddeaa-5db4-5ea5-8675-c9cac8f94464)) 
   (global_label "LED2_A" 
     (shape bidirectional) 
     (at 240.03 193.04 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 853b919f-d593-5e31-93fd-02f304b09e2b)) 
+    (uuid 693b8796-40fe-5f3c-a6ce-924bfa6b546c)) 
   (symbol 
     (lib_id "Device:R") 
     (at 269.24 167.64 0) 
@@ -2145,7 +2145,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 67a95fe2-2a93-5a8f-bf93-2b1e998f1a62) 
+    (uuid 3b0e4535-266a-5977-bca7-73124aecd262) 
     (property "Reference" "R10" (at 271.24 166.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "1k" (at 271.24 169.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -2164,7 +2164,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 33c409ed-25ad-5f60-a001-6bcb7a7ac734) 
+    (uuid 9d36849f-3027-515e-94f2-ef7682c38087) 
     (property "Reference" "#PWR046" (at 269.24 167.64 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 269.24 160.274 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 269.24 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -2177,12 +2177,12 @@
   (wire 
     (pts (xy 269.24 171.45) (xy 269.24 173.99)) 
     (stroke (width 0) (type default)) 
-    (uuid 06cddeaa-5db4-5ea5-8675-c9cac8f94464)) 
+    (uuid 70bff032-ddea-5dff-81a1-6ad9111f3633)) 
   (global_label "LED3_A" 
     (shape bidirectional) 
     (at 269.24 173.99 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 693b8796-40fe-5f3c-a6ce-924bfa6b546c)) 
+    (uuid 814f8ec5-a668-5092-911c-4b4ce11c49ef)) 
   (symbol 
     (lib_id "Device:LED") 
     (at 279.4 193.04 0) 
@@ -2190,7 +2190,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 3b0e4535-266a-5977-bca7-73124aecd262) 
+    (uuid 225248de-9117-55cc-92f5-cb78f03c3e36) 
     (property "Reference" "D3" (at 279.4 189.84 0) (effects (font (size 1.27 1.27)))) 
     (property "Value" "3V3 power" (at 279.4 196.24 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder" 
@@ -2203,21 +2203,21 @@
   (wire 
     (pts (xy 275.59 193.04) (xy 273.05 193.04)) 
     (stroke (width 0) (type default)) 
-    (uuid 9d36849f-3027-515e-94f2-ef7682c38087)) 
+    (uuid d4680fd5-147d-5ca0-9d07-c742e5e5c6e2)) 
   (global_label "GND" 
     (shape bidirectional) 
     (at 273.05 193.04 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 70bff032-ddea-5dff-81a1-6ad9111f3633)) 
+    (uuid cfc8a2b4-2357-5785-a4fc-eb09405781a6)) 
   (wire 
     (pts (xy 283.21 193.04) (xy 285.75 193.04)) 
     (stroke (width 0) (type default)) 
-    (uuid 814f8ec5-a668-5092-911c-4b4ce11c49ef)) 
+    (uuid 1d1c1e59-4dfe-545e-8b90-f7374572f187)) 
   (global_label "LED3_A" 
     (shape bidirectional) 
     (at 285.75 193.04 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 225248de-9117-55cc-92f5-cb78f03c3e36)) 
+    (uuid 8fdcbdbd-5b9e-5879-925a-a5e3b2d67231)) 
   (symbol 
     (lib_id "Connector_Generic:Conn_02x10_Odd_Even") 
     (at 355.6 172.72 0) 
@@ -2225,7 +2225,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid d4680fd5-147d-5ca0-9d07-c742e5e5c6e2) 
+    (uuid 2ea4dd66-8708-5f0b-8a3e-5a75bf84ae4b) 
     (property "Reference" "J2" (at 356.87 160.02 0) (effects (font (size 1.27 1.27)))) 
     (property "Value" "FPGA link, 3.3V ONLY" (at 356.87 187.96 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x10_P2.54mm_Vertical" 
@@ -2238,196 +2238,196 @@
   (wire 
     (pts (xy 350.52 162.56) (xy 347.98 162.56)) 
     (stroke (width 0) (type default)) 
-    (uuid cfc8a2b4-2357-5785-a4fc-eb09405781a6)) 
+    (uuid ddf22fce-f69f-5ba7-906f-91cb4feed3fb)) 
   (global_label "+3V3" 
     (shape bidirectional) 
     (at 347.98 162.56 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 1d1c1e59-4dfe-545e-8b90-f7374572f187)) 
+    (uuid f7337ba3-e840-5b2f-92f7-0bd83b44c469)) 
   (wire 
     (pts (xy 363.22 172.72) (xy 365.76 172.72)) 
     (stroke (width 0) (type default)) 
-    (uuid 8fdcbdbd-5b9e-5879-925a-a5e3b2d67231)) 
+    (uuid c54eeeef-bb8c-5f70-bd00-51e3fbd70069)) 
   (global_label "GND" 
     (shape bidirectional) 
     (at 365.76 172.72 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 2ea4dd66-8708-5f0b-8a3e-5a75bf84ae4b)) 
+    (uuid ee80e17b-faef-5977-abd3-2303ef985ba4)) 
   (wire 
     (pts (xy 350.52 175.26) (xy 347.98 175.26)) 
     (stroke (width 0) (type default)) 
-    (uuid ddf22fce-f69f-5ba7-906f-91cb4feed3fb)) 
+    (uuid 050d2b46-51c8-567a-87e6-18a6c61d48f5)) 
   (global_label "X6" 
     (shape bidirectional) 
     (at 347.98 175.26 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid f7337ba3-e840-5b2f-92f7-0bd83b44c469)) 
+    (uuid e58b069b-810e-51fd-b8eb-a44e780dbafe)) 
   (wire 
     (pts (xy 363.22 175.26) (xy 365.76 175.26)) 
     (stroke (width 0) (type default)) 
-    (uuid c54eeeef-bb8c-5f70-bd00-51e3fbd70069)) 
+    (uuid d2079953-0624-5270-961a-b58406b288c2)) 
   (global_label "X7" 
     (shape bidirectional) 
     (at 365.76 175.26 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid ee80e17b-faef-5977-abd3-2303ef985ba4)) 
+    (uuid 48ac15dd-51fe-5b86-99e9-3dfd4c028818)) 
   (wire 
     (pts (xy 350.52 177.8) (xy 347.98 177.8)) 
     (stroke (width 0) (type default)) 
-    (uuid 050d2b46-51c8-567a-87e6-18a6c61d48f5)) 
+    (uuid 23fffbbe-333a-5aca-beb7-3ce54a08cbd9)) 
   (global_label "X8" 
     (shape bidirectional) 
     (at 347.98 177.8 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid e58b069b-810e-51fd-b8eb-a44e780dbafe)) 
+    (uuid 74d903db-9602-585b-80e6-c8102155fd4c)) 
   (wire 
     (pts (xy 363.22 177.8) (xy 365.76 177.8)) 
     (stroke (width 0) (type default)) 
-    (uuid d2079953-0624-5270-961a-b58406b288c2)) 
+    (uuid 91ed388e-aa8a-5053-8fff-0b155eb629b7)) 
   (global_label "X9" 
     (shape bidirectional) 
     (at 365.76 177.8 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 48ac15dd-51fe-5b86-99e9-3dfd4c028818)) 
+    (uuid 0c1d3b01-9171-56fc-9906-c2ae5cc0865d)) 
   (wire 
     (pts (xy 350.52 180.34) (xy 347.98 180.34)) 
     (stroke (width 0) (type default)) 
-    (uuid 23fffbbe-333a-5aca-beb7-3ce54a08cbd9)) 
+    (uuid 004d971a-e20f-59d9-8566-d914234c1ecd)) 
   (global_label "X10" 
     (shape bidirectional) 
     (at 347.98 180.34 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 74d903db-9602-585b-80e6-c8102155fd4c)) 
+    (uuid d0410d44-fa7f-56ed-8043-37b5910ebf6a)) 
   (wire 
     (pts (xy 363.22 180.34) (xy 365.76 180.34)) 
     (stroke (width 0) (type default)) 
-    (uuid 91ed388e-aa8a-5053-8fff-0b155eb629b7)) 
+    (uuid b4816615-dd5a-5d20-9476-c2580743e5d1)) 
   (global_label "X11" 
     (shape bidirectional) 
     (at 365.76 180.34 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 0c1d3b01-9171-56fc-9906-c2ae5cc0865d)) 
+    (uuid a94f7677-272f-5b97-9322-0330bb66c9e4)) 
   (wire 
     (pts (xy 350.52 182.88) (xy 347.98 182.88)) 
     (stroke (width 0) (type default)) 
-    (uuid 004d971a-e20f-59d9-8566-d914234c1ecd)) 
+    (uuid d87e091b-7e6b-546f-912c-b8c0c9b317ed)) 
   (global_label "X12" 
     (shape bidirectional) 
     (at 347.98 182.88 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid d0410d44-fa7f-56ed-8043-37b5910ebf6a)) 
+    (uuid 1c15f89a-95ef-5d46-9124-1a5333fe468e)) 
   (wire 
     (pts (xy 363.22 182.88) (xy 365.76 182.88)) 
     (stroke (width 0) (type default)) 
-    (uuid b4816615-dd5a-5d20-9476-c2580743e5d1)) 
+    (uuid cc36103f-0a13-5c90-a6e0-45c0577ff020)) 
   (global_label "X13" 
     (shape bidirectional) 
     (at 365.76 182.88 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid a94f7677-272f-5b97-9322-0330bb66c9e4)) 
-  (wire 
-    (pts (xy 350.52 185.42) (xy 347.98 185.42)) 
-    (stroke (width 0) (type default)) 
-    (uuid d87e091b-7e6b-546f-912c-b8c0c9b317ed)) 
-  (global_label "GND" 
-    (shape bidirectional) 
-    (at 347.98 185.42 180) 
-    (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 1c15f89a-95ef-5d46-9124-1a5333fe468e)) 
-  (wire 
-    (pts (xy 363.22 162.56) (xy 365.76 162.56)) 
-    (stroke (width 0) (type default)) 
-    (uuid cc36103f-0a13-5c90-a6e0-45c0577ff020)) 
-  (global_label "+3V3" 
-    (shape bidirectional) 
-    (at 365.76 162.56 0) 
-    (effects (font (size 1.27 1.27)) (justify left)) 
     (uuid 810dd00b-4144-5581-a50c-278d1466cc5f)) 
   (wire 
-    (pts (xy 363.22 185.42) (xy 365.76 185.42)) 
+    (pts (xy 350.52 185.42) (xy 347.98 185.42)) 
     (stroke (width 0) (type default)) 
     (uuid 3409d679-c1af-59c4-9ee8-32a4065cfa52)) 
   (global_label "GND" 
     (shape bidirectional) 
+    (at 347.98 185.42 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid 263e583d-5ca9-5793-8b78-650521aaabaf)) 
+  (wire 
+    (pts (xy 363.22 162.56) (xy 365.76 162.56)) 
+    (stroke (width 0) (type default)) 
+    (uuid d9f7ca75-16b5-5a84-8f29-fc040ce2c58a)) 
+  (global_label "+3V3" 
+    (shape bidirectional) 
+    (at 365.76 162.56 0) 
+    (effects (font (size 1.27 1.27)) (justify left)) 
+    (uuid 58e15d11-164e-507c-8e7b-0669e0877af1)) 
+  (wire 
+    (pts (xy 363.22 185.42) (xy 365.76 185.42)) 
+    (stroke (width 0) (type default)) 
+    (uuid 59c43e13-7c73-54db-b327-128a41ab3895)) 
+  (global_label "GND" 
+    (shape bidirectional) 
     (at 365.76 185.42 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 263e583d-5ca9-5793-8b78-650521aaabaf)) 
+    (uuid 1d2a3d27-b55e-587b-bcce-c05e226c99ef)) 
   (wire 
     (pts (xy 350.52 165.1) (xy 347.98 165.1)) 
     (stroke (width 0) (type default)) 
-    (uuid d9f7ca75-16b5-5a84-8f29-fc040ce2c58a)) 
+    (uuid 3a3f79da-db05-5336-acc7-7b2cb205b16c)) 
   (global_label "X0" 
     (shape bidirectional) 
     (at 347.98 165.1 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 58e15d11-164e-507c-8e7b-0669e0877af1)) 
+    (uuid 6c5eca0d-3e82-5adc-a4cd-58945eaafeb5)) 
   (wire 
     (pts (xy 363.22 165.1) (xy 365.76 165.1)) 
     (stroke (width 0) (type default)) 
-    (uuid 59c43e13-7c73-54db-b327-128a41ab3895)) 
+    (uuid 468a8647-9c03-5a7c-9a23-c3bc54c2c0bf)) 
   (global_label "X1" 
     (shape bidirectional) 
     (at 365.76 165.1 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 1d2a3d27-b55e-587b-bcce-c05e226c99ef)) 
+    (uuid 4624c101-51d4-58b5-90b5-dcc48e1e9453)) 
   (wire 
     (pts (xy 350.52 167.64) (xy 347.98 167.64)) 
     (stroke (width 0) (type default)) 
-    (uuid 3a3f79da-db05-5336-acc7-7b2cb205b16c)) 
+    (uuid b5e5206e-de27-5db1-8eb6-898416d01300)) 
   (global_label "X2" 
     (shape bidirectional) 
     (at 347.98 167.64 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 6c5eca0d-3e82-5adc-a4cd-58945eaafeb5)) 
+    (uuid 27feb93f-d5a0-5678-a4e3-9f4a6a89a398)) 
   (wire 
     (pts (xy 363.22 167.64) (xy 365.76 167.64)) 
     (stroke (width 0) (type default)) 
-    (uuid 468a8647-9c03-5a7c-9a23-c3bc54c2c0bf)) 
+    (uuid 9bf622d5-2071-5b33-b9e7-8c5499b05823)) 
   (global_label "X3" 
     (shape bidirectional) 
     (at 365.76 167.64 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 4624c101-51d4-58b5-90b5-dcc48e1e9453)) 
+    (uuid 8c113a8d-8669-5fa6-a22d-3ae3647263f8)) 
   (wire 
     (pts (xy 350.52 170.18) (xy 347.98 170.18)) 
     (stroke (width 0) (type default)) 
-    (uuid b5e5206e-de27-5db1-8eb6-898416d01300)) 
+    (uuid 4e875fc4-9981-5162-97f4-501610c89ec4)) 
   (global_label "X4" 
     (shape bidirectional) 
     (at 347.98 170.18 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 27feb93f-d5a0-5678-a4e3-9f4a6a89a398)) 
+    (uuid c14b27b7-1e5e-5e00-bc14-d854fa7e4516)) 
   (wire 
     (pts (xy 363.22 170.18) (xy 365.76 170.18)) 
     (stroke (width 0) (type default)) 
-    (uuid 9bf622d5-2071-5b33-b9e7-8c5499b05823)) 
+    (uuid 33d1b664-ced1-500a-a689-094ecfa80c8c)) 
   (global_label "X5" 
     (shape bidirectional) 
     (at 365.76 170.18 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 8c113a8d-8669-5fa6-a22d-3ae3647263f8)) 
+    (uuid 4f9566cd-7142-59ac-82ff-9863b756bf7b)) 
   (wire 
     (pts (xy 350.52 172.72) (xy 347.98 172.72)) 
     (stroke (width 0) (type default)) 
-    (uuid 4e875fc4-9981-5162-97f4-501610c89ec4)) 
+    (uuid 719c7ec3-80fa-5541-9fbe-7c3e19ae9229)) 
   (global_label "GND" 
     (shape bidirectional) 
     (at 347.98 172.72 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid c14b27b7-1e5e-5e00-bc14-d854fa7e4516)) 
+    (uuid 688eed0e-89ec-54b1-ab44-c6f5e718700f)) 
   (text "Banks 7, 6: address and strobes" 
     (at 35.56 30.48 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 57cce06b-25ec-5f37-ae23-9b8496c5915a)) 
+    (uuid 47ee9f59-6275-5a2c-b741-adcda30b1ddd)) 
   (text "Banks 3, 2: clock, LEDs, link header" 
     (at 167.64 30.48 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 0ee3a737-949d-5166-8d8a-a41b914e7f58)) 
+    (uuid 63054b37-d242-5a1c-9a9d-77030253909a)) 
   (text "Banks 1, 0: data and bus control" 
     (at 248.92 30.48 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 1bc0656d-d254-5ebb-b032-3d16435cd338)) 
+    (uuid 2ce66793-bce1-5719-9c8d-5aeae9bcbaaa)) 
   (text "J2 connects straight to the FPGA. It is NOT 5 V tolerant." 
     (at 320.04 149.86 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid f3c4f5da-8bcf-5a87-8b4d-11f0568d83f8)))
+    (uuid b89d4454-0691-500d-a49b-3ae83b5a50af)))

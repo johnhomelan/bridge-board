@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid 4d5832e5-ba05-5868-af06-8d6f0897c03a) 
+  (uuid 0ebfca92-e349-5e75-9339-5a7734baf4c0) 
   (paper "A3") 
   (title_block 
     (title "A2000 bridgeboard prototype: FPGA configuration and JTAG") 
@@ -585,7 +585,7 @@
           (name "TDO" (effects (font (size 1.27 1.27)))) 
           (number "60" (effects (font (size 1.27 1.27)))))) 
       (symbol "LFE5U-45F-TG144_5_1" 
-        (rectangle (start -12.7 0) (end 12.7 -55.88) (stroke (width 0.254) (type default)) (fill (type background))) 
+        (rectangle (start -12.7 0) (end 12.7 -60.96) (stroke (width 0.254) (type default)) (fill (type background))) 
         (pin power_in line 
           (at -15.24 -2.54 0) 
           (length 2.54) 
@@ -615,69 +615,79 @@
           (at -15.24 -15.24 0) 
           (length 2.54) 
           (name "VCC" (effects (font (size 1.27 1.27)))) 
+          (number "109" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -17.78 0) 
+          (length 2.54) 
+          (name "VCC" (effects (font (size 1.27 1.27)))) 
           (number "130" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
           (at -15.24 -20.32 0) 
           (length 2.54) 
-          (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
-          (number "17" (effects (font (size 1.27 1.27))))) 
-        (pin power_in line 
-          (at -15.24 -22.86 0) 
-          (length 2.54) 
-          (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
-          (number "53" (effects (font (size 1.27 1.27))))) 
+          (name "VCC" (effects (font (size 1.27 1.27)))) 
+          (number "144" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
           (at -15.24 -25.4 0) 
           (length 2.54) 
           (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
-          (number "96" (effects (font (size 1.27 1.27))))) 
+          (number "17" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
           (at -15.24 -27.94 0) 
           (length 2.54) 
           (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
-          (number "132" (effects (font (size 1.27 1.27))))) 
+          (number "53" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -30.48 0) 
+          (length 2.54) 
+          (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
+          (number "96" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
           (at -15.24 -33.02 0) 
+          (length 2.54) 
+          (name "VCCAUX" (effects (font (size 1.27 1.27)))) 
+          (number "132" (effects (font (size 1.27 1.27))))) 
+        (pin power_in line 
+          (at -15.24 -38.1 0) 
           (length 2.54) 
           (name "VCCIO7" (effects (font (size 1.27 1.27)))) 
           (number "9" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -35.56 0) 
+          (at -15.24 -40.64 0) 
           (length 2.54) 
           (name "VCCIO6" (effects (font (size 1.27 1.27)))) 
           (number "16" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -38.1 0) 
+          (at -15.24 -43.18 0) 
           (length 2.54) 
           (name "VCCIO6" (effects (font (size 1.27 1.27)))) 
           (number "36" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -40.64 0) 
+          (at -15.24 -45.72 0) 
           (length 2.54) 
           (name "VCCIO8" (effects (font (size 1.27 1.27)))) 
           (number "43" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -43.18 0) 
+          (at -15.24 -48.26 0) 
           (length 2.54) 
           (name "VCCIO3" (effects (font (size 1.27 1.27)))) 
           (number "70" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -45.72 0) 
+          (at -15.24 -50.8 0) 
           (length 2.54) 
           (name "VCCIO3" (effects (font (size 1.27 1.27)))) 
           (number "86" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -48.26 0) 
+          (at -15.24 -53.34 0) 
           (length 2.54) 
           (name "VCCIO2" (effects (font (size 1.27 1.27)))) 
           (number "100" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -50.8 0) 
+          (at -15.24 -55.88 0) 
           (length 2.54) 
           (name "VCCIO1" (effects (font (size 1.27 1.27)))) 
           (number "122" (effects (font (size 1.27 1.27))))) 
         (pin power_in line 
-          (at -15.24 -53.34 0) 
+          (at -15.24 -58.42 0) 
           (length 2.54) 
           (name "VCCIO0" (effects (font (size 1.27 1.27)))) 
           (number "137" (effects (font (size 1.27 1.27))))) 
@@ -750,17 +760,7 @@
           (at 15.24 -35.56 180) 
           (length 2.54) 
           (name "GND" (effects (font (size 1.27 1.27)))) 
-          (number "138" (effects (font (size 1.27 1.27))))) 
-        (pin no_connect line 
-          (at 15.24 -40.64 180) 
-          (length 2.54) 
-          (name "NC" (effects (font (size 1.27 1.27)))) 
-          (number "109" (effects (font (size 1.27 1.27))))) 
-        (pin no_connect line 
-          (at 15.24 -43.18 180) 
-          (length 2.54) 
-          (name "NC" (effects (font (size 1.27 1.27)))) 
-          (number "144" (effects (font (size 1.27 1.27))))))) 
+          (number "138" (effects (font (size 1.27 1.27))))))) 
     (symbol "Memory_Flash:W25Q128JVS" 
       (in_bom yes) 
       (on_board yes) 
@@ -1169,7 +1169,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 33d1b664-ced1-500a-a689-094ecfa80c8c) 
+    (uuid 84159f8a-9a10-5db9-9b69-463c5429fb05) 
     (property "Reference" "U6" (at 293.48 62.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "W25Q128JVS" (at 293.48 64.72 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Package_SO:SOIC-8_5.23x5.23mm_P1.27mm" 
@@ -1182,30 +1182,30 @@
   (wire 
     (pts (xy 274.32 63.5) (xy 271.78 63.5)) 
     (stroke (width 0) (type default)) 
-    (uuid 4f9566cd-7142-59ac-82ff-9863b756bf7b)) 
+    (uuid 62e541fa-900a-5fea-849b-d09d733dae3a)) 
   (global_label "SPI_CS_n" 
     (shape bidirectional) 
     (at 271.78 63.5 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 719c7ec3-80fa-5541-9fbe-7c3e19ae9229)) 
+    (uuid 98f1d177-1da3-5115-af42-9b353fd337a5)) 
   (wire 
     (pts (xy 274.32 71.12) (xy 271.78 71.12)) 
     (stroke (width 0) (type default)) 
-    (uuid 688eed0e-89ec-54b1-ab44-c6f5e718700f)) 
+    (uuid 497c4a9b-adde-56c6-8d09-2e2482afad0b)) 
   (global_label "SPI_MISO" 
     (shape bidirectional) 
     (at 271.78 71.12 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 84159f8a-9a10-5db9-9b69-463c5429fb05)) 
+    (uuid 95acafbd-a3ce-51c6-8b82-10583929f5d3)) 
   (wire 
     (pts (xy 274.32 73.66) (xy 271.78 73.66)) 
     (stroke (width 0) (type default)) 
-    (uuid 62e541fa-900a-5fea-849b-d09d733dae3a)) 
+    (uuid 75bf37b1-3f71-5a1e-aef1-f5ddc01213e3)) 
   (global_label "FL_WP_n" 
     (shape bidirectional) 
     (at 271.78 73.66 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 98f1d177-1da3-5115-af42-9b353fd337a5)) 
+    (uuid 8fbca53f-cffc-535f-8206-6504a7501539)) 
   (symbol 
     (lib_id "power:GND") 
     (at 284.48 83.82 0) 
@@ -1213,7 +1213,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 497c4a9b-adde-56c6-8d09-2e2482afad0b) 
+    (uuid 15a596a7-adda-5c08-8d4b-3f42f2002069) 
     (property "Reference" "#PWR047" (at 284.48 90.17 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 284.48 87.63 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 284.48 83.82 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1226,30 +1226,30 @@
   (wire 
     (pts (xy 274.32 68.58) (xy 271.78 68.58)) 
     (stroke (width 0) (type default)) 
-    (uuid 95acafbd-a3ce-51c6-8b82-10583929f5d3)) 
+    (uuid cef9b002-9062-5d8a-aadb-84240603d4f0)) 
   (global_label "SPI_MOSI" 
     (shape bidirectional) 
     (at 271.78 68.58 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 75bf37b1-3f71-5a1e-aef1-f5ddc01213e3)) 
+    (uuid a9ffc7c7-9a73-5dad-b897-581d0ecf1fc5)) 
   (wire 
     (pts (xy 274.32 66.04) (xy 271.78 66.04)) 
     (stroke (width 0) (type default)) 
-    (uuid 8fbca53f-cffc-535f-8206-6504a7501539)) 
+    (uuid 5d55e7f4-57bc-5628-81eb-f953b62d1152)) 
   (global_label "SPI_CLK" 
     (shape bidirectional) 
     (at 271.78 66.04 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 15a596a7-adda-5c08-8d4b-3f42f2002069)) 
+    (uuid 153402e9-d1d1-533f-ac9c-f29de9c0c394)) 
   (wire 
     (pts (xy 274.32 76.2) (xy 271.78 76.2)) 
     (stroke (width 0) (type default)) 
-    (uuid cef9b002-9062-5d8a-aadb-84240603d4f0)) 
+    (uuid 38f09c9b-d6f5-5bf2-ac1e-b4c4d34f9443)) 
   (global_label "FL_HOLD_n" 
     (shape bidirectional) 
     (at 271.78 76.2 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid a9ffc7c7-9a73-5dad-b897-581d0ecf1fc5)) 
+    (uuid 80a9fa09-47c7-5916-9726-d795f3b0a72d)) 
   (symbol 
     (lib_id "power:+3V3") 
     (at 284.48 58.42 0) 
@@ -1257,7 +1257,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 5d55e7f4-57bc-5628-81eb-f953b62d1152) 
+    (uuid e3791ed7-f34f-5244-955c-44531b4ce599) 
     (property "Reference" "#PWR048" (at 284.48 62.23 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 284.48 54.864 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 284.48 58.42 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1274,7 +1274,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 153402e9-d1d1-533f-ac9c-f29de9c0c394) 
+    (uuid 1d6ae846-3d95-5ad0-89cf-8c7dedd304e8) 
     (property "Reference" "C16" (at 327.12 70.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 327.12 72.52 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
@@ -1293,7 +1293,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 38f09c9b-d6f5-5bf2-ac1e-b4c4d34f9443) 
+    (uuid d5b2a53e-8c07-52fb-93b8-6316d5e77170) 
     (property "Reference" "#PWR049" (at 325.12 71.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 325.12 63.754 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 325.12 67.31 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1310,7 +1310,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 80a9fa09-47c7-5916-9726-d795f3b0a72d) 
+    (uuid f1d09c7d-5300-5970-aadf-c1f9bf07f254) 
     (property "Reference" "#PWR050" (at 325.12 81.28 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 325.12 78.74 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 325.12 74.93 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1327,7 +1327,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid e3791ed7-f34f-5244-955c-44531b4ce599) 
+    (uuid 0d5f3f6b-5ec3-5fd9-94f3-42642590a3f3) 
     (property "Reference" "R11" (at 42.64 151.4 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "1k" (at 42.64 153.8 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -1346,7 +1346,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 1d6ae846-3d95-5ad0-89cf-8c7dedd304e8) 
+    (uuid 062e1219-256c-523f-93d7-04856465e29f) 
     (property "Reference" "#PWR051" (at 40.64 152.4 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 40.64 145.034 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 40.64 148.59 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1359,12 +1359,12 @@
   (wire 
     (pts (xy 40.64 156.21) (xy 40.64 158.75)) 
     (stroke (width 0) (type default)) 
-    (uuid d5b2a53e-8c07-52fb-93b8-6316d5e77170)) 
+    (uuid 7acf66c4-40bd-5ac1-be54-a843f1160e14)) 
   (global_label "CCLK" 
     (shape bidirectional) 
     (at 40.64 158.75 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid f1d09c7d-5300-5970-aadf-c1f9bf07f254)) 
+    (uuid 02b94867-7875-59a7-a0da-d98fbffee689)) 
   (symbol 
     (lib_id "Device:R") 
     (at 60.96 152.4 0) 
@@ -1372,7 +1372,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 0d5f3f6b-5ec3-5fd9-94f3-42642590a3f3) 
+    (uuid 4e6dd02a-5442-59f2-8e82-a1dc29a9e7cf) 
     (property "Reference" "R12" (at 62.96 151.4 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "4.7k" (at 62.96 153.8 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -1391,7 +1391,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 062e1219-256c-523f-93d7-04856465e29f) 
+    (uuid c903c81f-489c-5ba5-93e3-f6fcbc673904) 
     (property "Reference" "#PWR052" (at 60.96 152.4 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 60.96 145.034 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 60.96 148.59 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1404,12 +1404,12 @@
   (wire 
     (pts (xy 60.96 156.21) (xy 60.96 158.75)) 
     (stroke (width 0) (type default)) 
-    (uuid 7acf66c4-40bd-5ac1-be54-a843f1160e14)) 
+    (uuid 5dfe0480-a4db-5958-b0e6-1d4cb91128b0)) 
   (global_label "PROGRAMN" 
     (shape bidirectional) 
     (at 60.96 158.75 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 02b94867-7875-59a7-a0da-d98fbffee689)) 
+    (uuid dd20b546-edc1-5242-8fc8-5b7453822ba5)) 
   (symbol 
     (lib_id "Device:R") 
     (at 81.28 152.4 0) 
@@ -1417,7 +1417,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 4e6dd02a-5442-59f2-8e82-a1dc29a9e7cf) 
+    (uuid 477b0045-f622-542e-a2d6-bd2eb5708140) 
     (property "Reference" "R13" (at 83.28 151.4 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "4.7k" (at 83.28 153.8 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -1436,7 +1436,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid c903c81f-489c-5ba5-93e3-f6fcbc673904) 
+    (uuid ce83d1aa-d66b-5d1e-b290-54e2138727b7) 
     (property "Reference" "#PWR053" (at 81.28 152.4 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 81.28 145.034 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 81.28 148.59 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1449,12 +1449,12 @@
   (wire 
     (pts (xy 81.28 156.21) (xy 81.28 158.75)) 
     (stroke (width 0) (type default)) 
-    (uuid 5dfe0480-a4db-5958-b0e6-1d4cb91128b0)) 
+    (uuid 6e00e1a2-a160-5866-a49a-1923de4d5b16)) 
   (global_label "INITN" 
     (shape bidirectional) 
     (at 81.28 158.75 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid dd20b546-edc1-5242-8fc8-5b7453822ba5)) 
+    (uuid 71db7bfe-48c7-5f15-8f74-ef4fa1acfefd)) 
   (symbol 
     (lib_id "Device:R") 
     (at 101.6 152.4 0) 
@@ -1462,7 +1462,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 477b0045-f622-542e-a2d6-bd2eb5708140) 
+    (uuid 82a5dd7a-a0e9-5d0b-8843-cdf8591d9f4f) 
     (property "Reference" "R14" (at 103.6 151.4 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "4.7k" (at 103.6 153.8 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -1481,7 +1481,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid ce83d1aa-d66b-5d1e-b290-54e2138727b7) 
+    (uuid 5f073e25-ea1d-5f2e-85ec-6fde7cc52306) 
     (property "Reference" "#PWR054" (at 101.6 152.4 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 101.6 145.034 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 101.6 148.59 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1494,12 +1494,12 @@
   (wire 
     (pts (xy 101.6 156.21) (xy 101.6 158.75)) 
     (stroke (width 0) (type default)) 
-    (uuid 6e00e1a2-a160-5866-a49a-1923de4d5b16)) 
+    (uuid 52554123-ec35-52d1-b507-946cf4c5a8c0)) 
   (global_label "DONE" 
     (shape bidirectional) 
     (at 101.6 158.75 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 71db7bfe-48c7-5f15-8f74-ef4fa1acfefd)) 
+    (uuid bd78fb9f-06df-5df6-aad5-8d4c37f034f8)) 
   (symbol 
     (lib_id "Device:R") 
     (at 121.92 152.4 0) 
@@ -1507,7 +1507,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 82a5dd7a-a0e9-5d0b-8843-cdf8591d9f4f) 
+    (uuid fab23321-6d6f-5768-b36f-030b20d4ffff) 
     (property "Reference" "R15" (at 123.92 151.4 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "4.7k" (at 123.92 153.8 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -1526,7 +1526,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 5f073e25-ea1d-5f2e-85ec-6fde7cc52306) 
+    (uuid 3a8e0de4-d572-5641-aa98-8b0137b4e8a8) 
     (property "Reference" "#PWR055" (at 121.92 152.4 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 121.92 145.034 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 121.92 148.59 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1539,12 +1539,12 @@
   (wire 
     (pts (xy 121.92 156.21) (xy 121.92 158.75)) 
     (stroke (width 0) (type default)) 
-    (uuid 52554123-ec35-52d1-b507-946cf4c5a8c0)) 
+    (uuid 5b83054b-6ddd-57c5-be18-0b2b789d1ae1)) 
   (global_label "CFG1" 
     (shape bidirectional) 
     (at 121.92 158.75 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid bd78fb9f-06df-5df6-aad5-8d4c37f034f8)) 
+    (uuid 79eb443f-2567-506b-b57c-0f9b245fb661)) 
   (symbol 
     (lib_id "Device:R") 
     (at 142.24 152.4 0) 
@@ -1552,7 +1552,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid fab23321-6d6f-5768-b36f-030b20d4ffff) 
+    (uuid 16bc0f6c-8520-50f6-8e30-7a1fb566d5af) 
     (property "Reference" "R16" (at 144.24 151.4 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "4.7k" (at 144.24 153.8 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -1571,7 +1571,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 3a8e0de4-d572-5641-aa98-8b0137b4e8a8) 
+    (uuid 702ccf12-fd80-5221-887a-0f5a8c7674ce) 
     (property "Reference" "#PWR056" (at 142.24 152.4 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 142.24 145.034 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 142.24 148.59 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1584,12 +1584,12 @@
   (wire 
     (pts (xy 142.24 156.21) (xy 142.24 158.75)) 
     (stroke (width 0) (type default)) 
-    (uuid 5b83054b-6ddd-57c5-be18-0b2b789d1ae1)) 
+    (uuid 18dfff46-409e-5aa3-b9b3-f7e506167bf0)) 
   (global_label "SPI_CS_n" 
     (shape bidirectional) 
     (at 142.24 158.75 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 79eb443f-2567-506b-b57c-0f9b245fb661)) 
+    (uuid c15e27dc-24ea-532a-8ce7-185d4d079122)) 
   (symbol 
     (lib_id "Device:R") 
     (at 162.56 152.4 0) 
@@ -1597,7 +1597,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 16bc0f6c-8520-50f6-8e30-7a1fb566d5af) 
+    (uuid eaafa006-959d-5414-8bbf-a975bb25d7d6) 
     (property "Reference" "R17" (at 164.56 151.4 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "10k" (at 164.56 153.8 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -1616,7 +1616,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 702ccf12-fd80-5221-887a-0f5a8c7674ce) 
+    (uuid 83cdc74d-3566-5579-97e4-8a7cf6095ce1) 
     (property "Reference" "#PWR057" (at 162.56 152.4 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 162.56 145.034 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 162.56 148.59 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1629,12 +1629,12 @@
   (wire 
     (pts (xy 162.56 156.21) (xy 162.56 158.75)) 
     (stroke (width 0) (type default)) 
-    (uuid 18dfff46-409e-5aa3-b9b3-f7e506167bf0)) 
+    (uuid ea4c9eb7-0d4d-5845-b318-01f256bf6c25)) 
   (global_label "FL_WP_n" 
     (shape bidirectional) 
     (at 162.56 158.75 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid c15e27dc-24ea-532a-8ce7-185d4d079122)) 
+    (uuid b0b3f0d8-13d9-5ef7-b8b1-7382b3db93fd)) 
   (symbol 
     (lib_id "Device:R") 
     (at 182.88 152.4 0) 
@@ -1642,7 +1642,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid eaafa006-959d-5414-8bbf-a975bb25d7d6) 
+    (uuid 0ee31f33-d3fb-5268-aee7-38e661529642) 
     (property "Reference" "R18" (at 184.88 151.4 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "10k" (at 184.88 153.8 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -1661,7 +1661,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 83cdc74d-3566-5579-97e4-8a7cf6095ce1) 
+    (uuid da3fa456-2c8a-57dd-8caf-484c1c398df5) 
     (property "Reference" "#PWR058" (at 182.88 152.4 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 182.88 145.034 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 182.88 148.59 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1674,12 +1674,12 @@
   (wire 
     (pts (xy 182.88 156.21) (xy 182.88 158.75)) 
     (stroke (width 0) (type default)) 
-    (uuid ea4c9eb7-0d4d-5845-b318-01f256bf6c25)) 
+    (uuid 7c2826a9-261e-5d69-87f7-54525a8c8636)) 
   (global_label "FL_HOLD_n" 
     (shape bidirectional) 
     (at 182.88 158.75 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid b0b3f0d8-13d9-5ef7-b8b1-7382b3db93fd)) 
+    (uuid 2076bc67-b71a-523a-ae48-858c0691921a)) 
   (symbol 
     (lib_id "Device:R") 
     (at 203.2 152.4 0) 
@@ -1687,7 +1687,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 0ee31f33-d3fb-5268-aee7-38e661529642) 
+    (uuid 6fb4b200-c93b-5292-9c0e-72871d44e6b0) 
     (property "Reference" "R19" (at 205.2 151.4 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "4.7k" (at 205.2 153.8 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -1706,7 +1706,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid da3fa456-2c8a-57dd-8caf-484c1c398df5) 
+    (uuid cc2e4ba1-e754-5412-a3dd-2c700d23ed61) 
     (property "Reference" "#PWR059" (at 203.2 152.4 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 203.2 145.034 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 203.2 148.59 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1719,12 +1719,12 @@
   (wire 
     (pts (xy 203.2 156.21) (xy 203.2 158.75)) 
     (stroke (width 0) (type default)) 
-    (uuid 7c2826a9-261e-5d69-87f7-54525a8c8636)) 
+    (uuid 07362607-295b-515e-aa32-6de94f1d1d9b)) 
   (global_label "TMS" 
     (shape bidirectional) 
     (at 203.2 158.75 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 2076bc67-b71a-523a-ae48-858c0691921a)) 
+    (uuid 512268e7-41f0-54dd-aff6-bb93abe64d91)) 
   (symbol 
     (lib_id "Device:R") 
     (at 223.52 152.4 0) 
@@ -1732,7 +1732,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 6fb4b200-c93b-5292-9c0e-72871d44e6b0) 
+    (uuid 7ba13eb0-cab7-55be-979c-cb7c56a9e9d2) 
     (property "Reference" "R20" (at 225.52 151.4 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "4.7k" (at 225.52 153.8 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -1751,7 +1751,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid cc2e4ba1-e754-5412-a3dd-2c700d23ed61) 
+    (uuid 850f7dde-9654-5587-850f-c4c89d584f26) 
     (property "Reference" "#PWR060" (at 223.52 152.4 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 223.52 145.034 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 223.52 148.59 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1764,12 +1764,12 @@
   (wire 
     (pts (xy 223.52 156.21) (xy 223.52 158.75)) 
     (stroke (width 0) (type default)) 
-    (uuid 07362607-295b-515e-aa32-6de94f1d1d9b)) 
+    (uuid bfd4bff2-4c64-59b9-a969-223fdb072a3b)) 
   (global_label "TDI" 
     (shape bidirectional) 
     (at 223.52 158.75 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 512268e7-41f0-54dd-aff6-bb93abe64d91)) 
+    (uuid 31fc8955-5100-5f0c-99ed-cf7098913244)) 
   (symbol 
     (lib_id "Device:R") 
     (at 243.84 152.4 0) 
@@ -1777,7 +1777,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 7ba13eb0-cab7-55be-979c-cb7c56a9e9d2) 
+    (uuid 93cf9cc2-610e-57ee-a372-b3c8df9984c0) 
     (property "Reference" "R21" (at 245.84 151.4 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "4.7k" (at 245.84 153.8 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -1796,7 +1796,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 850f7dde-9654-5587-850f-c4c89d584f26) 
+    (uuid 8dbee227-3438-526d-a9c8-431eddc957f1) 
     (property "Reference" "#PWR061" (at 243.84 152.4 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 243.84 145.034 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 243.84 148.59 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1809,12 +1809,12 @@
   (wire 
     (pts (xy 243.84 156.21) (xy 243.84 158.75)) 
     (stroke (width 0) (type default)) 
-    (uuid bfd4bff2-4c64-59b9-a969-223fdb072a3b)) 
+    (uuid 109e5b3f-35cb-59db-9bf2-8a347edeb020)) 
   (global_label "TDO" 
     (shape bidirectional) 
     (at 243.84 158.75 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 31fc8955-5100-5f0c-99ed-cf7098913244)) 
+    (uuid 51b2c848-7f30-5e9c-a10a-827af981172a)) 
   (symbol 
     (lib_id "Device:R") 
     (at 264.16 152.4 0) 
@@ -1822,7 +1822,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 93cf9cc2-610e-57ee-a372-b3c8df9984c0) 
+    (uuid 8999b137-8aa0-5508-9c7c-f2509821cb5f) 
     (property "Reference" "R22" (at 266.16 151.4 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "4.7k" (at 266.16 153.8 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -1837,12 +1837,12 @@
   (wire 
     (pts (xy 264.16 148.59) (xy 264.16 146.05)) 
     (stroke (width 0) (type default)) 
-    (uuid 8dbee227-3438-526d-a9c8-431eddc957f1)) 
+    (uuid 1e3f9975-6cae-5053-a7ed-366cd87b5d30)) 
   (global_label "TCK" 
     (shape bidirectional) 
     (at 264.16 146.05 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 109e5b3f-35cb-59db-9bf2-8a347edeb020)) 
+    (uuid 315fe0e1-4865-57ea-8416-8ee115bf9d46)) 
   (symbol 
     (lib_id "power:GND") 
     (at 264.16 156.21 0) 
@@ -1850,7 +1850,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 51b2c848-7f30-5e9c-a10a-827af981172a) 
+    (uuid 41874c72-d599-5ff4-a681-9b33484eabba) 
     (property "Reference" "#PWR062" (at 264.16 162.56 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 264.16 160.02 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 264.16 156.21 0) (effects (font (size 1.27 1.27)) hide)) 
@@ -1867,7 +1867,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 8999b137-8aa0-5508-9c7c-f2509821cb5f) 
+    (uuid 69dac661-6789-5b50-9ad0-62054c8b51f6) 
     (property "Reference" "R23" (at 286.48 151.4 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "33" (at 286.48 153.8 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
@@ -1882,21 +1882,21 @@
   (wire 
     (pts (xy 284.48 148.59) (xy 284.48 146.05)) 
     (stroke (width 0) (type default)) 
-    (uuid 1e3f9975-6cae-5053-a7ed-366cd87b5d30)) 
+    (uuid 816679b7-0ee8-56de-905f-2c1a409b29eb)) 
   (global_label "CCLK" 
     (shape bidirectional) 
     (at 284.48 146.05 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 315fe0e1-4865-57ea-8416-8ee115bf9d46)) 
+    (uuid 6ad38c8e-740a-5373-a334-c6c6e38154b9)) 
   (wire 
     (pts (xy 284.48 156.21) (xy 284.48 158.75)) 
     (stroke (width 0) (type default)) 
-    (uuid 41874c72-d599-5ff4-a681-9b33484eabba)) 
+    (uuid 5ef3281c-533b-56d0-9194-e93392a09bcb)) 
   (global_label "SPI_CLK" 
     (shape bidirectional) 
     (at 284.48 158.75 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 69dac661-6789-5b50-9ad0-62054c8b51f6)) 
+    (uuid 2b12fb84-6ffd-5bd2-9db1-1f095020675c)) 
   (symbol 
     (lib_id "Connector_Generic:Conn_01x06") 
     (at 355.6 147.32 0) 
@@ -1904,7 +1904,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 816679b7-0ee8-56de-905f-2c1a409b29eb) 
+    (uuid 5b336cab-14d8-5464-9711-c7ffe83cb3b7) 
     (property "Reference" "J3" (at 355.6 139.7 0) (effects (font (size 1.27 1.27)))) 
     (property "Value" "JTAG" (at 355.6 157.48 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical" 
@@ -1917,57 +1917,57 @@
   (wire 
     (pts (xy 350.52 142.24) (xy 347.98 142.24)) 
     (stroke (width 0) (type default)) 
-    (uuid 6ad38c8e-740a-5373-a334-c6c6e38154b9)) 
+    (uuid 571a95c9-4809-5ff0-aaf1-c3f2e483d81c)) 
   (global_label "+3V3" 
     (shape bidirectional) 
     (at 347.98 142.24 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 5ef3281c-533b-56d0-9194-e93392a09bcb)) 
+    (uuid 01441f17-872d-58d1-a15d-125a12fb9815)) 
   (wire 
     (pts (xy 350.52 144.78) (xy 347.98 144.78)) 
     (stroke (width 0) (type default)) 
-    (uuid 2b12fb84-6ffd-5bd2-9db1-1f095020675c)) 
+    (uuid 463d9d08-52d4-5129-b8ff-18def43f2f1c)) 
   (global_label "GND" 
     (shape bidirectional) 
     (at 347.98 144.78 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 5b336cab-14d8-5464-9711-c7ffe83cb3b7)) 
+    (uuid 2f34d87a-3133-5d72-9e33-ca2604feb88c)) 
   (wire 
     (pts (xy 350.52 147.32) (xy 347.98 147.32)) 
     (stroke (width 0) (type default)) 
-    (uuid 571a95c9-4809-5ff0-aaf1-c3f2e483d81c)) 
+    (uuid a7cb99ba-a28e-544d-8456-a84394c6ef7d)) 
   (global_label "TCK" 
     (shape bidirectional) 
     (at 347.98 147.32 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 01441f17-872d-58d1-a15d-125a12fb9815)) 
+    (uuid 589cd03d-3b8c-53a0-8194-74c6f6e2c4e7)) 
   (wire 
     (pts (xy 350.52 149.86) (xy 347.98 149.86)) 
     (stroke (width 0) (type default)) 
-    (uuid 463d9d08-52d4-5129-b8ff-18def43f2f1c)) 
+    (uuid 0ce0e2a7-9feb-5cd1-9d65-354b50fb3c6b)) 
   (global_label "TDI" 
     (shape bidirectional) 
     (at 347.98 149.86 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 2f34d87a-3133-5d72-9e33-ca2604feb88c)) 
+    (uuid aff3aab5-92eb-5178-88e6-cac80cf49614)) 
   (wire 
     (pts (xy 350.52 152.4) (xy 347.98 152.4)) 
     (stroke (width 0) (type default)) 
-    (uuid a7cb99ba-a28e-544d-8456-a84394c6ef7d)) 
+    (uuid 6b925b95-cd5c-5053-ac5f-e524e2c32818)) 
   (global_label "TDO" 
     (shape bidirectional) 
     (at 347.98 152.4 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 589cd03d-3b8c-53a0-8194-74c6f6e2c4e7)) 
+    (uuid c25fe3aa-f12a-5257-94c7-36f05e967e83)) 
   (wire 
     (pts (xy 350.52 154.94) (xy 347.98 154.94)) 
     (stroke (width 0) (type default)) 
-    (uuid 0ce0e2a7-9feb-5cd1-9d65-354b50fb3c6b)) 
+    (uuid 65d16440-59c0-5c02-aefd-66702662cb21)) 
   (global_label "TMS" 
     (shape bidirectional) 
     (at 347.98 154.94 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid aff3aab5-92eb-5178-88e6-cac80cf49614)) 
+    (uuid 83fe07e7-cddd-5e43-b7bc-7f3c14e0d098)) 
   (symbol 
     (lib_id "Switch:SW_Push") 
     (at 345.44 203.2 0) 
@@ -1975,7 +1975,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 6b925b95-cd5c-5053-ac5f-e524e2c32818) 
+    (uuid e7b091b5-7467-5753-89ce-1f746ac62ea6) 
     (property "Reference" "SW1" (at 346.71 200.66 0) (effects (font (size 1.27 1.27)))) 
     (property "Value" "Reload FPGA" (at 345.44 204.724 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "Button_Switch_SMD:SW_SPST_B3S-1000" 
@@ -1990,26 +1990,26 @@
   (wire 
     (pts (xy 340.36 203.2) (xy 337.82 203.2)) 
     (stroke (width 0) (type default)) 
-    (uuid c25fe3aa-f12a-5257-94c7-36f05e967e83)) 
+    (uuid 25c65160-b575-5868-9c78-d37fe8f28319)) 
   (global_label "PROGRAMN" 
     (shape bidirectional) 
     (at 337.82 203.2 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 65d16440-59c0-5c02-aefd-66702662cb21)) 
+    (uuid 21296de8-3b25-582c-96ad-55157d124187)) 
   (wire 
     (pts (xy 350.52 203.2) (xy 353.06 203.2)) 
     (stroke (width 0) (type default)) 
-    (uuid 83fe07e7-cddd-5e43-b7bc-7f3c14e0d098)) 
+    (uuid 1f14af25-a99b-5f6f-bc02-9e865a528884)) 
   (global_label "GND" 
     (shape bidirectional) 
     (at 353.06 203.2 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid e7b091b5-7467-5753-89ce-1f746ac62ea6)) 
+    (uuid 38b36b76-5276-53e3-954d-62e2253b4263)) 
   (text "CFG[2:0] = 010: FPGA loads itself from U6 (master SPI, up to 2 bits wide on this package)." 
     (at 40.64 30.48 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 47ee9f59-6275-5a2c-b741-adcda30b1ddd)) 
+    (uuid bb5c9736-3c91-5745-b98a-91f268a66d4a)) 
   (text "Pull-ups per Lattice FPGA-TN-02038. R near U6 clock pin is series termination." 
     (at 40.64 132.08 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 63054b37-d242-5a1c-9a9d-77030253909a)))
+    (uuid f0cf6667-2db0-532c-a8be-fdb63e05d965)))

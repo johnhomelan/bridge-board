@@ -17,7 +17,7 @@ It has not run on hardware yet.
 - Placement: 102 parts, no overlaps in KiCad's design rule check. No tracks yet.
 - Simulation: 517 checks pass at 7.09 MHz 68000 timing with a 50 MHz FPGA clock.
 - LFE5U-45F-6TG144 on the schematic's pins: 54 I/O, 64 of 108 block RAMs, about 1% of logic,
-  79 MHz maximum against 50 MHz needed.
+  72 to 78 MHz maximum against 50 MHz needed.
 - Schematic: 634 pin connections in KiCad's exported netlist match the design table.
   KiCad 7.0.11's Electrical Rules Checker reports 0 errors and 0 warnings.
 
@@ -56,12 +56,18 @@ Differences and unknowns to check against a real A2386SX or its schematics:
    call286 reports its boards working in a Zorro II adapter on an A500, not in an A2000.
    Order 1.6 mm board, gold fingers (ENIG or hard gold) and a bevelled edge.
    Before first power-up, meter the empty A2000 slot: pins 5 and 6 should be +5 V.
-3. The FPGA power and configuration pins come from Lattice's ECP5U-25 pinout file (rev 2.0).
-   The 25F and 45F share the same 98 I/O pins, so the other 46 should match, but check them
-   against the ECP5U-45 file (FPGA-SC-02034).
-4. Check the regulator parts (L1, L2, capacitors, feedback) against the TLV62569 datasheet.
-5. /SLAVE passes through a buffer, the FPGA and U5: roughly 30 ns in total. Check this
-   against the Zorro II timing limit.
+3. Confirm on Lattice's package drawing that the 144-pin TQFP has no metal pad underneath.
+   The pinout file lists none.
+
+## Checked against published data
+- FPGA power and configuration pins: Lattice ECP5U-45 pinout, FPGA-SC-02034 rev 3.0.
+  Pins 109 and 144 are VCC (1.1 V) on the 45F but unconnected on the 25F.
+- Bucks: TI TLV62569 datasheet. Pinout, feedback (0.6 V reference, lower resistor under 200k),
+  10 to 47 uF total output capacitance, 4.7 uF or more at the input. TI also suggests an optional
+  6.8 pF feed-forward capacitor, which is not fitted.
+- /SLAVE: the Zorro II limit is 35 ns after /AS (A500/A2000 Technical Reference Manual).
+  Estimated worst case about 28 ns: buffer 4.0, FPGA fabric 10.9, FPGA pins 5 (an allowance, as
+  nextpnr does not model them), U5 8.5. From /AS alone it is about 24 ns.
 
 ## Start-up
 This package cannot load by quad SPI. The compressed file is about 334 kB, so roughly 45 ms at

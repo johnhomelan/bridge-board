@@ -63,7 +63,7 @@ for k,v in db['packages']['TQFP144'].items():
     r,c,p=v['row'],v['col'],v['pio']; m=meta[(r,c,p)]
     nm=('PT%d'%c if r==0 else 'PB%d'%c if r==maxr else 'PL%d'%r if c==0 else 'PR%d'%r)+p
     IO[int(k)]=(nm,m['bank'],m.get('function',''))
-DED={8:'GND',9:'VCCIO7',15:'GND',16:'VCCIO6',17:'VCCAUX',20:'VCC',21:'GND',29:'VCC',32:'GND',36:'VCCIO6',38:'VCC',42:'GND',43:'VCCIO8',53:'VCCAUX',54:'CCLK',55:'INITN',56:'DONE',57:'PROGRAMN',58:'CFG_2',59:'CFG_1',60:'TDO',61:'TDI',62:'CFG_0',63:'TCK',64:'TMS',65:'GND',66:'VCC',70:'VCCIO3',75:'GND',83:'VCC',85:'GND',86:'VCCIO3',87:'GND',96:'VCCAUX',100:'VCCIO2',101:'GND',109:'NC',122:'VCCIO1',123:'GND',129:'GND',130:'VCC',131:'GND',132:'VCCAUX',137:'VCCIO0',138:'GND',144:'NC'}
+DED={8:'GND',9:'VCCIO7',15:'GND',16:'VCCIO6',17:'VCCAUX',20:'VCC',21:'GND',29:'VCC',32:'GND',36:'VCCIO6',38:'VCC',42:'GND',43:'VCCIO8',53:'VCCAUX',54:'CCLK',55:'INITN',56:'DONE',57:'PROGRAMN',58:'CFG_2',59:'CFG_1',60:'TDO',61:'TDI',62:'CFG_0',63:'TCK',64:'TMS',65:'GND',66:'VCC',70:'VCCIO3',75:'GND',83:'VCC',85:'GND',86:'VCCIO3',87:'GND',96:'VCCAUX',100:'VCCIO2',101:'GND',109:'VCC',122:'VCCIO1',123:'GND',129:'GND',130:'VCC',131:'GND',132:'VCCAUX',137:'VCCIO0',138:'GND',144:'VCC'}  # Lattice FPGA-SC-02034 rev 3.0 (ECP5U-45). On the 25F, 109 and 144 are NC.
 assert len(IO)==98 and not set(IO)&set(DED) and set(IO)|set(DED)==set(range(1,145))
 # ---------- signals ----------
 ZP=dict(zip(range(1,101),"GND GND GND GND +5V +5V /OWN -5V /SLAVE +12V /CFGOUT /CFGIN GND /C3 CDAC /C1 /OVR XRDY /INT2 -12V A5 /INT6 A6 A4 GND A3 A2 A7 A1 A8 FC0 A9 FC1 A10 FC2 A11 GND A12 A13 /EINT7 A14 /EINT5 A15 /EINT4 A16 /BERR A17 /VPA GND E /VMA A18 /RST A19 /HLT A20 A22 A21 A23 /BR GND /BGACK D15 /BG D14 /DTACK D13 READ D12 /LDS D11 /UDS GND /AS D0 D10 D1 D9 D2 D8 D3 D7 D4 D6 GND D5 GND GND GND GND GND E7M DOE /BUSRST /GBG /EINT1 NC NC GND GND".split()))
@@ -98,9 +98,8 @@ def bank(*bs): return [iopin(p) for p in sorted(IO) if IO[p][1] in bs]
 b8=bank(8); cfg=[(str(p),DED[p],{'CCLK':'bidirectional','INITN':'open_collector','DONE':'open_collector','TDO':'output'}.get(DED[p],'input')) for p in (54,57,55,56,62,59,58,63,64,61,60)]
 pw=lambda *n:[(str(p),DED[p],'power_in') for p in sorted(DED) if DED[p] in n]
 vio=[(str(p),DED[p],'power_in') for p in sorted(DED) if DED[p].startswith('VCCIO')]
-nc=[(str(p),'NC','no_connect') for p in (109,144)]
 fpga=box('LFE5U-45F-TG144','U',[([],bank(7,6),17.78),(bank(3,2),[],17.78),([],bank(1,0),17.78),(b8,cfg,25.4),
-      (pw('VCC')+[None]+pw('VCCAUX')+[None]+vio,pw('GND')+[None]+nc,12.7)],'Package_QFP:TQFP-144_20x20mm_P0.5mm')
+      (pw('VCC')+[None]+pw('VCCAUX')+[None]+vio,pw('GND'),12.7)],'Package_QFP:TQFP-144_20x20mm_P0.5mm')
 def b16():
     bA={1:{1:47,2:46,3:44,4:43,5:41,6:40,7:38,8:37},2:{1:36,2:35,3:33,4:32,5:30,6:29,7:27,8:26}}
     bB={1:{1:2,2:3,3:5,4:6,5:8,6:9,7:11,8:12},2:{1:13,2:14,3:16,4:17,5:19,6:20,7:22,8:23}}
@@ -175,9 +174,9 @@ add('SW1','Switch','SW_Push','Reload FPGA','Button_Switch_SMD:SW_SPST_B3S-1000',
 SOT='Package_TO_SOT_SMD:SOT-23-5_HandSoldering'; LF='Inductor_SMD:L_Bourns-SRN4018'
 for ref,x,en,out,ind,r2,sw,fb in (('U7',24,'+5V','+3V3','L1','22.1k 1%','SW33','FB33'),('U8',76,'+3V3','+1V1','L2','120k 1%','SW11','FB11')):
     add(ref,'Regulator_Switching','TLV62569DBV','TLV62569DBV',SOT,'power',[(1,x*g,22*g)],{1:en,2:'GND',3:sw,4:'+5V',5:fb})
-    add(ind,'Device','L','2.2u',LF,'power',[(1,(x+12)*g,21*g)],{1:sw,2:out})
+    add(ind,'Device','L','2.2u Isat 3A+',LF,'power',[(1,(x+12)*g,21*g)],{1:sw,2:out})
     Rz('100k 1%','power',x+18,20,out,fb); Rz(r2,'power',x+18,35,fb,'GND')
-    Cz('10u 10V','power',x-9,24,'+5V'); Cz('22u 6.3V','power',x+24,24,out); Cz('22u 6.3V','power',x+30,24,out)
+    Cz('10u 10V','power',x-9,24,'+5V'); Cz('22u 6.3V' if out=='+3V3' else '10u','power',x+24,24,out); cc[0]+=1  # C19, C22 dropped: TLV62569 wants 10-47 uF in total on its output
 add('U9','Regulator_Linear','AP2112K-2.5','AP2112K-2.5',SOT,'power',[(1,24*g,46*g)],{1:'+3V3',2:'GND',3:'+3V3',4:None,5:'+2V5'})
 Cz('1u','power',13,48,'+3V3'); Cz('10u','power',36,48,'+2V5')
 add('FB1','Device','FerriteBead_Small','120R @100MHz','Inductor_SMD:L_0805_2012Metric_Pad1.05x1.20mm_HandSolder','power',[(1,44*g,46*g)],{1:'+2V5',2:'VCCAUX'}); Cz('10u','power',52,48,'VCCAUX')
@@ -186,7 +185,8 @@ for i in range(6): Cz('100n','power',14+i*5,yy,'+1V1')
 for i in range(3): Cz('10u','power',44+i*5,yy,'+1V1')
 for i in range(4): Cz('100n','power',62+i*5,yy,'VCCAUX')
 for i in range(9): Cz('100n','power',14+i*5,82,'+3V3')
-for i in range(7): Cz('10u','power',62+i*5,82,'+3V3')
+for i in range(7): Cz('10u' if i<1 else '1u','power',62+i*5,82,'+3V3')
+for i in range(2): Cz('100n','power',86+i*5,yy,'+1V1')
 flags=[('+5V',110,66),('GND',118,66),('+3V3',126,66),('+1V1',134,66),('VCCAUX',142,66)]
 for i,(n,x,y) in enumerate(flags): add(f'#FLG{i+1:02d}','power','PWR_FLAG','PWR_FLAG','','power',[(1,x*g,y*g)],{1:n})
 # ---------- drawing ----------
@@ -265,7 +265,7 @@ text('fpga','J2 connects straight to the FPGA. It is NOT 5 V tolerant.',126,59)
 text('config','CFG[2:0] = 010: FPGA loads itself from U6 (master SPI, up to 2 bits wide on this package).',16,12)
 text('config','Pull-ups per Lattice FPGA-TN-02038. R near U6 clock pin is series termination.',16,52)
 text('power','5 V to 3.3 V: 0.6 V x (1 + 100k/22.1k) = 3.31 V',12,12); text('power','5 V to 1.1 V: 0.6 V x (1 + 100k/120k) = 1.10 V. Starts after 3.3 V rises.',66,12)
-text('power','3.3 V to 2.5 V, filtered for VCCAUX',12,40); text('power','One 100n beside every FPGA supply pin; 10u spread around the package.',12,60)
+text('power','3.3 V to 2.5 V, filtered for VCCAUX',12,40); text('power','One 100n beside every FPGA supply pin; larger values spread around the package. Each buck sees 10 to 47 uF in total.',12,60)
 def tb(t,n): return ['title_block',['title',Q('A2000 bridgeboard prototype: '+t)],['date',Q('2026-12-26')],['rev',Q('A - UNTESTED')],['comment',1,Q('Zorro II / Janus test card, no 386 fitted')]]
 def head(uid): return [['version','20230121'],['generator','eeschema'],['uuid',uid],['paper',Q('A3')]]
 for i,s in enumerate(SHEETS):
@@ -294,7 +294,7 @@ for p in sorted(IO):
     if not n: continue
     m=re.fullmatch(r'F_([AD])(\d+)',n); q=port.get(n) or (f"z_{m[1].lower()}[{m[2]}]" if m else None)
     if not q and n.startswith('F_') and n.endswith('_n') and n!='F_BERR_n': q='z_'+n[2:].lower()
-    if q: lp+= [f'LOCATE COMP "{q}" SITE "{p}";',f'IOBUF PORT "{q}" IO_TYPE=LVCMOS33 PULLMODE=NONE;']
+    if q: lp+= [f'LOCATE COMP "{q}" SITE "{p}";',f'IOBUF PORT "{q}" IO_TYPE=LVCMOS33 PULLMODE=NONE'+(' DRIVE=8 SLEWRATE=FAST' if q=='z_slave_n' else '')+';']
     else: un.append(f'# pin {p}: {n} is wired but not used by proto_top')
 open(ROOT+'/proto.lpf','w').write('\n'.join(lp+un)+'\n')
 json.dump({'parts':[{'ref':p['ref'],'nets':p['nets'],'val':p['val'],'fp':p['fp']} for p in parts],'fn':fn},open(B+'/intent.json','w'))
