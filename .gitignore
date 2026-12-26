@@ -1,0 +1,9 @@
+*.kicad_prl
+*-backups/
+fp-info-cache
+*.vcd
+p.json
+p.config
+*.bit
+__pycache__/
+build/

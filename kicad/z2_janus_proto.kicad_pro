@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "filename": "z2_janus_proto.kicad_pro",
+    "version": 1
+  },
+  "sheets": [
+    [
+      "d60ca15c-5c09-5a49-9c38-d5ced554b3ca",
+      ""
+    ],
+    [
+      "a35482e3-7416-5455-abeb-a692df2b45ee",
+      "Zorro II connector and buffers"
+    ],
+    [
+      "c20f1478-1919-5ca3-8ee4-a2c547110278",
+      "FPGA I/O and clock"
+    ],
+    [
+      "a79847be-befc-54eb-8ba8-4a28c8ecc239",
+      "FPGA configuration and JTAG"
+    ],
+    [
+      "cb535389-0f94-52be-9edc-40373354c837",
+      "Power and decoupling"
+    ]
+  ],
+  "schematic": {},
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  }
+}

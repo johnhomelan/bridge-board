@@ -1,0 +1,72 @@
+# A2000 386DX bridgeboard: Zorro II / Janus prototype
+
+The Amiga side of the bridgeboard (FPGA B), for a Zorro-only test card with no 386.
+It has not run on hardware yet.
+
+## Files
+- `rtl/z2_janus.v`      Zorro II slave, address windows, read path
+- `rtl/z2_autoconfig.v` manufacturer 513, product 0x67, 512 kB
+- `rtl/janus_regs.v`    Janus control registers and interrupts
+- `rtl/janus_ram.v`     128 kB dual-port RAM
+- `rtl/proto_top.v`     pins for the prototype card
+- `sim/tb.v`, `sim/run.sh`  self-checking testbench (needs Icarus Verilog)
+- `proto.lpf`           clock and pin locations, generated from the same table as the schematic
+- `kicad/`              KiCad schematic (saved in KiCad 7 format), symbols, footprint, BOM, PDF and starter board (outline and J1 only)
+
+## Results
+- Simulation: 517 checks pass at 7.09 MHz 68000 timing with a 50 MHz FPGA clock.
+- LFE5U-45F-6TG144 on the schematic's pins: 54 I/O, 64 of 108 block RAMs, about 1% of logic,
+  78 MHz maximum against 50 MHz needed.
+- Schematic: 634 pin connections in KiCad's exported netlist match the design table.
+  KiCad's own ERC has not been run (needs the KiCad GUI, or kicad-cli 8 or later).
+
+Build with Yosys 0.33, run from this folder:
+
+    yosys -p "read_verilog -sv rtl/*.v; synth_ecp5 -top proto_top -json p.json"
+    nextpnr-ecp5 --45k --package TQFP144 --speed 6 --json p.json --lpf proto.lpf --textcfg p.config
+    ecppack --compress --freq 62.0 p.config p.bit
+
+## Where the behaviour comes from
+WinUAE's `x86.cpp` (board type 2386). That is an emulator, not Commodore documentation.
+
+Differences and unknowns to check against a real A2386SX or its schematics:
+1. **Byte accesses in the word view.** WinUAE reads an odd address as that same byte.
+   Hardware that swaps byte lanes returns the other byte of the pair. This design swaps lanes.
+2. **16-bit accesses to the I/O view.** WinUAE puts the even byte in the low half.
+   This design uses normal 68000 lanes. Byte accesses to the registers agree.
+3. **Reading 1FF5 (release PC reset).** WinUAE also stalls the Amiga for about one raster line,
+   because janus.library uses a CPU delay loop. This design does not stall.
+4. Writes in the graphics view are ignored, as in WinUAE.
+
+## Board notes
+- Zorro signals pass through 74LVC16245A buffers at 3.3 V.
+- `z_dbuf_dir` high means card to Amiga. Pull `z_dbuf_oe_n` up so the buffers stay off
+  until the FPGA has loaded.
+- Pull `z_slave_n` and `z_cfgout_n` up for the same reason.
+- `int2_drive` is active high. Use it to switch an open-drain driver on /INT2.
+- With no PC fitted, writing a keyboard byte to I/O offset 1FFF sets status bit 4.
+  Clear the mask at 1FF9 first and you get an INT2, which tests interrupts from the Amiga alone.
+
+## Before ordering a PCB
+1. Run ERC in KiCad (Inspect > Electrical Rules Checker).
+2. Edge connector: 50 fingers a side at 2.54 mm, even pins on the component side, odd on the back.
+   With the fingers down and components facing you, pins 1/2 are at the far right.
+   The layout matches three published boards (Sgw32/AmigaSID, call286/AmigaSID, ZoRAM).
+   call286 reports its boards working in a Zorro II adapter on an A500, not in an A2000.
+   Order 1.6 mm board, gold fingers (ENIG or hard gold) and a bevelled edge.
+   Before first power-up, meter the empty A2000 slot: pins 5 and 6 should be +5 V.
+3. The FPGA power and configuration pins come from Lattice's ECP5U-25 pinout file (rev 2.0).
+   The 25F and 45F share the same 98 I/O pins, so the other 46 should match, but check them
+   against the ECP5U-45 file (FPGA-SC-02034).
+4. Check the regulator parts (L1, L2, capacitors, feedback) against the TLV62569 datasheet.
+5. /SLAVE passes through a buffer, the FPGA and U5: roughly 30 ns in total. Check this
+   against the Zorro II timing limit.
+
+## Start-up
+This package cannot load by quad SPI. The compressed file is about 334 kB, so roughly 45 ms at
+62 MHz one bit wide (150 ms uncompressed). The size grows as logic is added.
+
+## Regenerating the schematic
+`tools/build.sh` rebuilds the schematic and `proto.lpf` from one connection table in
+`tools/gen.py`, then checks KiCad's netlist against it. It overwrites hand edits to the schematic,
+so stop using it once you start editing in KiCad.

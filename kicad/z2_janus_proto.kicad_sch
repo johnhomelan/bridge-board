@@ -1,0 +1,68 @@
+(kicad_sch 
+  (version 20230121) 
+  (generator eeschema) 
+  (uuid d60ca15c-5c09-5a49-9c38-d5ced554b3ca) 
+  (paper "A3") 
+  (title_block 
+    (title "A2000 bridgeboard prototype: overview") 
+    (date "2026-12-26") 
+    (rev "A - UNTESTED") 
+    (comment 1 "Zorro II / Janus test card, no 386 fitted")) 
+  (lib_symbols) 
+  (sheet 
+    (at 50.8 63.5) 
+    (size 101.6 45.72) 
+    (fields_autoplaced) 
+    (stroke (width 0.1524) (type solid)) 
+    (fill (color 0 0 0 0.0000)) 
+    (uuid a35482e3-7416-5455-abeb-a692df2b45ee) 
+    (property "Sheetname" "Zorro II connector and buffers" 
+      (at 50.8 62.5 0) 
+      (effects (font (size 2 2)) (justify left bottom))) 
+    (property "Sheetfile" "zorro.kicad_sch" (at 50.8 110.0 0) (effects (font (size 2 2)) (justify left top))) 
+    (instances (project "z2_janus_proto" (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca" (page "2"))))) 
+  (sheet 
+    (at 190.5 63.5) 
+    (size 101.6 45.72) 
+    (fields_autoplaced) 
+    (stroke (width 0.1524) (type solid)) 
+    (fill (color 0 0 0 0.0000)) 
+    (uuid c20f1478-1919-5ca3-8ee4-a2c547110278) 
+    (property "Sheetname" "FPGA I/O and clock" 
+      (at 190.5 62.5 0) 
+      (effects (font (size 2 2)) (justify left bottom))) 
+    (property "Sheetfile" "fpga.kicad_sch" (at 190.5 110.0 0) (effects (font (size 2 2)) (justify left top))) 
+    (instances (project "z2_janus_proto" (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca" (page "3"))))) 
+  (sheet 
+    (at 50.8 139.7) 
+    (size 101.6 45.72) 
+    (fields_autoplaced) 
+    (stroke (width 0.1524) (type solid)) 
+    (fill (color 0 0 0 0.0000)) 
+    (uuid a79847be-befc-54eb-8ba8-4a28c8ecc239) 
+    (property "Sheetname" "FPGA configuration and JTAG" 
+      (at 50.8 138.7 0) 
+      (effects (font (size 2 2)) (justify left bottom))) 
+    (property "Sheetfile" "config.kicad_sch" (at 50.8 186.2 0) (effects (font (size 2 2)) (justify left top))) 
+    (instances (project "z2_janus_proto" (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca" (page "4"))))) 
+  (sheet 
+    (at 190.5 139.7) 
+    (size 101.6 45.72) 
+    (fields_autoplaced) 
+    (stroke (width 0.1524) (type solid)) 
+    (fill (color 0 0 0 0.0000)) 
+    (uuid cb535389-0f94-52be-9edc-40373354c837) 
+    (property "Sheetname" "Power and decoupling" 
+      (at 190.5 138.7 0) 
+      (effects (font (size 2 2)) (justify left bottom))) 
+    (property "Sheetfile" "power.kicad_sch" (at 190.5 186.2 0) (effects (font (size 2 2)) (justify left top))) 
+    (instances (project "z2_janus_proto" (path "/d60ca15c-5c09-5a49-9c38-d5ced554b3ca" (page "5"))))) 
+  (text "Zorro-only prototype card for the A2000 386DX bridgeboard" 
+    (at 50.8 38.1 0) 
+    (effects (font (size 4 4)) (justify left bottom)) 
+    (uuid 1c79bfa2-ad91-5b67-adfa-29b0e6c5f29b)) 
+  (text "Sheets connect through global labels. Z_ nets are 5 V Zorro signals; F_ nets are 3.3 V FPGA signals." 
+    (at 50.8 48.3 0) 
+    (effects (font (size 2.2 2.2)) (justify left bottom)) 
+    (uuid 052f994c-a18a-5737-a638-3c5e8eb46b45)) 
+  (sheet_instances (path "/" (page "1"))))
