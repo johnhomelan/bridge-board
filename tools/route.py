@@ -139,8 +139,12 @@ else:
     b=P.LoadBoard(B+'powered.kicad_pcb'); ses(b,B+'board.ses'); rules(b)
     sys.path.insert(0,ROOT+'/tools'); import lastnet,math
     x5,_=pad(b,'J1',5); track(b,'+5V','B',[(x5,126),(x5,122.5)],1.2)    # second +5 V finger, straight into the back copper
-    for t in list(b.GetTracks()):                             # stub inside C20's wide +5 V track
-        if t.GetNetname()=='+5V' and t.GetClass()=='PCB_TRACK' and t.GetWidth()<mm(.3) and .3<P.ToMM(t.GetLength())<.9 and t.GetStart().x==t.GetEnd().x==mm(154.4): b.Delete(t)
+    import join; from shapely.geometry import Polygon as SP,LineString as LS; from shapely.ops import unary_union
+    ln=lambda t,r:LS([(P.ToMM(q.x),P.ToMM(q.y)) for q in (t.GetStart(),t.GetEnd())]).buffer(r)
+    five=[t for t in b.GetTracks() if t.GetNetname()=='+5V' and t.GetClass()=='PCB_TRACK' and t.GetLayer()==P.F_Cu]
+    wide=unary_union([ln(t,P.ToMM(t.GetWidth())/2) for t in five if t.GetWidth()>mm(.5)]+[LS([(P.ToMM(p.GetPosition().x),P.ToMM(p.GetPosition().y))]*2).buffer(.45) for f in b.GetFootprints() if f.GetReference() in('C14','C17','C20') for p in f.Pads() if p.GetNetname()=='+5V'])
+    for t in five:                                            # thin stubs lying wholly inside the wide +5 V tracks
+        if t.GetWidth()<mm(.3) and wide.contains(ln(t,.01)): b.Delete(t)
     left=[]                                                   # signals Freerouting left out altogether
     for n in {p.GetNetname() for f in b.GetFootprints() for p in f.Pads()}-{'','GND','+3V3','+1V1','+5V'}:
         q=[(f.GetReference(),p.GetNumber()) for f in b.GetFootprints() for p in f.Pads() if p.GetNetname()==n]
@@ -154,7 +158,9 @@ else:
     zone(b,'GND','G',FULL,0); zone(b,'+3V3','P',FULL,0); zone(b,'+1V1','P',CORE,1,clr=.3); zone(b,'+5V','B',FIVE,2)
     if ISA: zone(b,'+5V','B',FIVE_ISA,3)
     zone(b,'GND','F',FULL,0); zone(b,'GND','B',FULL,0)
-    P.ZONE_FILLER(b).Fill(b.Zones()); P.SaveBoard(PCB,b)
+    P.ZONE_FILLER(b).Fill(b.Zones())
+    if join.join(b,'+5V',P.In2_Cu,(E0+1,T+1,E1-1,BOT-.6),SP(CORE)): P.ZONE_FILLER(b).Fill(b.Zones())
+    P.SaveBoard(PCB,b)
     import json                                               # keep the design rules with the project, or KiCad checks against its defaults
     pro=D+NAME+'.kicad_pro'; j=json.load(open(pro))
     j.setdefault('board',{}).setdefault('design_settings',{}).setdefault('rules',{}).update(min_clearance=.15,min_track_width=.15,min_via_diameter=.5,min_through_hole_diameter=.3,min_copper_edge_clearance=.2,min_resolved_spokes=1)

@@ -115,6 +115,7 @@ else: text('Zorro II + ISA test card',255,56,1.5); text('Bevel all finger edges.
 text('3V3 GND TCK TDI TDO TMS',131.4,51.8,.8); text('RELOAD',142.5,73.4,.8)
 for f in F.values():
     t=f.Reference(); t.SetTextSize(V(.8,.8)); t.SetTextThickness(mm(.12)); f.Value().SetVisible(False)
+if ISA: lab.update(U15=(0,0,0),U16=(0,0,0),X2=(0,0,0))
 for k,(dx,dy,ro) in lab.items():
     t=F[k].Reference(); q=F[k].GetPosition(); t.SetPosition(V(P.ToMM(q.x)+dx,P.ToMM(q.y)+dy)); t.SetTextAngleDegrees(ro); t.SetKeepUpright(True)
 P.SaveBoard(D+NAME+'.kicad_pcb',b)
