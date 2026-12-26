@@ -11,10 +11,13 @@ It has not run on hardware yet.
 - `rtl/proto_top.v`     pins for the prototype card
 - `sim/tb.v`, `sim/run.sh`  self-checking testbench (needs Icarus Verilog)
 - `proto.lpf`           clock and pin locations, generated from the same table as the schematic
-- `kicad/`              KiCad schematic (saved in KiCad 7 format), symbols, footprint, BOM, PDFs and board (parts placed, not routed)
+- `kicad/`              KiCad schematic (saved in KiCad 7 format), symbols, footprint, BOM, PDFs and the routed board
 
 ## Results
-- Placement: 102 parts, no overlaps in KiCad's design rule check. No tracks yet.
+- Layout: 4 layers (signals, GND, 3.3 V with a 1.1 V area, signals), 0.2 mm tracks, 0.15 mm gaps,
+  0.5 mm vias with 0.3 mm holes. KiCad's design rule check finds no errors and nothing unconnected.
+  Its remaining warnings say the script's KiCad session has no footprint libraries configured.
+- Independent audit (`tools/audit.py`): all 634 pins on the board match the schematic netlist.
 - Simulation: 517 checks pass at 7.09 MHz 68000 timing with a 50 MHz FPGA clock.
 - LFE5U-45F-6TG144 on the schematic's pins: 54 I/O, 64 of 108 block RAMs, about 1% of logic,
   72 to 78 MHz maximum against 50 MHz needed.
@@ -75,6 +78,9 @@ This package cannot load by quad SPI. The compressed file is about 334 kB, so ro
 
 ## Regenerating the schematic
 `tools/pcb.py` places the parts and discards any layout work in the board file.
+`tools/autoroute.sh` places, lays the power copper, runs Freerouting 1.9.0 and checks the result.
+The router is random: it took several runs to get a complete board, and a rerun will differ from the
+committed one. Capacitors C29, C38, C42 and C46 under the FPGA have no printed label; all are 100n.
 `tools/build.sh` rebuilds the schematic and `proto.lpf` from one connection table in
 `tools/gen.py`, then checks KiCad's netlist against it. It overwrites hand edits to the schematic,
 so stop using it once you start editing in KiCad.

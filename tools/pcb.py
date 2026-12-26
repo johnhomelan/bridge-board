@@ -35,7 +35,7 @@ for u,cs in (('U2',(1,2,3,4)),('U3',(5,6,7,8)),('U4',(9,10,11,12))):
     x=P.ToMM(F[u].GetPosition().x)
     for c,(dx,dy) in zip(cs,((-3.4,1.2),(3.4,1.2),(-3.4,-1.2),(3.4,-1.2))): put(f'C{c}',x+dx,116+dy,0,True); lab[f'C{c}']=(0,1.75*(1 if dy>0 else -1),0)
 # FPGA decoupling: slots just inside the pin ring on the back, each matched to its nearest supply pin
-slots=[(UX+2.1*i,UY+s*7.5,90) for s in(-1,1) for i in range(-4,5)]+[(UX+s*7.5,UY+2.1*i,0) for s in(-1,1) for i in range(-2,3)]
+slots=[(UX+2.1*i,UY+s*6.8,90) for s in(-1,1) for i in range(-4,5)]+[(UX+s*6.8,UY+1.96*i,0) for s in(-1,1) for i in range(-2,3)]
 want=[]
 for name,cs in (('+1V1',[*range(26,32),55,56]),('VCCAUX',range(35,39)),('+3V3',range(39,48))):
     pins=[p for p in F['U1'].Pads() if p.GetNetname()==name]; assert len(pins)==len(cs),(name,len(pins))
@@ -52,12 +52,12 @@ for w,k in asg.items():
     put(w[0],*slots[k],True); sx,sy,ro=slots[k]
     lab[w[0]]=(0,3.3*(1 if sy<UY else -1)*(-1 if abs(sx-UX)>6 else 1),0) if ro==90 else (3.4 if sx<UX else -3.4,0,0)
 far=max(cost(w,slots[k]) for w,k in asg.items())
-for c,(i,j) in zip((32,33,34,48,49,50,51,52,53,54),itertools.product(range(5),(0,1))): put(f'C{c}',123.5+5.5*j,79+3.4*i,0,True)
+for c,(x,y) in {32:(123.5,83),33:(129,83),34:(123.5,86.4),48:(123.5,91),49:(129,91),50:(123.5,94.4),51:(129,94.4),52:(123.5,97.8),53:(129,97.8),54:(123.5,101.2)}.items(): put(f'C{c}',x,y,0,True)
 # bus drivers at the right, above edge pins 9, 11 and 19
 put('U5',164,116.5,90); put('C13',161,109.5); put('R1',165.4,109.5); put('R2',169.8,109.5); put('C14',175,115,90)
 put('Q1',154.5,118.5,90); put('R5',154.5,113.5,90); put('R3',66,113); put('R4',66,117)
 # configuration at the FPGA's config side
-put('U6',131,88,0); put('C16',139,88,90); put('R23',124,95.5)
+put('U6',131.5,95,0); put('C16',139.5,95,90); put('R23',124,88)
 for i,k in enumerate((11,12,13,14,15,16,17,18)): put(f'R{k}',124.5+4.4*(i%3),67+3.3*(i//3))
 put('J3',125,55,90)
 for i,k in enumerate((19,20,21,22)): put(f'R{k}',124.5+4.4*i,61.5)
@@ -66,7 +66,7 @@ put('SW1',142.5,68)
 put('J2',96.6,58,90); put('X1',88,72); put('R6',80,70); put('C15',80,73); put('R7',97.5,73.5)
 for i,(d,rr) in enumerate((('D1','R8'),('D2','R9'),('D3','R10'))): put(d,56,72+4.5*i,180); put(rr,61.5,72+4.5*i,180)
 # power at the right, near the +5 V fingers
-def buck(u,cin,ind,rt,rb,c1,x,y): put(cin,x,y,90); put(u,x+5,y,180); put(ind,x+11.6,y); put(c1,x+16.6,y,90); put(rt,x+3,y+4.6); put(rb,x+7.5,y+4.6); lab[u]=(0,-2.9,0); lab[ind]=(0,-3.2,0)
+def buck(u,cin,ind,rt,rb,c1,x,y): put(cin,x,y,270); put(u,x+5,y,180); put(ind,x+11.6,y); put(c1,x+16.6,y,90); put(rt,x+3,y+4.6); put(rb,x+7.5,y+4.6); lab[u]=(0,-2.9,0); lab[cin]=(-1.9,0,0); lab[ind]=(0,-3.2,0)
 buck('U7','C17','L1','R24','R25','C18',154,99); buck('U8','C20','L2','R26','R27','C21',154,85)
 put('C23',154,71,90); put('U9',159,71); put('C24',164,71,90); put('FB1',168,71); put('C25',172,71,90)
 assert done==set(F),set(F)^done
