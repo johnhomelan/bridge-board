@@ -2,23 +2,34 @@
 // The 486 model uses the data sheet's slowest output delays, drives X until then, and checks setup and hold at its inputs.
 `timescale 1ns/1ps
 `default_nettype none
-module tb #(parameter BANKS = 1);
+module tb #(parameter BANKS = 1, parameter VGA = 0);
     reg clk = 0; always #10 clk = ~clk;
     integer speed = 2; initial if (!$value$plusargs("speed=%d", speed)) speed = 2; wire c2;    // 0-3: 25, 33, 40, 33 MHz; c2 is CLK at the 486
     integer checks = 0, bad = 0; integer t0;
     task check(input ok, input [8*40-1:0] what); begin checks = checks + 1; if (ok !== 1'b1) begin bad = bad + 1; $display("FAIL %0s at %0t", what, $time); end end endtask
 
-    wire rst, hold_, rdy_, ken_, eads_, a20m_, intr, nmi; wire hold, rdy_n, ken_n, eads_n, a20m_n; assign #4 hold = hold_, rdy_n = rdy_, ken_n = ken_, eads_n = eads_, a20m_n = a20m_;   // FPGA clock to pin
-     wire [31:4] cia; reg blast_n = 1, ferr_n = 1; reg hlda = 0, flt = 0, ads_n = 1, wr = 0, dc = 0, mio = 0, doe = 0; reg [31:2] a = 0; reg [3:0] be_n = 15; reg [31:0] dout = 0; wire [31:0] din;
+    wire rst, boff_, rdy_, ken_, eads_, a20m_, intr, nmi; wire boff_n, rdy_n, ken_n, eads_n, a20m_n; assign #4 boff_n = boff_, rdy_n = rdy_, ken_n = ken_, eads_n = eads_, a20m_n = a20m_;   // FPGA clock to pin
+     wire [31:4] cia; reg blast_n = 1, ferr_n = 1; reg flt = 0, ads_n = 1, wr = 0, dc = 0, mio = 0, doe = 0; reg [31:2] a = 0; reg [3:0] be_n = 15; reg [31:0] dout = 0; wire [31:0] din;
     reg zr = 0, as = 1, uds = 1, lds = 1, rd = 1, zdoe = 0; reg [23:1] za = 23'h55555; reg [15:0] zd = 0; wire [15:0] zq; wire slv, cfgo, int2;
     wire [23:0] ia; wire sbhe; wire [15:0] iw; reg [15:0] ir; wire bclk, bale, mr, mw, smr, smw, ior, iow, rf, irst, aen, tc; wire [7:0] dack; reg chrdy = 1; reg [7:0] drq = 0; reg [15:0] irq = 1;
     wire spk; wire [7:0] post, fights;
     wire io16 = ~(~aen & (ia[9:0] == 10'h334));
-    board #(.ROM_BYTES(1024), .BANKS(BANKS)) b (.clk(clk), .jp_n(~speed[1:0]), .jp_io_n(BANKS != 4), .ck2(c2), .c_reset(rst), .c_hold(hold_), .c_brdy_n(rdy_), .c_ken_n(ken_), .c_eads_n(eads_), .c_a20m_n(a20m_), .c_ia(cia), .c_blast_n(blast_n), .c_ferr_n(ferr_n), .c_intr(intr), .c_nmi(nmi), .c_hlda(hlda), .c_float(flt), .c_ads_n(ads_n), .c_wr(wr), .c_dc(dc), .c_mio(mio),
+    board #(.ROM_BYTES(1024), .BANKS(BANKS)) b (.clk(clk), .jp_n(~speed[1:0]), .jp_io_n(BANKS != 4), .jp_vga_n(VGA != 0), .v_clk(v_clk), .v_d(v_d), .ck2(c2), .c_reset(rst), .c_boff_n(boff_), .c_brdy_n(rdy_), .c_ken_n(ken_), .c_eads_n(eads_), .c_a20m_n(a20m_), .c_ia(cia), .c_blast_n(blast_n), .c_ferr_n(ferr_n), .c_intr(intr), .c_nmi(nmi), .c_float(flt), .c_ads_n(ads_n), .c_wr(wr), .c_dc(dc), .c_mio(mio),
         .c_a(a), .c_be_n(be_n), .c_do(dout), .c_doe(doe), .c_di(din), .z_rst_n(zr), .z_as_n(as), .z_uds_n(uds), .z_lds_n(lds), .z_read(rd), .z_doe(zdoe), .z_cfgin_n(1'b0), .z_a(za), .z_do(zd), .z_oe(1'b0),
         .z_di(zq), .z_slave_n(slv), .z_cfgout_n(cfgo), .z_int2(int2), .i_a(ia), .i_sbhe_n(sbhe), .i_dw(iw), .i_dr(ir), .i_bclk(bclk), .i_bale(bale), .i_memr_n(mr), .i_memw_n(mw), .i_smemr_n(smr), .i_smemw_n(smw),
         .i_ior_n(ior), .i_iow_n(iow), .i_refresh_n(rf), .i_reset(irst), .i_aen(aen), .i_tc(tc), .i_dack_n(dack), .i_iochrdy(chrdy), .i_memcs16_n(1'b1), .i_iocs16_n(io16), .i_drq(drq), .i_irq(irq),
         .speaker(spk), .post(post), .fights(fights));
+
+    // ---------------------------------------------------------------- the wires to the Pico: a copy of a little video memory
+    wire v_clk; wire [1:0] v_d; reg [31:0] vw, vh; integer vn = 0, vwords = 0; reg vtwo = 0; reg [31:0] vm [0:255]; reg [17:0] vreg [0:511]; time vt = 0; integer vi, vbad = 0;
+    function [1:0] fold2(input [31:0] x); fold2 = {^(x & 32'hAAAAAAAA), ^(x & 32'h55555555)}; endfunction
+    always @(v_clk) if ($time > 1000) begin #7; if ($time - vt > 60) begin if (vn != 0) vbad = vbad + 1; vn = 0; end vt = $time; vw = {vw[29:0], v_d}; vn = vn + 1;
+        if (vn == 16) begin vn = 0; vwords = vwords + 1;
+            if (vtwo) begin vtwo = 0; if ((fold2(vh) ^ fold2(vw)) != 1) vbad = vbad + 1; if (vh[15:8] == 0) for (vi = 0; vi < 4; vi = vi + 1) if (vh[24 + vi]) vm[vh[7:0]][8*vi +: 8] = vw[8*vi +: 8]; end
+            else if (vw[31:30] == 2) begin vtwo = 1; vh = vw; end
+            else begin if (fold2(vw) != 1) vbad = vbad + 1; if (vw[31:30] == 1 && vw[23:16] == 0) vm[vw[15:8]][8*vw[27:26] +: 8] = vw[7:0]; if (vw[31:30] == 3) vreg[vw[26:18]] = vw[17:0]; end
+        end end
+    task vr3(input [15:0] port, input [7:0] ix, input [7:0] d); begin bus(0, 1, 1, {16'd0, port[15:2], 2'b00}, port[1] ? 4'b1100 : 4'b0011, {d, ix, d, ix}); end endtask
 
     // ---------------------------------------------------------------- ISA cards
     reg [7:0] card [0:255]; integer dmacyc = 0, isacyc = 0, tcs = 0; integer dleft = 0, dch = 1; reg din_dir = 1; reg [15:0] seq = 0; reg [15:0] got [0:63]; integer ngot = 0; reg dgap = 0; integer fallt = 0;
@@ -45,36 +56,38 @@ module tb #(parameter BANKS = 1);
     wire one_wait = 1;                                       // every SRAM cycle is T1 T2 T2
     task edge1; @(posedge c2); endtask
     // setup and hold of what the card drives
+    realtime cf = 0; always @(boff_n) cf = $realtime;
     realtime ce = 0, cb = 0, ck = 0, ch = 0; always @(rdy_n) begin cb = $realtime; if (~rst & $realtime - ce < 3) check(0, "BRDY# hold"); end always @(ken_n) begin ck = $realtime; if (~rst & $realtime - ce < 3) check(0, "KEN# hold"); end
     always @(eads_n) ch = $realtime;
-    always @(posedge c2) begin ce = $realtime; if (~rst) begin if (!(ce - cb >= 5 & ce - ck >= 5 & ce - ch >= 5)) check(0, "BRDY#, KEN#, EADS# setup"); if (^{rdy_n, ken_n, eads_n, a20m_n, hold} === 1'bx) check(0, "unknown input"); end end
+    always @(posedge c2) begin ce = $realtime; if (~rst) begin if (!(ce - cb >= 5 & ce - ck >= 5 & ce - ch >= 5 & ce - cf >= 5)) check(0, "BRDY#, KEN#, EADS# setup"); if (^{rdy_n, ken_n, eads_n, a20m_n, boff_n} === 1'bx) check(0, "unknown input"); end end
     // a line in the 486's cache, for the invalidation tests
     reg [27:0] ctag; reg cval = 0; integer ninv = 0, neads = 0;
     always @(posedge c2) if (~rst & ~eads_n) begin neads = neads + 1; check(flt, "EADS# only while the bus is given away"); if (cval && cia == ctag) begin cval = 0; ninv = ninv + 1; end end
     time mark = 0;
     task align; if ($time != mark) begin @(posedge c2); #0; end endtask
-    task state(input dummy); begin : s                       // one idle clock; gives the bus away if asked
-        reg h; align; edge1; h = hold;
-        if (h) begin hlda <= #14 1; flt <= #20 1; ads_n <= #20 1'bz; a <= #20 30'bz; be_n <= #20 4'bz; wr <= #20 1'bz; dc <= #20 1'bz; mio <= #20 1'bz; blast_n <= #20 1'bz;
-            while (h) begin edge1; h = hold; end hlda <= #14 0; flt <= #3 0; ads_n <= #4 1; blast_n <= #4 1; end
-        mark = $time;
-    end endtask
+    // BOFF#: everything floats after the edge that sees it; the cycle, if there was one, starts again afterwards
+    integer nboff = 0, nagain = 0;
+    task floated; begin nboff = nboff + 1; flt <= #20 1; ads_n <= #20 1'bz; a <= #20 30'bz; be_n <= #20 4'bz; wr <= #20 1'bz; dc <= #20 1'bz; mio <= #20 1'bz; blast_n <= #20 1'bz; doe <= #20 0;
+        while (~boff_n) edge1; flt <= #3 0; ads_n <= #4 1; blast_n <= #4 1; end endtask
+    task state(input dummy); begin align; edge1; if (~boff_n) floated; mark = $time; end endtask       // one idle clock
+    task pass(input integer ns); begin : p time e; e = $time + ns; while ($time < e) state(0); end endtask   // time goes by, the 486 idle but answering BOFF#
     // c = 1: a cacheable read, which becomes a line fill of four words if KEN# says so
     task cyc(input c, input m, input d, input w, input [31:0] adr, input [3:0] be, input [31:0] wd); begin : t
-        reg r, kp; reg [31:0] ad; integer k, w1;
-        align; if (hold) state(0); ad = adr; if (m & ~a20m_n) ad[20] = 0;
+        reg r, kp, bo; reg [31:0] ad; integer k, w1;
+        align; ad = adr; bo = 1; while (bo) begin bo = 0; clocks = 0; if (m & ~a20m_n) ad[20] = 0;
         a <= #TX 30'bx; a <= #TA ad[31:2]; be_n <= #TX 4'bx; be_n <= #TA ~be; ads_n <= #TX 1'bx; ads_n <= #TA 0; wr <= #TX 1'bx; wr <= #TA w; dc <= #TX 1'bx; dc <= #TA d; mio <= #TX 1'bx; mio <= #TA m; blast_n <= #TX 1'bx;
-        edge1; kp = ken_n; ads_n <= #TX 1'bx; ads_n <= #TA 1; if (w) begin doe <= #TX 1; dout <= #TX 32'bx; dout <= #TD wd; end
-        blast_n <= #TX 1'bx; blast_n <= #TA ~(c & ~kp);  if (c & ~kp) blast_n <= #TA 1; else blast_n <= #TA 0;
+        edge1; if (~boff_n) bo = 1; kp = ken_n; if (~bo) begin ads_n <= #TX 1'bx; ads_n <= #TA 1; if (w) begin doe <= #TX 1; dout <= #TX 32'bx; dout <= #TD wd; end
+        blast_n <= #TX 1'bx; blast_n <= #TA ~(c & ~kp);  if (c & ~kp) blast_n <= #TA 1; else blast_n <= #TA 0; end
         waits = 0; r = 0; filled = 0; clocks = 1; k = 0;
-        while (!r) begin
-            edge1; clocks = clocks + 1; r = ~rdy_n; v = din;
+        while (!r & !bo) begin
+            edge1; clocks = clocks + 1; r = ~rdy_n; v = din; if (~boff_n) begin bo = 1; r = 0; check(k == 0, "BOFF# in a burst"); end
             if (r) begin
                 if (k == 0) filled = c & ~kp;
                 ln[ad[3:2]] = v; if (filled && k < 3) begin k = k + 1; r = 0; ad[3:2] = adr[3:2] ^ k; a <= #TX 30'bx; a <= #TA ad[31:2]; blast_n <= #TX 1'bx; blast_n <= #TA (k != 3); end
-            end else if (k == 0) begin waits = waits + 1; if (c) begin blast_n <= #TX 1'bx; blast_n <= #TA ~ken_n; end end
+            end else if (k == 0 && !bo) begin waits = waits + 1; if (c) begin blast_n <= #TX 1'bx; blast_n <= #TA ~ken_n; end end
             kp = ken_n; if (rst) r = 1;
             if (waits > 3000) begin check(0, "BRDY# never came"); $display("   cycle: mio %b dc %b wr %b addr %h be %b  fsm %0d bs %0d lk_busy %b lk_v %b i_req %b dma st %0d pend %b", m, d, w, ad, be, b.u_cpu.st, b.u_cpu.bs, b.u_cpu.lk_busy, b.u_cpu.lk_v, b.u_cpu.i_req, b.u_cpu.u_c.u_d.st, b.u_cpu.pend); r = 1; end end
+        if (bo) begin nagain = nagain + 1; floated; end end
         if (w) begin doe <= #TX 0; dout <= #TX 32'bx; end
         if (filled) begin ctag = adr[31:4]; cval = 1; v = ln[adr[3:2]]; end
         ncyc = ncyc + 1; mark = $time;
@@ -101,11 +114,11 @@ module tb #(parameter BANKS = 1);
         for (i = 0; i < 262144; i = i + 1) b.flash[i] = 8'hFF;
         b.flash[0] = 8'h42; b.flash[1] = 8'h42; b.flash[2] = 8'h00; b.flash[3] = 8'hF0;     // shadow F0000-FFFFF
         for (i = 0; i < 1024; i = i + 1) b.flash[4 + i] = i * 7 + (i >> 8);
-        #3007 zr = 1; #20000;
+        pass(3007); zr = 1; pass(20000); 
         zcyc(24'hE80000, 1, 1, 1, 0); check(zv[15:12] == 4'hC, "autoconfig type"); zcyc(24'hE80008, 1, 1, 1, 0); check(zv[15:12] == ((BANKS == 4) ? 4'hF : 4'h7), "memory or I/O space, by jumper");
         zcyc(24'hE8004A, 0, 1, 1, 16'h0000); zcyc(24'hE80048, 0, 1, 1, 16'h2000); #300 check(~cfgo, "configured");
-        #1500000;                                             // the shared RAM clears itself: 65536 clocks
-        zreg(13'h1FF7, 8'h10); zreg(13'h1FF9, 8'h00); zreg(13'h1FFD, 8'hFE); #2000 check(rst, "486 held until released");
+        pass(1500000);                                              // the shared RAM clears itself: 65536 clocks
+        zreg(13'h1FF7, 8'h10); zreg(13'h1FF9, 8'h00); zreg(13'h1FFD, 8'hFE); pass(2000); check(rst, "486 held until released");
         zcyc(Z + 24'h7FFF5, 1, 0, 1, 0);                       // reading 1FF5 lets the PC go
         while (rst) edge1;
         // the edge just passed was the first to see RESET low: a state starts there
@@ -144,25 +157,25 @@ module tb #(parameter BANKS = 1);
         mw32(32'hE0040, 32'h89ABCDEF); mr32(32'hE0040); check(v == 32'h89ABCDEF, "32 bits to an 8-bit card"); check({card[67], card[66], card[65], card[64]} == 32'h89ABCDEF, "right bytes on the card"); i = isacyc;
         bus(0, 1, 0, 32'h334, 4'b0011, 0); check(v[15:0] == 16'hBEEF, "16-bit port"); check(isacyc == i + 1, "in one ISA cycle"); bus(0, 1, 0, 32'h334, 4'b1100, 0); check(v[31:16] == 16'hA75A, "two 8-bit ports"); check(isacyc == i + 3, "in two ISA cycles");
         // ---- timer
-        iob(16'h43, 8'h34); iob(16'h40, 8'h00); iob(16'h40, 8'h10); state(0); #3000; iob(16'h43, 8'h00); iib(16'h40); c1 = q; iib(16'h40); w1 = {q, c1}; t0 = $time; #50000; iob(16'h43, 8'h00); iib(16'h40); c1 = q; iib(16'h40); w2 = {q, c1};
+        iob(16'h43, 8'h34); iob(16'h40, 8'h00); iob(16'h40, 8'h10); state(0); pass(3000);  iob(16'h43, 8'h00); iib(16'h40); c1 = q; iib(16'h40); w1 = {q, c1}; t0 = $time; pass(50000);  iob(16'h43, 8'h00); iib(16'h40); c1 = q; iib(16'h40); w2 = {q, c1};
         i = ($time - t0) * 1193 / 1000000; check(w1 - w2 > i - 6 && w1 - w2 < i + 6, "timer runs at 1.19 MHz");
         iob(16'h43, 8'hB6); iob(16'h42, 8'd6); iob(16'h42, 8'd0); iob(16'h61, 8'h03); @(posedge spk) t0 = $time; @(posedge spk) i = $time - t0; check(i > 4960 && i < 5100, "speaker square wave"); iob(16'h61, 0);
         // ---- interrupt controllers
         iob(16'h20, 8'h11); iob(16'h21, 8'h08); iob(16'h21, 8'h04); iob(16'h21, 8'h01); iob(16'hA0, 8'h11); iob(16'hA1, 8'h70); iob(16'hA1, 8'h02); iob(16'hA1, 8'h01); iob(16'h21, 8'hFB); iob(16'hA1, 8'hBF);
-        iib(16'h21); check(q == 8'hFB, "mask reads back"); check(~intr, "quiet"); irq[14] = 1; #6000 check(intr, "IRQ14"); inta; check(vector == 8'h76, "vector 76"); iob(16'hA0, 8'h20); iob(16'h20, 8'h20); #100 check(~intr, "taken"); irq[14] = 0; #6000;
-        iob(16'h21, 8'hF0); irq[3] = 1; #6000 check(intr, "IRQ3"); irq[3] = 0; #6000 check(~intr, "a line that drops is forgotten");
-        zreg(13'h1FFB, 8'hF9); #3000 check(intr, "Amiga raises IRQ3"); inta; check(vector == 8'h0B, "vector 0B"); iob(16'h20, 8'h0B); iib(16'h20); check(q == 8'h08, "in service"); iob(16'h20, 8'h20);
+        iib(16'h21); check(q == 8'hFB, "mask reads back"); check(~intr, "quiet"); irq[14] = 1; pass(6000); check(intr, "IRQ14"); inta; check(vector == 8'h76, "vector 76"); iob(16'hA0, 8'h20); iob(16'h20, 8'h20); #100 check(~intr, "taken"); irq[14] = 0; pass(6000); 
+        iob(16'h21, 8'hF0); irq[3] = 1; pass(6000); check(intr, "IRQ3"); irq[3] = 0; pass(6000); check(~intr, "a line that drops is forgotten");
+        zreg(13'h1FFB, 8'hF9); pass(3000); check(intr, "Amiga raises IRQ3"); inta; check(vector == 8'h0B, "vector 0B"); iob(16'h20, 8'h0B); iib(16'h20); check(q == 8'h08, "in service"); iob(16'h20, 8'h20);
         // timer at the same time as IRQ3: the timer goes first
-        irq[3] = 1; iob(16'h43, 8'h34); iob(16'h40, 8'd50); iob(16'h40, 0); #60000; inta; check(vector == 8'h08, "timer first"); check(~intr, "lower priority waits"); iob(16'h20, 8'h20); #100 check(intr, "then IRQ3"); inta; check(vector == 8'h0B, "IRQ3 second"); iob(16'h20, 8'h20); irq[3] = 0; iob(16'h21, 8'hFB);
+        irq[3] = 1; iob(16'h43, 8'h34); iob(16'h40, 8'd50); iob(16'h40, 0); pass(60000);  inta; check(vector == 8'h08, "timer first"); check(~intr, "lower priority waits"); iob(16'h20, 8'h20); #100 check(intr, "then IRQ3"); inta; check(vector == 8'h0B, "IRQ3 second"); iob(16'h20, 8'h20); irq[3] = 0; iob(16'h21, 8'hFB);
         // ---- FERR# is IRQ13
-        iob(16'hA1, 8'hDF); #9000 check(~intr, "no FPU error"); ferr_n = 0; #6000 check(intr, "FERR# interrupts"); inta; check(vector == 8'h75, "vector 75"); ferr_n = 1; iob(16'hA0, 8'h20); iob(16'h20, 8'h20); #6000 check(~intr, "FERR# cleared"); iob(16'hA1, 8'hBF); iob(16'h21, 8'hFD);
+        iob(16'hA1, 8'hDF); pass(9000); check(~intr, "no FPU error"); ferr_n = 0; pass(6000); check(intr, "FERR# interrupts"); inta; check(vector == 8'h75, "vector 75"); ferr_n = 1; iob(16'hA0, 8'h20); iob(16'h20, 8'h20); pass(6000); check(~intr, "FERR# cleared"); iob(16'hA1, 8'hBF); iob(16'h21, 8'hFD);
         // ---- keyboard from the Amiga
-        iob(16'h64, 8'hAA); #1000 iib(16'h60); check(q == 8'h55, "controller self-test"); iob(16'h64, 8'hAE); #45000; zcyc(Z + 24'h7FFF1, 1, 0, 1, 0);
-        zreg(13'h1FFF, 8'h1E); #3000 check(intr, "keyboard interrupt"); inta; check(vector == 8'h09, "vector 09"); iib(16'h60); check(q == 8'h1E, "scan code"); iob(16'h20, 8'h20); #2000 check(int2, "INT2 to the Amiga"); zcyc(Z + 24'h7FFF1, 1, 0, 1, 0); check(zv[4], "key taken event"); #300 check(~int2, "reading clears it");
+        iob(16'h64, 8'hAA); pass(1000); iib(16'h60); check(q == 8'h55, "controller self-test"); iob(16'h64, 8'hAE); pass(45000);  zcyc(Z + 24'h7FFF1, 1, 0, 1, 0);
+        zreg(13'h1FFF, 8'h1E); pass(3000); check(intr, "keyboard interrupt"); inta; check(vector == 8'h09, "vector 09"); iib(16'h60); check(q == 8'h1E, "scan code"); iob(16'h20, 8'h20); pass(2000); check(int2, "INT2 to the Amiga"); zcyc(Z + 24'h7FFF1, 1, 0, 1, 0); check(zv[4], "key taken event"); #300 check(~int2, "reading clears it");
         // ---- CMOS clock
         iob(16'h70, 8'h09); iib(16'h71); check(q == 8'h26, "year in BCD"); iob(16'h70, 8'h45); iob(16'h71, 8'hC3); iob(16'h70, 8'h46); iob(16'h71, 8'h11); iob(16'h70, 8'h45); iib(16'h71); check(q == 8'hC3, "CMOS byte");
         // ---- NMI from IOCHCK#
-        iob(16'h70, 8'h0F); irq[0] = 0; #6000 check(nmi, "IOCHCK gives NMI"); irq[0] = 1; #6000; iob(16'h70, 8'h8F);
+        iob(16'h70, 8'h0F); irq[0] = 0; pass(6000); check(nmi, "IOCHCK gives NMI"); irq[0] = 1; pass(6000);  iob(16'h70, 8'h8F);
         // ---- DMA channel 2, bytes, device to memory at an odd address, while the 486 keeps running
         iob(16'h0C, 0); iob(16'h0B, 8'h46); iob(16'h04, 8'h01); iob(16'h04, 8'h30); iob(16'h81, 8'h05); iob(16'h05, 8'd12); iob(16'h05, 0); mw32(32'h53000, 32'hEEEEEEEE); mw32(32'h5300C, 32'hEEEEEEEE); fill(32'h53008); check(cval, "line cached before the DMA"); neads = 0; ninv = 0; iob(16'h0A, 8'h02);
         arm(2, 13, 1); i = 0; ok = 1; while (dleft > 0 && i < 6000) begin i = i + 1; mw32(32'h6000 + 4*(i & 63), i); mr32(32'h6000 + 4*(i & 63)); if (v !== i) ok = 0; if (i % 7 == 0) begin bus(0, 1, 0, 32'h334, 4'b0011, 0); if (v[15:0] !== 16'hBEEF) ok = 0; end end
@@ -178,15 +191,27 @@ module tb #(parameter BANKS = 1);
         check(ngot == 16, "16 bytes to the card"); check(neads == 0 && cval, "DMA reads leave the cache alone"); for (i = 0; i < 16; i = i + 1) check(got[i][7:0] == 2 + (i & 7), "DMA out byte"); check(tcs == 2, "terminal count each time round"); iob(16'h0A, 8'h05);
         // ---- IOCHRDY stretches a cycle; the Amiga reads shared memory at the same time
         chrdy = 0; fork begin bus(0, 1, 0, 32'h336, 4'b0100, 0); w1 = waits; end begin #4000 chrdy = 1; end begin for (j = 0; j < 6; j = j + 1) begin zcyc(Z + 24'h10000, 1, 1, 1, 0); check(zv == 16'h4107, "Amiga not held up by the PC"); end end join check(v[23:16] == 8'h5A && w1 > 60, "IOCHRDY waits");
+        if (VGA) begin                                       // ---- VGA: planes, latches, both directions, with DMA in between
+            iob(16'h3C2, 8'h63); vr3(16'h3C4, 4, 8'h06); vr3(16'h3C4, 2, 8'h0F); vr3(16'h3CE, 6, 8'h05); vr3(16'h3CE, 5, 8'h00); vr3(16'h3CE, 8, 8'hFF); vr3(16'h3CE, 0, 0); vr3(16'h3CE, 1, 0); vr3(16'h3CE, 3, 0);
+            iob(16'h3CE, 8); iib(16'h3CF); check(q == 8'hFF, "a register reads back"); iob(16'h3C8, 5); iob(16'h3C9, 8'h11); iob(16'h3C9, 8'h22); iob(16'h3C9, 8'h33);
+            for (i = 0; i < 4; i = i + 1) begin vr3(16'h3C4, 2, 1 << i); for (j = 0; j < 16; j = j + 1) mw32(32'hA0000 + 4*j, 32'h01010101 * (16*i + j)); end
+            vr3(16'h3C4, 2, 8'h0F); mr32(32'hA0008); vr3(16'h3CE, 8, 8'h0F); bus(1, 1, 1, 32'hA0040, 4'b0010, 32'h0000FF00); vr3(16'h3CE, 8, 8'hFF);   // latches, bit mask
+            for (i = 0; i < 4; i = i + 1) begin vr3(16'h3CE, 4, i); mr32(32'hA0014); check(v == 32'h01010101 * (16*i + 5), "video memory by plane"); mr32(32'hA0040); check(v[15:8] == ((16*i + 2) | 15), "latch and bit mask"); end
+            check(b.ram[23'h28005 + 15] === 32'h35251505, "planes side by side in SRAM");
+            iob(16'h0C, 0); iob(16'h0B, 8'h46); iob(16'h04, 8'h00); iob(16'h04, 8'h32); iob(16'h81, 8'h05); iob(16'h05, 8'd15); iob(16'h05, 0); iob(16'h0A, 8'h02); arm(2, 16, 1); i = 0; ok = 1;
+            while (dleft > 0 && i < 6000) begin mw32(32'hA0080 + 4*(i & 7), 32'h01010101 * (i & 255)); mr32(32'h6000); mr32(32'hA0080 + 4*(i & 7)); if (v !== 32'h01010101 * (i & 255)) ok = 0; i = i + 1; end repeat (400) state(0);
+            check(ok && dleft == 0, "video memory while DMA runs"); s = 16'h1234; for (i = 0; i < 16; i = i + 1) begin mr32(32'h53200 + (i & ~3)); pat = v >> (8 * (i & 3)); check(pat == s[7:0], "and the DMA's data"); s = s * 5 + 16'h1357; end
+            pass(200000); for (i = 0; i < 64; i = i + 1) check(vm[i] === 32'h30201000 + 32'h01010101 * (i / 4), "the Pico has it"); check(vreg[9'h105] === {6'h11, 6'h22, 6'h33}, "and the palette"); check(vbad == 0 && vwords > 100, "clean words to the Pico"); check(nagain > 20, "cycles were taken back");
+        end else begin iob(16'h3C4, 2); i = isacyc; bus(1, 1, 0, 32'hA0000, 15, 0); check(isacyc > i, "VGA off: A0000 is on the ISA bus"); check(vwords == 0, "and nothing goes to the Pico"); end
         // ---- halt, then a reset through the keyboard controller; memory survives
-        mw32(32'h700, 32'h52455345); bus(0, 0, 1, 0, 4'b0100, 0); check(waits < 8, "halt is acknowledged"); bus(0, 0, 1, 0, 4'b0010, 0); #1000 check(~rst, "nor does a flush reset"); iob(16'h64, 8'hFE); i = 0; while (!rst && i < 2000) begin edge1; i = i + 1; end check(rst, "keyboard controller resets the 486"); i = 0; while (rst) begin edge1; i = i + 1; end check(i >= 80, "reset long enough"); repeat (5) state(0);
+        mw32(32'h700, 32'h52455345); bus(0, 0, 1, 0, 4'b0100, 0); check(waits < 8, "halt is acknowledged"); bus(0, 0, 1, 0, 4'b0010, 0); pass(1000); check(~rst, "nor does a flush reset"); iob(16'h64, 8'hFE); i = 0; while (!rst && i < 2000) begin edge1; i = i + 1; end check(rst, "keyboard controller resets the 486"); i = 0; while (rst) begin edge1; i = i + 1; end check(i >= 80, "reset long enough"); repeat (5) state(0);
         mr32(32'h700); check(v == 32'h52455345, "RAM survives it"); iib(16'h21); check(q == 8'hFD, "chipset keeps its settings");
         // ---- the Amiga resets the PC: everything starts again
-        zreg(13'h1FFD, 8'hFA); #30000 check(rst, "Amiga resets the PC"); zcyc(Z + 24'h7FFF5, 1, 0, 1, 0); while (rst) edge1; repeat (5) state(0); bus(1, 0, 0, 32'hFFFFFFF0, 15, 0); check(v == {b.flash[4+1011], b.flash[4+1010], b.flash[4+1009], b.flash[4+1008]}, "starts again"); iib(16'h21); check(q == 8'hFF, "chipset reset");
+        zreg(13'h1FFD, 8'hFA); pass(30000); check(rst, "Amiga resets the PC"); zcyc(Z + 24'h7FFF5, 1, 0, 1, 0); while (rst) edge1; repeat (5) state(0); bus(1, 0, 0, 32'hFFFFFFF0, 15, 0); check(v == {b.flash[4+1011], b.flash[4+1010], b.flash[4+1009], b.flash[4+1008]}, "starts again"); iib(16'h21); check(q == 8'hFF, "chipset reset");
         check(fights == 0, "never two drivers on one wire"); if (fights != 0) $display("fights %b", fights);
         if (bad == 0) $display("PASS at %0s MHz: %0d checks (%0d 486 cycles, %0d ISA cycles, %0d DMA transfers)", speed == 0 ? "25" : speed == 2 ? "40" : "33", checks, ncyc, isacyc, dmacyc); else $display("FAILED: %0d of %0d", bad, checks);
         $finish;
     end
-    initial begin #12000000 $display("FAIL: ran out of time"); $finish; end
+    initial begin #16000000 $display("FAIL: ran out of time"); $finish; end
 endmodule
 `default_nettype wire

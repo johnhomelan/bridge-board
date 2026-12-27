@@ -14,14 +14,17 @@
 //
 // Anything not in SRAM is split into byte or word steps for the chipset or, over the link, for the
 // shared RAM and the ISA bus, while the 486 waits.
+//
+// Whenever this FPGA needs the SRAM for itself (DMA, video memory) it takes the bus with BOFF#: the 486 lets
+// go within a clock, even in the middle of a cycle, and starts that cycle again afterwards.
 `default_nettype none
 module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
     parameter ROM_BYTES = 262144) (
     input  wire        clk50,
     // 486
     output wire        cpu_clk,
-    output reg         cpu_reset, cpu_hold, cpu_brdy_n, cpu_ken_n, cpu_eads_n, cpu_a20m_n, output wire cpu_intr, cpu_nmi,
-    input  wire        cpu_hlda, cpu_ads_n, cpu_wr, cpu_dc, cpu_mio, cpu_a31, cpu_blast_n,
+    output reg         cpu_reset, cpu_boff_n, cpu_brdy_n, cpu_ken_n, cpu_eads_n, cpu_a20m_n, output wire cpu_intr, cpu_nmi,
+    input  wire        cpu_ads_n, cpu_wr, cpu_dc, cpu_mio, cpu_a31, cpu_blast_n,
     // local 3.3 V bus, shared by the 486 buffers, the SRAM and this FPGA
     inout  wire [24:2] la, inout wire [3:0] lbe_n, inout wire [31:0] ld,
     output reg         abuf_to_cpu, dbuf_oe_n, dbuf_to_cpu,  // the address buffers are off while cpu_reset is high
@@ -38,7 +41,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
 );
     wire clk;
     // safe levels from the moment the chip is configured, before the first clock
-    initial begin cpu_reset = 1; cpu_hold = 0; cpu_brdy_n = 1; cpu_ken_n = 0; cpu_eads_n = 1; cpu_a20m_n = 1; abuf_to_cpu = 0; dbuf_oe_n = 1; dbuf_to_cpu = 0; sr_oe_n = 1; fl_cs_n = 1; fl_si = 0;
+    initial begin cpu_reset = 1; cpu_boff_n = 1; cpu_brdy_n = 1; cpu_ken_n = 0; cpu_eads_n = 1; cpu_a20m_n = 1; abuf_to_cpu = 0; dbuf_oe_n = 1; dbuf_to_cpu = 0; sr_oe_n = 1; fl_cs_n = 1; fl_si = 0;
         own = 0; od_oe = 0; we_p = 0; we_n = 0; end
     reg [2:0] banks = 1;                                    // 8 MB banks fitted, counted at power-up
     // The jumper setting comes over the link. Until it does, clk idles at the lowest speed in reset.
@@ -62,16 +65,16 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
         if (rv50 && rx50[22:16] == {3'd5, 4'hA} && ~spd_ok) begin spd_ok <= 1; speed <= rx50[11:10]; end
         if (spd_ok & ~&settle) settle <= settle + 1'b1;
     end
-    reg [15:0] isa_irq; reg [7:0] drq; reg [7:0] jstat; reg jr_ready, jr_reset; reg irq3_stb, irq7_stb, key_stb; reg [7:0] key; reg resp; reg [15:0] resp_d; reg alive;
+    reg [15:0] isa_irq; reg [7:0] drq; reg [7:0] jstat; reg jr_ready, jr_reset; reg irq3_stb, irq7_stb, key_stb; reg [7:0] key; reg resp; reg [15:0] resp_d; reg alive, v_on;
     always @(posedge clk) begin
         irq3_stb <= 0; irq7_stb <= 0; key_stb <= 0; resp <= 0;
-        if (rst) begin isa_irq <= 0; drq <= 0; jstat <= 0; jr_ready <= 0; jr_reset <= 1; alive <= 0; key <= 0; resp_d <= 0; end
+        if (rst) begin isa_irq <= 0; drq <= 0; jstat <= 0; jr_ready <= 0; jr_reset <= 1; alive <= 0; v_on <= 0; key <= 0; resp_d <= 0; end
         else if (rx_v) case (rx[22:20])
             1: begin resp <= 1; resp_d <= rx[15:0]; end
             2: isa_irq <= rx[15:0];
             3: drq <= rx[7:0];
             4: begin key_stb <= 1; key <= rx[7:0]; end
-            5: begin jstat <= rx[7:0]; jr_reset <= rx[8]; jr_ready <= rx[9]; alive <= (rx[19:16] == 4'hA); end
+            5: begin jstat <= rx[7:0]; jr_reset <= rx[8]; jr_ready <= rx[9]; alive <= (rx[19:16] == 4'hA); v_on <= rx[12]; end
             6: begin irq3_stb <= rx[0]; irq7_stb <= rx[1]; end
             default: ;
         endcase
@@ -89,6 +92,11 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
         .inta(inta), .vec(vec), .a20(a20), .cpu_reset(sw_reset), .speaker(speaker), .post(post), .drq(drq),
         .m_req(m_req), .m_we(m_we), .m_addr(m_addr), .m_be(m_be), .m_wd(m_wd), .m_ack(m_ack), .m_rd(m_rd),
         .i_req(i_req), .i_we(i_we), .i_ch(i_ch), .i_tc(i_tc), .i_wd(i_wd), .i_ack(i_ack), .i_rd(resp_d));
+    // ---- VGA ----
+    wire [7:0] v_q; wire v_hit; reg v_start; wire v_ready, v_done, v_mem, v_req, v_rel, v_drv, v_rd, v_we, v_txv; wire [31:0] v_oq, v_bd, v_txd; wire [1:0] v_win; wire [19:2] v_ba; wire [3:0] v_bbe; reg v_gnt, v_txa;
+    vga u_v (.clk(clk), .clk50(clk50), .rst(crst), .on(v_on), .a(io_a), .rd(io_rd), .wr(io_wr), .d(io_d), .q(v_q), .hit(v_hit),
+        .start(v_start), .op_wr(qwr), .op_a(qa[16:2]), .op_be(pend), .op_d(qd), .ready(v_ready), .op_q(v_oq), .op_done(v_done), .win(v_win), .mem_on(v_mem), .e_free(shadow[11:8] == 0),
+        .breq(v_req), .bgnt(v_gnt), .brel(v_rel), .b_a(v_ba), .b_be(v_bbe), .b_d(v_bd), .b_drv(v_drv), .b_rd(v_rd), .b_we(v_we), .b_q(ld), .tx_v(v_txv), .tx_d(v_txd), .tx_ack(v_txa));
     reg intr_r, nmi_r; always @(posedge clk) begin intr_r <= intr_i; nmi_r <= nmi_i; end
     assign cpu_intr = intr_r; assign cpu_nmi = nmi_r;
 
@@ -159,15 +167,19 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
 
     // ---- 486 cycles ----
     reg [31:0] rvq; always @(posedge clk) rvq <= rv[qa[3:2]];
-    localparam IDLE = 0, RDY = 1, NEXT = 2, STEP = 3, CHIP = 4, LINK = 5, BURST = 6, DONE = 7, CAPT = 8, INTA = 9, CHK = 10, ROM = 11, PRE = 12;
+    localparam IDLE = 0, RDY = 1, NEXT = 2, STEP = 3, CHIP = 4, LINK = 5, BURST = 6, DONE = 7, CAPT = 8, INTA = 9, CHK = 10, ROM = 11, PRE = 12, VW = 13, VR = 14, VWAIT = 15;
     reg [3:0] st; reg [24:2] qa; reg q31, qwr, qdc, qmio, fast; reg [3:0] pend; reg [31:0] qd; reg [1:0] n; reg step16, stepodd; reg [15:0] idx3b, idx3d; reg fcr80;
     reg lk_cpu; reg lk_busy; reg ka;
     wire [24:14] pm = qa[24:14];
     wire low_ram  = (pm[24:16] < 9'h00A);
     wire ext_ram  = (pm[24:20] != 0) & ({1'b0, pm[24:23]} < banks);
     wire rom_area = (pm[24:18] == 7'b0000011);
-    wire rom_hit  = rom_area & shadow[pm[17:14]];
+    wire rom_hit  = rom_area & shadow[pm[17:14]] & (v_on | m_cga | m_mda | (pm[17:15] != 0));   // C0000-C7FFF is a video BIOS: hidden when an ISA card brings its own
     wire hit      = qmio & (qdc | ~qwr) & ~q31 & (low_ram | ext_ram | rom_hit);
+    // video memory: the window the graphics controller asks for, less what the Janus screens and buffer take
+    reg vgam; always @(posedge clk) vgam <= v_mem & qmio & ~q31 & (qa[24:17] == 8'h05) & ((v_win == 0) | (v_win == 1 & ~qa[16]) | (v_win == 2 & qa[16:15] == 2) | (v_win == 3 & qa[16:15] == 3)) &
+        ~(buf_a0 & ~qa[16]) & ~(m_mda & (qa[16:13] == 4'b1000)) & ~(m_cga & (qa[16:15] == 3));
+    reg vr_ok; reg [24:2] vr_a;                              // a video read is done; the 486 will ask for it again
     // the 24-bit address of the current step
     // It is worked out over two clocks (state PRE) and then stands still while the step runs.
     wire        h_c  = (pend[1:0] == 0);
@@ -216,58 +228,58 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
     reg [11:0] aio; reg [3:0] aev; reg aio_hit, is_shm, retr, both, isloc; reg [16:0] sh_a;
     always @(posedge clk) begin
         aio <= aioc; aev <= aevc; aio_hit <= aio_hitc; is_shm <= is_shmc; sh_a <= sh_ac; retr <= retrc;
-        both <= &hb & ~(is_io & (byte0_loc | byte1_loc)); isloc <= is_io & ~aio_hitc & (hb[0] ? byte0_loc : byte1_loc) & (p[15:8] == 0);
+        both <= &hb & ~(is_io & (byte0_loc | byte1_loc)); isloc <= is_io & ~aio_hitc & (((hb[0] ? byte0_loc : byte1_loc) & (p[15:8] == 0)) | (v_on & (p[15:4] == 12'h03C || p[15:4] == (v_col ? 12'h03D : 12'h03B)) & (p != 16'h03C3)));
     end
     wire retrc = is_io & ((mono_p & (p[3:0] == 10)) | (col_p & (p[3:0] == 10)));    // 3BA/3DA: made up here, as WinUAE does
     reg [9:0] line; reg [6:0] dot;                          // 262 lines of 76 timer ticks, 63.7 us
     always @(posedge clk) if (rst) begin line <= 0; dot <= 0; end
         else if (tick_pit) begin if (dot == 75) begin dot <= 0; line <= (line == 261) ? 10'd0 : line + 1'b1; end else dot <= dot + 1'b1; end
     reg vbl, hbl; always @(posedge clk) begin vbl <= line < 40; hbl <= dot < 14; end
-    integer k;
+    integer k; wire v_col = u_v.col;
     // which local ports exist
     wire byte0_loc = loc({qa[15:2], h, 1'b0}), byte1_loc = loc({qa[15:2], h, 1'b1});
     function loc(input [15:0] x);                           // must be done by bytes: chipset, Janus ports
         loc = (x[15:8] == 0 && (x[7:4] == 0 || x[7:1] == 7'h10 || x[7:2] == 6'h10 || x[7:3] == 5'b01100 || x[7:1] == 7'h38 || x[7:4] == 8 ||
                x[7:0] == 8'h92 || x[7:1] == 7'h50 || x[7:5] == 3'b110 || x[7:1] == 7'h78)) || x[15:3] == 13'h005F || x[15:3] == 13'h006F ||
-               x[15:4] == 12'h03B || x[15:4] == 12'h03D;
+               x[15:4] == 12'h03B || x[15:4] == 12'h03D || (v_on && x[15:4] == 12'h03C);
     endfunction
     wire [7:0] hbyte = hb[0] ? hd[7:0] : hd[15:8];
 
     // ---- who has the memory for DMA and the loader ----
-    localparam B_CPU = 0, B_HOLD = 1, B_OFF = 2, B_DRV = 3, B_ACC = 4, B_ACC2 = 5, B_REL = 6, B_ON = 7;
-    reg [2:0] bs; reg [1:0] hl; reg [3:0] hw; reg vecph; reg is_ld; reg [3:0] rstcnt; reg [7:0] rcnt; reg dack_l;
+    localparam B_CPU = 0, B_HOLD = 1, B_OFF = 2, B_DRV = 3, B_ACC = 4, B_ACC2 = 5, B_REL = 6, B_ON = 7, B_VGA = 8;
+    reg [3:0] bs; reg boff_q; reg [3:0] hw; reg vecph; reg is_ld; reg [3:0] rstcnt; reg [7:0] rcnt; reg dack_l;
     assign ld_ack = m_done & is_ld; reg m_done;
     wire mem_we = is_ld ? ld_we : m_we; wire [24:0] ma = is_ld ? ld_a : {1'b0, m_addr}; wire [1:0] mb = is_ld ? 2'b11 : m_be; wire [15:0] mw = is_ld ? ld_w : m_wd;
     wire m_low = (ma[24:16] < 9'h00A), m_ext = (ma[24:20] != 0) & ({1'b0, ma[24:23]} < banks);
     wire m_ok = is_ld | m_low | m_ext;
     wire want_rst = ~loaded | ~alive | ~jr_ready | jr_reset;
-    reg [1:0] rst_kind; reg swr, shut;
+    reg swr, shut, ilock; wire want = ((m_req & ~m_ack) | v_req) & ~ilock;   // ilock: between the two halves of an interrupt acknowledge
 
     always @(posedge clk)
         if (rst) begin
-            st <= IDLE; cpu_reset <= 1; cpu_hold <= 0; cpu_brdy_n <= 1; cpu_ken_n <= 0; cpu_eads_n <= 1; cpu_a20m_n <= 1; vecph <= 1; hw <= 0; fast <= 0; abuf_to_cpu <= 0; dbuf_oe_n <= 1; dbuf_to_cpu <= 0;
+            st <= IDLE; cpu_reset <= 1; cpu_boff_n <= 1; cpu_brdy_n <= 1; cpu_ken_n <= 0; cpu_eads_n <= 1; cpu_a20m_n <= 1; vecph <= 1; hw <= 0; fast <= 0; abuf_to_cpu <= 0; dbuf_oe_n <= 1; dbuf_to_cpu <= 0;
             sr_oe_n <= 1; own <= 1; oa <= 0; obe <= 0; od <= 0; od_oe <= 0; we_p <= 0; lk_v <= 0; lk_d <= 0; lk_busy <= 0; lk_cpu <= 0;
-            io_a <= 0; io_rd <= 0; io_wr <= 0; io_d <= 0; inta <= 0; bs <= B_OFF; hl <= 0; is_ld <= 0; m_done <= 0; m_ack <= 0; m_rd <= 0; i_ack <= 0;
+            io_a <= 0; io_rd <= 0; io_wr <= 0; io_d <= 0; inta <= 0; bs <= B_OFF; boff_q <= 1; ilock <= 0; v_start <= 0; v_gnt <= 0; v_txa <= 0; vr_ok <= 0; vr_a <= 0; is_ld <= 0; m_done <= 0; m_ack <= 0; m_rd <= 0; i_ack <= 0;
             rcnt <= 0; cold <= 1; swr <= 0; shut <= 0; pend <= 0; qd <= 0; n <= 0; idx3b <= 0; idx3d <= 0; fcr80 <= 0; step16 <= 0; stepodd <= 0;
             qa <= 0; q31 <= 0; qwr <= 0; qdc <= 0; qmio <= 0; dack_l <= 0; ka <= 0;
         end else begin
             if (key_ack) ka <= 1;
             cpu_eads_n <= 1; cpu_a20m_n <= a20 | vecph; io_rd <= 0; io_wr <= 0; inta <= 0; m_done <= 0; m_ack <= 0; i_ack <= 0; shut <= 0;
-            hl <= {hl[0], cpu_hlda}; if (lk_v & lk_rdy) lk_v <= 0;
+            boff_q <= cpu_boff_n; v_start <= 0; v_txa <= 0; if (lk_v & lk_rdy) lk_v <= 0;
 
             // ---- 486 side ----
             case (st)
-            IDLE: if (~cpu_reset & ~cpu_ads_n & (bs == B_CPU | bs == B_HOLD) & ~cpu_hlda) begin   // straight from the pin: HLDA may fall as T1 begins
+            IDLE: if (~cpu_reset & ~cpu_ads_n & (bs == B_CPU) & cpu_boff_n & boff_q & ~want) begin   // a cycle that begins as BOFF# goes low comes again
                 qa <= la; q31 <= cpu_a31; qwr <= cpu_wr; qdc <= cpu_dc; qmio <= cpu_mio; pend <= ~lbe_n; n <= 0;
                 dbuf_to_cpu <= ~cpu_wr; dbuf_oe_n <= 0; sr_oe_n <= cpu_wr | ~cpu_mio | cpu_a31;   // read before knowing if it is SRAM
                 st <= CHK;
             end
             CHK: begin
-                fast <= hit; if (~q31) vecph <= 0;           // A20M# stays off until the 486 has left the reset vector
+                fast <= hit; vr_ok <= 0; if (~q31) vecph <= 0;           // A20M# stays off until the 486 has left the reset vector
                 if (hit & (~rom_hit | qwr)) begin            // the ROM copy takes no writes
                     st <= RDY; cpu_brdy_n <= 0; if (qwr & ~rom_hit) we_p <= ~we_p;
                 end else if (hit) begin cpu_ken_n <= 1; st <= ROM; end
-                else begin cpu_ken_n <= 1; sr_oe_n <= 1; st <= CAPT; end
+                else begin cpu_ken_n <= 1; sr_oe_n <= 1; st <= (vr_ok & ~qwr & qmio & (qa == vr_a)) ? DONE : CAPT; end
             end
             ROM: begin cpu_brdy_n <= 0; st <= RDY; end       // KEN# must be seen high a clock before BRDY#
             RDY: begin                                       // the 486 has just sampled BRDY#
@@ -284,11 +296,15 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
                     if (~qmio & ~qdc & ~qwr) st <= INTA;
                     else if (~qmio & ~qdc) begin shut <= pend[0]; st <= DONE; end    // special cycle: BE0# is shutdown
                     else if (qmio & (q31 | qa[24])) begin if (~qwr & q31 & (&qa[23:18])) qd <= rvq; st <= DONE; end   // no ISA above 16 MB
+                    else if (vgam) st <= qwr ? VW : VR;
                     else st <= PRE;
                 end
             end
+            VW: if (v_ready) begin v_start <= 1; st <= DONE; end                      // the 486 goes on; the write is made at the next IDLE
+            VR: if (v_ready) begin v_start <= 1; dbuf_oe_n <= 1; st <= VWAIT; end
+            VWAIT: if (v_done) begin qd <= v_oq; vr_ok <= 1; vr_a <= qa; cpu_ken_n <= 0; st <= IDLE; end
             INTA: begin                                      // the second cycle has A2 low and takes the vector
-                if (~qa[2]) begin qd <= {24'hFFFFFF, vec}; inta <= 1; end
+                ilock <= qa[2]; if (~qa[2]) begin qd <= {24'hFFFFFF, vec}; inta <= 1; end
                 st <= DONE;
             end
             PRE: if (pend == 0) st <= DONE; else begin n <= n + 1'b1; if (n == 1) begin st <= STEP; n <= 0; end end
@@ -313,7 +329,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
                 n <= n + 1'b1;
                 if (n == 0) io_wr <= qwr;
                 if (n == 3) begin
-                    io_rd <= ~qwr; if (~qwr) for (k = 0; k < 4; k = k + 1) if (k == {h, stepodd}) qd[8*k +: 8] <= io_q;
+                    io_rd <= ~qwr; if (~qwr) for (k = 0; k < 4; k = k + 1) if (k == {h, stepodd}) qd[8*k +: 8] <= v_hit ? v_q : io_q;
                     pend[{h, stepodd}] <= 0; st <= PRE; n <= 0;
                 end
             end
@@ -337,16 +353,24 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
             else if (ka & ~lk_busy & ~lk_v & (st != STEP)) begin        // tell the Amiga its key was read
                 ka <= 0; lk_v <= 1; lk_d <= {4'd9, 42'd0, 4'd5, 3'd0};     // no answer comes back; lk_v holds the next one off
             end
+            else if (v_txv & ~v_txa & ~lk_v & (st != STEP)) begin v_txa <= 1; lk_v <= 1; lk_d <= {4'd10, v_txd[31:8], 10'd0, v_txd[7:0], 7'd0}; end
             if (resp & ~lk_cpu) begin lk_busy <= 0; i_ack <= 1; end
 
             // ---- memory owner ----
             case (bs)
             B_CPU: begin
                 own <= 0; abuf_to_cpu <= 0; hw <= 0;
-                if (m_req & ~m_ack) begin cpu_hold <= 1; is_ld <= 0; bs <= B_HOLD; end
+                if (want & ~cpu_reset & boff_q & (st == IDLE | st == VWAIT)) begin cpu_boff_n <= 0; is_ld <= 0; bs <= B_HOLD; end
             end
-            B_HOLD: if (hl[1] & st == IDLE) begin            // turn the address buffers round; give A30 and A31 time to fall
-                abuf_to_cpu <= 1; hw <= hw + 1'b1; if (hw == 12) bs <= B_OFF;
+            B_HOLD: begin                                    // the 486 floats a clock later: turn the address buffers round
+                hw <= hw + 1'b1; if (hw == 1) abuf_to_cpu <= 1;
+                if (hw == 2 & ~(m_req & ~m_ack)) begin bs <= B_VGA; v_gnt <= 1; end
+                if (hw == 13) bs <= B_OFF;                   // DMA: EADS# needs A30 and A31, which take time to fall
+            end
+            B_VGA: begin                                     // vga.v drives, a clock ahead of the pins
+                own <= 1; oa <= {5'd0, v_ba, 2'b00}; obe <= v_bbe; od <= v_bd; od_oe <= v_drv; sr_oe_n <= ~v_rd;
+                if (v_we) we_p <= ~we_p;
+                if (v_rel) begin v_gnt <= 0; own <= 0; od_oe <= 0; sr_oe_n <= 1; bs <= B_ON; end
             end
             B_OFF: begin                                     // also the resting state while the 486 is in reset
                 if (cpu_reset) begin
@@ -369,17 +393,17 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
                 end
             end
             B_REL: begin if (cpu_reset) bs <= B_OFF; else begin own <= 0; bs <= B_ON; end end
-            B_ON: begin abuf_to_cpu <= 0; if (~abuf_to_cpu) begin cpu_hold <= 0; bs <= B_CPU; end end
+            B_ON: begin abuf_to_cpu <= 0; if (~abuf_to_cpu) begin cpu_boff_n <= 1; bs <= B_CPU; end end
             endcase
 
             // ---- reset ----
             if (sw_reset | shut) swr <= 1;                    // keyboard controller, port 92, triple fault
             if (cpu_reset) begin
-                cold <= want_rst; swr <= 0; vecph <= 1;
+                cold <= want_rst; swr <= 0; vecph <= 1; ilock <= 0;
                 if (want_rst) rcnt <= 0; else if (~&rcnt) rcnt <= rcnt + 1'b1;
                 if (~want_rst & (&rcnt) & (bs == B_CPU) & ~own) cpu_reset <= 0;
-            end else if ((want_rst | swr) & (bs == B_CPU) & (st == IDLE || st == DONE) & ~m_req) begin
-                cpu_reset <= 1; rcnt <= 0; bs <= B_OFF; dbuf_oe_n <= 1; sr_oe_n <= 1; cpu_brdy_n <= 1; cpu_ken_n <= 0; od_oe <= 0; st <= IDLE; cpu_hold <= 0;
+            end else if ((want_rst | swr) & (bs == B_CPU) & (st == IDLE || st == DONE) & ~want & ~v_start & cpu_boff_n) begin
+                cpu_reset <= 1; rcnt <= 0; bs <= B_OFF; dbuf_oe_n <= 1; sr_oe_n <= 1; cpu_brdy_n <= 1; cpu_ken_n <= 0; od_oe <= 0; st <= IDLE; cpu_boff_n <= 1;
             end
         end
     assign rtc_sda = 1'bz;

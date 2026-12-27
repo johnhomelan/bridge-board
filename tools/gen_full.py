@@ -23,6 +23,24 @@ cpu=box('i486_PGA168','U',[
   [u486(n,'input') for n in ('RDY#','BS8#','BS16#','BOFF#','AHOLD','FLUSH#','IGNNE#','UP#','SMI#','STPCLK#','SRESET','INV','WB/WT#','TCK','TDI','TMS')]+[None,u486('CLKMUL','input'),u486('VOLDET','passive')],15.24),
  ([(p,'VCC','power_in') for p in sorted((p for p,v in P486.items() if v=='VCC'),key=key)]+[None,(pos('VCC5'),'VCC5','passive')]+[(p,'NC','no_connect') for p in ('A13','C13')],
   [(p,'VSS','power_in') for p in sorted((p for p,v in P486.items() if v=='VSS'),key=key)],10.16)],'bridgeboard:PGA168_Socket')
+# Raspberry Pi Pico 2 (Pico 2 data sheet, pinout) and a 15-pin VGA socket
+PICO={1:'GP0',2:'GP1',3:'GND',4:'GP2',5:'GP3',6:'GP4',7:'GP5',8:'GND',9:'GP6',10:'GP7',11:'GP8',12:'GP9',13:'GND',14:'GP10',15:'GP11',16:'GP12',17:'GP13',18:'GND',19:'GP14',20:'GP15',
+ 21:'GP16',22:'GP17',23:'GND',24:'GP18',25:'GP19',26:'GP20',27:'GP21',28:'GND',29:'GP22',30:'RUN',31:'GP26',32:'GP27',33:'AGND',34:'GP28',35:'ADC_VREF',36:'3V3_OUT',37:'3V3_EN',38:'GND',39:'VSYS',40:'VBUS'}
+ptype=lambda n:'power_in' if n in('GND','AGND') else 'bidirectional' if n[:2]=='GP' else 'passive'
+pico=box('Raspberry_Pi_Pico_2','U',[([(str(p),PICO[p],ptype(PICO[p])) for p in range(1,21)],[(str(p),PICO[p],ptype(PICO[p])) for p in range(40,20,-1)],12.7)],'bridgeboard:Raspberry_Pi_Pico_2')
+VGAP={1:'RED',2:'GREEN',3:'BLUE',4:'ID2',5:'GND',6:'RGND',7:'GGND',8:'BGND',9:'KEY',10:'SGND',11:'ID0',12:'SDA',13:'HSYNC',14:'VSYNC',15:'SCL'}
+de15=box('VGA_DE15','J',[([(str(p),VGAP[p],'passive') for p in (1,2,3,13,14)]+[None]+[(str(p),VGAP[p],'passive') for p in (4,11,12,15,9)],[(str(p),VGAP[p],'passive') for p in (5,6,7,8,10)]+[None,('0','SHELL','passive')],7.62)],'Connector_Dsub:DSUB-15-HD_Female_Horizontal_P2.29x1.98mm_EdgePinOffset3.03mm_Housed_MountingHolesOffset4.94mm')
+def picofp():
+    o=['(footprint "Raspberry_Pi_Pico_2" (version 20221018) (generator gen_full)','  (layer "F.Cu") (attr through_hole)','  (descr "Raspberry Pi Pico 2 on two 20-way headers or sockets, 17.78 mm apart; USB end at the top")',
+       '  (fp_text reference "REF**" (at 0 -27.5) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))','  (fp_text value "Raspberry_Pi_Pico_2" (at 0 27) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))']
+    for lay,wd,x,y0,y1 in (('F.SilkS',0.15,10.5,-25.5,25.5),('F.CrtYd',0.05,10.75,-26.8,25.75)):
+        P=[(-x,y0),(x,y0),(x,y1),(-x,y1),(-x,y0)]
+        for a,b in zip(P,P[1:]): o.append(f'  (fp_line (start {a[0]} {a[1]}) (end {b[0]} {b[1]}) (stroke (width {wd}) (type solid)) (layer "{lay}"))')
+    for p in range(1,41):
+        x,y=(-8.89,-24.13+2.54*(p-1)) if p<=20 else (8.89,24.13-2.54*(p-21))
+        o.append(f'  (pad "{p}" thru_hole {"rect" if p==1 else "circle"} (at {x} {y:.2f}) (size 1.7 1.7) (drill 1.0) (layers "*.Cu" "*.Mask"))')
+    open(OUT+'bridgeboard.pretty/Raspberry_Pi_Pico_2.kicad_mod','w').write('\n'.join(o)+'\n)\n')
+picofp()
 # its socket: 17 x 17 on 2.54 mm, seen from the component side, so column A is on the right with row 1 at the top
 def socket():
     o=['(footprint "PGA168_Socket" (version 20221018) (generator gen_full)','  (layer "F.Cu") (attr through_hole)','  (descr "168-pin 486 PGA socket, 17 x 17 x 2.54 mm, component side view; pin A1 at the bevelled corner")',
@@ -41,16 +59,16 @@ SRP=dict(zip(range(1,49),'A4 A3 A2 A1 A0 NC CS# IO0 IO1 IO2 IO3 VDD VSS IO4 IO5 
 sp=lambda n:[p for p,v in SRP.items() if v==n][0]
 sram=box('IS61WV204816BLL','U',[([(str(sp(f'A{i}')),f'A{i}','input') for i in range(21)]+[None]+[(str(sp(n)),'~{%s}'%n[:-1],'input') for n in ('CS#','OE#','WE#','LB#','UB#')],
   [(str(sp(f'IO{i}')),f'IO{i}','bidirectional') for i in range(16)]+[None]+[(str(p),SRP[p],'power_in') for p in (12,36,13,37)]+[None]+[(str(p),'NC','no_connect') for p in (6,19)],12.7)],'Package_SO:TSOP-I-48_18.4x12mm_P0.5mm')
-CUST={**CUST,'i486_PGA168':cpu,'IS61WV204816BLL':sram,'74LVCH16245A':[Q('74LVCH16245A') if x=='74LVC16245A' else x for x in json.loads(json.dumps(buf))]}
+CUST={**CUST,'i486_PGA168':cpu,'Raspberry_Pi_Pico_2':pico,'VGA_DE15':de15,'IS61WV204816BLL':sram,'74LVCH16245A':[Q('74LVCH16245A') if x=='74LVC16245A' else x for x in json.loads(json.dumps(buf))]}
 CUST['74LVCH16245A']=box('74LVCH16245A','U',[(L,Rr,12.7),(gnds,[],7.62)],'Package_SO:TSSOP-48_6.1x12.5mm_P0.5mm')
 # ---------- FPGA pins: a list of ports in perimeter order for each chip ----------
 b8=[39,40,41,44,45,48,50,51,52]                                # shared with configuration: outputs only
 ring=[p for p in list(range(110,145))+list(range(1,38))+list(range(67,109)) if p in IO and p!=93]
 v=lambda n,a,b:[f'{n}[{i}]' for i in (range(a,b+1) if b>=a else range(a,b-1,-1))]
-cpu_ports=v('ld',31,0)+['lbe_n[3]','lbe_n[2]','lbe_n[1]','lbe_n[0]','sr_oe_n','sr_we_n']+v('la',2,24)+['abuf_to_cpu','dbuf_oe_n','dbuf_to_cpu','cpu_a31','cpu_mio','cpu_dc','cpu_wr','cpu_ads_n','cpu_blast_n','cpu_hlda','cpu_clk',
+cpu_ports=v('ld',31,0)+['lbe_n[3]','lbe_n[2]','lbe_n[1]','lbe_n[0]','sr_oe_n','sr_we_n']+v('la',2,24)+['abuf_to_cpu','dbuf_oe_n','dbuf_to_cpu','cpu_a31','cpu_mio','cpu_dc','cpu_wr','cpu_ads_n','cpu_blast_n',None,'cpu_clk',
   'cpu_reset','cpu_brdy_n','cpu_ken_n','rtc_sda']+v('lk_in',0,5)+v('lk_out',3,5)
-cpu_b8=['speaker','cpu_eads_n','cpu_a20m_n','cpu_hold','cpu_intr','cpu_nmi','lk_out[0]','lk_out[1]','lk_out[2]']
-br_ports=v('z_ad',15,0)+['z_dbuf_oe_n','z_dbuf_dir','z_abuf_oe_n']+v('z_ah',23,16)+['z_rst_n','z_as_n','z_uds_n','z_lds_n','z_read','z_doe','z_cfgin_n','z_slave_n','z_cfgout_n','int2_drive']+v('lk_in',0,5)+[None]*3+v('isa_ad',15,0)+\
+cpu_b8=['speaker','cpu_eads_n','cpu_a20m_n','cpu_boff_n','cpu_intr','cpu_nmi','lk_out[0]','lk_out[1]','lk_out[2]']
+br_ports=v('z_ad',15,0)+['z_dbuf_oe_n','z_dbuf_dir','z_abuf_oe_n']+v('z_ah',23,16)+['z_rst_n','z_as_n','z_uds_n','z_lds_n','z_read','z_doe','z_cfgin_n','z_slave_n','z_cfgout_n','int2_drive']+v('lk_in',0,5)+['v_clk','v_d[0]','v_d[1]']+v('isa_ad',15,0)+\
   ['isa_le_lo','isa_le_hi','isa_dbuf_oe_n','isa_dbuf_dir','isa_bale','isa_bclk','isa_ior_n','isa_iow_n','isa_memr_n','isa_memw_n','isa_iochrdy','isa_memcs16_n','isa_iocs16_n','isa_smemr_n','isa_smemw_n','isa_refresh_n','isa_resetdrv','isa_aen','isa_tc',
   'isa_dack[0]','isa_dack[1]','isa_dack[2]','sh_d']
 br_b8=['led_configured','sh_ld_n','sh_clk']+v('lk_out',0,5)
@@ -112,20 +130,33 @@ n486={}
 for p,x in P486.items():
     if x in('VCC','VCC5'): n486[p]='VCPU'
     elif x=='VSS': n486[p]='GND'
-    elif x in('NC','LOCK#','PLOCK#','BREQ','PCHK#','PWT','PCD','CACHE#','HITM#','SMIACT#','TDO'): n486[p]=None
+    elif x in('NC','HLDA','LOCK#','PLOCK#','BREQ','PCHK#','PWT','PCD','CACHE#','HITM#','SMIACT#','TDO'): n486[p]=None
     elif re.fullmatch(r'(A|D|DP)\d+',x): n486[p]='P_'+x
-    else: n486[p]={'BRDY#':'CPU_BRDY_n','KEN#':'CPU_KEN_n','EADS#':'CPU_EADS_n','A20M#':'CPU_A20M_n','RESET':'CPU_RESET','HOLD':'CPU_HOLD','INTR':'CPU_INTR','NMI':'CPU_NMI','VOLDET':'VOLDET'}.get(x,'P_'+x.replace('/','').replace('#','_n'))
+    else: n486[p]={'BRDY#':'CPU_BRDY_n','KEN#':'CPU_KEN_n','EADS#':'CPU_EADS_n','A20M#':'CPU_A20M_n','RESET':'CPU_RESET','BOFF#':'CPU_BOFF_n','INTR':'CPU_INTR','NMI':'CPU_NMI','VOLDET':'VOLDET'}.get(x,'P_'+x.replace('/','').replace('#','_n'))
 add('U5','bridgeboard','i486_PGA168','486 in 168-pin PGA socket','bridgeboard:PGA168_Socket','cpu',[(1,30*g,14*g),(2,80*g,14*g),(3,126*g,14*g)],n486)
 # control outputs of the 486, always buffered; A31 tells the reset vector from low memory
 add('U6','74xx','74LS245','74LVC245A','Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm','cpu',[(1,34*g,62*g)],{1:'GND',19:'GND',10:'GND',20:'+3V3',2:'CPU_ADS_n',18:'P_ADS_n',3:'CPU_WR',17:'P_WR_n',4:'CPU_DC',16:'P_DC_n',5:'CPU_MIO',15:'P_MIO_n',
-    6:'CPU_HLDA',14:'P_HLDA',7:'CPU_A31',13:'P_A31',8:'CPU_BLAST_n',12:'P_BLAST_n',9:None,11:'U6_SPARE'})
-Rz('33','cpu',60,62,'CPU_CLK','P_CLK'); Rz('10k','cpu',68,62,'U6_SPARE','GND')
+    6:None,14:'U6_SPARE2',7:'CPU_A31',13:'P_A31',8:'CPU_BLAST_n',12:'P_BLAST_n',9:None,11:'U6_SPARE'})
+Rz('33','cpu',60,62,'CPU_CLK','P_CLK'); Rz('10k','cpu',68,62,'U6_SPARE','GND'); Rz('10k','cpu',76,62,'U6_SPARE2','GND')
 def Nc(ref,vv,sh,x,y,com,p): add(ref,'Device','R_Network08',vv,'Resistor_THT:R_Array_SIP9',sh,[(1,x*g,y*g)],{1:com,**{i+2:n for i,n in enumerate(p)}})
-Nc('RN7','10k','cpu',92,62,'VCPU',['P_RDY_n','P_BS8_n','P_BS16_n','P_BOFF_n','P_FLUSH_n','P_IGNNE_n','P_UP_n','P_SMI_n']); Nc('RN8','10k','cpu',116,62,'VCPU',['P_STPCLK_n','P_INV','P_TCK','P_TDI','P_TMS','P_ADS_n','P_WR_n','P_DC_n'])
+Nc('RN7','10k','cpu',92,62,'VCPU',['P_RDY_n','P_BS8_n','P_BS16_n',None,'P_FLUSH_n','P_IGNNE_n','P_UP_n','P_SMI_n']); Nc('RN8','10k','cpu',116,62,'VCPU',['P_STPCLK_n','P_INV','P_TCK','P_TDI','P_TMS','P_ADS_n','P_WR_n','P_DC_n'])
 Nc('RN9','10k','cpu',140,62,'VCPU',['P_MIO_n','P_BLAST_n','P_FERR_n','P_DP0','P_DP1','P_DP2','P_DP3','P_CLKMUL'])
-for i,(vv,a,b) in enumerate((('4.7k','P_A30','GND'),('4.7k','P_A31','GND'),('1k','P_AHOLD','GND'),('1k','P_SRESET','GND'),('1k','P_WBWT_n','GND'),('10k','P_HLDA','GND'),
-    ('4.7k','+3V3','CPU_RESET'),('4.7k','+3V3','CPU_BRDY_n'),('4.7k','+3V3','CPU_EADS_n'),('4.7k','+3V3','CPU_A20M_n'),('4.7k','CPU_KEN_n','GND'),('4.7k','CPU_HOLD','GND'),('4.7k','CPU_INTR','GND'),('4.7k','CPU_NMI','GND'),('4.7k','CPU_CLK','GND'))): Rz(vv,'cpu',16+i*9,88,a,b)
+for i,(vv,a,b) in enumerate((('4.7k','P_A30','GND'),('4.7k','P_A31','GND'),('1k','P_AHOLD','GND'),('1k','P_SRESET','GND'),('1k','P_WBWT_n','GND'),('1k','P_HOLD','GND'),
+    ('4.7k','+3V3','CPU_RESET'),('4.7k','+3V3','CPU_BRDY_n'),('4.7k','+3V3','CPU_EADS_n'),('4.7k','+3V3','CPU_A20M_n'),('4.7k','CPU_KEN_n','GND'),('4.7k','+3V3','CPU_BOFF_n'),('4.7k','CPU_INTR','GND'),('4.7k','CPU_NMI','GND'),('4.7k','CPU_CLK','GND'))): Rz(vv,'cpu',16+i*9,88,a,b)
 Cz('100n','cpu',104,102,'+3V3')
+# -- VGA: the bridge FPGA sends the picture over three wires; six bits a colour through resistors into the monitor's 75 ohms --
+npi={p:('GND' if x in('GND','AGND') else None) for p,x in PICO.items()}
+for c,col in enumerate('RGB'):
+    for b in range(6): npi[[p for p,x in PICO.items() if x==f'GP{6*c+b}'][0]]=f'PI_{col}{b}'
+npi.update({24:'PI_HS',25:'PI_VS',26:'PI_CLK',27:'PI_D0',29:'PI_D1',39:'PI_VSYS'})
+add('U39','bridgeboard','Raspberry_Pi_Pico_2','Raspberry Pi Pico 2','bridgeboard:Raspberry_Pi_Pico_2','vga',[(1,40*g,18*g)],npi)
+add('J8','bridgeboard','VGA_DE15','VGA','Connector_Dsub:DSUB-15-HD_Female_Horizontal_P2.29x1.98mm_EdgePinOffset3.03mm_Housed_MountingHolesOffset4.94mm','vga',[(1,134*g,18*g)],{1:'VGA_R',2:'VGA_G',3:'VGA_B',13:'VGA_HS',14:'VGA_VS',5:'GND',6:'GND',7:'GND',8:'GND',10:'GND',0:'GND',4:None,11:None,12:None,15:None,9:None})
+for c,col in enumerate('RGB'):
+    for b,vv in enumerate(('17.4k 1%','8.87k 1%','4.42k 1%','2.21k 1%','1.10k 1%','549 1%')): Rz(vv,'vga',72+b*7,20+c*16,f'PI_{col}{b}',f'VGA_{col}')
+Rz('47','vga',72,68,'PI_HS','VGA_HS'); Rz('47','vga',79,68,'PI_VS','VGA_VS')
+for i,(a,b) in enumerate((('V_CLK','PI_CLK'),('V_D0','PI_D0'),('V_D1','PI_D1'))): Rz('33','vga',16+i*8,58,a,b)
+add('D5','Device','D_Schottky','SS14','Diode_SMD:D_SMA_Handsoldering','vga',[(1,50*g,62*g)],{1:'PI_VSYS',2:'+5V'}); Cz('10u 10V','vga',60,62,'PI_VSYS'); Cz('100n','vga',66,62,'PI_VSYS')
+add('JP5','Connector_Generic','Conn_01x02','Fit to turn VGA off','Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical','vga',[(1,112*g,70*g)],{1:'JP_VGA_n',2:'GND'}); Rz('10k','vga',98,68,'+3V3','JP_VGA_n')
 # -- 486 supply: 3.45 V from a buck, or 5 V through Q3. 5 V needs JP3 fitted AND the VOLDET pin open; 3 V chips ground it --
 add('U38','Regulator_Switching','TLV62569DBV','TLV62569DBV','Package_TO_SOT_SMD:SOT-23-5_HandSoldering','cpupwr',[(1,30*g,24*g)],{1:'CPU5_n',2:'GND',3:'SWC',4:'+5V',5:'FBC'}); add('L3','Device','L','2.2u Isat 3A+','Inductor_SMD:L_Bourns-SRN4018','cpupwr',[(1,42*g,23*g)],{1:'SWC',2:'VCPU'})
 Rz('100k 1%','cpupwr',50,22,'VCPU','FBC'); Rz('21.0k 1%','cpupwr',50,37,'FBC','GND'); Cz('10u 10V','cpupwr',18,26,'+5V'); Cz('10u 10V','cpupwr',60,26,'VCPU'); Cz('10u 10V','cpupwr',66,26,'VCPU'); Cz('10u 10V','cpupwr',72,26,'VCPU')
@@ -192,7 +223,7 @@ add('U24','74xx','74LS245','74LVC245A','Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm',
     5:None,15:'U24_SPARE',6:None,14:'U24_SPARE',7:None,13:'U24_SPARE',8:None,12:'U24_SPARE',9:None,11:'U24_SPARE'})
 add('U25','74xx','74LS138','74AHCT138','Package_SO:SOIC-16_3.9x9.9mm_P1.27mm','isa',[(1,114*g,80*g)],{1:'ISA_DACK0',2:'ISA_DACK1',3:'ISA_DACK2',4:'GND',5:'GND',6:'+5V',8:'GND',16:'+5V',
     15:I('DACK0_n'),14:I('DACK1_n'),13:I('DACK2_n'),12:I('DACK3_n'),11:None,10:I('DACK5_n'),9:I('DACK6_n'),7:I('DACK7_n')})
-line=lambda i:{0:I('IOCHCK_n'),1:'JP0_n',2:'JP1_n',8:'JP_IO_n',13:'P_FERR_n'}.get(i, I(f'IRQ{i}') if i in(3,4,5,6,7,9,10,11,12,14,15) else 'GND'); drq=lambda i:'GND' if i==4 else I(f'DRQ{i}')
+line=lambda i:{0:I('IOCHCK_n'),1:'JP0_n',2:'JP1_n',8:'JP_IO_n',13:'P_FERR_n'}.get(i, I(f'IRQ{i}') if i in(3,4,5,6,7,9,10,11,12,14,15) else 'GND'); drq=lambda i:'JP_VGA_n' if i==4 else I(f'DRQ{i}')
 for ref,x,f,ds,q7 in (('U26',24,[drq(i) for i in range(8)],'SH_IRQ_HI','SH_D'),('U27',50,[line(i) for i in range(8,16)],'SH_IRQ_LO','SH_IRQ_HI'),('U28',76,[line(i) for i in range(8)],'GND','SH_IRQ_LO')):
     add(ref,'74xx','74HC165','74LVC165A','Package_SO:SOIC-16_3.9x9.9mm_P1.27mm','isa2',[(1,x*g,24*g)],{1:'SH_LD_n',2:'SH_CLK',15:'GND',10:ds,11:f[0],12:f[1],13:f[2],14:f[3],3:f[4],4:f[5],5:f[6],6:f[7],9:q7,7:None,8:'GND',16:'+3V3'})
 add('X2','Oscillator','ASV-xxxMHz','14.31818 MHz 3.3V','Oscillator:Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm_HandSoldering','isa2',[(1,104*g,24*g)],{1:'+3V3',2:'GND',3:'OSC14',4:'+3V3'})
@@ -226,14 +257,17 @@ for i,(n,x,y) in enumerate([('+5V',112,16),('GND',119,16),('+3V3',126,16),('+1V1
 # ---------- drawing, by gen.py ----------
 D=SRC[SRC.index(M2):SRC.index(M3)]
 a=D.index("SHEETS=["); b=D.index('\n',a)
-D=D[:a]+'''SHEETS=['cpu','cpupwr','membuf','sram','fpga1','fpga2','config','zorro','isa','isa2','power']
-TIT=dict(cpu='486 socket and control signals',cpupwr='486 supply voltage, multiplier',membuf='486 address and data buffers',sram='SRAM',fpga1='CPU FPGA',fpga2='Bridge FPGA: Amiga and ISA',config='FPGA configuration and JTAG',
+D=D[:a]+'''SHEETS=['cpu','cpupwr','membuf','sram','fpga1','fpga2','config','zorro','isa','isa2','vga','power']
+TIT=dict(cpu='486 socket and control signals',vga='VGA output, Raspberry Pi Pico 2',cpupwr='486 supply voltage, multiplier',membuf='486 address and data buffers',sram='SRAM',fpga1='CPU FPGA',fpga2='Bridge FPGA: Amiga and ISA',config='FPGA configuration and JTAG',
   zorro='Zorro II connector and buffers',isa='ISA edge, latches, buffers, DACK',isa2='ISA interrupts, DMA requests',power='Power and battery-backed clock')
 '''+D[b+1:]
 exec(D)
 text('cpu','486 inputs from the FPGA are TTL level and take 3.3 V, the clock too. Pull-ups go to VCPU so that a 3.45 V chip never sees 5 V from them.',14,9,1.6)
-text('cpu','WB/WT# low: write-through cache. A30 is not decoded. RDY# is not used, only BRDY#. FERR# goes to a shift register as IRQ13; IGNNE# stays off.',14,53.5,1.6)
+text('cpu','WB/WT# low: write-through cache. A30 is not decoded. RDY# and HOLD are not used, only BRDY# and BOFF#. FERR# goes to a shift register as IRQ13; IGNNE# stays off.',14,53.5,1.6)
 text('cpu','Middle row: safe levels until the FPGA has loaded, and while the 486 floats its bus.',14,80,1.6)
+text('vga','The Pico runs full/pico. It stands on headers, so its USB socket stays free for loading; D5 lets USB and card power be on together.',14,10,1.8)
+text('vga','JP5 fitted: no VGA. A0000-BFFFF, 3B0-3DF and C0000-C7FFF then belong to a VGA card in an ISA slot. Leave U39 off too if it is not wanted.',14,78,1.8)
+text('vga','0.7 V full scale into 75 ohms; the monitor has the other end of the divider.',72,12,1.6)
 text('cpupwr','JP3 open: 3.45 V, for any DX4 and 3 V DX2. JP3 fitted: 5 V, for 5 V chips. A chip that grounds VOLDET gets 3.45 V whatever JP3 says; D4 lights at 5 V.',14,12,1.8)
 text('cpupwr','JP4: open x3 (DX4-100, DX4-120), fitted x2 (3 V DX2; x4 on Am5x86). A 5 V DX2 has no such pin.',14,44,1.8)
 text('cpupwr','0.6 V x (1 + 100k/21k) = 3.46 V',22,16,1.6); text('cpupwr','With 5 V chosen the buck is off and Q3 is on.',92,16,1.6)
@@ -244,7 +278,7 @@ text('config','CFG[2:0] = 010: each FPGA loads itself from its own flash. U3 als
 text('zorro','U16 is off while U18 drives the shared lines: A1-A15 and D0-D15 take turns.',60,10); text('zorro','These resistors keep the card silent on the bus until the FPGA has loaded.',104,72,1.5)
 text('zorro','J1 seen from the component side, fingers down: pin 2 far right, even pins front, odd pins back.',18,74,1.5)
 text('isa','U20, U21 hold the address while AD carries data.',56,9); text('isa','U25: code 4 selects no channel, and is what the resistors give before the FPGA has loaded.',94,71,1.5)
-text('isa2','Shift order: DRQ7 ... DRQ0, IRQ15 ... IRQ0 (bit 0 is IOCHCK). Unused inputs are tied to GND.',14,11); text('isa2','DMA request lines rest low.',126,48,1.5)
+text('isa2','Shift order: DRQ7 ... DRQ0, IRQ15 ... IRQ0 (bit 0 is IOCHCK). Spare inputs read jumpers and FERR#, or are tied to GND.',14,11); text('isa2','DMA request lines rest low.',126,48,1.5)
 text('power','3.31 V',12,10); text('power','1.10 V, starts after 3.3 V',64,10); text('power','2.5 V for VCCAUX',12,40); text('power','Clock chip: wired, not used by the logic yet',86,36); text('power','Upper row: U1. Lower row: U2. One 100n beside each supply pin. Each buck sees 10 to 47 uF in total.',12,64)
 E1=SRC[SRC.index(M4):SRC.index(M5)]
 E1=E1.replace("('A2000 ISA prototype: ' if ISA else 'A2000 bridgeboard prototype: ')","'A2000 486 bridgeboard: '").replace("'Zorro II / Janus / ISA test card, no 386 fitted' if ISA","'Zorro II / Janus / ISA / 486' if ISA").replace("Q('2026-12-26')","Q('2026-12-27')")

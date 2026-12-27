@@ -132,17 +132,29 @@
     (stroke (width 0.1524) (type solid)) 
     (fill (color 0 0 0 0.0000)) 
     (uuid 32a8d402-768d-5a0d-a0d1-519e49e1dcf3) 
-    (property "Sheetname" "Power and battery-backed clock" 
+    (property "Sheetname" "VGA output, Raspberry Pi Pico 2" 
       (at 152.4 230.14000000000001 0) 
       (effects (font (size 2 2)) (justify left bottom))) 
-    (property "Sheetfile" "power.kicad_sch" (at 152.4 270.04 0) (effects (font (size 2 2)) (justify left top))) 
+    (property "Sheetfile" "vga.kicad_sch" (at 152.4 270.04 0) (effects (font (size 2 2)) (justify left top))) 
     (instances (project "bridgeboard486" (path "/181f5986-e94e-5448-91db-1c820e8f4254" (page "12"))))) 
+  (sheet 
+    (at 279.4 231.14000000000001) 
+    (size 101.6 38.1) 
+    (fields_autoplaced) 
+    (stroke (width 0.1524) (type solid)) 
+    (fill (color 0 0 0 0.0000)) 
+    (uuid cfcb513a-0464-5e89-973f-707d29ce2df3) 
+    (property "Sheetname" "Power and battery-backed clock" 
+      (at 279.4 230.14000000000001 0) 
+      (effects (font (size 2 2)) (justify left bottom))) 
+    (property "Sheetfile" "power.kicad_sch" (at 279.4 270.04 0) (effects (font (size 2 2)) (justify left top))) 
+    (instances (project "bridgeboard486" (path "/181f5986-e94e-5448-91db-1c820e8f4254" (page "13"))))) 
   (text "486 bridgeboard for the Amiga 2000" 
     (at 50.8 38.1 0) 
     (effects (font (size 4 4)) (justify left bottom)) 
-    (uuid b42fb2bd-882b-5515-9d8a-546fce96d481)) 
+    (uuid 3ac3afab-42fb-5a44-9aa7-656350d9ec9e)) 
   (text "Sheets connect through global labels. 5 V side: ZS_ Zorro slot, I_ ISA slot, P_ 486. Everything else is 3.3 V." 
     (at 50.8 48.3 0) 
     (effects (font (size 2.2 2.2)) (justify left bottom)) 
-    (uuid f326f68a-e9ba-5dfa-b0e7-98d15a63c864)) 
+    (uuid 1aa1ea00-0b20-584e-891e-4bcd741c0e87)) 
   (sheet_instances (path "/" (page "1"))))

@@ -54,8 +54,8 @@ for i,l in enumerate(top,1):
     w=l.split(); cols='ABCDEFGHJKLMNPQRS' if len(w)==17 else 'ABCQRS'; assert len(w)==len(cols),l
     for c,n in zip(cols,w): P486[f'{c}{i}']=n
 assert len(P486)==168
-fixed={'VCC':'VCPU','VSS':'GND','NC':None,'BRDY#':'CPU_BRDY_n','KEN#':'CPU_KEN_n','EADS#':'CPU_EADS_n','A20M#':'CPU_A20M_n','RESET':'CPU_RESET','HOLD':'CPU_HOLD','INTR':'CPU_INTR','NMI':'CPU_NMI','VOLDET':'VOLDET'}
-nc={'LOCK#','PLOCK#','BREQ','PCHK#','PWT','PCD','CACHE#','HITM#','SMIACT#','TDO'}
+fixed={'VCC':'VCPU','VSS':'GND','NC':None,'BRDY#':'CPU_BRDY_n','KEN#':'CPU_KEN_n','EADS#':'CPU_EADS_n','A20M#':'CPU_A20M_n','RESET':'CPU_RESET','BOFF#':'CPU_BOFF_n','INTR':'CPU_INTR','NMI':'CPU_NMI','VOLDET':'VOLDET'}
+nc={'HLDA','LOCK#','PLOCK#','BREQ','PCHK#','PWT','PCD','CACHE#','HITM#','SMIACT#','TDO'}
 for g,n in P486.items():
     want=fixed.get(n,None if n in nc else 'P_'+n.replace('/','').replace('#','_n')); got=pin.get(('U5',g)); got=None if got and got.startswith('unconnected-') else got
     if g=='J1': want='VCPU'                                  # NC here, VCC5 on Intel's DX4
@@ -121,4 +121,23 @@ for i,f in fi.items():
     if pin[('U28' if i<8 else 'U27',str(Q[i%8]))]!=pin[('J4',f)]: say('IRQ',i)
 for i,n in {1:'JP0_n',2:'JP1_n',8:'JP_IO_n',13:'P_FERR_n'}.items():
     if pin[('U28' if i<8 else 'U27',str(Q[i%8]))]!=n: say('scan input',i)
+if pin[('U26',str(Q[4]))]!='JP_VGA_n' or pin[('JP5','1')]!='JP_VGA_n': say('VGA jumper')
+# VGA: from the firmware's pin numbers to the socket, by resistor value; the link in the order vga.pio reads it
+GP={0:1,1:2,2:4,3:5,4:6,5:7,6:9,7:10,8:11,9:12,10:14,11:15,12:16,13:17,14:19,15:20,16:21,17:22,18:24,19:25,20:26,21:27,22:29}      # Pico 2 data sheet
+val={c.get('ref'):c.findtext('value') for c in r.iter('comp')}
+def rthru(net):
+    for (u,p),n in pin.items():
+        if n==net and u[0]=='R' and u[1].isdigit(): return val[u],pin[(u,'2' if p=='1' else '1')]
+    return None,None
+for c in range(3):
+    g=0
+    for b in range(6):
+        v,n=rthru(pin[('U39',str(GP[6*c+b]))]); v=v.split()[0]; ohm=float(v[:-1])*1000 if v[-1]=='k' else float(v); g+=1/ohm
+        if n!=pin[('J8',str(c+1))] or abs(ohm*2**b/17560-1)>.02: say('VGA colour',c,'bit',b,v)
+    if abs(3.3*g/(g+1/75)-.7)>.02: say('VGA level',3.3*g/(g+1/75))
+for q,p in((18,13),(19,14)):
+    if rthru(pin[('U39',str(GP[q]))])[1]!=pin[('J8',str(p))]: say('VGA sync',q)
+for q,sg in((20,'v_clk'),(21,'v_d[0]'),(22,'v_d[1]')):
+    if rthru(pin[('U39',str(GP[q]))])[1]!=pin[('U2',bp[sg])]: say('Pico link',sg)
+print('VGA followed from the Pico to the socket')
 print('slot, DMA and interrupt lines followed'); print('PASS' if not bad else f'{bad} problems'); sys.exit(bad!=0)

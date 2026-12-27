@@ -1,0 +1,19 @@
+; The two state machines of the Pico 2's side of the VGA.
+
+.program link_rx
+; GP20 clock, GP21 and GP22 data. The FPGA puts two bits out at every edge of the clock, together with it,
+; every 20 ns; a word is 16 edges. WAIT sees an edge one or two system clocks (7 ns) after it reaches the
+; synchronisers and IN looks one clock later, near the middle of the 20 ns.
+.wrap_target
+    wait 1 gpio 20
+    in pins, 2
+    wait 0 gpio 20
+    in pins, 2
+.wrap
+
+.program dots
+; One dot: 18 bits of colour and two syncs. main.c puts the delay in: 6 clocks a dot at 151.2 MHz (25.2 MHz)
+; or 5 at 141.6 MHz (28.32 MHz).
+.wrap_target
+    out pins, 20 [5]
+.wrap

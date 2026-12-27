@@ -7,8 +7,8 @@ Two LFE5U-45F-6TG144, joined by 12 wires (`rtl/link.v`):
 
 | FPGA | Does | Pins of 98 |
 |---|---|---|
-| `fpga_cpu` | 486 bus, SRAM, DMA (2x 8237), interrupts (2x 8259), 8254, CMOS clock, keyboard, BIOS loader | 98 |
-| `fpga_bridge` | Zorro II, Janus registers and 128 kB shared RAM, ISA bus, DRQ and IRQ inputs | 92, and 3 for its flash |
+| `fpga_cpu` | 486 bus, SRAM, DMA (2x 8237), interrupts (2x 8259), 8254, CMOS clock, keyboard, VGA registers and memory, BIOS loader | 97 |
+| `fpga_bridge` | Zorro II, Janus registers and 128 kB shared RAM, ISA bus, DRQ and IRQ inputs, wires to the Pico | 95, and 3 for its flash |
 
 It replaces the Zorro + ISA card; it is not an add-on for it.
 
@@ -39,6 +39,8 @@ PC time, the ISA bus and the Amiga side always run from the 50 MHz oscillator, s
 - SRAM: 3 clocks for a single read or write (T1 T2 T2), 9 for a cache line, at every speed.
 - The 486's own cache holds SRAM only. Shared memory, the ISA bus and the BIOS copy are never cached (KEN#).
 - Write-through only. A chip that can do write-back is told not to (WB/WT#).
+- The card takes the bus with BOFF#, for DMA and for video memory. The 486 lets go at once, even in the middle of a cycle, and
+  starts that cycle again afterwards. HOLD and HLDA are not used.
 - When DMA writes to memory the card sends the address back to the 486 with EADS#, which drops its copy.
 - A20 is masked inside the 486 (A20M#), which a chip with a cache needs.
 - FPU errors arrive as IRQ13. IGNNE# is not connected, so a handler must clear the error with a non-waiting instruction.
@@ -69,15 +71,38 @@ Zorro II memory space (200000-9FFFFF), which accelerators normally cache.
 - The card's Zorro side was designed for 7.09 MHz 68000 bus timing, which the Vampire has to keep to for any Zorro card.
 
 ## VGA
-Not on the card yet. No VGA chip that suits this bus was found still in production; the ones in new hobby cards are old stock. The plan, if it
-is wanted: `fpga_cpu` does the VGA registers and keeps the picture in SRAM, and a Raspberry Pi Pico 2 holds a copy in its own
-memory and makes the video signal. `fpga_bridge` has 3 spare pins, kept for sending it the picture. Until then use an ISA VGA card; A0000-BFFFF, 3B0-3DF and
-C0000 go to the ISA slots unless the Amiga switches the Janus screens on.
+On the card, with a jumper to turn it off. All the BIOS's modes to 640 x 480 in 16 colours and 320 x 200 in 256, and mode X; no SVGA.
+
+- `rtl/vga.v`, in `fpga_cpu`: the registers and the planar memory logic. The 256 kB of video memory are hidden parts of the
+  SRAM, so they cost nothing.
+- Every change goes to `fpga_bridge` and on over three wires (25 MHz clock, two data) to a **Raspberry Pi Pico 2** (U39), which
+  keeps its own copy and makes the signal: 18-bit colour through resistors. Firmware in `pico/`.
+- The wires only go one way. The card also sends the whole picture again about twice a second, so an error or a late start
+  puts itself right.
+- **JP5 fitted: VGA off.** A0000-BFFFF, 3B0-3DF and C0000-C7FFF then belong to a VGA card in an ISA slot. The Pico can be
+  left out.
+- The Janus colour and mono screens and the A0000 buffer come first where the Amiga has them switched on.
+- The flash needs a VGA BIOS at C0000, for example the LGPL one from the Bochs project (`sim/vga.sh` shows how).
+- A BIOS that fills E0000-EFFFF takes the last quarter of video memory. The usual 64 kB ones do not.
+
+Limits:
+- The Pico's frames are not in step with the retrace bit in port 3DA, so fast animation may tear.
+- Palette and scroll changes are taken once a frame. Effects that change them in the middle of a frame do not show.
+- The border colour is black. Dot clocks are 25.2 and 28.32 MHz.
+- Long runs of writes go at about 3 million bytes or 1.4 million double words a second.
+
+Pico firmware: `PICO_SDK_PATH=... cmake -S full/pico -B build/pico && cmake --build build/pico`, then copy `bridge_vga.uf2` to
+the Pico with its button held down. **It has never run on a real Pico.** What has been checked:
+- `pico/vga_core.c`, which decodes the words and draws the lines, is the same code in the simulation.
+- `pico/check_timing.py`: the wires are read correctly with data up to 5 ns early or late, and drawing a line takes at most
+  93% of the time there is, by emulating the compiled code with the Cortex-M4's timing table. That is tight. If a line is
+  late an old one is shown in its place; the monitor stays in step.
+- `pico/main.c` (DMA, clocks, the two cores) has only been compiled.
 
 ## Schematic
-`kicad/`, 12 sheets, drawn by `tools/gen_full.py`, which also writes `cpu.lpf`, `bridge.lpf` and the parts list.
+`kicad/`, 13 sheets, drawn by `tools/gen_full.py`, which also writes `cpu.lpf`, `bridge.lpf` and the parts list.
 `tools/check_full.py` compares KiCad's netlist with the intended one and follows the 486, memory, Zorro and ISA lines from
-end to end. KiCad ERC: 0 errors, 7 expected warnings (486 outputs into the two-way pins of U6).
+end to end. KiCad ERC: 0 errors, 6 expected warnings (486 outputs into the two-way pins of U6).
 
 - 486 pinout: taken from the table in AMD 20736B and compared, all 168 pins, with the drawing in the same data sheet. J1 is wired
   for Intel's DX4 as well (VCC5).
@@ -119,6 +144,9 @@ are about 50 pF on each address line), U33 6.5 ns, SRAM 10 ns. Worst case at 40 
 - The simulation has no delay in the SRAM or the buffers' data path; the table above is the only check of those.
 
 ## Checks
+- `sim/vga.sh`: the VGA BIOS sets 11 modes or variants and a test floppy draws in each, with thousands of random register and memory
+  operations. Each read and each picture is compared with a second VGA (tiny386's, from QEMU): all the same, dot for dot.
+  With one word in 5000 spoiled on the wires the picture is right again within 1.2 s. FreeDOS also runs on it.
 - `sim/boot.sh`: boots the Bochs project's BIOS on the whole card. The instructions run in tiny386; every bus cycle goes
   through a model of the 486's pins and its 8 KB cache into this Verilog, with an Amiga reading the screen over Zorro and models of an IDE disk
   and a floppy controller on ISA. The boot floppy (`sim/boottest.asm`) reads and writes both disks through the BIOS, fills and checks a block in every 8 MB bank and echoes
@@ -128,11 +156,11 @@ are about 50 pF on each address line), U33 6.5 ns, SRAM 10 ns. Worst case at 40 
 - `sim/dos.sh`: FreeDOS (kernel ke2045, FreeCOM 0.86) from a floppy: runs a batch file that writes, copies and deletes files
   on both disks, makes the hard disk bootable with `SYS`, then boots from it and answers a command typed on the
   Amiga. The copied files are compared from outside. About ten minutes. No HIMEM or EMM386, so DOS stays below 640K.
-- `sim/tb.sh`: about 540 checks on the whole card at each bus speed, and with 8, 16, 24 and 32 MB. The 486 pin model uses the slowest data sheet
+- `sim/tb.sh`: 560 to 910 checks on the whole card at each bus speed, with 8, 16, 24 and 32 MB, and with VGA off and on. The 486 pin model uses the slowest data sheet
   delays, drives X until then and checks setup and hold; the Amiga runs at 7.09 MHz; ISA cards cover memory, I/O and DMA. It also checks that
   two drivers are never on one wire. Of 21 faults planted in the 386 version, 20 were caught.
 - The boot and DOS simulations run everything on one clock; bus speeds are the bench's job.
-`build.sh`: on the schematic's pins `fpga_cpu` reaches 66 MHz where 40 is needed and `fpga_bridge` 70 where 50 is needed.
+`build.sh`: on the schematic's pins `fpga_cpu` reaches 64 MHz where 40 is needed and `fpga_bridge` 69 where 50 is needed.
 
 ## Open
 - BIOS. The Bochs project's `BIOS-bochs-legacy` (LGPL) works in simulation together with `sim/videorom.asm`, a small text-only
