@@ -1,0 +1,181 @@
+// Boots a PC BIOS on the card's Verilog. The instructions run in tiny386; every memory, I/O and
+// interrupt cycle goes through a clock-accurate model of the 386's pins. Also here: the Amiga
+// (Zorro II cycles, as the Janus driver would make them), an IDE disk, a floppy controller using
+// DMA, and a DMA test card.
+#include "Vboard.h"
+#include "Vboard___024root.h"
+#include "Vboard_board.h"
+#include "verilated.h"
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <functional>
+#include <string>
+#include <vector>
+extern "C" {
+#include "i386.h"
+u32 bus_rd(u32,int); void bus_wr(u32,int,u32); u32 bus_fetch(u32,int);
+int hook_halted(CPUI386*); int hook_if(CPUI386*); void hook_intr(CPUI386*,int); void hook_top(CPUI386*); u32 hook_cs(CPUI386*); u32 hook_ip(CPUI386*); int hook_paging(CPUI386*); u32 hook_reg(CPUI386*,int);
+}
+typedef uint64_t u64;
+static Vboard *t; static u64 now=0, cyc[8]; static int errors=0; static bool rst_seen; static CPUI386 *cpu;
+#define CHECK(c,...) do{ if(!(c)){ errors++; if(errors<40){printf("FAIL @%llu: ",(unsigned long long)now); printf(__VA_ARGS__); puts("");} } }while(0)
+struct Reset{};
+// ------------------------------------------------------------------ ISA cards
+static std::vector<u8> hdd, fdd; static std::string dbg;
+struct Ide { int cmds=0; u8 err=1,cnt=1,sec=1,cl=0,ch=0,dh=0xA0,st=0x50,ctl=0; u8 buf[512]; int pos=512,left=0; bool wr=false,irq=false; u32 lba=0; int C=0,H=16,S=63;
+  u32 where(){ if(dh&0x40) return ((dh&15)<<24)|(ch<<16)|(cl<<8)|sec; return ((ch<<8|cl)*H+(dh&15))*S+sec-1; }
+  void adv(){ lba++; if(dh&0x40){dh=(dh&0xf0)|((lba>>24)&15);ch=lba>>16;cl=lba>>8;sec=lba;} else {u32 c=lba/(H*S);ch=c>>8;cl=c;dh=(dh&0xf0)|((lba/S)%H);sec=lba%S+1;} }
+  void load(){ if((u64)(lba+1)*512<=hdd.size()) memcpy(buf,&hdd[(u64)lba*512],512); else memset(buf,0,512); pos=0; st=0x58; irq=true; }
+  void cmd(u8 c){ err=0; cmds++; if(getenv("IDELOG")) printf("%.1f ms IDE command %02x dh %02x c %d s %d n %d\n",now/50000.0,c,dh,ch<<8|cl,sec,cnt); if((dh&0x10)||hdd.empty()){st=0x51;err=4;irq=true;return;}
+    switch(c){ case 0xEC:{ memset(buf,0,512); u16*w=(u16*)buf; w[0]=0x40; w[1]=C; w[3]=H; w[4]=512*S; w[5]=512; w[6]=S; const char*m="COSIM DISK                              "; for(int i=0;i<20;i++)w[27+i]=(m[2*i]<<8)|m[2*i+1]; w[47]=1; w[49]=0x200; w[53]=1; w[54]=C;w[55]=H;w[56]=S; u32 n=hdd.size()/512; w[57]=n;w[58]=n>>16;w[60]=n;w[61]=n>>16; w[80]=0x1e; left=1; pos=0; wr=false; st=0x58; irq=true; break; }
+      case 0x20: case 0x21: left=cnt?cnt:256; wr=false; lba=where(); load(); break;
+      case 0x30: case 0x31: left=cnt?cnt:256; wr=true; lba=where(); pos=0; st=0x58; break;
+      case 0x91: case 0x10: case 0xC6: case 0xE0: case 0xE1: case 0xE7: case 0xEF: st=0x50; irq=true; break;
+      case 0x90: err=1; st=0x50; irq=true; break;
+      default: err=4; st=0x51; irq=true; } }
+  u8 rd(int r){ switch(r){case 1:return err;case 2:return cnt;case 3:return sec;case 4:return cl;case 5:return ch;case 6:return dh;case 7:irq=false;/*fall*/ case 8:return hdd.empty()?0:(dh&0x10)?0:st;} return 0xff; }
+  void wrr(int r,u8 v){ switch(r){case 2:cnt=v;break;case 3:sec=v;break;case 4:cl=v;break;case 5:ch=v;break;case 6:dh=v;break;case 7:irq=false;cmd(v);break;case 8: if((ctl&4)&&!(v&4)){err=1;cnt=1;sec=1;cl=ch=0;dh=0xA0;st=0x50;pos=512;irq=false;} ctl=v;break;} }
+  u16 rdata(){ if(pos>=512) return 0xffff; u16 v=buf[pos]|buf[pos+1]<<8; pos+=2; if(pos==512&&!wr){ if(--left>0){adv();load();} else st=0x50; } return v; }
+  void wdata(u16 v){ if(pos>=512||!wr) return; buf[pos]=v; buf[pos+1]=v>>8; pos+=2; if(pos==512){ if((u64)(lba+1)*512<=hdd.size()) memcpy(&hdd[(u64)lba*512],buf,512); if(--left>0){adv();pos=0;st=0x58;} else st=0x50; irq=true; } }
+} ide;
+struct Fdc { u8 dor=0; bool irq=false, drq=false; std::vector<u8> cmd,res; size_t rp=0; u8 cyl=0; bool sense=false; int rstn=0; u8 st0=0x20; bool xfer=false,wr=false,tcs=false; u32 off=0,end=0; int wait=0; int bytes=0; u8 c,h,r;
+  u8 msr(){ if(xfer) return 0x10|(wr?0:0x40)|0; if(rp<res.size()) return 0xD0; return 0x80|(cmd.empty()?0:0x10); }
+  void result(std::initializer_list<u8> l){ res=l; rp=0; cmd.clear(); }
+  int need(u8 c0){ switch(c0&31){case 3:return 3;case 4:return 2;case 7:return 2;case 8:return 1;case 15:return 3;case 6:case 5:return 9;case 10:return 2;case 13:return 6;case 0x10:return 1;case 0x13:return 4;case 0x12:return 2;} return 1; }
+  void data(u8 v){ cmd.push_back(v); if((int)cmd.size()<need(cmd[0])) return; u8 k=cmd[0]&31;
+    if(k==3||k==0x13||k==0x12) cmd.clear(); else if(k==4) result({(u8)(0x28|(cmd[1]&7)|(cyl==0?0x10:0))});
+    else if(k==7||k==15){ u8 d=cmd[1]&3; cyl=(k==7)?0:cmd[2]; st0=0x20|d|((d)?0x50:0); cmd.clear(); irq=true; sense=true; }
+    else if(k==8){ if(rstn){ u8 q=0xC0|(4-rstn); rstn--; result({q,cyl}); } else if(sense){ result({st0,cyl}); sense=false;} else result({0x80}); irq=false; }
+    else if(k==10) result({0,0,0,cyl,(u8)((cmd[1]>>2)&1),1,2});
+    else if(k==6||k==5){ c=cmd[2];h=cmd[3];r=cmd[4]; off=((c*2+h)*18+r-1)*512; end=((c*2+((cmd[0]&0x80)?1:h))*18+cmd[6])*512; wr=(k==5); bool ok=!(cmd[1]&3)&&!fdd.empty()&&off<fdd.size(); cmd.clear(); if(!ok){ result({0x40,1,0,c,h,r,2}); irq=true; } else { xfer=true; tcs=false; wait=600; bytes=0; } }
+    else if(k==0x10) result({0x80}); else result({0x80}); }
+  void finish(){ xfer=false; drq=false; u32 s=off/512; result({(u8)(h<<2),0,0,(u8)(s/36),(u8)((s/18)&1),(u8)(s%18+1),2}); irq=true; }
+  void tick(){ if(xfer&&!drq){ if(wait>0) wait--; else if(tcs||off>=end||off>=fdd.size()) finish(); else drq=true; } }
+  void dma(bool ior,u8&v,bool tc){ if(ior) v=fdd[off]; else fdd[off]=v; off++; bytes++; drq=false; wait=200; if(tc) tcs=true; }
+} fdc;
+struct DmaCard { u8 n=0; int left=0,ch=0; bool in=true; bool drq=false; int gap=0; u16 seq=0x1234; int bad=0,tcs=0,done=0; std::vector<u16> got; } dc;      // ports 330-337
+static struct { bool ior=false,iow=false,mr=false,mw=false; u16 d=0; bool drv=false; u64 fall=0,rise=0; u32 a=0; bool aen; } is;
+static std::vector<u8> isamem(65536);                                                            // 8-bit RAM card at E0000
+static int isa_cycles, dma_cycles, refreshes; static bool e9_line=true;
+static void isa_tick(){
+  bool ior=!t->i_ior_n, iow=!t->i_iow_n, mr=!t->i_memr_n, mw=!t->i_memw_n, aen=t->i_aen, rf=!t->i_refresh_n; u32 a=t->i_a&0xffffff; u16 p=a&0x3ff; bool cs16=!aen&&p==0x1f0; bool c16=!aen&&(p==0x334);
+  t->i_iocs16_n=!((cs16||c16)); t->i_memcs16_n=1; t->i_iochrdy=1;
+  u8 dk=~t->i_dack_n; bool any=ior||iow||mr||mw;
+  if(any&&!(is.ior||is.iow||is.mr||is.mw)){ is.fall=now; is.a=a; is.drv=false; if(!rf&&!aen) isa_cycles++; if(rf) refreshes++;
+    CHECK(!(ior&&iow)&&!(mr&&mw),"two strobes at once"); CHECK(!is.rise||now-is.rise>=5,"strobes too close");
+    if(aen){ dma_cycles++; CHECK(__builtin_popcount(dk)==1,"DMA cycle with DACK %02x",dk); } else CHECK(rf||dk==0,"DACK %02x in a normal cycle",dk);
+    if(ior&&!aen){ u16 v=0xffff; bool hit=true;
+      if(p>=0x1f0&&p<=0x1f7){ v=(p==0x1f0)?ide.rdata():ide.rd(p-0x1f0)*0x101; static int n; if(getenv("IDELOG")&&ide.cmds>=atoi(getenv("IDELOG"))&&n++<40) printf("%.1f us read %x = %04x\n",now/50.0,p,v); } else if(p==0x3f6) v=ide.rd(8)*0x101;
+      else if(p==0x3f4) v=fdc.msr()*0x101; else if(p==0x3f5){ v=0xffff; if(fdc.rp<fdc.res.size()){ v=fdc.res[fdc.rp++]*0x101; if(fdc.rp>=fdc.res.size()) fdc.irq=false; } } else if(p==0x3f7) v=0x0000; else if(p==0x3f2) v=fdc.dor*0x101;
+      else if(p==0x334) v=0xBEEF; else if(p==0x336) v=0x5A5A; else if(p==0x337) v=dc.done*0x101; else hit=false;
+      is.d=v; is.drv=hit; }
+    if(ior&&aen){ u16 v=0xffff; is.drv=true; if(dk&4){ u8 b=0; fdc.dma(true,b,t->i_tc); v=b*0x101; } else if(dk==(1<<dc.ch)&&dc.left){ v=dc.seq; dc.seq=dc.seq*5+0x1357; dc.left--; if(t->i_tc) dc.tcs++; dc.drq=false; dc.gap=8; } else CHECK(false,"nobody asked for DMA %02x",dk); is.d=v; }
+    if(mr&&!rf){ if((a>>16)==0xE){ is.d=isamem[a&0xffff]*0x101; is.drv=true; } }
+  }
+  if(!any&&(is.ior||is.iow||is.mr||is.mw)){ is.rise=now; u16 v=is.d; bool w=is.iow||is.mw; if(!rf&&t->i_refresh_n) CHECK(now-is.fall>=8,"strobe only %llu ns",(unsigned long long)(now-is.fall)*20);
+    if(is.iow&&!is.aen){ u16 q=is.a&0x3ff; u8 b=v; CHECK(a==is.a,"address moved during a write");
+      if(q>=0x1f0&&q<=0x1f7){ if(q==0x1f0) ide.wdata(v); else ide.wrr(q-0x1f0,b);} else if(q==0x3f6) ide.wrr(8,b);
+      else if(q==0x3f2){ if(!(fdc.dor&4)&&(b&4)){ fdc.irq=true; fdc.rstn=4; fdc.cmd.clear(); fdc.res.clear(); fdc.rp=0; } if(!(b&4)){fdc.xfer=fdc.drq=fdc.irq=false;} fdc.dor=b; } else if(q==0x3f5) fdc.data(b);
+      else if(q==0x330){ dc.n=b; } else if(q==0x331){ dc.ch=b&7; dc.in=!(b&0x80); dc.left=dc.n; dc.drq=false; dc.gap=20; dc.tcs=0; dc.done=0; dc.seq=0x1234; dc.got.clear(); }
+      else if((is.a&0xffff)==0xE9){ putchar(b); fflush(stdout); dbg+=b; } else if((is.a&0xffff)==0x402||(is.a&0xffff)==0x403||(is.a&0xffff)==0x401||(is.a&0xffff)==0x400){ if(getenv("BIOSDBG")) putchar(b); } }
+    if(is.iow&&is.aen){ if(dk&4){ u8 b=v; fdc.dma(false,b,t->i_tc);} else if(dc.left){ dc.got.push_back(v); dc.left--; if(is.d||1){} dc.drq=false; dc.gap=8; } }
+    if(is.mw&&(is.a>>16)==0xE) isamem[is.a&0xffff]=v; (void)w; }
+  if(iow||mw) is.d=t->i_dw;                                                     // cards latch at the end of the strobe
+  static bool tcd; if(t->i_tc&&!tcd&&aen&&iow&&(dk==(1<<dc.ch))) dc.tcs++; tcd=t->i_tc;
+  if(dc.left&&!dc.drq){ if(dc.gap) dc.gap--; else dc.drq=true; } if(!dc.left&&dc.tcs) dc.done=1;
+  is.ior=ior;is.iow=iow;is.mr=mr;is.mw=mw;is.aen=aen; fdc.tick();
+  t->i_dr=(is.drv&&(ior||mr))?is.d:0xffff;
+  t->i_drq=((fdc.drq&&(fdc.dor&8))?4:0)|(dc.drq?(1<<dc.ch):0);
+  t->i_irq=1|((fdc.irq&&(fdc.dor&8))?0x40:0)|((ide.irq&&!(ide.ctl&2)&&!hdd.empty())?0x4000:0);
+}
+// ------------------------------------------------------------------ Amiga: queued Zorro II cycles at 7.09 MHz
+struct Z { u32 a; u16 d; int be; bool wr; std::function<void(u16)> done; }; static std::deque<Z> zq; static int zs=0; static double zt=0; static u16 zv; static int zcount;
+static void amiga_tick(){                                                       // eight 70.5 ns half states per cycle
+  static double next=0; if(now*20.0<next) return; next=(next?next:now*20.0)+70.5; if(zq.empty()&&zs==0) return; Z&z=zq.front();
+  switch(zs){ case 0: t->z_a=z.a>>1; t->z_read=!z.wr; break; case 1: break;
+    case 2: t->z_as_n=0; if(!z.wr){t->z_uds_n=!(z.be&2);t->z_lds_n=!(z.be&1);} break; case 3: if(z.wr) t->z_do=z.d; t->z_doe=1; break;
+    case 4: if(z.wr){t->z_uds_n=!(z.be&2);t->z_lds_n=!(z.be&1);} break; case 5: break; case 6: break;
+    case 7: zv=t->z_di; CHECK(!t->z_slave_n,"no /SLAVE for %06x",z.a); t->z_as_n=t->z_uds_n=t->z_lds_n=1; break; case 8: t->z_doe=0; break; }
+  if(++zs==9){ zs=0; t->z_read=1; auto f=z.done; zcount++; u16 v=zv; zq.pop_front(); if(f) f(v); } }
+static const u32 BASE=0x200000;
+static void zw(u32 a,u16 d,int be=3){ zq.push_back({a,d,be,true,nullptr}); } static void zr(u32 a,int be,std::function<void(u16)> f){ zq.push_back({a,0,be,false,f}); }
+static void z_reg(int r,u8 v){ zw(BASE+0x60000+0x1E000+r,v,1); }                 // Janus registers: odd bytes of the I/O view
+// ------------------------------------------------------------------ one clock
+static void tick(){
+  isa_tick(); amiga_tick(); t->clk=0; t->eval(); t->clk=1; t->eval(); now++;
+  static u8 fl=0; if(t->fights&~fl){ CHECK(false,"two drivers on one wire, group %02x",t->fights&~fl); fl|=t->fights; }
+}
+// ------------------------------------------------------------------ 386 pins
+static bool phase; static bool held=false;
+static void edge(){ tick(); phase=!phase; }
+static void idle(int states){ while(states-->0){ while(phase) edge(); if(t->c_reset) throw Reset();
+  // HOLD is sampled at the end of a state
+  edge(); bool h=t->c_hold; edge(); if(h){ t->c_hlda=1; t->c_float=1; held=true; do{ edge(); h=t->c_hold; edge(); if(t->c_reset) throw Reset(); }while(h); t->c_hlda=0; t->c_float=0; held=false; } } }
+static u32 bus(bool mio,bool dc_,bool wr,u32 a,int be,u32 d,bool lock=false){
+  if(t->c_hold&&!lock) idle(1); if(t->c_reset) throw Reset();
+  t->c_a=a>>2; t->c_be_n=~be&15; t->c_mio=mio; t->c_dc=dc_; t->c_wr=wr; t->c_ads_n=0; edge();
+  if(wr){ t->c_do=d; t->c_doe=1; } edge(); t->c_ads_n=1;                         // end of T1
+  u32 v; int w=0; for(;;){ edge(); bool r=!t->c_ready_n; v=t->c_di; edge(); if(r) break; if(++w>40000){ CHECK(false,"no READY#: a=%08x mio=%d dc=%d wr=%d",a,mio,dc_,wr); exit(1);} if(t->c_reset) throw Reset(); }
+  cyc[(mio<<2)|(dc_<<1)|wr]++;
+  // write data stays through the first half of the next state
+  if(wr){ edge(); t->c_doe=0; edge(); }
+  return v; }
+static u32 pfa[4]={1,1,1,1}, pfd[4]; static int pfn; 
+static void mem_n(bool wr,u32 a,int n,u32&v,bool io=false){ u32 r=0; int got=0; while(got<n){ u32 x=a+got; int o=x&3, k=std::min(4-o,n-got); int be=((1<<k)-1)<<o; u32 m=(k==4)?~0u:((1u<<(8*k))-1);
+    if(wr){ u32 d=((v>>(8*got))&m)<<(8*o); if(!io) for(auto&p:pfa) if(p==(x&~3)) p=1; bus(!io,true,true,x&~3,be,d); } else r|=((bus(!io,true,false,x&~3,be,0)>>(8*o))&m)<<(8*got); got+=k; } if(!wr) v=r; }
+u32 bus_rd(u32 a,int n){ u32 v=0; mem_n(false,a,n,v); return v; }
+void bus_wr(u32 a,int n,u32 v){ mem_n(true,a,n,v); }
+u32 bus_fetch(u32 a,int n){ u32 r=0; for(int i=0;i<n;i++){ u32 x=a+i,l=x&~3; int k; for(k=0;k<4;k++) if(pfa[k]==l) break; if(k==4){ k=pfn++&3; pfa[k]=1; pfd[k]=bus(true,false,false,l,15,0); pfa[k]=l; } r|=((pfd[k]>>(8*(x&3)))&0xff)<<(8*i); } return r; }
+static u8 ior8(void*,int p){u32 v=0;mem_n(false,p,1,v,true);return v;} static u16 ior16(void*,int p){u32 v=0;mem_n(false,p,2,v,true);return v;} static u32 ior32(void*,int p){u32 v=0;mem_n(false,p,4,v,true);return v;}
+static void iow8(void*,int p,u8 d){u32 v=d;mem_n(true,p,1,v,true);} static void iow16(void*,int p,u16 d){u32 v=d;mem_n(true,p,2,v,true);} static void iow32(void*,int p,u32 d){u32 v=d;mem_n(true,p,4,v,true);}
+static int ios_r(void*,int,uint8_t*,int,int){return 0;} static int ios_w(void*,int,uint8_t*,int,int){return 0;}
+static int inta(void*){ bus(false,false,false,4,1,0,true); for(int i=0;i<8;i++) edge(); u32 v=bus(false,false,false,0,1,0,true); if(getenv("IRQLOG")) printf("%.1f us vector %02x\n",now/50.0,v&0xff); return v&0xff; }
+// ------------------------------------------------------------------ Amiga's view of the screen
+static bool shot_busy=false; static u8 shot[4000];
+static void take_shot(std::function<void()> f){ shot_busy=true; for(int i=0;i<4000;i+=2) zr(BASE+0x10000+i,3,[i,f](u16 v){ shot[i]=v>>8; shot[i+1]=v; if(i==3998){ shot_busy=false; f(); } }); }
+static std::string row(int y){ std::string s; for(int x=0;x<80;x++){ u8 c=shot[(y*80+x)*2]; s+=(c>=32&&c<127)?c:' '; } while(!s.empty()&&s.back()==' ') s.pop_back(); return s; }
+static void print_shot(){ int last=24; while(last>0&&row(last).empty()) last--; puts("+--- the PC screen, read by the Amiga over Zorro ---"); for(int y=0;y<=last;y++) printf("| %s\n",row(y).c_str()); puts("+---"); }
+static bool on_screen(const std::string&w){ for(int y=0;y<25;y++) if(row(y).find(w)!=std::string::npos) return true; return false; }
+static std::vector<u8> slurp(const char*f){ std::vector<u8> v; FILE*h=fopen(f,"rb"); if(!h){ printf("cannot open %s\n",f); exit(2);} fseek(h,0,SEEK_END); v.resize(ftell(h)); rewind(h); if(fread(v.data(),1,v.size(),h)!=v.size()) exit(2); fclose(h); return v; }
+// usage: cosim image.bin [-fd floppy] [-hd disk] [-ms simulated] [-wait text] [-keys scancodes -then text] [-wfd out]
+int main(int argc,char**argv){
+  Verilated::commandArgs(argc,argv); t=new Vboard; std::string want,keys,wfd,then; u64 key_t=0; double ms=2000; int key_at=0;
+  auto img=slurp(argv[1]); for(int i=2;i<argc-1;i+=2){ std::string o=argv[i]; if(o=="-fd") fdd=slurp(argv[i+1]); else if(o=="-hd") hdd=slurp(argv[i+1]); else if(o=="-ms") ms=atof(argv[i+1]); else if(o=="-wait") want=argv[i+1]; else if(o=="-keys") keys=argv[i+1]; else if(o=="-then") then=argv[i+1]; else if(o=="-wfd") wfd=argv[i+1]; }
+  ide.C=hdd.size()/512/16/63; auto*r=t->rootp; CHECK(img.size()==262148,"image size %zu",img.size()); for(size_t i=0;i<img.size();i++) r->board->flash[i]=img[i];
+  for(u32 i=0;i<2097152;i++) r->board->ram[i]=0xA5A5A5A5u^i;
+  t->c_ads_n=1; t->c_hlda=0; t->z_as_n=t->z_uds_n=t->z_lds_n=1; t->z_read=1; t->z_cfgin_n=0; t->z_rst_n=0; t->i_iochrdy=1; t->i_iocs16_n=t->i_memcs16_n=1; t->i_irq=1;
+  t->clk=1; t->eval();
+  if(getenv("FAST")) r->board->u_cpu__DOT__u_c__DOT__u_r__DOT__mem[0x3f]=1;   // Bochs BIOS: no boot menu pause
+  for(int i=0;i<600;i++) tick(); t->z_rst_n=1;
+  // the Amiga: autoconfig, colour display and keyboard on, buffer at D0000, then release the PC
+  zr(0xE80000,3,[](u16 v){ CHECK((v>>12)==0xC,"autoconfig type nibble %x",v>>12); }); zw(0xE8004A,(BASE>>16&15)<<12); zw(0xE80048,(BASE>>20)<<12);
+  for(int i=0;i<4;i++) tick();
+  while(!zq.empty()) tick(); CHECK(!t->z_cfgout_n,"not configured"); for(int i=0;i<140000;i++) tick();   // shared RAM clears itself
+  z_reg(0x1ff7,0x10|0x40); z_reg(0x1ff9,0x00); z_reg(0x1ffd,0xff-1); zr(BASE+0x60000+0x1E000+0x1ff5,1,nullptr); while(!zq.empty()) tick();
+  CPU_CB*cb; cpu=cpui386_new(3,(char*)0x1000,1ll<<32,&cb); cb->io=0; cb->pic=0; cb->pic_read_irq=inta; cb->io_read8=ior8; cb->io_write8=iow8; cb->io_read16=ior16; cb->io_write16=iow16; cb->io_read32=ior32; cb->io_write32=iow32; cb->io_read_string=ios_r; cb->io_write_string=ios_w;
+  u64 end=(u64)(ms*50000), next_shot=0; bool found=false; int resets=0; u64 insn=0; double release=0;
+  bool stop=false;
+  while(!stop&&now<end&&errors<40){
+    t->c_ads_n=1; t->c_doe=0; t->c_hlda=0; t->c_float=0; for(auto&p:pfa) p=1;
+    u64 t0=now; while(t->c_reset){ tick(); if(now-t0>20000000){ printf("the 386 never came out of reset\n"); return 1; } }
+    // RESET# was high at the last edge and is low now; the next edge samples it low and starts phase 1
+    tick(); phase=false; resets++; if(!release) release=now/50000.0; idle(20); cpui386_reset(cpu); hook_top(cpu); bool halted=false;
+    try { while(!stop&&now<end&&errors<40){
+      hook_intr(cpu,t->c_intr);
+      if(hook_halted(cpu)&&!(t->c_intr&&hook_if(cpu))){ if(!halted){ bus(true,false,true,0,4,0); halted=true; } if(!hook_if(cpu)){ printf("halted for good at %04x:%04x\n",hook_cs(cpu),hook_ip(cpu)); stop=true; } idle(50); }
+      else { halted=false; cpui386_step(cpu,1); insn++; if((insn&3)==0) idle(1); if(hook_paging(cpu)){ puts("paging is not modelled"); stop=true; } }
+      if(getenv("TRACE")&&insn%atoi(getenv("TRACE"))==0) printf("%.2f ms %04x:%04x\n",now/50000.0,hook_cs(cpu),hook_ip(cpu));
+      // keys: scan codes in hex, typed by the Amiga 5 ms apart once the first text has been seen
+      if(key_t&&key_at<(int)keys.size()&&now>key_t+250000){ key_t=now; z_reg(0x1fff,strtol(keys.substr(key_at,2).c_str(),0,16)); key_at+=2; }
+      if(now>next_shot&&!shot_busy&&zq.empty()){ next_shot=now+(want.empty()?5000000:1000000); take_shot([&]{ static u64 lp=0; if(getenv("SHOW")&&now-lp>25000000){ lp=now; printf("--- %.0f ms, cs:ip %04x:%04x, POST %02x, DMA %d, fdc dor %02x irq %d\n",now/50000.0,hook_cs(cpu),hook_ip(cpu),t->post,dma_cycles,fdc.dor,fdc.irq); print_shot(); fflush(stdout); } if(!want.empty()&&on_screen(want)){ if(then.empty()){ found=true; stop=true; } else { want=then; then=""; key_t=now; } } }); }
+    } } catch(Reset&){ printf("[%.1f ms: the PC was reset]\n",now/50000.0); if(resets>20) break; } }
+  zq.clear(); if(zs){ while(zs) { zq.push_back({BASE,0,3,false,nullptr}); while(!zq.empty()) amiga_tick(),tick(); } }
+  take_shot([]{}); while(shot_busy) tick(); if(getenv("DUMP")){ u32 d=strtoul(getenv("DUMP"),0,16)>>2; for(int i=0;i<64;i++) printf("%s%08x",i%8?" ":"\n  ",r->board->ram[d+i*(i<32?1:1)+(i<32?0:96)]); puts(""); printf("ide st %02x err %02x left %d pos %d\n",ide.st,ide.err,ide.left,ide.pos); }
+  print_shot(); if(then.empty()&&!want.empty()&&on_screen(want)) found=true; CHECK(t->fights==0,"fights %02x",t->fights); if(!wfd.empty()){ FILE*f=fopen(wfd.c_str(),"wb"); fwrite(fdd.data(),1,fdd.size(),f); fclose(f); }
+  printf("%.1f ms simulated, 386 released at %.1f ms, %llu instructions\n",now/50000.0,release,(unsigned long long)insn);
+  printf("cycles: %llu code, %llu memory read, %llu memory write, %llu I/O read, %llu I/O write, %llu interrupt acknowledge\n",(unsigned long long)cyc[4],(unsigned long long)cyc[6],(unsigned long long)cyc[7],(unsigned long long)cyc[2],(unsigned long long)cyc[3],(unsigned long long)cyc[0]);
+  printf("ISA: %d cycles, %d DMA transfers, %d refreshes; Zorro: %d cycles; POST code %02x; %d PC reset(s)\n",isa_cycles,dma_cycles,refreshes,zcount,t->post,resets);
+  if(!want.empty()&&!found) { printf("FAIL: never saw \"%s\"\n",want.c_str()); errors++; }
+  printf(errors?"FAILED: %d errors\n":"PASS\n",errors); return errors!=0; }

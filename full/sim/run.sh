@@ -1,0 +1,9 @@
+#!/bin/sh
+# Builds the co-simulation. Needs verilator 5, g++, python3, git. tiny386 (BSD) is fetched, not included here.
+set -e
+cd "$(dirname "$0")/../.."; O=build/full/sim; mkdir -p $O
+T=${TINY386:-$O/tiny386}; [ -d "$T" ] || git clone -q https://github.com/hchunhui/tiny386 "$T"
+python3 full/sim/patch386.py "$T/i386.c" $O/i386_bus.c; cp "$T/i386.h" "$T/fpu.h" "$T/i386ins.def" $O/ 2>/dev/null || true; cp "$T"/*.inc "$T"/*.def "$T"/amd64.h $O/ 2>/dev/null || true
+gcc -O2 -w -I$O -c $O/i386_bus.c -o $O/i386_bus.o
+R=$PWD; verilator --cc --exe --build -j 2 -O3 --x-assign fast --x-initial fast --noassert -Wno-fatal -Wno-lint -Wno-style -Wno-SIDEEFFECT -Wno-MULTIDRIVEN --public-flat-rw -CFLAGS "-O2 -w -I$R/$O" \
+  --Mdir $O/obj --top-module board full/sim/board.v full/rtl/*.v isa/rtl/isa_master.v rtl/z2_janus.v rtl/z2_autoconfig.v rtl/janus_regs.v rtl/janus_ram.v $R/full/sim/cosim.cpp $R/$O/i386_bus.o -LDFLAGS "-lm" -o cosim > $O/build.log 2>&1 || { grep -E "rror" $O/build.log | head -20; exit 1; }

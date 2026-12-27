@@ -1,7 +1,7 @@
 # Full bridgeboard: 386DX, SRAM, PC chipset, DMA, ISA and Janus
 
-**Status: Verilog simulated and fitted to the chips. No schematic or PCB yet. Nothing has been built, no BIOS or DOS
-has been run.**
+**Status: Verilog simulated and fitted to the chips. In simulation a real BIOS boots a test floppy. No DOS yet, no schematic
+or PCB, nothing built.**
 
 Two LFE5U-45F-6TG144 on one 50 MHz clock, joined by 12 wires (`rtl/link.v`):
 
@@ -40,14 +40,19 @@ Worst-case 386DX-25 figures from Intel data sheet 231630, 74LVC16245A 4.5 ns.
   was not readable in the copy used. If the 386 never fetches, try `PHASE = 1`.
 
 ## Checks
-`sim/tb.sh`: 468 checks on the whole card, with a 386 pin model that uses the slowest data sheet delays and drives X
+- `sim/boot.sh`: boots the Bochs project's BIOS on the whole card. The instructions run in tiny386; every bus cycle goes
+  through a model of the 386's pins into this Verilog, with an Amiga reading the screen over Zorro and models of an IDE disk
+  and a floppy controller on ISA. The boot floppy (`sim/boottest.asm`) reads and writes both disks through the BIOS and echoes
+  keys typed on the Amiga. A self-test ROM (`sim/selftest.asm`) runs first. About two minutes. Fetches tiny386 and
+  the BIOS from GitHub; neither is included here. Protected-mode paging is not modelled.
+- `sim/tb.sh`: 468 checks on the whole card, with a 386 pin model that uses the slowest data sheet delays and drives X
 until then, an Amiga at 7.09 MHz, and ISA cards for memory, I/O and DMA. It also checks that two drivers are never on
 one wire. 20 of 21 planted faults are caught; the other cannot show with 68000 timing.
-`build.sh`: `fpga_cpu` reaches 53-58 MHz over three placements, `fpga_bridge` 78, against 50 needed. No pins are fixed yet.
+`build.sh`: `fpga_cpu` reaches 53-58 MHz depending on placement, `fpga_bridge` 79, against 50 needed. No pins are fixed yet.
 
 ## Open
-- BIOS. The Bochs project's `BIOS-bochs-legacy` (LGPL) is meant for a 386 with ISA only and is the first one to try. It
-  needs a small text-mode video ROM besides. Commodore's own BIOS programs a chipset this card does not have.
+- BIOS. The Bochs project's `BIOS-bochs-legacy` (LGPL) works in simulation together with `sim/videorom.asm`, a small text-only
+  video ROM. Commodore's own BIOS programs a chipset this card does not have.
 - CMOS and clock have no battery. Two FPGA pins are left for an I2C clock chip.
 - Keyboard codes from the Amiga are passed on as they come; check them against the real Janus software.
 - No 387 socket: the 387DX is not made any more.

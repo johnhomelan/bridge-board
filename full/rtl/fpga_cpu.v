@@ -31,6 +31,9 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
     output wire        speaker, led_run
 );
     wire clk = clk50;
+    // safe levels from the moment the chip is configured, before the first clock
+    initial begin cpu_reset = 1; cpu_hold = 0; cpu_ready_n = 1; abuf_oe_n = 1; dbuf_oe_n = 1; dbuf_to_cpu = 0; sr_ce_n = 2'b11; sr_oe_n = 1; sr_we_n = 1; fl_cs_n = 1; fl_si = 0;
+        own = 0; od_oe = 0; we_arm = 0; end
     localparam EXT_KB = RAM_MB * 1024 - 1024;
     reg [7:0] por = 0; always @(posedge clk) if (~&por) por <= por + 1'b1;
     wire rst = ~&por;

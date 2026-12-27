@@ -41,6 +41,10 @@ module isa_master #(
     output reg         aen, tc, output reg [2:0] dack,   // dack 4 = none, for a 74x138
     input  wire        iochrdy, memcs16_n, iocs16_n
 );
+    initial begin                                      // safe levels before the first clock
+        ad_oe = 0; le_hi = 0; le_lo = 0; dbuf_oe_n = 1; dbuf_to_isa = 0; bclk = 0; bale = 0; memr_n = 1; memw_n = 1; smemr_n = 1; smemw_n = 1;
+        ior_n = 1; iow_n = 1; refresh_n = 1; resetdrv = 1; aen = 0; tc = 0; dack = 3'd4;
+    end
     // ---- clocks, reset, input synchronisers ----
     reg [2:0] p = 0;                                   // bclk rises as p becomes 0
     always @(posedge clk) begin

@@ -11,6 +11,7 @@ module rtc_cmos #(parameter CLK_HZ = 50000000, parameter EXT_KB = 7168) (
         mem[8'h10] = 8'h40; mem[8'h15] = 8'h80; mem[8'h16] = 8'h02;   // 1.44M; 640K
         mem[8'h17] = EXT_KB; mem[8'h18] = EXT_KB >> 8; mem[8'h30] = EXT_KB; mem[8'h31] = EXT_KB >> 8;
         mem[8'h32] = 8'h20;
+        mem[8'h3D] = 8'h21;                                 // boot order of the Bochs BIOS: floppy, then hard disk
     end
     reg [7:0] mq; always @(posedge clk) begin if (wr & (idx >= 14)) mem[idx] <= d; mq <= mem[idx]; end
     // Like the real part, the time is kept in whatever form register B asks for (BCD or binary).
@@ -29,7 +30,7 @@ module rtc_cmos #(parameter CLK_HZ = 50000000, parameter EXT_KB = 7168) (
     reg [31:0] pacc; reg [14:0] pdiv, pdiv_d;               // 32.768 kHz divider for the periodic interrupt
     wire [32:0] pnext = pacc + 32'd2814750;                 // 32768 * 2^32 / 50 MHz
     wire [3:0] rs = (ra[3:0] == 1 || ra[3:0] == 2) ? ra[3:0] + 4'd7 : ra[3:0];
-    wire pbit = (rs == 0) ? 1'b0 : pdiv[rs - 1], pbit_d = (rs == 0) ? 1'b0 : pdiv_d[rs - 1];
+    wire pbit = (rs == 0) ? 1'b0 : pdiv[rs - 2], pbit_d = (rs == 0) ? 1'b0 : pdiv_d[rs - 2];
     assign irq = (pf & rb[6]) | (af & rb[5]) | (uf & rb[4]);
     reg [7:0] t;
     always @* case (idx)
