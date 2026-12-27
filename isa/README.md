@@ -60,11 +60,13 @@ along the card from Zorro pins 1/2, away from pin 100:
 
 Only the two 16-bit ISA slots are in line with a Zorro slot.
 
-## Measure on the A2000 first (power off, slots empty)
-The recreated motherboard joins C9 (MEMR#), C10 (MEMW#) and B12 (SMEMR#). It also gives each its own
-pull-up, which suggests a labelling mistake in the recreation. If a real A2000 does join them, this
-card's drivers would fight. There should be no direct connection between C9, C10, B11 and B12
-(expect roughly 2k through the pull-ups).
+## ISA strobes on the A2000
+Nothing needs measuring first. The recreated motherboard joins C9 (MEMR#), C10 (MEMW#) and B12 (SMEMR#), which would make
+this card's drivers fight, but that is a labelling mistake in the recreation. Commodore's own schematic (A2000-CR, drawing
+312721, sheet 7 of 12, copy at http://amiga.serveftp.net/Schematics/A2000_schematics/A2000-ISAslots.jpg) shows B11, B12, C9
+and C10 as four separate wires, each with its own 4.7k pull-up in RP705; C10 is merely labelled MEMR there too.
+RP705 also pulls up B13, B14, MEMCS16 and IOCS16. The address and data lines each have 1000 pF and 1k in series to ground
+(RP700 to RP704). This is the A2000-CR (rev 4 and later); the older German A2000 has not been checked.
 
 ## Rebuild
 `CARD=isa tools/build.sh` regenerates the schematic and `isa_proto.lpf`. `CARD=isa tools/autoroute.sh` places and

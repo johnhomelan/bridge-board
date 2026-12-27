@@ -33,14 +33,14 @@ CUST['74LVCH16245A']=box('74LVCH16245A','U',[(L,Rr,12.7),(gnds,[],7.62)],'Packag
 b8=[39,40,41,44,45,48,50,51,52]                                # shared with configuration: outputs only
 ring=[p for p in list(range(110,145))+list(range(1,38))+list(range(67,109)) if p in IO and p!=93]
 v=lambda n,a,b:[f'{n}[{i}]' for i in (range(a,b+1) if b>=a else range(a,b-1,-1))]
-cpu_ports=v('ld',31,0)+['lbe_n[3]','lbe_n[2]','lbe_n[1]','lbe_n[0]','sr_oe_n','sr_we_n','sr_ce_n[0]','sr_ce_n[1]','sr_a20']+v('la',2,23)+['abuf_oe_n','dbuf_oe_n','dbuf_to_cpu','cpu_a31','cpu_mio','cpu_dc','cpu_wr','cpu_ads_n','cpu_hlda','cpu_clk2_src',
+cpu_ports=v('ld',31,0)+['lbe_n[3]','lbe_n[2]','lbe_n[1]','lbe_n[0]','sr_oe_n','sr_we_n','sr_a20']+v('la',2,24)+['abuf_oe_n','dbuf_oe_n','dbuf_to_cpu','cpu_a31','cpu_mio','cpu_dc','cpu_wr','cpu_ads_n','cpu_hlda','cpu_clk2_src',
   'cpu_reset','cpu_ready_n','cpu_hold']+v('lk_in',0,5)+v('lk_out',3,5)
 cpu_b8=['rtc_scl','rtc_sda','speaker','led_run','cpu_intr','cpu_nmi','lk_out[0]','lk_out[1]','lk_out[2]']
-br_ports=v('z_ad',15,0)+['z_dbuf_oe_n','z_dbuf_dir','z_abuf_oe_n']+v('z_ah',23,16)+['z_rst_n','z_as_n','z_uds_n','z_lds_n','z_read','z_doe','z_cfgin_n','z_slave_n','z_cfgout_n','int2_drive']+v('lk_in',0,5)+['jp_n[0]','jp_n[1]']+v('isa_ad',15,0)+\
+br_ports=v('z_ad',15,0)+['z_dbuf_oe_n','z_dbuf_dir','z_abuf_oe_n']+v('z_ah',23,16)+['z_rst_n','z_as_n','z_uds_n','z_lds_n','z_read','z_doe','z_cfgin_n','z_slave_n','z_cfgout_n','int2_drive']+v('lk_in',0,5)+['jp_n[0]','jp_n[1]','jp_io_n']+v('isa_ad',15,0)+\
   ['isa_le_lo','isa_le_hi','isa_dbuf_oe_n','isa_dbuf_dir','isa_bale','isa_bclk','isa_ior_n','isa_iow_n','isa_memr_n','isa_memw_n','isa_iochrdy','isa_memcs16_n','isa_iocs16_n','isa_smemr_n','isa_smemw_n','isa_refresh_n','isa_resetdrv','isa_aen','isa_tc',
   'isa_dack[0]','isa_dack[1]','isa_dack[2]','sh_d']
 br_b8=['led_configured','sh_ld_n','sh_clk']+v('lk_out',0,5)
-assert len(ring)==85 and len(cpu_ports)==85 and len(br_ports)<=85,(len(ring),len(cpu_ports),len(br_ports))
+assert len(ring)==85 and len(cpu_ports)<=85 and len(br_ports)<=85,(len(ring),len(cpu_ports),len(br_ports))
 def pinmap(pf,ports,b8p,flash):
     m={93:'clk50'}; m.update(zip(ring,ports)); m.update(zip(b8,b8p)); m.update(flash); return m
 CP=pinmap('C',cpu_ports,cpu_b8,{46:'fl_so',47:'fl_si',49:'fl_cs_n'}); BP=pinmap('B',br_ports,br_b8,{})
@@ -84,6 +84,7 @@ Rz('100','fpga1',118,72,'SPEAKER','SPK'); add('J7','Connector_Generic','Conn_01x
 # speed jumpers
 add('JP1','Connector_Generic','Conn_02x02_Odd_Even','386 speed: A = 1-2, B = 3-4','Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Vertical','fpga2',[(1,76*g,74*g)],{1:'JP0_n',2:'GND',3:'JP1_n',4:'GND'})
 Rz('10k','fpga2',50,72,'+3V3','JP0_n'); Rz('10k','fpga2',56,72,'+3V3','JP1_n')
+add('JP2','Connector_Generic','Conn_01x02','Fit for Amiga I/O space (no cache)','Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical','fpga2',[(1,112*g,74*g)],{1:'JP_IO_n',2:'GND'}); Rz('10k','fpga2',98,72,'+3V3','JP_IO_n')
 # -- configuration, once per FPGA --
 for pf,y,u,j,s in (('C',14,'U3','J5','SW1'),('B',60,'U4','J6','SW2')):
     add(u,'Memory_Flash','W25Q128JVS','W25Q128JVS','Package_SO:SOIC-8_5.23x5.23mm_P1.27mm','config',[(1,92*g,(y+8)*g)],{1:pf+'_FCS_n',2:pf+'_MISO',3:pf+'_WP_n',4:'GND',5:pf+'_MOSI',6:pf+'_SCK',7:pf+'_HOLD_n',8:'+3V3'})
@@ -98,7 +99,7 @@ for p,s in P386.items():
     if s=='VCC': n386[p]='+5V'
     elif s=='VSS': n386[p]='GND'
     elif s=='NC': n386[p]=None
-    elif re.fullmatch(r'A\d+',s): i=int(s[1:]); n386[p]=f'P_{s}' if i<=23 or i==31 else None
+    elif re.fullmatch(r'A\d+',s): i=int(s[1:]); n386[p]=f'P_{s}' if i<=24 or i==31 else None
     elif re.fullmatch(r'D\d+',s): n386[p]='P_'+s
     else: n386[p]={'READY#':'CPU_READY_n','RESET':'CPU_RESET','HOLD':'CPU_HOLD','INTR':'CPU_INTR','NMI':'CPU_NMI','LOCK#':None}.get(s,'P_'+s.replace('/','').replace('#','_n'))
 add('U5','bridgeboard','i386DX_PGA132','386DX in 132-pin PGA socket','bridgeboard:PGA132_Socket','cpu',[(1,34*g,14*g),(2,82*g,14*g),(3,118*g,14*g)],n386)
@@ -112,13 +113,13 @@ for i,(vv,a,b) in enumerate((('10k','+5V','P_ADS_n'),('10k','+5V','P_NA_n'),('10
 for i in range(10): Cz('100n','cpu',16+i*6,104,'+5V')
 Cz('47u 10V','cpu',80,104,'+5V',fp=CB); Cz('47u 10V','cpu',88,104,'+5V',fp=CB); Cz('100n','cpu',96,104,'+5V'); Cz('100n','cpu',102,104,'+3V3')
 # -- 386 bus buffers --
-ab=[(f'LA{i}',f'P_A{i}') for i in range(2,24)]+[(f'LBE{i}_n',f'P_BE{i}_n') for i in range(4)]
-B245('U8','74LVCH16245A','membuf',30,14,bufnets(ab[:16],'GND','ABUF_OE_n')); B245('U9','74LVCH16245A','membuf',30,46,bufnets(ab[16:]+[(None,'U9_SPARE')]*6,'GND','ABUF_OE_n'))
+ab=[(f'LA{i}',f'P_A{i}') for i in range(2,25)]+[(f'LBE{i}_n',f'P_BE{i}_n') for i in range(4)]
+B245('U8','74LVCH16245A','membuf',30,14,bufnets(ab[:16],'GND','ABUF_OE_n')); B245('U9','74LVCH16245A','membuf',30,46,bufnets(ab[16:]+[(None,'U9_SPARE')]*5,'GND','ABUF_OE_n'))
 B245('U10','74LVCH16245A','membuf',90,14,bufnets([(f'LD{i}',f'P_D{i}') for i in range(16)],'DBUF_TO_CPU','DBUF_OE_n')); B245('U11','74LVCH16245A','membuf',90,46,bufnets([(f'LD{i}',f'P_D{i}') for i in range(16,32)],'DBUF_TO_CPU','DBUF_OE_n'))
 for i,(vv,a,b) in enumerate((('4.7k','+3V3','ABUF_OE_n'),('4.7k','+3V3','DBUF_OE_n'),('4.7k','DBUF_TO_CPU','GND'),('10k','U9_SPARE','GND'))): Rz(vv,'membuf',16+i*8,84,a,b)
 for i in range(16): Cz('100n','membuf',16+i*6,100,'+3V3')
 # -- SRAM --
-for k,(ref,x,y,hi,bk) in enumerate((('U12',34,14,0,0),('U13',84,14,1,0),('U14',34,52,0,1),('U15',84,52,1,1))):
+for k,(ref,x,y,hi,bk) in enumerate((('U12',22,14,0,0),('U13',58,14,1,0),('U14',94,14,0,1),('U15',130,14,1,1),('U34',22,54,0,2),('U35',58,54,1,2),('U36',94,54,0,3),('U37',130,54,1,3))):
     n={}
     for p,s in SRP.items():
         if s=='VDD': n[p]='+3V3'
@@ -127,9 +128,11 @@ for k,(ref,x,y,hi,bk) in enumerate((('U12',34,14,0,0),('U13',84,14,1,0),('U14',3
         elif s[0]=='A': i=int(s[1:]); n[p]='SR_A20' if i==18 else f'LA{i+2}'
         elif s[:2]=='IO': n[p]=f'LD{int(s[2:])+16*hi}'
         else: n[p]={'CS#':f'SR_CE{bk}_n','OE#':'SR_OE_n','WE#':'SR_WE_n','LB#':f'LBE{2*hi}_n','UB#':f'LBE{2*hi+1}_n'}[s]
-    add(ref,'bridgeboard','IS61WV204816BLL','IS61WV204816BLL-10TLI'+(' (fit for 16 MB)' if bk else ''),'Package_SO:TSOP-I-48_18.4x12mm_P0.5mm','sram',[(1,x*g,y*g)],n)
-for i,s in enumerate(('SR_CE0_n','SR_CE1_n','SR_OE_n','SR_WE_n')): Rz('4.7k','sram',118+i*8,20,'+3V3',s)
-for i in range(8): Cz('100n','sram',114+(i%4)*7,40+16*(i//4),'+3V3')
+    add(ref,'bridgeboard','IS61WV204816BLL','IS61WV204816BLL-10TLI'+('' if bk==0 else f' (for {8*bk+8} MB)'),'Package_SO:TSOP-I-48_18.4x12mm_P0.5mm','sram',[(1,x*g,y*g)],n)
+add('U33','74xx','74LS139','74LVC139A','Package_SO:SOIC-16_3.9x9.9mm_P1.27mm','sram',[(1,28*g,94*g),(2,56*g,94*g),(3,76*g,94*g)],{1:'GND',2:'LA23',3:'LA24',4:'SR_CE0_n',5:'SR_CE1_n',6:'SR_CE2_n',7:'SR_CE3_n',8:'GND',
+    15:'GND',14:'GND',13:'GND',12:None,11:None,10:None,9:None,16:'+3V3'})
+for i,s in enumerate(('SR_OE_n','SR_WE_n')): Rz('4.7k','sram',88+i*8,92,'+3V3',s)
+for i in range(17): Cz('100n','sram',14+i*5.4,108,'+3V3')
 # -- Zorro --
 add('J1','bridgeboard','Zorro_II_Edge','Zorro II 100-pin edge','bridgeboard:Zorro_II_CardEdge','zorro',[(1,33*g,16*g)],{})
 ZC=['RST_n','AS_n','UDS_n','LDS_n','READ','DOE','CFGIN_n']; zn={}
@@ -204,11 +207,11 @@ TIT=dict(cpu='386DX socket and control signals',membuf='386 address and data buf
   zorro='Zorro II connector and buffers',isa='ISA edge, latches, buffers, DACK',isa2='ISA interrupts, DMA requests',power='Power and battery-backed clock')
 '''+D[b+1:]
 exec(D)
-text('cpu','386 inputs from the FPGA are TTL level and take 3.3 V. CLK2 is the exception: it needs 3.7 V, so U7 runs from 5 V.',60,50,1.6); text('cpu','A24 to A30 are not decoded. LOCK# is not needed. No 387: ERROR# and BUSY# high, PEREQ low.',60,53,1.6)
+text('cpu','386 inputs from the FPGA are TTL level and take 3.3 V. CLK2 is the exception: it needs 3.7 V, so U7 runs from 5 V.',60,50,1.6); text('cpu','A25 to A30 are not decoded. LOCK# is not needed. No 387: ERROR# and BUSY# high, PEREQ low.',60,53,1.6)
 text('cpu','Pull-ups hold ADS# and the cycle type while the 386 floats its bus. Lower row: safe levels until the FPGA has loaded.',14,78,1.6)
 text('membuf','LVCH parts hold a floating bus at its last level. U8, U9: 386 to card only. U10, U11 turn round.',30,9)
-text('sram','Zero wait states to 25 MHz, one at 33 MHz. A20 comes from the FPGA (the A20 gate).',26,9); text('sram','U14, U15 are left out for 8 MB.',26,48)
-text('fpga1','CLK2 = 32, 40, 50 or 66.7 MHz from the PLL; everything else keeps time from X1.',14,64); text('fpga2','JP1: none 16 MHz, A 20 MHz, B 25 MHz, A+B 33 MHz (also for a 40 MHz part). Read at power-up.',44,66,1.6)
+text('sram','Zero wait states to 25 MHz, one at 33 MHz. A20 comes from the FPGA (the A20 gate).',14,9); text('sram','Fit chips in pairs, in order: U12+U13 8 MB, U14+U15 16 MB, U34+U35 24 MB, U36+U37 32 MB. The card counts them at power-up.',14,49)
+text('fpga1','CLK2 = 32, 40, 50 or 66.7 MHz from the PLL; everything else keeps time from X1.',14,64); text('fpga2','JP1: none 16 MHz, A 20 MHz, B 25 MHz, A+B 33 MHz (also for a 40 MHz part). Read at power-up.',44,66,1.6); text('fpga2','JP2: see full/README.md, Accelerators and caches.',94,66,1.6)
 text('config','CFG[2:0] = 010: each FPGA loads itself from its own flash. U3 also holds the BIOS, from 200000.',16,9)
 text('zorro','U16 is off while U18 drives the shared lines: A1-A15 and D0-D15 take turns.',60,10); text('zorro','These resistors keep the card silent on the bus until the FPGA has loaded.',104,72,1.5)
 text('zorro','J1 seen from the component side, fingers down: pin 2 far right, even pins front, odd pins back.',18,74,1.5)
@@ -221,11 +224,11 @@ E1=E1.replace("'Zorro II + ISA prototype card for the A2000 386DX bridgeboard' i
 E1=E1.replace("X,Y=50.8+(i%2)*139.7,63.5+(i//2)*(66.04 if ISA else 76.2)","X,Y=25.4+(i%3)*127.0,63.5+(i//3)*55.88").replace("['size','101.6','45.72']","['size','101.6','38.1']").replace("Y+46.5","Y+38.9")
 exec(E1)
 # ---------- pin files, BOM, record for the checks ----------
-FAST={'sr_oe_n','sr_we_n','sr_ce_n[0]','sr_ce_n[1]','sr_a20','cpu_ready_n','cpu_clk2_src','dbuf_oe_n','dbuf_to_cpu','abuf_oe_n','z_slave_n'}
+FAST={'sr_oe_n','sr_we_n','sr_a20','cpu_ready_n','cpu_clk2_src','dbuf_oe_n','dbuf_to_cpu','abuf_oe_n','z_slave_n'}
 for t,pm,top in (('cpu',CP,['FREQUENCY PORT "clk50" 50.0 MHZ;','FREQUENCY NET "clk" 66.7 MHZ;']),('bridge',BP,['FREQUENCY PORT "clk50" 50.0 MHZ;'])):
     l=['# Generated with the schematic by tools/gen_full.py.']+top
     for p in sorted(pm):
-        q=pm[p]; l+=[f'LOCATE COMP "{q}" SITE "{p}";',f'IOBUF PORT "{q}" IO_TYPE=LVCMOS33 PULLMODE='+('DOWN' if q.startswith('lk_in') else 'UP' if q.startswith('jp_n') else 'NONE')+(' DRIVE=8 SLEWRATE=FAST' if q in FAST else '')+';']
+        q=pm[p]; l+=[f'LOCATE COMP "{q}" SITE "{p}";',f'IOBUF PORT "{q}" IO_TYPE=LVCMOS33 PULLMODE='+('DOWN' if q.startswith('lk_in') else 'UP' if q.startswith('jp_') else 'NONE')+(' DRIVE=8 SLEWRATE=FAST' if q in FAST else '')+';']
     open(ROOT+f'/full/{t}.lpf','w').write('\n'.join(l)+'\n')
 G=collections.OrderedDict()
 for p in parts:

@@ -25,7 +25,7 @@ module proto_top (
     assign led_configured = ~z_cfgout_n;
     assign led_pc_running = ~pc_reset;
 
-    z2_janus u (.clk(clk50), .z_rst_n(z_rst_n), .z_as_n(z_as_n), .z_uds_n(z_uds_n),
+    z2_janus u (.io_space(1'b0), .clk(clk50), .z_rst_n(z_rst_n), .z_as_n(z_as_n), .z_uds_n(z_uds_n),
         .z_lds_n(z_lds_n), .z_read(z_read), .z_doe(z_doe), .z_cfgin_n(z_cfgin_n),
         .z_a(z_a), .z_d_in(z_d), .z_d_out(dout), .z_d_oe(doe), .z_slave_n(z_slave_n),
         .z_cfgout_n(z_cfgout_n), .z_int2(int2_drive),

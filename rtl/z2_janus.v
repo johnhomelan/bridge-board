@@ -20,6 +20,7 @@ module z2_janus (
     output wire        z_d_oe,       // drive the Zorro data bus
     output wire        z_slave_n, z_cfgout_n, z_sel,
     output wire        z_int2,       // active high, for an open-drain driver
+    input  wire        io_space,     // 1: autoconfig asks for I/O space instead of the 8 MB memory space
     // PC side, synchronous to clk. Read data arrives one clock after the address.
     input  wire [1:0]  pc_we,
     input  wire [16:1] pc_addr,      // offset in the 128 kB view
@@ -66,7 +67,7 @@ module z2_janus (
     assign z_d_oe     = sel & ds_raw & z_read & z_doe;
 
     wire [3:0] nib;
-    z2_autoconfig u_ac (.clk(clk), .rst(rst), .wr(start & sel_cfg & ~z_read),
+    z2_autoconfig u_ac (.io_space(io_space), .clk(clk), .rst(rst), .wr(start & sel_cfg & ~z_read),
         .cycle_end(cycle_end), .a(z_a[6:1]), .uds(~z_uds_n), .d(z_d_in[15:12]),
         .nib(nib), .base(base), .configured(configured), .shutup(shutup));
 

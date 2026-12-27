@@ -128,9 +128,9 @@
   (text "386DX bridgeboard for the Amiga 2000" 
     (at 50.8 38.1 0) 
     (effects (font (size 4 4)) (justify left bottom)) 
-    (uuid 24f99364-3ed8-5dc6-a19f-45de21fd7fcc)) 
+    (uuid e8aeb564-be2a-5b4b-bda1-b31d38c5a951)) 
   (text "Sheets connect through global labels. 5 V side: ZS_ Zorro slot, I_ ISA slot, P_ 386. Everything else is 3.3 V." 
     (at 50.8 48.3 0) 
     (effects (font (size 2.2 2.2)) (justify left bottom)) 
-    (uuid c16da10f-1b50-5074-8a2e-d88c5980f336)) 
+    (uuid 86f0942c-6d6f-5f08-b878-242088ff01dc)) 
   (sheet_instances (path "/" (page "1"))))

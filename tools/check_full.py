@@ -22,7 +22,7 @@ ok5={'U5','U6','U7','U8','U9','U10','U11','U16','U17','U18','U19','U20','U21','U
 for n,q in nets.items():
     if five(n):
         for ref,_ in q:
-            if ref in('U1','U2','U3','U4','U12','U13','U14','U15'): say('5 V net',n,'on 3.3 V part',ref)
+            if ref in('U1','U2','U3','U4','U12','U13','U14','U15','U33','U34','U35','U36','U37'): say('5 V net',n,'on 3.3 V part',ref)
             if ref[0] in'UJQ' and ref not in ok5: say('5 V net',n,'on',ref)
 # 386 to SRAM and FPGA: follow every line through its buffer
 bus=[2,3,5,6,8,9,11,12,13,14,16,17,19,20,22,23]; fp=[47,46,44,43,41,40,38,37,36,35,33,32,30,29,27,26]
@@ -33,20 +33,26 @@ def across(refs,net):
 port={v:k for k,v in j['cpu'].items()}; P386={}
 src=open(R+'/tools/gen_full.py').read(); P386=dict(re.findall(r'\b([A-P]\d+)=(\S+)',src[src.index("'''A1=VCC"):src.index("P14=VSS'''")+7]))
 SR=re.search(r"zip\(range\(1,49\),'([^']*)'",src)[1].split(); sig=lambda u,s:pin[(u,str(SR.index(s)+1))]
-n=0
+LOW=['U12','U14','U34','U36']; HIGH=['U13','U15','U35','U37']; n=0
+for k in range(4):                                          # each bank: its own select, both chips, right byte lanes
+    if not(pin[('U33',str(4+k))]==sig(LOW[k],'CS#')==sig(HIGH[k],'CS#')): say('bank',k)
+    if [sig(LOW[k],'LB#'),sig(LOW[k],'UB#'),sig(HIGH[k],'LB#'),sig(HIGH[k],'UB#')]!=[f'LBE{i}_n' for i in range(4)]: say('byte lanes',k)
+    for u in(LOW[k],HIGH[k]):
+        if [pin[(u,str(p))] for p in(12,36,13,37)]!=['+3V3','+3V3','GND','GND'] or sig(u,'A18')!='SR_A20' or sig(u,'WE#')!='SR_WE_n' or sig(u,'OE#')!='SR_OE_n': say(u,'power or control')
+if (pin[('U33','2')],pin[('U33','3')])!=('LA23','LA24'): say('bank decoder')
 for g,s in P386.items():
     m=re.fullmatch(r'(A|D)(\d+)',s)
     if not m: continue
     i=int(m[2]); loc=across(('U8','U9','U10','U11'),pin.get(('U5',g),''))
-    if m[1]=='A' and 2<=i<=23:
+    if m[1]=='A' and 2<=i<=24:
         q=port[f'la[{i}]'];
         if pin[('U1',q)]!=loc: say('386',s,'does not reach la',i)
-        for u in('U12','U13','U14','U15'):
-            if i not in(20,23) and sig(u,f'A{i-2}')!=loc: say(u,'address',i)
+        for u in LOW+HIGH:
+            if i not in(20,23,24) and sig(u,f'A{i-2}')!=loc: say(u,'address',i)
         n+=1
     if m[1]=='D':
         if pin[('U1',port[f'ld[{i}]'])]!=loc: say('386',s,'does not reach ld',i)
-        for u in(('U12','U14') if i<16 else ('U13','U15')):
+        for u in(LOW if i<16 else HIGH):
             if sig(u,f'IO{i%16}')!=loc: say(u,'data',i)
         n+=1
 print(n,'386 address and data lines followed to FPGA and SRAM')

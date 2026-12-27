@@ -3206,7 +3206,7 @@
     (at 132.08 30.48 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
     (uuid e2dd5a6f-fb38-586b-8bf2-be30648cb739)) 
-  (text "The A2000 motherboard already pulls up the ISA strobes, MEMCS16 and IOCS16 (RP705, 1k)." 
+  (text "The A2000 motherboard already pulls up the ISA strobes, MEMCS16 and IOCS16 (RP705, 4.7k)." 
     (at 213.36 30.48 0) 
     (effects (font (size 1.5 1.5)) (justify left bottom)) 
     (uuid a2f285a8-8a1c-5ad7-8d80-4f940859c77c)) 

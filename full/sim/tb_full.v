@@ -2,7 +2,7 @@
 // The 386 model uses the data sheet's slowest output delays for each speed grade and drives X until then.
 `timescale 1ns/1ps
 `default_nettype none
-module tb;
+module tb #(parameter BANKS = 1);
     reg clk = 0; always #10 clk = ~clk;
     integer speed = 2; initial if (!$value$plusargs("speed=%d", speed)) speed = 2; wire c2;    // 0-3: 16, 20, 25, 33 MHz; c2 is CLK2 at the 386
     integer checks = 0, bad = 0; integer t0;
@@ -13,7 +13,7 @@ module tb;
     wire [23:0] ia; wire sbhe; wire [15:0] iw; reg [15:0] ir; wire bclk, bale, mr, mw, smr, smw, ior, iow, rf, irst, aen, tc; wire [7:0] dack; reg chrdy = 1; reg [7:0] drq = 0; reg [15:0] irq = 1;
     wire spk; wire [7:0] post, fights;
     wire io16 = ~(~aen & (ia[9:0] == 10'h334));
-    board #(.ROM_BYTES(1024)) b (.clk(clk), .jp_n(~speed[1:0]), .ck2(c2), .c_reset(rst), .c_hold(hold), .c_ready_n(rdy_n), .c_intr(intr), .c_nmi(nmi), .c_hlda(hlda), .c_float(flt), .c_ads_n(ads_n), .c_wr(wr), .c_dc(dc), .c_mio(mio),
+    board #(.ROM_BYTES(1024), .BANKS(BANKS)) b (.clk(clk), .jp_n(~speed[1:0]), .jp_io_n(BANKS != 4), .ck2(c2), .c_reset(rst), .c_hold(hold), .c_ready_n(rdy_n), .c_intr(intr), .c_nmi(nmi), .c_hlda(hlda), .c_float(flt), .c_ads_n(ads_n), .c_wr(wr), .c_dc(dc), .c_mio(mio),
         .c_a(a), .c_be_n(be_n), .c_do(dout), .c_doe(doe), .c_di(din), .z_rst_n(zr), .z_as_n(as), .z_uds_n(uds), .z_lds_n(lds), .z_read(rd), .z_doe(zdoe), .z_cfgin_n(1'b0), .z_a(za), .z_do(zd), .z_oe(1'b0),
         .z_di(zq), .z_slave_n(slv), .z_cfgout_n(cfgo), .z_int2(int2), .i_a(ia), .i_sbhe_n(sbhe), .i_dw(iw), .i_dr(ir), .i_bclk(bclk), .i_bale(bale), .i_memr_n(mr), .i_memw_n(mw), .i_smemr_n(smr), .i_smemw_n(smw),
         .i_ior_n(ior), .i_iow_n(iow), .i_refresh_n(rf), .i_reset(irst), .i_aen(aen), .i_tc(tc), .i_dack_n(dack), .i_iochrdy(chrdy), .i_memcs16_n(1'b1), .i_iocs16_n(io16), .i_drq(drq), .i_irq(irq),
@@ -86,7 +86,7 @@ module tb;
         b.flash[0] = 8'h42; b.flash[1] = 8'h42; b.flash[2] = 8'h00; b.flash[3] = 8'hF0;     // shadow F0000-FFFFF
         for (i = 0; i < 1024; i = i + 1) b.flash[4 + i] = i * 7 + (i >> 8);
         #3007 zr = 1; #20000;
-        zcyc(24'hE80000, 1, 1, 1, 0); check(zv[15:12] == 4'hC, "autoconfig type");
+        zcyc(24'hE80000, 1, 1, 1, 0); check(zv[15:12] == 4'hC, "autoconfig type"); zcyc(24'hE80008, 1, 1, 1, 0); check(zv[15:12] == ((BANKS == 4) ? 4'hF : 4'h7), "memory or I/O space, by jumper");
         zcyc(24'hE8004A, 0, 1, 1, 16'h0000); zcyc(24'hE80048, 0, 1, 1, 16'h2000); #300 check(~cfgo, "configured");
         #1500000;                                             // the shared RAM clears itself: 65536 clocks
         zreg(13'h1FF7, 8'h10); zreg(13'h1FF9, 8'h00); zreg(13'h1FFD, 8'hFE); #2000 check(rst, "386 held until released");
@@ -106,6 +106,11 @@ module tb;
             for (j = 0; j < 4; j = j + 1) if (i[j]) x[8*j +: 8] = 32'hAABBCCDD >> (8*j); check(v == x, "byte lanes"); end
         mw32(32'h00200000, 32'hDEAD0001); mw32(32'h007FFFFC, 32'hDEAD0002); mw32(32'h0009FFFC, 32'hDEAD0003); mr32(32'h00200000); check(v == 32'hDEAD0001, "2 MB"); mr32(32'h007FFFFC); check(v == 32'hDEAD0002, "top of 8 MB"); mr32(32'h0009FFFC); check(v == 32'hDEAD0003, "top of 640K");
         mr32(32'h80001000); check(v == 32'hFFFFFFFF, "nothing above 2 GB");
+        // ---- size of memory: found at power-up, reported in CMOS, nothing beyond it and no ISA cycle either
+        check(b.u_cpu.banks == BANKS, "banks counted"); for (i = 0; i < BANKS; i = i + 1) begin mw32(32'h800000*i + 32'h600000, 32'hBA000000 + i); mw32(32'h800000*i + 32'h7FFFF8, 32'hBB000000 + i); end
+        ok = 1; for (i = 0; i < BANKS; i = i + 1) begin mr32(32'h800000*i + 32'h600000); if (v !== 32'hBA000000 + i || waits != one_wait) ok = 0; mr32(32'h800000*i + 32'h7FFFF8); if (v !== 32'hBB000000 + i) ok = 0; end check(ok, "every bank, no overlap");
+        iob(16'h70, 8'h31); iib(16'h71); c1 = q; iob(16'h70, 8'h30); iib(16'h71); check({c1, q} == BANKS * 8192 - 1024, "KB above 1 MB in CMOS"); iob(16'h70, 8'h35); iib(16'h71); c1 = q; iob(16'h70, 8'h34); iib(16'h71); check({c1, q} == ((BANKS > 2) ? (BANKS - 2) * 128 : 0), "64K blocks above 16 MB");
+        i = isacyc; mr32(32'h01FFFFF0); if (BANKS < 4) begin check(v == 32'hFFFFFFFF, "nothing at 32 MB"); check(isacyc == i, "and not on the ISA bus"); end
         // ---- A20
         mw32(32'h00000500, 32'h1); mw32(32'h00100500, 32'h2); mr32(32'h500); check(v == 1, "A20 open"); iob(16'h64, 8'hDD); mr32(32'h00100500); check(v == 1, "A20 closed wraps"); iob(16'h92, 8'h02); mr32(32'h00100500); check(v == 2, "port 92 opens it"); iob(16'h64, 8'hDF); iob(16'h92, 0);
         // ---- shared memory, both ways

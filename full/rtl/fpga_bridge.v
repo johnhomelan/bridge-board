@@ -17,6 +17,7 @@ module fpga_bridge #(parameter RESET_CLKS = 50000) (
     output wire        isa_refresh_n, isa_resetdrv, isa_aen, isa_tc, output wire [2:0] isa_dack,
     input  wire        isa_iochrdy, isa_memcs16_n, isa_iocs16_n,
     output wire        sh_ld_n, sh_clk, input wire sh_d,
+    input  wire        jp_io_n,                             // jumper: ask the Amiga for I/O space (not cached) instead of memory space
     input  wire [1:0]  jp_n,                                // speed jumpers A and B, low when fitted
     input  wire [5:0]  lk_in, output wire [5:0] lk_out
 );
@@ -49,7 +50,7 @@ module fpga_bridge #(parameter RESET_CLKS = 50000) (
     assign pc_we = pwe ? pbe : 2'b00;
     z2_janus u_j (.clk(clk), .z_rst_n(z_rst_n), .z_as_n(z_as_n), .z_uds_n(z_uds_n | wait_w), .z_lds_n(z_lds_n | wait_w),
         .z_read(z_read), .z_doe(z_doe), .z_cfgin_n(z_cfgin_n), .z_a({z_ah, aq}), .z_d_in(z_ad), .z_d_out(zd_out), .z_d_oe(zd_oe),
-        .z_slave_n(sl_u), .z_cfgout_n(z_cfgout_n), .z_sel(sel), .z_int2(int2_drive), .pc_we(pc_we), .pc_addr(pa), .pc_d(pd), .pc_q(pq),
+        .z_slave_n(sl_u), .z_cfgout_n(z_cfgout_n), .z_sel(sel), .z_int2(int2_drive), .io_space(io_s), .pc_we(pc_we), .pc_addr(pa), .pc_d(pd), .pc_q(pq),
         .pc_evt(evt), .pc_ready(ready), .pc_reset(pc_reset), .irq3_req(i3), .irq7_req(i7), .kbd_stb(kstb), .kbd_data(kd), .mode(mode),
         .buf_at_a0000(buf_a0), .default_mda(u0), .speaker_on(u1), .drive_to_pc(u2), .flipper(u3));
     assign led_configured = ~z_cfgout_n;
@@ -63,6 +64,7 @@ module fpga_bridge #(parameter RESET_CLKS = 50000) (
     reg [2:0] sh; reg p_resp, p_wait; reg [15:0] r_q; reg restart;
     wire [7:0] drq; wire drq_new; wire [15:0] irq; reg [7:0] drq_l; reg [15:0] irq_l; reg p_drq, p_irq, p_key, p_am3, p_am7, p_st; reg [7:0] key; reg [15:0] tick; reg [9:0] st_l;
     reg [1:0] jp_m = 0, jp_s = 0; always @(posedge clk) begin jp_m <= ~jp_n; jp_s <= jp_m; end
+    reg io_m = 0, io_s = 0; always @(posedge clk) begin io_m <= ~jp_io_n; io_s <= io_m; end
     wire [9:0] st_now = {ready, pc_reset, buf_a0, mode[6:0]};
     always @(posedge clk)
         if (rst) begin

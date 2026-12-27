@@ -2,6 +2,9 @@
 ; and writes the hard disk, checks the clock tick and echoes keys. nasm -f bin gives a 1.44 MB image.
 ; Every sector after the first 8 is filled with a pattern that depends on its number.
         cpu 386
+%ifndef WANT_MB
+%define WANT_MB 32
+%endif
         bits 16
         org 0x7C00
 start:  cli
@@ -191,6 +194,103 @@ main:   test "floppy, whole track by DMA   "
         jnz .t
         stc
 .f6:    call ok
+        test "every 8 MB bank of memory    "
+        mov ax, 0xE801                  ; AX = KB from 1 to 16 MB, BX = 64 KB blocks above
+        int 0x15
+        jc near .fm
+        shr ax, 10
+        shr bx, 4
+        add ax, bx
+        inc ax                          ; MB
+        mov [mb], al
+        aam
+        add ax, 0x3030
+        push ax
+        mov al, ah
+        call putc
+        pop ax
+        call putc
+        mov al, ' '
+        call putc
+        cmp byte [mb], WANT_MB
+        jne near .bm
+        ; the BIOS block move puts a different block in the last KB of every bank, then all are read back
+        mov byte [bank], 0
+.mw:    call blk
+        mov al, [bank]
+        xor al, 0xA5
+        mov di, 0x2000
+        mov cx, 1024
+        rep stosb
+        mov si, up
+        call move
+        jc .fm
+        inc byte [bank]
+        call more
+        jb .mw
+        mov byte [bank], 0
+.mr:    call blk
+        xor ax, ax
+        mov di, 0x2000
+        mov cx, 512
+        rep stosw
+        mov si, down
+        call move
+        jc .fm
+        mov al, [bank]
+        xor al, 0xA5
+        mov di, 0x2000
+        mov cx, 1024
+        repe scasb
+        jne .bm
+        inc byte [bank]
+        call more
+        jb .mr
+        clc
+        jmp .fm
+.bm:    stc
+.fm:    call ok
+        jmp memrep
+mb:     db 0
+bank:   db 0
+more:   mov al, [bank]                  ; CF set while there is another bank
+        shl al, 3
+        cmp al, [mb]
+        ret
+blk:    movzx eax, byte [bank]          ; the last KB of this bank, into both descriptor tables
+        inc ax
+        shl eax, 23
+        sub eax, 1024
+        mov [up+0x1A], ax
+        mov [down+0x12], ax
+        shr eax, 16
+        mov [up+0x1C], al
+        mov [up+0x1F], ah
+        mov [down+0x14], al
+        mov [down+0x17], ah
+        ret
+move:   push es
+        push ds
+        pop es
+        mov ah, 0x87
+        mov cx, 512
+        int 0x15
+        pop es
+        ret
+        align 4
+up:     times 16 db 0
+        dw 0xFFFF, 0x2000
+        db 1, 0x93, 0, 0
+        dw 0xFFFF, 0
+        db 0, 0x93, 0, 0
+        times 16 db 0
+down:   times 16 db 0
+        dw 0xFFFF, 0
+        db 0, 0x93, 0, 0
+        dw 0xFFFF, 0x2000
+        db 1, 0x93, 0, 0
+        times 16 db 0
+memrep:
         test "memory reported              "
         int 0x12
         cmp ax, 639                     ; the BIOS keeps 1 KB

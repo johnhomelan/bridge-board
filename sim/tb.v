@@ -13,7 +13,7 @@ module tb;
     integer errs = 0, checks = 0, n3 = 0, n7 = 0, nk = 0, i;
     reg [15:0] r; reg [31:0] seed = 1;
 
-    z2_janus dut (.clk(clk), .z_rst_n(rst_n), .z_as_n(as_n), .z_uds_n(uds_n), .z_lds_n(lds_n),
+    z2_janus dut (.io_space(1'b0), .clk(clk), .z_rst_n(rst_n), .z_as_n(as_n), .z_uds_n(uds_n), .z_lds_n(lds_n),
         .z_read(rd), .z_doe(doe), .z_cfgin_n(cfgin_n), .z_a(a), .z_d_in(bus), .z_d_out(dout),
         .z_d_oe(oe), .z_slave_n(slave_n), .z_cfgout_n(cfgout_n), .z_int2(int2),
         .pc_we(pc_we), .pc_addr(pc_addr), .pc_d(pc_d), .pc_q(pc_q), .pc_evt(evt),

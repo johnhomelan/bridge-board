@@ -1,15 +1,14 @@
 // MC146818-style clock and 128 bytes of CMOS RAM. No battery yet: it starts at 1 January 2026 and
 // the defaults below. The RAM is registers-free, one read port; ports 70/71 are far apart in time.
 `default_nettype none
-module rtc_cmos #(parameter EXT_KB = 7168) (
-    input wire clk, rst, t32k, input wire [6:0] idx, input wire rd, wr, input wire [7:0] d, output wire [7:0] q, output wire irq
+module rtc_cmos (
+    input wire [2:0] banks, input wire clk, rst, t32k, input wire [6:0] idx, input wire rd, wr, input wire [7:0] d, output wire [7:0] q, output wire irq
 );
     reg [7:0] mem [0:127]; integer i;
     initial begin
         for (i = 0; i < 128; i = i + 1) mem[i] = 0;
         mem[8'h0D] = 8'h80; mem[8'h14] = 8'h21;             // one floppy, 80-column colour
         mem[8'h10] = 8'h40; mem[8'h15] = 8'h80; mem[8'h16] = 8'h02;   // 1.44M; 640K
-        mem[8'h17] = EXT_KB; mem[8'h18] = EXT_KB >> 8; mem[8'h30] = EXT_KB; mem[8'h31] = EXT_KB >> 8;
         mem[8'h32] = 8'h20;
         mem[8'h3D] = 8'h21;                                 // boot order of the Bochs BIOS: floppy, then hard disk
     end
@@ -37,7 +36,10 @@ module rtc_cmos #(parameter EXT_KB = 7168) (
         10: t = {uip, ra[6:0]}; 11: t = rb; 12: t = {irq, pf, af, uf, 4'd0}; 13: t = 8'h80; default: t = 8'h00;
     endcase
     reg [7:0] tq; always @(posedge clk) tq <= t;
-    assign q = (idx < 14) ? tq : mq;
+    // memory size, from the power-up count: 17/18 and 30/31 KB above 1 MB, 34/35 64 KB blocks above 16 MB
+    reg [7:0] sz; always @(posedge clk) case (idx) 7'h18, 7'h31: sz <= {banks, 5'd0} - 8'd4; 7'h34: sz <= (banks == 3) ? 8'h80 : 8'h00; 7'h35: sz <= (banks == 4) ? 8'h01 : 8'h00; default: sz <= 8'h00; endcase
+    wire is_sz = (idx == 7'h17) | (idx == 7'h18) | (idx == 7'h30) | (idx == 7'h31) | (idx == 7'h34) | (idx == 7'h35);
+    assign q = (idx < 14) ? tq : is_sz ? sz : mq;
     always @(posedge clk)
         if (rst) begin
             // the clock itself keeps running through a PC reset; only interrupt enables clear

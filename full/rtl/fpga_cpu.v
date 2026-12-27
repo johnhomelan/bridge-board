@@ -13,7 +13,7 @@
 // Anything not in SRAM is split into byte or word steps for the chipset or, over the link, for the
 // shared RAM and the ISA bus, while the 386 waits.
 `default_nettype none
-module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, parameter PHASE = 1'b0,
+module fpga_cpu #(parameter FLASH_BASE = 24'h200000, parameter PHASE = 1'b0,
     parameter ROM_BYTES = 262144) (
     input  wire        clk50,
     // 386
@@ -21,9 +21,9 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
     output reg         cpu_reset, cpu_hold, cpu_ready_n, output wire cpu_intr, cpu_nmi,
     input  wire        cpu_hlda, cpu_ads_n, cpu_wr, cpu_dc, cpu_mio, cpu_a31,
     // local 3.3 V bus, shared by the 386 buffers, the SRAM and this FPGA
-    inout  wire [23:2] la, inout wire [3:0] lbe_n, inout wire [31:0] ld,
+    inout  wire [24:2] la, inout wire [3:0] lbe_n, inout wire [31:0] ld,
     output reg         abuf_oe_n, dbuf_oe_n, dbuf_to_cpu,
-    output wire        sr_a20, output reg [1:0] sr_ce_n, output reg sr_oe_n, sr_we_n,
+    output wire        sr_a20, output reg sr_oe_n, sr_we_n,          // the chips are selected by A24-A23 through a 74LVC139
     // BIOS flash
     output reg         fl_cs_n, output reg fl_si, input wire fl_so,
 `ifndef SYNTHESIS
@@ -36,9 +36,9 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
 );
     wire clk;
     // safe levels from the moment the chip is configured, before the first clock
-    initial begin cpu_reset = 1; cpu_hold = 0; cpu_ready_n = 1; abuf_oe_n = 1; dbuf_oe_n = 1; dbuf_to_cpu = 0; sr_ce_n = 2'b11; sr_oe_n = 1; sr_we_n = 1; fl_cs_n = 1; fl_si = 0;
+    initial begin cpu_reset = 1; cpu_hold = 0; cpu_ready_n = 1; abuf_oe_n = 1; dbuf_oe_n = 1; dbuf_to_cpu = 0; sr_oe_n = 1; sr_we_n = 1; fl_cs_n = 1; fl_si = 0;
         own = 0; od_oe = 0; we_arm = 0; end
-    localparam EXT_KB = RAM_MB * 1024 - 1024;
+    reg [2:0] banks = 1;                                    // 8 MB banks fitted, counted at power-up
     // The jumper setting comes over the link. Until it does, cclk idles at the lowest speed in reset.
     reg [7:0] por50 = 0; always @(posedge clk50) if (~&por50) por50 <= por50 + 1'b1;
     wire rst50 = ~&por50;
@@ -84,7 +84,7 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
     wire i_req, i_we, i_tc; wire [2:0] i_ch; wire [15:0] i_wd; reg i_ack; wire intr_i, nmi_i, cs_hit;
     wire crst = rst | cold;
     reg cold;                                               // resets the chipset with the 386 on a Janus reset
-    chipset #(.EXT_KB(EXT_KB)) u_c (.clk(clk), .rst(crst), .tick_pit(tick_pit), .tick_32k(tick_32k), .a(io_a), .rd(io_rd), .wr(io_wr), .d(io_d), .q(io_q), .hit(cs_hit), .isa_irq(isa_irq),
+    chipset u_c (.banks(banks), .clk(clk), .rst(crst), .tick_pit(tick_pit), .tick_32k(tick_32k), .a(io_a), .rd(io_rd), .wr(io_wr), .d(io_d), .q(io_q), .hit(cs_hit), .isa_irq(isa_irq),
         .irq3_stb(irq3_stb), .irq7_stb(irq7_stb), .key_stb(key_stb), .key(key), .key_ack(key_ack), .intr(intr_i), .nmi(nmi_i),
         .inta(inta), .vec(vec), .a20(a20), .cpu_reset(sw_reset), .speaker(speaker), .post(post), .drq(drq),
         .m_req(m_req), .m_we(m_we), .m_addr(m_addr), .m_be(m_be), .m_wd(m_wd), .m_ack(m_ack), .m_rd(m_rd),
@@ -93,8 +93,8 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
     assign cpu_intr = intr_r; assign cpu_nmi = nmi_r;
 
     // ---- local bus pins ----
-    reg own; reg [23:0] oa; reg [3:0] obe; reg [31:0] od; reg od_oe, we_arm;
-    assign la = own ? oa[23:2] : 22'bz;
+    reg own; reg [24:0] oa; reg [3:0] obe; reg [31:0] od; reg od_oe, we_arm;
+    assign la = own ? oa[24:2] : 23'bz;
     assign lbe_n = own ? ~obe : 4'bz;
     assign ld = od_oe ? od : 32'bz;
     assign sr_a20 = own ? oa[20] : la[20] & a20;            // the A20 gate
@@ -109,10 +109,28 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
     assign fl_sck = fphase;
 `endif
     wire [31:0] cmd = {8'h03, FLASH_BASE};
-    reg ld_req; reg [23:0] ld_a; reg [15:0] ld_w; wire ld_ack; reg [1:0] hdr;
+    reg ld_req, ld_we; reg [24:0] ld_a; reg [15:0] ld_w; wire ld_ack;
+    reg copied; reg [5:0] ps; reg [3:0] pok; wire [5:0] pr = ps - 6'd8;           // memory probe
     always @(posedge clk)
-        if (rst) begin fl_cs_n <= 1; fl_si <= 0; fphase <= 0; ccnt <= 0; fen <= 0; bcnt <= 0; bbit <= 0; bsh <= 0; loaded <= 0; bad <= 0; shadow <= 0; ld_req <= 0; byte_v <= 0; bw <= 0; ld_a <= 0; ld_w <= 0; end
-        else if (~loaded) begin
+        if (rst) begin fl_cs_n <= 1; fl_si <= 0; fphase <= 0; ccnt <= 0; fen <= 0; bcnt <= 0; bbit <= 0; bsh <= 0; loaded <= 0; bad <= 0; shadow <= 0; ld_req <= 0; byte_v <= 0; bw <= 0; ld_a <= 0; ld_w <= 0; ld_we <= 1; copied <= 0; ps <= 0; pok <= 0; banks <= 1; end
+        else if (copied & ~loaded) begin
+            // Which banks are fitted? Write a different pattern to both chips of each bank, then read them
+            // back, each time after a write of zeros elsewhere so that an empty bus cannot answer right.
+            if (ld_ack) begin
+                ld_req <= 0; ps <= ps + 1'b1;
+                if (ps >= 8 && ps[0] && m_rd != pat(pr[3:2], pr[1])) pok[pr[3:2]] <= 0;
+                if (ps == 8) pok <= 4'b1111;
+            end else if (~ld_req & ~m_done) begin
+                if (ps == 24) begin
+                    loaded <= 1; banks <= (pok[1:0] == 2'b11) ? (pok[3:2] == 2'b11) ? 3'd4 : pok[2] ? 3'd3 : 3'd2 : 3'd1;
+                end else begin
+                    ld_req <= 1; ld_we <= (ps < 8) | ~ps[0];
+                    if (ps < 8)       begin ld_a <= {ps[2:1], 21'h080000, ps[0], 1'b0}; ld_w <= pat(ps[2:1], ps[0]); end
+                    else if (~ps[0])  begin ld_a <= 25'h0100010; ld_w <= 0; end
+                    else              ld_a <= {pr[3:2], 21'h080000, pr[1], 1'b0};
+                end
+            end
+        end else if (~loaded) begin
             fen <= ~fen; if (fen) fl_cs_n <= 0; byte_v <= 0; if (ld_ack) ld_req <= 0;   // SCK is a quarter of cclk
             if (fl_cs_n) begin fphase <= 0; fl_si <= cmd[31]; end
             else if (fen) begin
@@ -128,27 +146,29 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
                 if (bcnt < 2 && bsh != 8'h42) bad <= 1;
                 if (bcnt[0] && bcnt == 3) shadow <= bad ? 16'h0000 : {bsh, bw[15:8]};
                 if (bcnt[0] && bcnt > 3) begin
-                    ld_req <= 1; ld_w <= {bsh, bw[15:8]}; ld_a <= 24'h100000 - ROM_BYTES + bcnt - 24'd5;
+                    ld_req <= 1; ld_w <= {bsh, bw[15:8]}; ld_a <= 25'h100000 - ROM_BYTES + bcnt - 24'd5;
                     if (~bcnt[1]) rv[bcnt[3:2] - 2'd1][15:0] <= {bsh, bw[15:8]}; else rv[bcnt[3:2] - 2'd1][31:16] <= {bsh, bw[15:8]};
                 end
                 if (bcnt == ROM_BYTES + 3) begin fl_cs_n <= 1; end
             end
-            if (bcnt == ROM_BYTES + 4 && ~ld_req) begin loaded <= 1; fl_cs_n <= 1; end
+            if (bcnt == ROM_BYTES + 4 && ~ld_req) begin copied <= 1; fl_cs_n <= 1; end
         end
+
+    function [15:0] pat(input [1:0] b, input hi); pat = 16'h5AC3 ^ {4{1'b0, b, hi}} ^ {16{hi}}; endfunction
 
     // ---- 386 cycles ----
     reg [31:0] rvq; always @(posedge clk) rvq <= rv[qa[3:2]];
     localparam IDLE = 0, FAST = 1, FIN = 2, STEP = 3, CHIP = 4, LINK = 5, WAIT = 6, DONE = 7, CAPT = 8, INTA = 9, CHK = 10, HIT = 11, PRE = 12;
-    reg [3:0] st; reg [23:2] qa; reg q31, qwr, qdc, qmio; reg [3:0] pend; reg [31:0] qd; reg [1:0] n; reg step16, stepodd; reg [15:0] idx3b, idx3d; reg fcr80;
+    reg [3:0] st; reg [24:2] qa; reg q31, qwr, qdc, qmio; reg [3:0] pend; reg [31:0] qd; reg [1:0] n; reg step16, stepodd; reg [15:0] idx3b, idx3d; reg fcr80;
     reg lk_cpu; reg lk_busy; reg ka;
     // decode from the pins at the end of T1; the address has 10 ns or more in hand there
     wire [23:14] pg = la[23:14];
     wire a20m = la[20] & a20;
     wire chk = (st == CHK);                                 // at 33 MHz decode what was latched, not the pins
-    wire [23:14] pm = chk ? {qa[23:21], qa[20] & a20, qa[19:14]} : {la[23:21], a20m, la[19:14]};
-    wire low_ram  = (pm[23:16] < 8'h0A);
-    wire ext_ram  = (pm[23:20] != 0) & ({1'b0, pm[23:20]} < RAM_MB);
-    wire rom_area = (pm[23:18] == 6'b000011);
+    wire [24:14] pm = chk ? {qa[24:21], qa[20] & a20, qa[19:14]} : {la[24:21], a20m, la[19:14]};
+    wire low_ram  = (pm[24:16] < 9'h00A);
+    wire ext_ram  = (pm[24:20] != 0) & ({1'b0, pm[24:23]} < banks);
+    wire rom_area = (pm[24:18] == 7'b0000011);
     wire rom_hit  = rom_area & shadow[pm[17:14]];
     wire hit      = (chk ? qmio & (qdc | ~qwr) & ~q31 : cpu_mio & (cpu_dc | ~cpu_wr) & ~cpu_a31) & (low_ram | ext_ram | rom_hit);
     // the 24-bit address of the current step
@@ -220,8 +240,8 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
     localparam B_CPU = 0, B_HOLD = 1, B_OFF = 2, B_DRV = 3, B_ACC = 4, B_ACC2 = 5, B_REL = 6, B_ON = 7;
     reg [2:0] bs; reg [1:0] hl; reg is_ld; reg [3:0] rstcnt; reg [7:0] rcnt; reg dack_l;
     assign ld_ack = m_done & is_ld; reg m_done;
-    wire mem_we = is_ld | m_we; wire [23:0] ma = is_ld ? ld_a : m_addr; wire [1:0] mb = is_ld ? 2'b11 : m_be; wire [15:0] mw = is_ld ? ld_w : m_wd;
-    wire m_low = (ma[23:16] < 8'h0A), m_ext = (ma[23:20] != 0) & ({1'b0, ma[23:20]} < RAM_MB);
+    wire mem_we = is_ld ? ld_we : m_we; wire [24:0] ma = is_ld ? ld_a : {1'b0, m_addr}; wire [1:0] mb = is_ld ? 2'b11 : m_be; wire [15:0] mw = is_ld ? ld_w : m_wd;
+    wire m_low = (ma[24:16] < 9'h00A), m_ext = (ma[24:20] != 0) & ({1'b0, ma[24:23]} < banks);
     wire m_ok = is_ld | m_low | m_ext;
     wire want_rst = ~loaded | ~alive | ~jr_ready | jr_reset;
     reg [1:0] rst_kind; reg swr, shut;
@@ -229,7 +249,7 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
     always @(posedge clk)
         if (rst) begin
             st <= IDLE; cpu_reset <= 1; cpu_hold <= 0; cpu_ready_n <= 1; abuf_oe_n <= 1; dbuf_oe_n <= 1; dbuf_to_cpu <= 0;
-            sr_ce_n <= 2'b11; sr_oe_n <= 1; own <= 1; oa <= 0; obe <= 0; od <= 0; od_oe <= 0; we_arm <= 0; lk_v <= 0; lk_d <= 0; lk_busy <= 0; lk_cpu <= 0;
+            sr_oe_n <= 1; own <= 1; oa <= 0; obe <= 0; od <= 0; od_oe <= 0; we_arm <= 0; lk_v <= 0; lk_d <= 0; lk_busy <= 0; lk_cpu <= 0;
             io_a <= 0; io_rd <= 0; io_wr <= 0; io_d <= 0; inta <= 0; bs <= B_OFF; hl <= 0; is_ld <= 0; m_done <= 0; m_ack <= 0; m_rd <= 0; i_ack <= 0;
             rcnt <= 0; cold <= 1; swr <= 0; shut <= 0; pend <= 0; qd <= 0; n <= 0; idx3b <= 0; idx3d <= 0; fcr80 <= 0; step16 <= 0; stepodd <= 0;
             qa <= 0; q31 <= 0; qwr <= 0; qdc <= 0; qmio <= 0; dack_l <= 0; ka <= 0;
@@ -245,17 +265,16 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
                 dbuf_to_cpu <= ~cpu_wr; dbuf_oe_n <= 0;
                 if (s33) st <= CHK;
                 else if (hit) begin
-                    st <= FAST; cpu_ready_n <= 0; sr_oe_n <= cpu_wr; sr_ce_n <= la[23] ? 2'b01 : 2'b10;
-                    we_arm <= cpu_wr & ~rom_hit;
+                    st <= FAST; cpu_ready_n <= 0; sr_oe_n <= cpu_wr;                     we_arm <= cpu_wr & ~rom_hit;
                 end else st <= CAPT;
             end
             CHK: if (hit) begin
-                    st <= HIT; sr_oe_n <= qwr; sr_ce_n <= qa[23] ? 2'b01 : 2'b10; we_arm <= qwr & ~rom_hit;
+                    st <= HIT; sr_oe_n <= qwr; we_arm <= qwr & ~rom_hit;
                 end else begin st <= CAPT; n <= 1; end
             HIT: begin we_arm <= we_arm; cpu_ready_n <= 0; st <= FAST; end    // one wait state; WE# two clocks long
             FAST: st <= FIN;
             FIN: begin                                       // the 386 has just sampled READY#
-                cpu_ready_n <= 1; dbuf_oe_n <= 1; sr_oe_n <= 1; sr_ce_n <= 2'b11; od_oe <= 0; st <= IDLE;
+                cpu_ready_n <= 1; dbuf_oe_n <= 1; sr_oe_n <= 1; od_oe <= 0; st <= IDLE;
             end
             CAPT: begin                                      // write data is good two clocks after T1
                 n <= n + 1'b1;
@@ -263,7 +282,7 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
                     n <= 0; if (qwr) qd <= ld; else qd <= 32'hFFFFFFFF;
                     if (~qmio & ~qdc) st <= INTA;
                     else if (qmio & ~qdc & qwr) begin shut <= pend[0]; st <= DONE; end    // halt or shutdown
-                    else if (qmio & q31) begin if (~qwr & (&qa[23:18])) qd <= rvq; st <= DONE; end
+                    else if (qmio & (q31 | qa[24])) begin if (~qwr & q31 & (&qa[23:18])) qd <= rvq; st <= DONE; end   // no ISA above 16 MB
                     else st <= PRE;
                 end
             end
@@ -336,14 +355,14 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
             end
             B_DRV: begin
                 own <= 1; oa <= ma; obe <= ma[1] ? {mb, 2'b00} : {2'b00, mb}; od <= {2{mw}}; od_oe <= mem_we;
-                sr_ce_n <= ~m_ok ? 2'b11 : ma[23] ? 2'b01 : 2'b10; sr_oe_n <= mem_we; bs <= B_ACC; dack_l <= 0;
+                sr_oe_n <= mem_we; bs <= B_ACC; dack_l <= 0;
             end
             B_ACC: begin we_arm <= mem_we & m_ok; bs <= B_ACC2; end
             B_ACC2: begin
                 dack_l <= 1;
                 if (dack_l) begin
                     m_rd <= ~m_ok ? 16'hFFFF : ma[1] ? ld[31:16] : ld[15:0];
-                    m_done <= 1; m_ack <= ~is_ld; od_oe <= 0; sr_oe_n <= 1; sr_ce_n <= 2'b11; bs <= B_REL;
+                    m_done <= 1; m_ack <= ~is_ld; od_oe <= 0; sr_oe_n <= 1; bs <= B_REL;
                 end
             end
             B_REL: begin if (cpu_reset) bs <= B_OFF; else begin own <= 0; bs <= B_ON; end end

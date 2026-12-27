@@ -6,6 +6,7 @@ module z2_autoconfig #(
     parameter [15:0] MFR  = 16'h0201
 ) (
     input  wire       clk, rst,
+    input  wire       io_space,    // clears the "prefers the 8 MB memory space" flag
     input  wire       wr,          // one-clock write strobe, already decoded to $E8xxxx
     input  wire       cycle_end,   // one clock when /AS goes away
     input  wire [6:1] a,
@@ -25,7 +26,7 @@ module z2_autoconfig #(
         7'h02: nib = TYPE[3:0];
         7'h04: nib = ~PRODUCT[7:4];
         7'h06: nib = ~PRODUCT[3:0];
-        7'h08: nib = ~FLAGS[7:4];
+        7'h08: nib = ~{FLAGS[7] & ~io_space, FLAGS[6:4]};
         7'h0A: nib = ~FLAGS[3:0];
         7'h10: nib = ~MFR[15:12];
         7'h12: nib = ~MFR[11:8];

@@ -324,7 +324,7 @@ if ISA:
     text('isa','U10, U11 hold the address while AD carries data. U11 also makes LA17-19 from the same bits as SA17-19.',56,11)
     text('isa','DMA is not supported yet: AEN and TC are held low, DACK lines pulled up, DRQ unconnected.',100,66,1.5)
     text('isa2','U15 shifts out first: IRQ15 ... IRQ0. Unused inputs are tied to GND.',14,62); text('isa2','Q2 stretches the Amiga bus cycle while ISA is busy.',52,12)
-    text('isa2','The A2000 motherboard already pulls up the ISA strobes, MEMCS16 and IOCS16 (RP705, 1k).',84,12,1.5); text('isa2','Keep the ISA bus quiet until the FPGA has loaded',84,55,1.5)
+    text('isa2','The A2000 motherboard already pulls up the ISA strobes, MEMCS16 and IOCS16 (RP705, 4.7k).',84,12,1.5); text('isa2','Keep the ISA bus quiet until the FPGA has loaded',84,55,1.5)
 def tb(t,n): return ['title_block',['title',Q(('A2000 ISA prototype: ' if ISA else 'A2000 bridgeboard prototype: ')+t)],['date',Q('2026-12-26')],['rev',Q('A - UNTESTED')],['comment',1,Q('Zorro II / Janus / ISA test card, no 386 fitted' if ISA else 'Zorro II / Janus test card, no 386 fitted')]]
 def head(uid): return [['version','20230121'],['generator','eeschema'],['uuid',uid],['paper',Q('A3')]]
 for i,s in enumerate(SHEETS):

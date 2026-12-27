@@ -49,7 +49,7 @@ module z2_isa (
     assign z_slave_n  = ~(sel & ~z_as_n);
     assign z_cfgout_n = ~(cfgin & (configured | shutup));
     assign z_d_oe     = sel & ds_raw & z_read & z_doe;
-    z2_autoconfig #(.TYPE(8'hC2), .PRODUCT(8'h01), .MFR(16'd2011)) u_ac (.clk(clk), .rst(rst),
+    z2_autoconfig #(.TYPE(8'hC2), .PRODUCT(8'h01), .MFR(16'd2011)) u_ac (.io_space(1'b0), .clk(clk), .rst(rst),
         .wr(start & sel_cfg & ~z_read), .cycle_end(cycle_end), .a(z_a[6:1]), .uds(~z_uds_n), .d(z_d_in[15:12]),
         .nib(nib), .base(base), .configured(configured), .shutup(shutup));
 

@@ -31,7 +31,7 @@ module isa_proto_top #(parameter RESET_CLKS = 50000) (
     always @(posedge clk50) blink <= ~(isa_ior_n & isa_iow_n & isa_memw_n) ? 22'h3FFFFF : blink - (blink != 0);
     assign led_isa = blink != 0;
 
-    z2_janus u_j (.clk(clk50), .z_rst_n(z_rst_n), .z_as_n(z_as_n), .z_uds_n(z_uds_n), .z_lds_n(z_lds_n),
+    z2_janus u_j (.io_space(1'b0), .clk(clk50), .z_rst_n(z_rst_n), .z_as_n(z_as_n), .z_uds_n(z_uds_n), .z_lds_n(z_lds_n),
         .z_read(z_read), .z_doe(z_doe), .z_cfgin_n(z_cfgin_n), .z_a(z_a), .z_d_in(z_d), .z_d_out(d1), .z_d_oe(oe1),
         .z_slave_n(sl1), .z_sel(se1), .z_cfgout_n(co1), .z_int2(i1), .pc_we(2'b00), .pc_addr(16'h0000), .pc_d(16'h0000), .pc_q(pc_q),
         .pc_evt({3'b000, kbd_stb, 4'b0000}), .pc_ready(u0), .pc_reset(u1), .irq3_req(u2), .irq7_req(u3),
