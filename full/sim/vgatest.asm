@@ -36,11 +36,14 @@
         mov ax, %1
         int 0x10
 %endmacro
-snap:   out 0xE9, al                    ; the picture is taken 2 ms later
-        mov cx, 9000
+snap:   out 0xE9, al                    ; the picture is taken 44 ms later, time to send all 256 KB
+        mov bp, 24
+.o:     mov cx, 9000
 .w:     in al, 0x61
         in al, 0x61
         loop .w
+        dec bp
+        jnz .o
         ret
 rnd:    mov eax, [seed]                 ; 32 bits of chance
         imul eax, eax, 1664525

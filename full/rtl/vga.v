@@ -1,13 +1,17 @@
 // VGA for the CPU FPGA: the registers, the planar memory logic and the feed to the Pico 2 that makes the
-// video signal. The 256 KB of video memory are hidden parts of the SRAM (A0000, B0000, D0000 and E0000,
-// 64 KB each); one 32-bit word there holds the same byte of all four planes.
+// HDMI signal. The 256 KB of video memory are hidden parts of the SRAM (A0000, B0000, D0000 and E0000,
+// 64 KB each); one 32-bit word there holds the same byte of all four planes. The word for plane offset o
+// is number {o[1:0], o[15:2]}, which puts the 256-colour screen of the BIOS, in chain-4, exactly where
+// the 486 addresses it: those cycles go straight to the SRAM at full speed (fast, below).
 //
-// The picture only goes one way. Every change to video memory or a register is queued and sent on, and a
-// slow scan sends everything again about twice a second, so the Pico may start late or miss something.
+// The Pico is not sent every write. A bit for every word says that it has changed; a scan goes round the
+// bits and sends the changed words, 16 at most at a time, as they are by then. What is overwritten
+// before it was sent is never sent. A slower scan sends everything about twice a second, so the Pico may
+// start late or miss something. A new start address waits until all earlier changes have gone out.
 //
-// Words to the Pico, 32 bits. cc is a check: the XOR of all bit pairs of the word (or two) is 01.
-//   01 cc pp 00 aaaaaaaaaaaaaaaa dddddddd     one byte: plane, address, data
-//   10 cc mmmm 00000000 aaaaaaaaaaaaaaaa      then a second word: up to four planes at one address
+// Words to the Pico, 32 bits. cc is a check: the XOR of all bit pairs of the word is 01.
+//   10 cc 1111 nnnnnnnn aaaaaaaaaaaaaaaa      then n+1 words for plane offsets a, a+4, a+8, ... and, if
+//                                             n > 0, the XOR of those words. With n = 0, cc is over both words.
 //   11 cc 0 rrrrrrrrr dddddddddddddddddd      register r = d
 // Registers: 000 sequencer, 008 misc output, 009 pixel mask, 010 graphics controller, 020 CRTC,
 // 040 attributes, 055 display enable (bit 5 of the 3C0 index), 060 always 1, 100-1FF palette (6-6-6 bits).
@@ -15,11 +19,14 @@
 module vga (
     input  wire        clk, clk50, rst, on,
     // register port, as in chipset.v: q is right two clocks after a; rd or wr for one clock
-    input  wire [15:0] a, input wire rd, wr, input wire [7:0] d, output reg [7:0] q, output wire hit,
+    input  wire [15:0] a, input wire rd, wr, input wire [7:0] d, output reg [7:0] q, output wire hit, col,      // col: the ports are 3Dx, not 3Bx
     // a memory cycle of the 486: start for one clock while ready
     input  wire        start, op_wr, input wire [16:2] op_a, input wire [3:0] op_be, input wire [31:0] op_d,
     output wire        ready, output reg [31:0] op_q, output reg op_done,        // op_done: read data is in op_q
-    output wire [1:0]  win, output wire mem_on, input wire e_free,               // graphics register 6 bits 3-2; E0000 is not a BIOS copy
+    output wire [1:0]  win, output wire mem_on,                                  // graphics register 6 bits 3-2
+    // chain-4 with all planes on, A0000-AFFFF: the 486 may use the SRAM directly and says so here. A read
+    // loads the latches of the bytes it asked for only; a real VGA loads all four.
+    output reg         fast, input wire fast_wr, fast_rd, input wire [15:2] fast_a, input wire [3:0] fast_be, input wire [31:0] fast_d,
     // the SRAM: request it, then drive it while granted, and let go
     output wire        breq, input wire bgnt, output reg brel,
     output wire [19:2] b_a, output wire [3:0] b_be, output wire [31:0] b_d, output wire b_drv, b_rd, b_we, input wire [31:0] b_q,
@@ -30,22 +37,22 @@ module vga (
     reg [7:0] cr [0:31]; reg [7:0] sr [0:7]; reg [7:0] gr [0:15]; reg [5:0] ar [0:31]; reg [7:0] misc, pmask, ar10;
     reg [2:0] si; reg [3:0] gi; reg [4:0] ci; reg [4:0] ai; reg aff, pas; reg [7:0] dr, dw; reg [1:0] dc; reg dmode; reg [11:0] dacc; integer i;
     reg [17:0] pal [0:255]; reg [17:0] pq; always @(posedge clk) pq <= pal[dr];
-    wire col = misc[0], s3c = (a[15:4] == 12'h3C) & (a[3:0] != 3) & (a[3:0] != 11) & (a[3:0] != 13);
+    assign col = misc[0]; wire s3c = (a[15:4] == 12'h3C) & (a[3:0] != 3) & (a[3:0] != 11) & (a[3:0] != 13);
     wire scr = (a[15:4] == (col ? 12'h3D : 12'h3B)) & ((a[3:1] == 2) | (a[3:0] == 10));
     assign hit = on & (s3c | scr); wire [3:0] p = a[3:0];
     wire vr, de; reg vr1, vr2, de1, de2; always @(posedge clk) begin {vr2, vr1} <= {vr1, vr}; {de2, de1} <= {de1, de}; end
-    reg rp_v; reg [8:0] rp_r; reg [17:0] rp_d;               // register change for the queue
+    reg flip; reg rp_v; reg [8:0] rp_r; reg [17:0] rp_d;               // register change for the queue
     assign win = gr[6][3:2]; assign mem_on = on & misc[1];
     always @(posedge clk)
         if (rst) begin
             for (i = 0; i < 32; i = i + 1) begin cr[i] <= 0; ar[i] <= 0; end for (i = 0; i < 8; i = i + 1) sr[i] <= 0; for (i = 0; i < 16; i = i + 1) gr[i] <= 0;
-            misc <= 0; pmask <= 8'hFF; si <= 0; gi <= 0; ci <= 0; ai <= 0; aff <= 0; pas <= 0; dr <= 0; dw <= 0; dc <= 0; dmode <= 0; dacc <= 0; q <= 8'hFF; rp_v <= 0; rp_r <= 0; rp_d <= 0; ar10 <= 0;
+            misc <= 0; pmask <= 8'hFF; si <= 0; gi <= 0; ci <= 0; ai <= 0; aff <= 0; pas <= 0; dr <= 0; dw <= 0; dc <= 0; dmode <= 0; dacc <= 0; q <= 8'hFF; rp_v <= 0; flip <= 0; rp_r <= 0; rp_d <= 0; ar10 <= 0;
         end else begin
-            rp_v <= 0; rp_d <= {10'd0, d};
+            rp_v <= 0; flip <= 0; rp_d <= {10'd0, d};
             if (wr & scr & ~p[3]) begin
                 if (~p[0]) ci <= d[4:0];
                 else begin
-                    if (~cr[17][7] | (ci > 7)) begin cr[ci] <= d; rp_v <= 1; end
+                    if (~cr[17][7] | (ci > 7)) begin cr[ci] <= d; rp_v <= (ci[4:1] != 6); flip <= (ci[4:1] == 6); end
                     else if (ci == 7) begin cr[7][4] <= d[4]; rp_v <= 1; rp_d <= {10'd0, cr[7][7:5], d[4], cr[7][3:0]}; end
                     rp_r <= {4'b0001, ci};
                 end
@@ -87,19 +94,63 @@ module vga (
     end
     assign vr = vr50, de = de50;
 
-    // ---- queue ----
-    reg [53:0] fm [0:1023]; reg [9:0] fw, fr; wire [9:0] fn = fw - fr; reg f_we; reg [53:0] f_d; wire f_room = (fn < 1000), f_low = (fn < 200);
+    // ---- queue of finished words; bit 32 marks the first of a packet ----
+    reg [32:0] fm [0:1023]; reg [9:0] fw, fr; wire [9:0] fn = fw - fr; reg f_we; reg [32:0] f_d; wire f_room = (fn < 960);
+    function [1:0] fold(input [31:0] x); fold = {^(x & 32'hAAAAAAAA), ^(x & 32'h55555555)}; endfunction
+    function [32:0] regw(input [8:0] n, input [17:0] v); regw = {3'b111, fold({14'd0, v} ^ {5'd0, n, 18'd0} ^ 32'hC0000000) ^ 2'b01, 1'b0, n, v}; endfunction
     reg rh; reg [8:0] rh_r; reg [17:0] rh_d;                 // a register change waits here while memory uses the queue
 
-    // ---- memory cycles, one byte (or word, or all four in chain-4) at a time; also the slow scan ----
-    localparam E_IDLE = 0, E_GNT = 1, E_PICK = 2, E_ALU = 3, E_SET = 4, E_WE = 5, E_R0 = 6, E_R1 = 7, E_R2 = 8, E_REL = 9;
+    // ---- memory cycles, one byte (or word, or all four in chain-4) at a time; also the scans ----
+    localparam E_IDLE = 0, E_GNT = 1, E_PICK = 2, E_ALU = 3, E_SET = 4, E_WE = 5, E_R0 = 6, E_R1 = 7, E_R2 = 8, E_REL = 9, E_HEAD = 10, E_S0 = 11, E_S1 = 12, E_ONE = 13, E_SUM = 14;
     reg [3:0] es; reg busy, isw, scan; reg [16:2] ea; reg [3:0] left, now; reg [31:0] ed; reg [31:0] lat;
     reg [15:0] off; reg [31:0] host, wdat; reg [3:0] wbe;
-    reg [15:0] sa; reg [8:0] sreg; reg [12:0] pace; wire due = on & (&pace) & f_low;
     wire ch4 = sr[4][3], oew = ~sr[4][2], oer = gr[5][4]; wire oe_now = isw ? oew : oer;
     wire [1:0] ln = left[0] ? 2'd0 : left[1] ? 2'd1 : left[2] ? 2'd2 : 2'd3; wire hh = (left[1:0] == 0);
     wire [15:0] abase = {ea[15] & ~win[1], ea[14:2], 2'b00};
-    assign ready = ~busy & f_room; assign breq = (es == E_GNT);
+    always @(posedge clk) fast <= mem_on & ch4 & (sr[2][3:0] == 4'hF) & ~win[1] & ~busy;
+
+    // ---- one bit for each word, 16 to a block, numbered as in the SRAM. One operation a clock: read, then write ----
+    (* ram_style = "block" *) reg [15:0] dm [0:4095]; reg [15:0] dq; reg [11:0] sp;
+    reg s_v; reg [15:0] s_p;                                 // a word that has changed
+    reg o_v, o_set, o_all; reg [11:0] o_a; reg [3:0] o_b;    // second step
+    reg bk_v; reg [11:0] bk_a; reg [15:0] bk_m;              // a block to be sent
+    reg [15:0] pace; reg [11:0] sa; reg due; reg [12:0] since; reg [12:0] clean; reg fl_v, fl_go;
+    wire [11:0] n_a = s_v ? s_p[15:4] : due ? sa : sp; wire n_ok = ~(o_v & (o_a == n_a));       // not while the same block is being written
+    wire n_scan = ~s_v & on & ~bk_v & ~(o_v & ~o_set) & n_ok;
+    always @(posedge clk) begin
+        dq <= dm[n_a];
+        if (o_v & (o_set | o_all | (dq != 0))) dm[o_a] <= o_set ? dq | (16'd1 << o_b) : 16'd0;
+    end
+    integer k0; initial for (k0 = 0; k0 < 4096; k0 = k0 + 1) dm[k0] = 0;
+    reg p_we; reg [15:0] p_o;                                // from the planar logic: plane offset written
+    reg quiet /*verilator public_flat_rd*/; always @(posedge clk) quiet <= clean[12] & (fn == 0) & ~w_v & ~tx_v & ~busy & ~s_v & ~bk_v & ~rh & ~fl_v & ~fl_go;
+    reg bk_done;
+    always @(posedge clk)
+        if (rst) begin sp <= 0; s_v <= 0; s_p <= 0; o_v <= 0; o_set <= 0; o_all <= 0; o_a <= 0; o_b <= 0; bk_v <= 0; bk_a <= 0; bk_m <= 0; pace <= 0; sa <= 0; due <= 0; since <= 0; clean <= 0; fl_v <= 0; fl_go <= 0; end
+        else begin
+            pace <= pace + 1'b1; if (pace[11:0] == 0) due <= on;            // one block every 4096 clocks, whatever else goes on
+            o_v <= 0; if (s_v & n_ok) s_v <= 0;
+            if (s_v & n_ok) begin o_v <= 1; o_set <= 1; o_all <= 0; o_a <= n_a; o_b <= s_p[3:0]; end
+            else if (n_scan) begin
+                o_v <= 1; o_set <= 0; o_all <= due; o_a <= n_a;
+                if (due) begin due <= 0; sa <= sa + 1'b1; end else begin sp <= sp + 1'b1; if (~since[12]) since <= since + 1'b1; if (~clean[12]) clean <= clean + 1'b1; end
+            end
+            if (o_v & ~o_set & (o_all | (dq != 0))) begin bk_v <= 1; bk_a <= o_a; bk_m <= o_all ? 16'hFFFF : dq; if (~o_all) clean <= 0; end
+            if (bk_done) bk_v <= 0;
+            if (fast_wr) begin s_v <= 1; s_p <= {2'b00, fast_a}; end
+            else if (p_we) begin s_v <= 1; s_p <= {p_o[1:0], p_o[15:2]}; end
+            if (fast_wr | p_we) clean <= 0;
+            // a new start address goes out once the scan has been all the way round
+            if (flip) begin fl_v <= 1; if (~fl_v) since <= 0; end
+            else if (fl_v & since[12] & ~bk_v & ~o_v & ~fl_go) begin fl_v <= 0; fl_go <= 1; end
+            if (fl_done) fl_go <= 0;
+        end
+    reg fl_done, fl_n;
+    wire [3:0] lo = bk_m[0] ? 0 : bk_m[1] ? 1 : bk_m[2] ? 2 : bk_m[3] ? 3 : bk_m[4] ? 4 : bk_m[5] ? 5 : bk_m[6] ? 6 : bk_m[7] ? 7 : bk_m[8] ? 8 : bk_m[9] ? 9 : bk_m[10] ? 10 : bk_m[11] ? 11 : bk_m[12] ? 12 : bk_m[13] ? 13 : bk_m[14] ? 14 : 15;
+    wire [3:0] hi = bk_m[15] ? 15 : bk_m[14] ? 14 : bk_m[13] ? 13 : bk_m[12] ? 12 : bk_m[11] ? 11 : bk_m[10] ? 10 : bk_m[9] ? 9 : bk_m[8] ? 8 : bk_m[7] ? 7 : bk_m[6] ? 6 : bk_m[5] ? 5 : bk_m[4] ? 4 : bk_m[3] ? 3 : bk_m[2] ? 2 : bk_m[1] ? 1 : 0;
+    reg [3:0] si0, si1, sc; reg first, last; reg [31:0] sum; reg rh1; always @(posedge clk) rh1 <= rh;
+    wire [31:0] head = {8'b10001111, 4'd0, si1 - si0, bk_a[9:0], si0, bk_a[11:10]};     // plane offset of the first word
+    assign ready = ~busy; assign breq = (es == E_GNT);
     function [7:0] rot(input [7:0] x, input [2:0] n); rot = {x, x} >> n; endfunction
     function [7:0] fun(input [1:0] f, input [7:0] x, input [7:0] l); fun = (f == 0) ? x : (f == 1) ? (x & l) : (f == 2) ? (x | l) : (x ^ l); endfunction
     reg [31:0] alu; reg [7:0] hb, hr, m; integer j, jc, jr;
@@ -118,30 +169,32 @@ module vga (
         if (ch4) alu = host;                                 // the 256-colour mode of the BIOS bypasses all that
     end
     reg [7:0] cmp; always @* begin cmp = 8'hFF; for (jc = 0; jc < 4; jc = jc + 1) if (gr[7][jc]) cmp = cmp & ~(b_q[8*jc +: 8] ^ {8{gr[2][jc]}}); end
-    // where a plane offset lives in the SRAM
-    wire [15:0] bo = scan ? sa : off;
+    // where it is in the SRAM
+    wire [15:0] bo = scan ? {bk_a, sc} : {off[1:0], off[15:2]};
     assign b_a = {bo[15] ? {3'b110 | {2'b00, bo[14]}, ~bo[14]} : {3'b101, bo[14]}, bo[13:0]};
-    assign b_be = (&bo[15:14] & ~e_free) ? 4'd0 : (es == E_SET || es == E_WE) ? wbe : 4'b1111;
-    assign b_d = wdat, b_drv = (es == E_SET) | (es == E_WE), b_we = (es == E_WE), b_rd = (es == E_R0) | (es == E_R1);
-    reg [17:0] rf [0:511]; reg [17:0] rfq; reg s_reg;        // copy of all registers for the scan
+    assign b_be = (es == E_SET || es == E_WE) ? wbe : 4'b1111;
+    assign b_d = wdat, b_drv = (es == E_SET) | (es == E_WE), b_we = (es == E_WE), b_rd = (es == E_R0) | (es == E_R1) | (es == E_S0) | (es == E_S1);
+    reg [17:0] rf [0:511]; reg [17:0] rfq; reg s_reg; reg [8:0] sreg;        // copy of all registers for the slow scan
     always @(posedge clk) begin rfq <= rf[sreg]; if (rh) rf[rh_r] <= rh_d; end
     always @(posedge clk)
         if (rst) begin es <= E_IDLE; busy <= 0; isw <= 0; scan <= 0; ea <= 0; left <= 0; now <= 0; ed <= 0; lat <= 0; off <= 0; host <= 0; wdat <= 0; wbe <= 0; op_q <= 0; op_done <= 0; brel <= 0;
-            sa <= 0; sreg <= 0; pace <= 0; f_we <= 0; f_d <= 0; rh <= 0; rh_r <= 0; rh_d <= 0; fw <= 0; s_reg <= 0; end
+            sreg <= 0; f_we <= 0; f_d <= 0; rh <= 0; rh_r <= 0; rh_d <= 0; fw <= 0; s_reg <= 0; p_we <= 0; p_o <= 0; bk_done <= 0; fl_done <= 0; fl_n <= 0; si0 <= 0; si1 <= 0; sc <= 0; first <= 0; last <= 0; sum <= 0; end
         else begin
-            op_done <= 0; brel <= 0; f_we <= 0; if (~&pace) pace <= pace + 1'b1;
+            op_done <= 0; brel <= 0; f_we <= 0; p_we <= 0; bk_done <= 0; fl_done <= 0;
             if (f_we) fw <= fw + 1'b1;
             if (rp_v) begin rh <= 1; rh_r <= rp_r; rh_d <= rp_d; end
-            if (rh & (es != E_WE) & (es != E_R2) & (es != E_IDLE)) begin f_we <= 1; f_d <= {1'b1, 26'd0, rh_r, rh_d}; rh <= rp_v; end
+            if (rh & ((es == E_IDLE) | (es == E_GNT) | (es == E_PICK) | (es == E_ALU))) begin f_we <= 1; f_d <= regw(rh_r, rh_d); rh <= rp_v; end
             if (start) begin busy <= 1; isw <= op_wr; ea <= op_a; left <= op_be; ed <= op_d; end
+            if (fast_rd) for (jr = 0; jr < 4; jr = jr + 1) if (fast_be[jr]) lat[8*jr +: 8] <= fast_d[8*jr +: 8];
             case (es)
                 E_IDLE: begin
-                    if (rh) begin f_we <= 1; f_d <= {1'b1, 26'd0, rh_r, rh_d}; rh <= rp_v; end
-                    else if (s_reg) begin f_we <= 1; f_d <= {1'b1, 26'd0, sreg, (sreg == 9'h060) ? 18'd1 : rfq}; s_reg <= 0; sreg <= sreg + 1'b1; end
+                    if (rh | rp_v) ;
+                    else if (fl_go & ~fl_done) begin rh <= 1; rh_r <= {8'h16, fl_n}; rh_d <= cr[{4'd6, fl_n}]; fl_n <= ~fl_n; fl_done <= fl_n; end      // CRTC 0C, 0D
+                    else if (s_reg & ~rh1) begin f_we <= 1; f_d <= regw(sreg, (sreg == 9'h060) ? 18'd1 : rfq); s_reg <= 0; sreg <= sreg + 1'b1; end
                     if (start | busy) begin scan <= 0; es <= E_GNT; end
-                    else if (due) begin scan <= 1; es <= E_GNT; end
+                    else if (bk_v & ~bk_done & f_room) begin scan <= 1; si0 <= lo; si1 <= hi; sc <= lo; first <= 1; sum <= 0; es <= E_GNT; end
                 end
-                E_GNT: if (bgnt) es <= scan ? E_R0 : E_PICK;
+                E_GNT: if (bgnt) es <= scan ? E_HEAD : E_PICK;
                 E_PICK: begin                                // the next piece of the 486's word
                     if (ch4) begin now <= left; left <= 0; off <= abase; host <= ed; wbe <= left & sr[2][3:0]; end
                     else if (oe_now) begin
@@ -152,46 +205,47 @@ module vga (
                 end
                 E_ALU: begin wdat <= alu; es <= E_SET; end
                 E_SET: es <= E_WE;
-                E_WE: begin f_we <= (wbe != 0); f_d <= {2'b00, wbe, off, wdat}; es <= (left == 0) ? E_REL : E_PICK; end
+                E_WE: begin p_we <= (wbe != 0); p_o <= off; es <= (left == 0) ? E_REL : E_PICK; end
                 E_R0: es <= E_R1;                            // the address goes out
                 E_R1: es <= E_R2;                            // the SRAM answers
-                E_R2: if (scan) begin
-                    f_we <= 1; f_d <= {2'b00, 4'hF, sa, b_q}; sa <= sa + 1'b1; es <= (&sa[3:0]) ? E_REL : E_R0;
-                end else begin
+                E_R2: begin
                     lat <= b_q;
                     for (jr = 0; jr < 4; jr = jr + 1) if (now[jr])
                         op_q[8*jr +: 8] <= ch4 ? b_q[8*jr +: 8] : oer ? b_q[8*{gr[4][1], jr[0]} +: 8] : gr[5][3] ? cmp : b_q[8*gr[4][1:0] +: 8];
                     es <= (left == 0) ? E_REL : E_PICK;
                 end
-                E_REL: begin brel <= 1; es <= E_IDLE; if (scan) begin pace <= 0; s_reg <= 1; end else begin busy <= 0; op_done <= ~isw; end end
+                // a block for the Pico: each address stands for two clocks on the pins, S1 and the S0 that takes its word
+                E_HEAD: begin if (si0 != si1) begin f_we <= 1; f_d <= {1'b1, head | {2'b00, fold(head) ^ 2'b01, 28'd0}}; end es <= E_S0; end
+                E_S0: begin
+                    if (~first) begin if (si0 != si1) begin f_we <= 1; f_d <= {1'b0, b_q}; end sum <= sum ^ b_q; end
+                    first <= 0; es <= (first | ~last) ? E_S1 : (si0 != si1) ? E_SUM : E_ONE;
+                end
+                E_S1: begin last <= (sc == si1); sc <= sc + 1'b1; es <= E_S0; end
+                E_ONE: begin f_we <= 1; f_d <= {1'b1, head | {2'b00, fold(head) ^ fold(sum) ^ 2'b01, 28'd0}}; es <= E_SUM; end
+                E_SUM: begin f_we <= 1; f_d <= {1'b0, sum}; es <= E_REL; bk_done <= 1; s_reg <= 1; end      // the one word, or the check
+                E_REL: begin brel <= 1; es <= E_IDLE; if (~scan) begin busy <= 0; op_done <= ~isw; end end
                 default: es <= E_IDLE;
             endcase
         end
 
     // ---- words out: at most one every 360 ns, and a pause now and then so that the Pico can find the start of a word ----
     reg [4:0] pc5 = 0; reg tk = 0; always @(posedge clk50) if (pc5 == 17) begin pc5 <= 0; tk <= ~tk; end else pc5 <= pc5 + 1'b1;
-    reg [2:0] ts; reg tok; reg [8:0] nw; reg [53:0] fo; reg fo_v, fo_r, second; reg w_v; reg [53:0] w;
+    reg [2:0] ts; reg tok; reg [9:0] nw; reg [32:0] fo; reg fo_v, fo_r; reg w_v; reg [32:0] w;
     always @(posedge clk) begin if (f_we) fm[fw] <= f_d; fo <= fm[fr]; end
-    function [1:0] fold(input [31:0] x); fold = {^(x & 32'hAAAAAAAA), ^(x & 32'h55555555)}; endfunction
-    wire one = (w[51:48] == 1) | (w[51:48] == 2) | (w[51:48] == 4) | (w[51:48] == 8);
-    wire [1:0] pn = {w[51] | w[50], w[51] | w[49]}; wire [7:0] ob = w[8*pn +: 8];
-    wire [31:0] w1 = w[53] ? {5'b11000, w[26:0]} : one ? {4'b0100, pn, 2'b00, w[47:32], ob} : {4'b1000, w[51:48], 8'd0, w[47:32]};
-    wire [1:0] cc = fold(w1) ^ ((w[53] | one) ? 2'b00 : fold(w[31:0])) ^ 2'b01;
     always @(posedge clk)
-        if (rst) begin ts <= 0; tok <= 0; nw <= 0; fr <= 0; fo_v <= 0; fo_r <= 0; second <= 0; w_v <= 0; w <= 0; tx_v <= 0; tx_d <= 0; end
+        if (rst) begin ts <= 0; tok <= 0; nw <= 0; fr <= 0; fo_v <= 0; fo_r <= 0; w_v <= 0; w <= 0; tx_v <= 0; tx_d <= 0; end
         else begin
             ts <= {ts[1:0], tk}; if (ts[2] ^ ts[1]) tok <= 1;
             fo_r <= 0; fo_v <= fo_r;                         // the queue's memory answers a clock after fr moves
             if (~w_v & ~fo_r & ~fo_v & (fr != fw)) fo_r <= 1;
-            if (fo_v) begin w <= fo; w_v <= 1; fr <= fr + 1'b1; second <= 0; end
+            if (fo_v) begin w <= fo; w_v <= 1; fr <= fr + 1'b1; end
             if (tx_ack) tx_v <= 0;
             if (tok & ~(ts[2] ^ ts[1])) begin
                 tok <= 0;
-                if (nw >= 504) nw <= nw + 1'b1;              // eight turns of silence, 2.9 us
+                if (nw >= 1000) nw <= (nw == 1007) ? 10'd0 : nw + 1'b1;               // eight turns of silence, 2.9 us
                 else if (w_v & ~tx_v) begin
-                    nw <= nw + 1'b1; tx_v <= 1;
-                    tx_d <= second ? w[31:0] : w1 | {2'b00, cc, 28'd0};
-                    if (w[53] | one | second) w_v <= 0; else second <= 1;
+                    if (w[32] & (nw >= 480)) nw <= 1000;     // only between packets
+                    else begin nw <= nw + 1'b1; tx_v <= 1; tx_d <= w[31:0]; w_v <= 0; end
                 end
             end
         end

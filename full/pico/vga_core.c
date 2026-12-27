@@ -5,13 +5,11 @@ uint32_t vga_mem[65536];
 uint32_t vga_errors;
 static uint8_t sr[8], gr[16], cr[32], ar[32], misc, mask, pas, on;
 static uint32_t pal[256];                         // red in the low bits
-static uint32_t held; static bool have;
+static uint32_t *at, sum; static int left; static bool one;   // the packet under way
 
-void vga_reset(void) { memset(sr, 0, sizeof sr); memset(gr, 0, sizeof gr); memset(cr, 0, sizeof cr); memset(ar, 0, sizeof ar); mask = 0xff; misc = pas = on = 0; have = false; }
+void vga_reset(void) { memset(sr, 0, sizeof sr); memset(gr, 0, sizeof gr); memset(cr, 0, sizeof cr); memset(ar, 0, sizeof ar); mask = 0xff; misc = pas = on = 0; left = 0; }
 
 static inline uint32_t fold(uint32_t x) { x ^= x >> 16; x ^= x >> 8; x ^= x >> 4; return (x ^ x >> 2) & 3; }
-static const uint32_t lanes[16] = { 0, 0xff, 0xff00, 0xffff, 0xff0000, 0xff00ff, 0xffff00, 0xffffff,
-    0xff000000, 0xff0000ff, 0xff00ff00, 0xff00ffff, 0xffff0000, 0xffff00ff, 0xffffff00, 0xffffffff };
 
 static void setreg(uint32_t r, uint32_t d) {
     if (r & 0x100) pal[r & 255] = ((d >> 12) & 63) | (d & 0xfc0) | ((d & 63) << 12);
@@ -26,20 +24,21 @@ static void setreg(uint32_t r, uint32_t d) {
 }
 
 bool RAMFUNC(vga_word)(uint32_t w) {
-    if ((w >> 30) == 1 && !have) {                // much the commonest: one byte
-        if (fold(w) != 1 || (w & 0x03000000)) { vga_errors++; return false; }
-        ((uint8_t *)vga_mem)[((w >> 8) & 0xffff) * 4 + (w >> 26 & 3)] = w; return true;
-    }
-    if (have) {
-        have = false;
-        if ((fold(held) ^ fold(w)) != 1) { vga_errors++; return false; }
-        uint32_t m = lanes[(held >> 24) & 15], *p = &vga_mem[held & 0xffff];
-        *p = (*p & ~m) | (w & m);
-        return true;
+    if (left) {                                   // much the commonest: a word of video memory
+        if (--left || one) {
+            if (one && (fold(sum) ^ fold(w)) != 1) { vga_errors++; return false; }
+            *at = w; at += 4; sum ^= w; return true;
+        }
+        if (w == sum) return true;                // the check at the end. What was wrong comes again within half a second
+        vga_errors++; return false;
     }
     switch (w >> 30) {
-    case 2: if (w & 0x00ff0000) break;
-        held = w; have = true; return true;
+    case 2: {
+        uint32_t n = (w >> 16) & 255, a = w & 0xffff;
+        if ((w & 0x0f000000) != 0x0f000000 || n > 15 || a + 4 * n > 0xffff) break;
+        one = n == 0; if (!one && fold(w) != 1) break;
+        at = &vga_mem[a]; sum = one ? w : 0; left = one ? 1 : n + 2; return true;
+    }
     case 3: if (fold(w) != 1 || (w & 0x08000000)) break;
         setreg((w >> 18) & 511, w & 0x3ffff); return true;
     }

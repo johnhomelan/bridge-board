@@ -68,6 +68,8 @@ for name,m,misc,sr1,g5,g6,pan,limit in(('80-column text, every colour different'
         L.append(call('vga_line',T,y,OUT)); H.vga_line(HT,y,ctypes.byref(HL,128)); differ+=bytes(u.mem_read(OUT,dots*4))!=bytes(HL)[128:128+dots*4]
     w=max(L[70:]); print(f'{name}: {w} cycles a line of {limit:.0f} ({100*w/limit:.0f}%), {fr} for a new frame'); bad|=w>limit*.95 or fr>25*limit
 print(f'{differ} of 840 lines differ from the C version that the simulation uses'); bad|=differ!=0
-w=1<<30|0x1234<<8|0x55; w|=(fold(w)^1)<<28; one=call('vga_word',w); h=2<<30|15<<24|0x1234; h|=(fold(h)^fold(0x1234567)^1)<<28; two=call('vga_word',h)+call('vga_word',0x1234567)
-print(f'a word from the card: {one} cycles for a byte, {two} for two words; one arrives every {.36*150:.0f}'); bad|=one>45
+h=2<<30|15<<24|15<<16|0x1234; h|=(fold(h)^1)<<28; pk=[call('vga_word',h)]; x=0
+for i in range(16): v=rnd.getrandbits(32); x^=v; pk.append(call('vga_word',v))
+pk.append(call('vga_word',x)); g=3<<30|0x105<<18|0x2345; g|=(fold(g)^1)<<28; pk.append(call('vga_word',g)); er=struct.unpack('<I',u.mem_read(sym['vga_errors'],4))[0]
+print(f'words from the card: {max(pk)} cycles for the longest, {sum(pk)/len(pk):.0f} on average; one arrives every {.36*150:.0f}; {er} errors'); bad|=sum(pk)/len(pk)>38 or er!=0       # the ring takes 8192 words, so the average counts
 print('FAIL' if bad else 'PASS'); sys.exit(bad)

@@ -75,8 +75,11 @@ On the card, with a jumper to turn it off. All the BIOS's modes to 640 x 480 in 
 
 - `rtl/vga.v`, in `fpga_cpu`: a VGA's registers and planar memory logic. The 256 kB of video memory are hidden parts of the
   SRAM, so they cost nothing.
-- Every change goes to `fpga_bridge` and on over three wires (25 MHz clock, two data) to a **Raspberry Pi Pico 2** (U39), which
-  keeps its own copy and makes the HDMI signal with its HSTX pins, in the full 18-bit colour of a VGA. Firmware in `pico/`.
+- **256 colours at local-bus speed.** In the BIOS's 320 x 200 mode the 486 reads and writes video memory directly, 32 bits wide,
+  as fast as any other uncached memory: three clocks a write, 43 MB/s at 33 MHz and 52 at 40 on the test bench.
+- The card notes which words have changed and sends those, as they are by then, to `fpga_bridge` and on over three wires (25 MHz
+  clock, two data) to a **Raspberry Pi Pico 2** (U39). Anything overwritten before its turn is never sent. The Pico keeps
+  its own copy and makes the HDMI signal with its HSTX pins, in the full 18-bit colour of a VGA. Firmware in `pico/`.
 - The HDMI side is always 60 Hz: 640 x 480, or 720 x 480 while the PC shows 720 dots, as in 80-column text. Modes of 400 or 350
   lines have black bars above and below. Going from one width to the other makes the monitor blink, like any change of mode.
 - It is a DVI signal on an HDMI socket: picture only, and the monitor is not asked what it can show.
@@ -86,13 +89,15 @@ On the card, with a jumper to turn it off. All the BIOS's modes to 640 x 480 in 
   left out.
 - The Janus colour and mono screens and the A0000 buffer come first where the Amiga has them switched on.
 - The flash needs a VGA BIOS at C0000, for example the LGPL one from the Bochs project (`sim/vga.sh` shows how).
-- A BIOS that fills E0000-EFFFF takes the last quarter of video memory. The usual 64 kB ones do not.
+- Part of the video memory lies under E0000-EFFFF, so the VGA is off if the flash holds a BIOS there. The usual 64 kB ones do not.
 
 Limits:
 - The Pico's frames are not in step with the retrace bit in port 3DA, nor at the PC's 70 Hz, so fast animation may tear.
+- The wires carry 5 MB/s or so: a whole 320 x 200 picture in about 13 ms, a whole 640 x 480 one in about 30.
+- After a read in 256 colours the latches hold only the bytes that were read, where a real VGA loads all four.
 - Palette and scroll changes are taken once a frame. Effects that change them in the middle of a frame do not show.
 - The border colour is black.
-- Long runs of writes go at about 3 million bytes or 1.4 million double words a second.
+- 16-colour modes and mode X go through the planar logic: 3 to 4 MB/s, in double words, about what a good ISA card does.
 - Some televisions expect 720 x 480 in the narrower video range and will lose the darkest and brightest shades.
 - J8 has 0.5 mm pins: it can be soldered with an iron, but needs flux and care.
 
@@ -163,11 +168,12 @@ are about 50 pF on each address line), U33 6.5 ns, SRAM 10 ns. Worst case at 40 
 - `sim/dos.sh`: FreeDOS (kernel ke2045, FreeCOM 0.86) from a floppy: runs a batch file that writes, copies and deletes files
   on both disks, makes the hard disk bootable with `SYS`, then boots from it and answers a command typed on the
   Amiga. The copied files are compared from outside. About ten minutes. No HIMEM or EMM386, so DOS stays below 640K.
-- `sim/tb.sh`: 560 to 910 checks on the whole card at each bus speed, with 8, 16, 24 and 32 MB, and with VGA off and on. The 486 pin model uses the slowest data sheet
+- `sim/tb.sh`: 560 to 2480 checks on the whole card at each bus speed, with 8, 16, 24 and 32 MB, and with VGA off and on. The 486 pin model uses the slowest data sheet
   delays, drives X until then and checks setup and hold; the Amiga runs at 7.09 MHz; ISA cards cover memory, I/O and DMA. It also checks that
   two drivers are never on one wire. Of 21 faults planted in the 386 version, 20 were caught.
+- `build.sh` stops if synthesis leaves a signal unconnected. It once did, in the VGA's port decoding, and no simulation could show it.
 - The boot and DOS simulations run everything on one clock; bus speeds are the bench's job.
-`build.sh`: on the schematic's pins `fpga_cpu` reaches 64 MHz where 40 is needed and `fpga_bridge` 69 where 50 is needed.
+`build.sh`: on the schematic's pins `fpga_cpu` reaches 64 MHz where 40 is needed and `fpga_bridge` 70 where 50 is needed.
 
 ## Open
 - BIOS. The Bochs project's `BIOS-bochs-legacy` (LGPL) works in simulation together with `sim/videorom.asm`, a small text-only

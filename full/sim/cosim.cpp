@@ -86,7 +86,7 @@ static void isa_tick(){
       if(q>=0x1f0&&q<=0x1f7){ if(q==0x1f0) ide.wdata(v); else ide.wrr(q-0x1f0,b);} else if(q==0x3f6) ide.wrr(8,b);
       else if(q==0x3f2){ if(!(fdc.dor&4)&&(b&4)){ fdc.irq=true; fdc.rstn=4; fdc.cmd.clear(); fdc.res.clear(); fdc.rp=0; } if(!(b&4)){fdc.xfer=fdc.drq=fdc.irq=false;} fdc.dor=b; } else if(q==0x3f5) fdc.data(b);
       else if(q==0x330){ dc.n=b; } else if(q==0x331){ dc.ch=b&7; dc.in=!(b&0x80); dc.left=dc.n; dc.drq=false; dc.gap=20; dc.tcs=0; dc.done=0; dc.seq=0x1234; dc.got.clear(); }
-      else if((is.a&0xffff)==0xE9&&b>=0x80){ shot_n=b&127; shot_at=now+100000; } else if((is.a&0xffff)==0xE9){ putchar(b); fflush(stdout); dbg+=b; } else if((is.a&0xffff)==0x402||(is.a&0xffff)==0x403||(is.a&0xffff)==0x401||(is.a&0xffff)==0x400){ if(getenv("BIOSDBG")) putchar(b); } }
+      else if((is.a&0xffff)==0xE9&&b>=0x80){ shot_n=b&127; shot_at=now+2200000; } else if((is.a&0xffff)==0xE9){ putchar(b); fflush(stdout); dbg+=b; } else if((is.a&0xffff)==0x402||(is.a&0xffff)==0x403||(is.a&0xffff)==0x401||(is.a&0xffff)==0x400){ if(getenv("BIOSDBG")) putchar(b); } }
     if(is.iow&&is.aen){ if(dk&4){ u8 b=v; fdc.dma(false,b,t->i_tc);} else if(dc.left){ dc.got.push_back(v); dc.left--; if(is.d||1){} dc.drq=false; dc.gap=8; } }
     if(is.mw&&(is.a>>16)==0xE) isamem[is.a&0xffff]=v; (void)w; }
   if(iow||mw) is.d=t->i_dw;                                                     // cards latch at the end of the strobe
@@ -213,7 +213,7 @@ int main(int argc,char**argv){
       if(getenv("TRACE")&&insn%atoi(getenv("TRACE"))==0) printf("%.2f ms %04x:%04x\n",now/50000.0,hook_cs(cpu),hook_ip(cpu));
       // keys: scan codes in hex, typed by the Amiga 5 ms apart once the first text has been seen
       if(key_t&&key_at<(int)keys.size()&&now>key_t+250000){ key_t=now; z_reg(0x1fff,strtol(keys.substr(key_at,2).c_str(),0,16)); key_at+=2; }
-      if(now>next_shot&&!shot_busy&&zq.empty()){ next_shot=now+(want.empty()?5000000:1000000); take_shot([&]{ static u64 lp=0; if(getenv("SHOW")&&now-lp>25000000){ lp=now; printf("--- %.0f ms, cs:ip %04x:%04x, POST %02x, DMA %d, fdc dor %02x irq %d\n",now/50000.0,hook_cs(cpu),hook_ip(cpu),t->post,dma_cycles,fdc.dor,fdc.irq); print_shot(); fflush(stdout); } if(!want.empty()&&on_screen(want)){ if(then.empty()){ found=true; stop=true; } else { want=then; then=""; key_t=now; } } }); }
+      if(now>next_shot&&!shot_busy&&zq.empty()){ next_shot=now+(want.empty()?5000000:1000000); take_shot([&]{ static u64 lp=0; if(getenv("SHOW")&&now-lp>25000000){ lp=now; printf("--- %.0f ms, cs:ip %04x:%04x, POST %02x, DMA %d, fdc dor %02x irq %d\n",now/50000.0,hook_cs(cpu),hook_ip(cpu),t->post,dma_cycles,fdc.dor,fdc.irq); print_shot(); fflush(stdout); } if(!want.empty()&&!shot_at&&on_screen(want)){ if(then.empty()){ found=true; stop=true; } else { want=then; then=""; key_t=now; } } }); }
     } } catch(Reset&){ printf("[%.1f ms: the PC was reset]\n",now/50000.0); if(resets>20) break; } }
   zq.clear(); if(zs){ while(zs) { zq.push_back({BASE,0,3,false,nullptr}); while(!zq.empty()) amiga_tick(),tick(); } }
   take_shot([]{}); while(shot_busy) tick(); if(getenv("DUMP")){ u32 d=strtoul(getenv("DUMP"),0,16)>>2; for(int i=0;i<64;i++) printf("%s%08x",i%8?" ":"\n  ",r->board->ram[d+i*(i<32?1:1)+(i<32?0:96)]); puts(""); printf("ide st %02x err %02x left %d pos %d\n",ide.st,ide.err,ide.left,ide.pos); }

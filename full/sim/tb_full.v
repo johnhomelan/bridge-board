@@ -21,13 +21,15 @@ module tb #(parameter BANKS = 1, parameter VGA = 0);
         .speaker(spk), .post(post), .fights(fights));
 
     // ---------------------------------------------------------------- the wires to the Pico: a copy of a little video memory
-    wire v_clk; wire [1:0] v_d; reg [31:0] vw, vh; integer vn = 0, vwords = 0; reg vtwo = 0; reg [31:0] vm [0:255]; reg [17:0] vreg [0:511]; time vt = 0; integer vi, vbad = 0;
+    wire v_clk; wire [1:0] v_d; reg [31:0] vw, vh, vsum; integer vn = 0, vwords = 0, vdata = 0, vleft = 0, va; reg [31:0] vm [0:255]; reg [17:0] vreg [0:511]; time vt = 0; integer vi, vbad = 0;
     function [1:0] fold2(input [31:0] x); fold2 = {^(x & 32'hAAAAAAAA), ^(x & 32'h55555555)}; endfunction
     always @(v_clk) if ($time > 1000) begin #7; if ($time - vt > 60) begin if (vn != 0) vbad = vbad + 1; vn = 0; end vt = $time; vw = {vw[29:0], v_d}; vn = vn + 1;
         if (vn == 16) begin vn = 0; vwords = vwords + 1;
-            if (vtwo) begin vtwo = 0; if ((fold2(vh) ^ fold2(vw)) != 1) vbad = vbad + 1; if (vh[15:8] == 0) for (vi = 0; vi < 4; vi = vi + 1) if (vh[24 + vi]) vm[vh[7:0]][8*vi +: 8] = vw[8*vi +: 8]; end
-            else if (vw[31:30] == 2) begin vtwo = 1; vh = vw; end
-            else begin if (fold2(vw) != 1) vbad = vbad + 1; if (vw[31:30] == 1 && vw[23:16] == 0) vm[vw[15:8]][8*vw[27:26] +: 8] = vw[7:0]; if (vw[31:30] == 3) vreg[vw[26:18]] = vw[17:0]; end
+            if (vleft != 0) begin vleft = vleft - 1;
+                if (vh[23:16] == 0 || vleft != 0) begin vdata = vdata + 1; if (va < 256) vm[va] = vw; va = va + 4; vsum = vsum ^ vw; if (vh[23:16] == 0 && (fold2(vh) ^ fold2(vw)) != 1) vbad = vbad + 1; end
+                else if (vw !== vsum) vbad = vbad + 1; end
+            else if (vw[31:30] == 2) begin vh = vw; va = vw[15:0]; vsum = 0; vleft = (vw[23:16] == 0) ? 1 : vw[23:16] + 2; if (vw[27:24] != 15 || (vw[23:16] != 0 && fold2(vw) != 1)) vbad = vbad + 1; end
+            else begin if (fold2(vw) != 1 || vw[31:30] != 3) vbad = vbad + 1; vreg[vw[26:18]] = vw[17:0]; end
         end end
     task vr3(input [15:0] port, input [7:0] ix, input [7:0] d); begin bus(0, 1, 1, {16'd0, port[15:2], 2'b00}, port[1] ? 4'b1100 : 4'b0011, {d, ix, d, ix}); end endtask
 
@@ -197,17 +199,25 @@ module tb #(parameter BANKS = 1, parameter VGA = 0);
             for (i = 0; i < 4; i = i + 1) begin vr3(16'h3C4, 2, 1 << i); for (j = 0; j < 16; j = j + 1) mw32(32'hA0000 + 4*j, 32'h01010101 * (16*i + j)); end
             vr3(16'h3C4, 2, 8'h0F); mr32(32'hA0008); vr3(16'h3CE, 8, 8'h0F); bus(1, 1, 1, 32'hA0040, 4'b0010, 32'h0000FF00); vr3(16'h3CE, 8, 8'hFF);   // latches, bit mask
             for (i = 0; i < 4; i = i + 1) begin vr3(16'h3CE, 4, i); mr32(32'hA0014); check(v == 32'h01010101 * (16*i + 5), "video memory by plane"); mr32(32'hA0040); check(v[15:8] == ((16*i + 2) | 15), "latch and bit mask"); end
-            check(b.ram[23'h28005 + 15] === 32'h35251505, "planes side by side in SRAM");
+            check(b.ram[23'h28005] === 32'h35251505, "planes side by side in SRAM");
             iob(16'h0C, 0); iob(16'h0B, 8'h46); iob(16'h04, 8'h00); iob(16'h04, 8'h32); iob(16'h81, 8'h05); iob(16'h05, 8'd15); iob(16'h05, 0); iob(16'h0A, 8'h02); arm(2, 16, 1); i = 0; ok = 1;
             while (dleft > 0 && i < 6000) begin mw32(32'hA0080 + 4*(i & 7), 32'h01010101 * (i & 255)); mr32(32'h6000); mr32(32'hA0080 + 4*(i & 7)); if (v !== 32'h01010101 * (i & 255)) ok = 0; i = i + 1; end repeat (400) state(0);
             check(ok && dleft == 0, "video memory while DMA runs"); s = 16'h1234; for (i = 0; i < 16; i = i + 1) begin mr32(32'h53200 + (i & ~3)); pat = v >> (8 * (i & 3)); check(pat == s[7:0], "and the DMA's data"); s = s * 5 + 16'h1357; end
-            pass(200000); for (i = 0; i < 64; i = i + 1) check(vm[i] === 32'h30201000 + 32'h01010101 * (i / 4), "the Pico has it"); check(vreg[9'h105] === {6'h11, 6'h22, 6'h33}, "and the palette"); check(vbad == 0 && vwords > 100, "clean words to the Pico"); check(nagain > 20, "cycles were taken back");
+            pass(1000000); for (i = 0; i < 64; i = i + 1) check(vm[i] === 32'h30201000 + 32'h01010101 * (i / 4), "the Pico has it"); check(vreg[9'h105] === {6'h11, 6'h22, 6'h33}, "and the palette"); check(vbad == 0 && vwords > 100, "clean words to the Pico"); check(nagain > 20, "cycles were taken back");
+            // ---- 256 colours: no wait states, straight to the SRAM; the latches follow; only the last of many writes goes out
+            vr3(16'h3C4, 4, 8'h0E); vr3(16'h3CE, 5, 8'h40); pass(3000); ok = 1; for (i = 0; i < 64; i = i + 1) begin mw32(32'hA0000 + 4*i, 32'h04030201 * i ^ 32'h3C00A55A); if (waits != one_wait && nagain == w1) ok = 0; w1 = nagain; end check(ok, "256 colours: writes without wait states");
+            j = 0; ok = 1; for (i = 0; i < 64; i = i + 1) begin mr32(32'hA0000 + 4*i); if (v !== (32'h04030201 * i ^ 32'h3C00A55A)) ok = 0; if (filled) ok = 0; if (waits > 2) j = j + 1; end check(ok, "256 colours: read back, not cached"); check(j < 16, "256 colours: reads with one wait state more");
+            mr32(32'hA0020); vr3(16'h3C4, 4, 8'h06); vr3(16'h3CE, 5, 8'h01); bus(1, 1, 1, 32'hA0200, 4'b0001, 0); vr3(16'h3C4, 4, 8'h0E); vr3(16'h3CE, 5, 8'h40); check(b.ram[23'h28080] === (32'h04030201 * 8 ^ 32'h3C00A55A), "latches loaded by a 256-colour read");
+            bus(1, 1, 1, 32'hA0004, 4'b0100, 32'h00770000); pass(1000000); ok = 1; for (i = 0; i < 64; i = i + 1) if (vm[4*i] !== b.ram[23'h28000 + i]) ok = 0; check(ok && vm[4][23:16] == 8'h77, "the Pico has the 256-colour picture");
+            j = vdata; w1 = $time / 1000; for (i = 0; i < 3000; i = i + 1) mw32(32'hA0010, i); w1 = $time / 1000 - w1; pass(1000000); check(vm[16] === 2999, "the last of 3000 writes arrives"); check(vdata - j < 1000, "and the others mostly do not"); $display("  3000 writes to one place in %0d us (%0d MB/s): %0d words to the Pico, the slow scan included", w1, 12000 / w1, vdata - j);
+            vr3(16'h3C4, 4, 8'h06); vr3(16'h3CE, 5, 8'h00); w1 = $time / 1000; for (i = 0; i < 1000; i = i + 1) mw32(32'hA1000 + 4*i, i); w1 = $time / 1000 - w1; $display("  1000 planar writes in %0d us (%0d kB/s)", w1, 4000000 / w1);
+            check(vbad == 0, "still clean words to the Pico");
         end else begin iob(16'h3C4, 2); i = isacyc; bus(1, 1, 0, 32'hA0000, 15, 0); check(isacyc > i, "VGA off: A0000 is on the ISA bus"); check(vwords == 0, "and nothing goes to the Pico"); end
         // ---- halt, then a reset through the keyboard controller; memory survives
-        mw32(32'h700, 32'h52455345); bus(0, 0, 1, 0, 4'b0100, 0); check(waits < 8, "halt is acknowledged"); bus(0, 0, 1, 0, 4'b0010, 0); pass(1000); check(~rst, "nor does a flush reset"); iob(16'h64, 8'hFE); i = 0; while (!rst && i < 2000) begin edge1; i = i + 1; end check(rst, "keyboard controller resets the 486"); i = 0; while (rst) begin edge1; i = i + 1; end check(i >= 80, "reset long enough"); repeat (5) state(0);
+        mw32(32'h700, 32'h52455345); bus(0, 0, 1, 0, 4'b0100, 0); check(waits < 8, "halt is acknowledged"); bus(0, 0, 1, 0, 4'b0010, 0); pass(1000); check(~rst, "nor does a flush reset"); iob(16'h64, 8'hFE); i = 0; while (!rst && i < 2000) begin state(0); i = i + 1; end check(rst, "keyboard controller resets the 486"); i = 0; while (rst) begin edge1; i = i + 1; end check(i >= 80, "reset long enough"); repeat (5) state(0);
         mr32(32'h700); check(v == 32'h52455345, "RAM survives it"); iib(16'h21); check(q == 8'hFD, "chipset keeps its settings");
         // ---- the Amiga resets the PC: everything starts again
-        zreg(13'h1FFD, 8'hFA); pass(30000); check(rst, "Amiga resets the PC"); zcyc(Z + 24'h7FFF5, 1, 0, 1, 0); while (rst) edge1; repeat (5) state(0); bus(1, 0, 0, 32'hFFFFFFF0, 15, 0); check(v == {b.flash[4+1011], b.flash[4+1010], b.flash[4+1009], b.flash[4+1008]}, "starts again"); iib(16'h21); check(q == 8'hFF, "chipset reset");
+        fork zreg(13'h1FFD, 8'hFA); pass(30000); join check(rst, "Amiga resets the PC"); zcyc(Z + 24'h7FFF5, 1, 0, 1, 0); while (rst) edge1; repeat (5) state(0); bus(1, 0, 0, 32'hFFFFFFF0, 15, 0); check(v == {b.flash[4+1011], b.flash[4+1010], b.flash[4+1009], b.flash[4+1008]}, "starts again"); iib(16'h21); check(q == 8'hFF, "chipset reset");   // the 486 answers BOFF# meanwhile
         check(fights == 0, "never two drivers on one wire"); if (fights != 0) $display("fights %b", fights);
         if (bad == 0) $display("PASS at %0s MHz: %0d checks (%0d 486 cycles, %0d ISA cycles, %0d DMA transfers)", speed == 0 ? "25" : speed == 2 ? "40" : "33", checks, ncyc, isacyc, dmacyc); else $display("FAILED: %0d of %0d", bad, checks);
         $finish;

@@ -8,6 +8,8 @@ BR="full/rtl/fpga_bridge.v full/rtl/vga.v full/rtl/link.v full/rtl/isa_scan.v is
 for t in ${1:-cpu bridge}; do
   [ $t = cpu ] && S=$CPU || S=$BR
   yosys -q -l build/full/$t.syn.log -p "read_verilog -DSYNTHESIS $S; synth_ecp5 -top fpga_$t -json build/full/$t.json"
+  # what simulation accepts and synthesis quietly leaves unconnected
+  if grep -E "implicitly declared|has no driver" build/full/$t.syn.log; then echo "$t: something is not connected"; exit 1; fi
   LPF=; [ -f full/$t.lpf ] && LPF="--lpf full/$t.lpf"
   # placement is a matter of luck near the limit: try seeds until every clock passes
   for seed in 1 2 3 4 5 6 7 8; do
