@@ -1,4 +1,4 @@
-// The PC/AT chipset as the 386 sees it: byte-wide I/O registers behind one simple port.
+// The PC/AT chipset as the CPU sees it: byte-wide I/O registers behind one simple port.
 `default_nettype none
 module chipset (
     input  wire [2:0]  banks,                               // memory fitted, in 8 MB steps
@@ -35,7 +35,9 @@ module chipset (
     always @(posedge clk)
         if (rst) begin am3 <= 0; am7 <= 0; end
         else begin am3 <= irq3_stb | (am3 & ~taken[3]); am7 <= irq7_stb | (am7 & ~taken[7]); end
-    wire [15:0] ir = {isa_irq[15:14], 1'b0, isa_irq[12:9], irq8, isa_irq[7] | am7, isa_irq[6:4], isa_irq[3] | am3, 1'b0, irq1, tout[0]};
+    // IRQ13: the 486's FERR#, active low, comes in with the ISA lines. Nothing until it has once been seen high.
+    reg f_ok, ferr; always @(posedge clk) if (rst) begin f_ok <= 0; ferr <= 0; end else begin f_ok <= f_ok | isa_irq[13]; ferr <= f_ok & ~isa_irq[13]; end
+    wire [15:0] ir = {isa_irq[15:14], ferr, isa_irq[12:9], irq8, isa_irq[7] | am7, isa_irq[6:4], isa_irq[3] | am3, 1'b0, irq1, tout[0]};
     pic_pair u_p (.clk(clk), .rst(rst), .sel2(s_p2), .a0(a[0]), .rd(rd & (s_p1 | s_p2)), .wr(wr & (s_p1 | s_p2)), .d(d), .q(q_p),
         .ir(ir), .inta(inta), .intr(intr), .vec(vec), .taken(taken));
     dma8237 u_d (.clk(clk), .rst(rst), .sel1(s_d1), .sel2(s_d2), .selp(s_pg), .rd(rd), .wr(wr), .a(s_d2 ? a[4:1] : a[3:0]), .d(d), .q(q_d),

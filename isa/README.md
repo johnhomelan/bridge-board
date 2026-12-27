@@ -1,8 +1,8 @@
 # Zorro II + ISA prototype card
 
-The Zorro test card plus the ISA fingers, still with no 386. The Amiga drives the ISA slots through
+The Zorro test card plus the ISA fingers, still with no PC processor. The Amiga drives the ISA slots through
 the FPGA, so the ISA side can be tested with real cards first. The bus controller
-(`rtl/isa_master.v`) has a plain request interface and is meant to be reused for the 386 design.
+(`rtl/isa_master.v`) has a plain request interface and is meant to be reused for the full card.
 
 **Status: Verilog simulated, schematic drawn, board routed. Nothing has been built.**
 

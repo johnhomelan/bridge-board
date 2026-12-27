@@ -1,10 +1,10 @@
-# A2000 386DX bridgeboard: Zorro II / Janus prototype
+# A2000 486 bridgeboard: Zorro II / Janus prototype
 
-The Amiga side of the bridgeboard (FPGA B), for a Zorro-only test card with no 386.
+The Amiga side of the bridgeboard (FPGA B), for a Zorro-only test card with no PC processor.
 It has not run on hardware yet.
 
 The next step, the same card with the ISA slots added, is in `isa/`.
-The full card, with the 386, memory and DMA, is in `full/`: schematic drawn, and the logic boots FreeDOS in simulation.
+The full card, with a 486 (DX2-66 to DX4-120), up to 32 MB and DMA, is in `full/`: schematic drawn, and the logic boots FreeDOS in simulation.
 
 ## Files
 - `rtl/z2_janus.v`      Zorro II slave, address windows, read path
