@@ -17,6 +17,7 @@ module fpga_bridge #(parameter RESET_CLKS = 50000) (
     output wire        isa_refresh_n, isa_resetdrv, isa_aen, isa_tc, output wire [2:0] isa_dack,
     input  wire        isa_iochrdy, isa_memcs16_n, isa_iocs16_n,
     output wire        sh_ld_n, sh_clk, input wire sh_d,
+    input  wire [1:0]  jp_n,                                // speed jumpers A and B, low when fitted
     input  wire [5:0]  lk_in, output wire [5:0] lk_out
 );
     wire clk = clk50;
@@ -61,6 +62,7 @@ module fpga_bridge #(parameter RESET_CLKS = 50000) (
     reg req, m_we, m_io, m_dma, m_tc; reg [2:0] m_ch; reg [23:0] m_a; reg [1:0] m_be; reg [15:0] m_d; wire m_done; wire [15:0] m_q; wire tmo;
     reg [2:0] sh; reg p_resp, p_wait; reg [15:0] r_q; reg restart;
     wire [7:0] drq; wire drq_new; wire [15:0] irq; reg [7:0] drq_l; reg [15:0] irq_l; reg p_drq, p_irq, p_key, p_am3, p_am7, p_st; reg [7:0] key; reg [15:0] tick; reg [9:0] st_l;
+    reg [1:0] jp_m = 0, jp_s = 0; always @(posedge clk) begin jp_m <= ~jp_n; jp_s <= jp_m; end
     wire [9:0] st_now = {ready, pc_reset, buf_a0, mode[6:0]};
     always @(posedge clk)
         if (rst) begin
@@ -96,7 +98,7 @@ module fpga_bridge #(parameter RESET_CLKS = 50000) (
                 if (p_drq)       begin tv <= 1; td <= {3'd3, 12'd0, drq};  drq_l <= drq; p_drq <= 0; end
                 else if (p_resp) begin tv <= 1; td <= {3'd1, 4'd0, r_q};   p_resp <= 0; end
                 else if (p_irq)  begin tv <= 1; td <= {3'd2, 4'd0, irq};   irq_l <= irq; p_irq <= 0; end
-                else if (p_st)   begin tv <= 1; td <= {3'd5, 4'hA, 6'd0, st_now[9:8], st_now[7:0]}; st_l <= st_now; p_st <= 0; end
+                else if (p_st)   begin tv <= 1; td <= {3'd5, 4'hA, 4'd0, jp_s, st_now[9:8], st_now[7:0]}; st_l <= st_now; p_st <= 0; end
                 else if (p_key)  begin tv <= 1; td <= {3'd4, 12'd0, key};  p_key <= kstb; end
                 else if (p_am3 | p_am7) begin tv <= 1; td <= {3'd6, 18'd0, p_am7, p_am3}; p_am3 <= i3; p_am7 <= i7; end
             end

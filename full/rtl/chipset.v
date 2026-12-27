@@ -1,7 +1,7 @@
 // The PC/AT chipset as the 386 sees it: byte-wide I/O registers behind one simple port.
 `default_nettype none
 module chipset #(parameter EXT_KB = 7168) (
-    input  wire        clk, rst,
+    input  wire        clk, rst, tick_pit, tick_32k,
     // register access: hold a and d; rd or wr for one clock. q is right two clocks after a.
     input  wire [15:0] a, input wire rd, wr, input wire [7:0] d, output reg [7:0] q,
     output wire        hit,                                 // the port in a belongs to this module
@@ -26,10 +26,10 @@ module chipset #(parameter EXT_KB = 7168) (
 
     wire [7:0] q_t, q_p, q_k, q_r, q_d; wire [2:0] tout; wire [15:0] taken; wire irq1, irq8, k_a20, k_rst;
     reg [3:0] p61; reg nmi_off, chk; reg [6:0] idx; reg a92, r92; reg t1_d, rf;
-    pit8254 u_t (.clk(clk), .rst(rst), .a(a[1:0]), .rd(rd & s_t), .wr(wr & s_t), .d(d), .q(q_t), .gate2(p61[0]), .out(tout));
+    pit8254 u_t (.clk(clk), .rst(rst), .tick(tick_pit), .a(a[1:0]), .rd(rd & s_t), .wr(wr & s_t), .d(d), .q(q_t), .gate2(p61[0]), .out(tout));
     kbc8042 u_k (.clk(clk), .rst(rst), .is64(a[2]), .rd(rd & s_kb), .wr(wr & s_kb), .d(d), .q(q_k), .key_stb(key_stb), .key(key),
         .key_ack(key_ack), .irq1(irq1), .a20(k_a20), .cpu_reset(k_rst));
-    rtc_cmos #(.EXT_KB(EXT_KB)) u_r (.clk(clk), .rst(rst), .idx(idx), .rd(rd & s_rt & a[0]), .wr(wr & s_rt & a[0]), .d(d), .q(q_r), .irq(irq8));
+    rtc_cmos #(.EXT_KB(EXT_KB)) u_r (.clk(clk), .rst(rst), .t32k(tick_32k), .idx(idx), .rd(rd & s_rt & a[0]), .wr(wr & s_rt & a[0]), .d(d), .q(q_r), .irq(irq8));
     reg am3, am7;                                           // requests from the Amiga stay up until taken
     always @(posedge clk)
         if (rst) begin am3 <= 0; am7 <= 0; end

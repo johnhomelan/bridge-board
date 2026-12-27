@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "filename": "bridgeboard386.kicad_pro",
+    "version": 1
+  },
+  "sheets": [
+    [
+      "181f5986-e94e-5448-91db-1c820e8f4254",
+      ""
+    ],
+    [
+      "d06975d3-e1ed-5c52-a2b1-1a42fb71a0f7",
+      "386DX socket and control signals"
+    ],
+    [
+      "31496dd1-6c14-5a10-9e0f-920afd3ebd0c",
+      "386 address and data buffers"
+    ],
+    [
+      "cffd97fc-6002-5eef-a842-90ccc969ff3c",
+      "SRAM"
+    ],
+    [
+      "429dd967-e487-544f-9a13-c946366e3c89",
+      "CPU FPGA: 386 bus, memory, PC chipset"
+    ],
+    [
+      "da533373-97f0-5ff6-83e0-4c9729cfcfd7",
+      "Bridge FPGA: Amiga and ISA"
+    ],
+    [
+      "24fef6e8-176b-5331-a81a-f4a316285ad4",
+      "FPGA configuration and JTAG"
+    ],
+    [
+      "144de814-9caf-5f0c-9d5c-1483ece909ab",
+      "Zorro II connector and buffers"
+    ],
+    [
+      "d9305102-1286-5fc4-8f72-e538147b01b7",
+      "ISA edge, latches, buffers, DACK"
+    ],
+    [
+      "5f180a2d-3396-530e-908e-63b4d52f3760",
+      "ISA interrupts and DMA requests, pull-ups"
+    ],
+    [
+      "0046a805-bf64-5f04-b745-095c7f512511",
+      "Power and battery-backed clock"
+    ]
+  ],
+  "schematic": {},
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  }
+}

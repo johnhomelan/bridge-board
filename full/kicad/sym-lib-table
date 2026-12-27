@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "bridgeboard")(type "KiCad")(uri "${KIPRJMOD}/bridgeboard.kicad_sym")(options "")(descr "Bridgeboard parts"))
+)

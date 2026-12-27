@@ -1,8 +1,8 @@
 // MC146818-style clock and 128 bytes of CMOS RAM. No battery yet: it starts at 1 January 2026 and
 // the defaults below. The RAM is registers-free, one read port; ports 70/71 are far apart in time.
 `default_nettype none
-module rtc_cmos #(parameter CLK_HZ = 50000000, parameter EXT_KB = 7168) (
-    input wire clk, rst, input wire [6:0] idx, input wire rd, wr, input wire [7:0] d, output wire [7:0] q, output wire irq
+module rtc_cmos #(parameter EXT_KB = 7168) (
+    input wire clk, rst, t32k, input wire [6:0] idx, input wire rd, wr, input wire [7:0] d, output wire [7:0] q, output wire irq
 );
     reg [7:0] mem [0:127]; integer i;
     initial begin
@@ -26,9 +26,8 @@ module rtc_cmos #(parameter CLK_HZ = 50000000, parameter EXT_KB = 7168) (
     wire [7:0] h_next = h24 ? (h_last ? 8'd0 : inc(hour)) :
                         is({1'b0, hour[6:0]}, 11, 8'h11) ? {~hour[7], bin ? 7'd12 : 7'h12} :
                         is({1'b0, hour[6:0]}, 12, 8'h12) ? {hour[7], 7'd1} : inc(hour);
-    reg [25:0] pre; wire tick = (pre == CLK_HZ - 1); wire uip = (pre > CLK_HZ - 1 - CLK_HZ / 4000) & ~rb[7];
-    reg [31:0] pacc; reg [14:0] pdiv, pdiv_d;               // 32.768 kHz divider for the periodic interrupt
-    wire [32:0] pnext = pacc + 32'd2814750;                 // 32768 * 2^32 / 50 MHz
+    reg [14:0] pre; wire tick = t32k & (&pre); wire uip = (&pre[14:3]) & ~rb[7]; reg tick_d;   // UIP 244 us ahead
+    reg [14:0] pdiv, pdiv_d;                                // 32.768 kHz divider for the periodic interrupt
     wire [3:0] rs = (ra[3:0] == 1 || ra[3:0] == 2) ? ra[3:0] + 4'd7 : ra[3:0];
     wire pbit = (rs == 0) ? 1'b0 : pdiv[rs - 2], pbit_d = (rs == 0) ? 1'b0 : pdiv_d[rs - 2];
     assign irq = (pf & rb[6]) | (af & rb[5]) | (uf & rb[4]);
@@ -44,10 +43,10 @@ module rtc_cmos #(parameter CLK_HZ = 50000000, parameter EXT_KB = 7168) (
             // the clock itself keeps running through a PC reset; only interrupt enables clear
             rb <= rb & 8'h87; pf <= 0; af <= 0; uf <= 0; pdiv_d <= pdiv;
         end else begin
-            pacc <= pnext[31:0]; pdiv_d <= pdiv; if (pnext[32]) pdiv <= pdiv + 1'b1;
+            pdiv_d <= pdiv; if (t32k) pdiv <= pdiv + 1'b1; tick_d <= tick;
             if (rd && idx == 12) begin pf <= 0; af <= 0; uf <= 0; end
             if (pbit & ~pbit_d) pf <= 1;
-            pre <= tick ? 26'd0 : pre + 1'b1;
+            if (t32k) pre <= pre + 1'b1;
             if (tick & ~rb[7]) begin
                 uf <= 1;
                 if (~is(sec, 59, 8'h59)) sec <= inc(sec);
@@ -56,13 +55,13 @@ module rtc_cmos #(parameter CLK_HZ = 50000000, parameter EXT_KB = 7168) (
                     dow <= (dow == 7) ? 8'd1 : dow + 1'b1; if (~eom) day <= inc(day);
                 else begin day <= 1; if (~is(mon, 12, 8'h12)) mon <= inc(mon); else begin mon <= 1; year <= is(year, 99, 8'h99) ? 8'd0 : inc(year); end end end end end
             end
-            if (pre == 0 && (&asec[7:6] || sec == asec) && (&amin[7:6] || min == amin) && (&ahour[7:6] || hour == ahour)) af <= 1;
+            if (tick_d && (&asec[7:6] || sec == asec) && (&amin[7:6] || min == amin) && (&ahour[7:6] || hour == ahour)) af <= 1;
             if (wr) case (idx)
                 0: sec <= d; 1: asec <= d; 2: min <= d; 3: amin <= d; 4: hour <= d; 5: ahour <= d; 6: dow <= d; 7: day <= d; 8: mon <= d; 9: year <= d;
                 10: ra <= d; 11: rb <= d; default: ;
             endcase
         end
-    initial begin sec = 0; min = 0; hour = 0; day = 1; mon = 1; year = 8'h26; dow = 5; ra = 8'h26; rb = 8'h02; pre = 0; pacc = 0; pdiv = 0; pdiv_d = 0;
+    initial begin sec = 0; min = 0; hour = 0; day = 1; mon = 1; year = 8'h26; dow = 5; ra = 8'h26; rb = 8'h02; pre = 0; tick_d = 0; pdiv = 0; pdiv_d = 0;
         asec = 0; amin = 0; ahour = 0; pf = 0; af = 0; uf = 0; end
 endmodule
 `default_nettype wire

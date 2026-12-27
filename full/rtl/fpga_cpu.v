@@ -1,11 +1,14 @@
-// CPU FPGA: 386DX bus controller, SRAM, PC chipset, BIOS loader. Everything runs on 50 MHz = CLK2.
+// CPU FPGA: 386DX bus controller, SRAM, PC chipset, BIOS loader. All of it but the link and the time
+// base runs on cclk = CLK2, whose speed the jumpers set (clocks.v).
 //
 // Timing. A 386 bus state is two CLK2 periods. ph is 1 in the second one, so a clock edge with
-// ph = 1 ends a state. The PLL sends CLK2 out early enough that the 386 sees its edge about 2 ns
-// before this FPGA does (see TIMING in full/README.md). RAM needs no wait states:
+// ph = 1 ends a state. The PLL sends CLK2 out early enough that the 386 sees its edge about 2.5 ns
+// before this FPGA does (see TIMING in full/README.md). RAM needs no wait states up to 25 MHz:
 //
 //   T1 | address, ADS#  | latched at the end of T1
-//   T2 | SRAM on, READY# in the second half; WE# is a 20 ns pulse between two falling edges
+//   T2 | SRAM on, READY#; WE# is one CLK2 long, between two falling edges
+//
+// and one at 33 MHz, where the address is decoded a clock after it is latched.
 //
 // Anything not in SRAM is split into byte or word steps for the chipset or, over the link, for the
 // shared RAM and the ISA bus, while the 386 waits.
@@ -28,22 +31,37 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
 `endif
     // link to the bridge FPGA
     output wire [5:0]  lk_out, input wire [5:0] lk_in,
-    output wire        speaker, led_run
+    output wire        speaker, led_run,
+    inout  wire        rtc_scl, rtc_sda                     // battery-backed clock chip: wired, not used by this logic yet
 );
-    wire clk = clk50;
+    wire clk;
     // safe levels from the moment the chip is configured, before the first clock
     initial begin cpu_reset = 1; cpu_hold = 0; cpu_ready_n = 1; abuf_oe_n = 1; dbuf_oe_n = 1; dbuf_to_cpu = 0; sr_ce_n = 2'b11; sr_oe_n = 1; sr_we_n = 1; fl_cs_n = 1; fl_si = 0;
         own = 0; od_oe = 0; we_arm = 0; end
     localparam EXT_KB = RAM_MB * 1024 - 1024;
-    reg [7:0] por = 0; always @(posedge clk) if (~&por) por <= por + 1'b1;
-    wire rst = ~&por;
+    // The jumper setting comes over the link. Until it does, cclk idles at the lowest speed in reset.
+    reg [7:0] por50 = 0; always @(posedge clk50) if (~&por50) por50 <= por50 + 1'b1;
+    wire rst50 = ~&por50;
+    reg [1:0] speed = 0; reg spd_ok = 0; reg [6:0] settle = 0;
+    clocks u_clk (.clk50(clk50), .speed(speed), .cclk(clk), .clk2(cpu_clk2_src));
+    reg [1:0] go = 0; reg [7:0] por = 0;
+    always @(posedge clk) begin go <= {go[0], &settle}; if (~go[1]) por <= 0; else if (~&por) por <= por + 1'b1; end
+    wire rst = ~&por; wire s33 = &speed;
+    wire tick_pit, tick_32k; timebase u_tb (.clk50(clk50), .cclk(clk), .tick_pit(tick_pit), .tick_32k(tick_32k));
     reg ph = 0; always @(posedge clk) ph <= ~ph;
     wire bound = ph ^ PHASE;                                // this edge ends a bus state
 
     // ---- link ----
     reg lk_v; reg [52:0] lk_d; wire lk_rdy, rx_v; wire [22:0] rx;
-    link_tx #(9) u_tx (.clk(clk), .rst(rst), .valid(lk_v), .data(lk_d), .ready(lk_rdy), .pin(lk_out));
-    link_rx #(4) u_rx (.clk(clk), .rst(rst), .pin(lk_in), .valid(rx_v), .data(rx));
+    wire tf, te, tr, re, rv50; wire [52:0] td; wire [22:0] rx50; assign lk_rdy = ~tf, rx_v = ~re;
+    link_tx #(9) u_tx (.clk(clk50), .rst(rst50), .valid(~te), .data(td), .ready(tr), .pin(lk_out));
+    link_rx #(4) u_rx (.clk(clk50), .rst(rst50), .pin(lk_in), .valid(rv50), .data(rx50));
+    afifo #(53) u_ft (.wclk(clk), .wrst(1'b0), .we(lk_v), .wd(lk_d), .full(tf), .rclk(clk50), .rrst(1'b0), .re(tr), .rd(td), .empty(te));
+    afifo #(23) u_fr (.wclk(clk50), .wrst(1'b0), .we(rv50), .wd(rx50), .full(), .rclk(clk), .rrst(1'b0), .re(1'b1), .rd(rx), .empty(re));
+    always @(posedge clk50) begin
+        if (rv50 && rx50[22:16] == {3'd5, 4'hA} && ~spd_ok) begin spd_ok <= 1; speed <= rx50[11:10]; end
+        if (spd_ok & ~&settle) settle <= settle + 1'b1;
+    end
     reg [15:0] isa_irq; reg [7:0] drq; reg [7:0] jstat; reg jr_ready, jr_reset; reg irq3_stb, irq7_stb, key_stb; reg [7:0] key; reg resp; reg [15:0] resp_d; reg alive;
     always @(posedge clk) begin
         irq3_stb <= 0; irq7_stb <= 0; key_stb <= 0; resp <= 0;
@@ -66,7 +84,7 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
     wire i_req, i_we, i_tc; wire [2:0] i_ch; wire [15:0] i_wd; reg i_ack; wire intr_i, nmi_i, cs_hit;
     wire crst = rst | cold;
     reg cold;                                               // resets the chipset with the 386 on a Janus reset
-    chipset #(.EXT_KB(EXT_KB)) u_c (.clk(clk), .rst(crst), .a(io_a), .rd(io_rd), .wr(io_wr), .d(io_d), .q(io_q), .hit(cs_hit), .isa_irq(isa_irq),
+    chipset #(.EXT_KB(EXT_KB)) u_c (.clk(clk), .rst(crst), .tick_pit(tick_pit), .tick_32k(tick_32k), .a(io_a), .rd(io_rd), .wr(io_wr), .d(io_d), .q(io_q), .hit(cs_hit), .isa_irq(isa_irq),
         .irq3_stb(irq3_stb), .irq7_stb(irq7_stb), .key_stb(key_stb), .key(key), .key_ack(key_ack), .intr(intr_i), .nmi(nmi_i),
         .inta(inta), .vec(vec), .a20(a20), .cpu_reset(sw_reset), .speaker(speaker), .post(post), .drq(drq),
         .m_req(m_req), .m_we(m_we), .m_addr(m_addr), .m_be(m_be), .m_wd(m_wd), .m_ack(m_ack), .m_rd(m_rd),
@@ -84,7 +102,7 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
 
     // ---- BIOS loader: 4-byte header (42 42 and a 16-bit shadow map), then 256 KB for C0000-FFFFF ----
     reg [15:0] shadow; reg [31:0] rv [0:3];                 // rv: the last 16 bytes, for the reset vector
-    reg loaded, bad; reg [18:0] bcnt; reg [7:0] bsh; reg [2:0] bbit; reg fphase, fgo; reg [5:0] ccnt; reg byte_v; reg [15:0] bw;
+    reg loaded, bad; reg [18:0] bcnt; reg [7:0] bsh; reg [2:0] bbit; reg fphase, fgo, fen; reg [5:0] ccnt; reg byte_v; reg [15:0] bw;
 `ifdef SYNTHESIS
     wire tsall = 1'b0; USRMCLK u_mclk (.USRMCLKI(fphase), .USRMCLKTS(tsall));        // the pin belongs to the configuration logic
 `else
@@ -93,11 +111,11 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
     wire [31:0] cmd = {8'h03, FLASH_BASE};
     reg ld_req; reg [23:0] ld_a; reg [15:0] ld_w; wire ld_ack; reg [1:0] hdr;
     always @(posedge clk)
-        if (rst) begin fl_cs_n <= 1; fl_si <= 0; fphase <= 0; ccnt <= 0; bcnt <= 0; bbit <= 0; bsh <= 0; loaded <= 0; bad <= 0; shadow <= 0; ld_req <= 0; byte_v <= 0; bw <= 0; ld_a <= 0; ld_w <= 0; end
+        if (rst) begin fl_cs_n <= 1; fl_si <= 0; fphase <= 0; ccnt <= 0; fen <= 0; bcnt <= 0; bbit <= 0; bsh <= 0; loaded <= 0; bad <= 0; shadow <= 0; ld_req <= 0; byte_v <= 0; bw <= 0; ld_a <= 0; ld_w <= 0; end
         else if (~loaded) begin
-            fl_cs_n <= 0; byte_v <= 0; if (ld_ack) ld_req <= 0;
+            fen <= ~fen; if (fen) fl_cs_n <= 0; byte_v <= 0; if (ld_ack) ld_req <= 0;   // SCK is a quarter of cclk
             if (fl_cs_n) begin fphase <= 0; fl_si <= cmd[31]; end
-            else begin
+            else if (fen) begin
                 fphase <= ~fphase;
                 if (fphase) begin                            // falling edge: next command bit
                     if (ccnt != 32) begin ccnt <= ccnt + 1'b1; fl_si <= cmd[30 - ccnt[4:0]]; end
@@ -120,63 +138,75 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
 
     // ---- 386 cycles ----
     reg [31:0] rvq; always @(posedge clk) rvq <= rv[qa[3:2]];
-    localparam IDLE = 0, FAST = 1, FIN = 2, STEP = 3, CHIP = 4, LINK = 5, WAIT = 6, DONE = 7, CAPT = 8, INTA = 9, MEM = 10;
+    localparam IDLE = 0, FAST = 1, FIN = 2, STEP = 3, CHIP = 4, LINK = 5, WAIT = 6, DONE = 7, CAPT = 8, INTA = 9, CHK = 10, HIT = 11, PRE = 12;
     reg [3:0] st; reg [23:2] qa; reg q31, qwr, qdc, qmio; reg [3:0] pend; reg [31:0] qd; reg [1:0] n; reg step16, stepodd; reg [15:0] idx3b, idx3d; reg fcr80;
     reg lk_cpu; reg lk_busy; reg ka;
     // decode from the pins at the end of T1; the address has 10 ns or more in hand there
     wire [23:14] pg = la[23:14];
     wire a20m = la[20] & a20;
-    wire [23:14] pm = {la[23:21], a20m, la[19:14]};
+    wire chk = (st == CHK);                                 // at 33 MHz decode what was latched, not the pins
+    wire [23:14] pm = chk ? {qa[23:21], qa[20] & a20, qa[19:14]} : {la[23:21], a20m, la[19:14]};
     wire low_ram  = (pm[23:16] < 8'h0A);
     wire ext_ram  = (pm[23:20] != 0) & ({1'b0, pm[23:20]} < RAM_MB);
     wire rom_area = (pm[23:18] == 6'b000011);
     wire rom_hit  = rom_area & shadow[pm[17:14]];
-    wire hit      = cpu_mio & (cpu_dc | ~cpu_wr) & ~cpu_a31 & (low_ram | ext_ram | rom_hit);
+    wire hit      = (chk ? qmio & (qdc | ~qwr) & ~q31 : cpu_mio & (cpu_dc | ~cpu_wr) & ~cpu_a31) & (low_ram | ext_ram | rom_hit);
     // the 24-bit address of the current step
-    wire        h    = (pend[1:0] == 0);
-    wire [1:0]  hb   = h ? pend[3:2] : pend[1:0];
-    wire [15:0] hd   = h ? qd[31:16] : qd[15:0];
-    wire [23:0] sa   = {qa[23:21], qa[20] & (a20 | ~qmio), qa[19:2], h, ~hb[0]};
+    // It is worked out over two clocks (state PRE) and then stands still while the step runs.
+    wire        h_c  = (pend[1:0] == 0);
+    wire [1:0]  hb_c = h_c ? pend[3:2] : pend[1:0];
+    reg         h; reg [1:0] hb; reg [15:0] hd; reg [23:0] sa;
+    always @(posedge clk) begin
+        h <= h_c; hb <= hb_c; hd <= h_c ? qd[31:16] : qd[15:0];
+        sa <= {qa[23:21], qa[20] & (a20 | ~qmio), qa[19:2], h_c, ~hb_c[0]};
+    end
     wire is_io = ~qmio & qdc;
     // shared memory
     wire s_buf = (sa[23:16] == (buf_a0 ? 8'h0A : 8'h0D)), s_mono = m_mda & (sa[23:13] == 11'b00001011000), s_col = m_cga & (sa[23:15] == 9'b000010111);
-    wire [16:0] sh_a = s_buf ? {1'b0, sa[15:0]} : s_mono ? {4'b1110, sa[12:0]} : {2'b10, sa[14:0]};
-    wire is_shm = qmio & ~q31 & (s_buf | s_mono | s_col);
+    wire [16:0] sh_ac = s_buf ? {1'b0, sa[15:0]} : s_mono ? {4'b1110, sa[12:0]} : {2'b10, sa[14:0]};
+    wire is_shmc = qmio & ~q31 & (s_buf | s_mono | s_col);
     // ports that live in the Janus I/O page: port -> offset, following WinUAE
-    reg [11:0] aio; reg [3:0] aev; reg aio_hit; wire [15:0] p = sa[15:0];
+    reg [11:0] aioc; reg [3:0] aevc; reg aio_hitc; wire [15:0] p = sa[15:0];
     wire mono_p = m_mda & (p[15:4] == 12'h03B), col_p = m_cga & (p[15:4] == 12'h03D), com_p = jstat[0] & (p[15:3] == 13'h005F), lpt_p = jstat[1] & (p[15:3] == 13'h006F) & (p[2:0] < 3);
     always @* begin
-        aio_hit = is_io; aio = 12'h01F; aev = 0;
-        if (mono_p & (p[3:0] < 8))       begin aio = p[0] ? 12'h2A1 + {idx3b[3:0], 1'b0} : 12'h1FF; aev = (p[0] & qwr) ? 4'd3 : 4'd0; end
-        else if (mono_p & (p[3:0] == 8)) begin aio = 12'h2FF; aev = qwr ? 4'd3 : 4'd0; end
-        else if (mono_p & (p[3:0] >= 11)) aio = 12'h01F;
-        else if (col_p & (p[3:0] < 8))   begin aio = p[0] ? 12'h2C1 + {idx3d[3:0], 1'b0} : 12'h21F; aev = (p[0] & qwr) ? 4'd4 : 4'd0; end
-        else if (col_p & (p[3:0] == 8))  begin aio = 12'h23F; aev = qwr ? 4'd4 : 4'd0; end
-        else if (col_p & (p[3:0] == 9))  begin aio = 12'h25F; aev = qwr ? 4'd4 : 4'd0; end
-        else if (col_p & (p[3:0] == 13)) begin aio = 12'h29F; aev = qwr ? 4'd4 : 4'd0; end
-        else if (col_p & (p[3:0] >= 14)) aio = 12'h01F;
+        aio_hitc = is_io; aioc = 12'h01F; aevc = 0;
+        if (mono_p & (p[3:0] < 8))       begin aioc = p[0] ? {7'b0010101, idx3b[3:0], 1'b1} : 12'h1FF; aevc = (p[0] & qwr) ? 4'd3 : 4'd0; end
+        else if (mono_p & (p[3:0] == 8)) begin aioc = 12'h2FF; aevc = qwr ? 4'd3 : 4'd0; end
+        else if (mono_p & (p[3:0] >= 11)) aioc = 12'h01F;
+        else if (col_p & (p[3:0] < 8))   begin aioc = p[0] ? {7'b0010110, idx3d[3:0], 1'b1} : 12'h21F; aevc = (p[0] & qwr) ? 4'd4 : 4'd0; end
+        else if (col_p & (p[3:0] == 8))  begin aioc = 12'h23F; aevc = qwr ? 4'd4 : 4'd0; end
+        else if (col_p & (p[3:0] == 9))  begin aioc = 12'h25F; aevc = qwr ? 4'd4 : 4'd0; end
+        else if (col_p & (p[3:0] == 13)) begin aioc = 12'h29F; aevc = qwr ? 4'd4 : 4'd0; end
+        else if (col_p & (p[3:0] >= 14)) aioc = 12'h01F;
         else if (com_p) case (p[2:0])
-            0: begin aio = fcr80 ? 12'h07F : qwr ? 12'h07D : 12'h09D; aev = 4'd7; end
-            1: aio = fcr80 ? 12'h09F : qwr ? 12'h0BD : 12'h0DD;
-            2: aio = qwr ? 12'h01F : 12'h0FF;
-            3: aio = qwr ? 12'h11F : 12'h01F;
-            4: aio = qwr ? 12'h13F : 12'h01F;
-            5: aio = qwr ? 12'h01F : 12'h15F;
-            6: aio = qwr ? 12'h01F : 12'h17F;
-            default: aio = 12'h01F;
+            0: begin aioc = fcr80 ? 12'h07F : qwr ? 12'h07D : 12'h09D; aevc = 4'd7; end
+            1: aioc = fcr80 ? 12'h09F : qwr ? 12'h0BD : 12'h0DD;
+            2: aioc = qwr ? 12'h01F : 12'h0FF;
+            3: aioc = qwr ? 12'h11F : 12'h01F;
+            4: aioc = qwr ? 12'h13F : 12'h01F;
+            5: aioc = qwr ? 12'h01F : 12'h15F;
+            6: aioc = qwr ? 12'h01F : 12'h17F;
+            default: aioc = 12'h01F;
         endcase
         else if (lpt_p) case (p[1:0])
-            0: aio = 12'h19F;
-            1: aio = qwr ? 12'h19F : 12'h1BF;
-            default: begin aio = qwr ? 12'h1DF : 12'h19F; aev = 4'd6; end
+            0: aioc = 12'h19F;
+            1: aioc = qwr ? 12'h19F : 12'h1BF;
+            default: begin aioc = qwr ? 12'h1DF : 12'h19F; aevc = 4'd6; end
         endcase
-        else if (p == 16'h0062)          begin aio = 12'h03F; aev = qwr ? 4'd8 : 4'd0; end
-        else aio_hit = 0;
+        else if (p == 16'h0062)          begin aioc = 12'h03F; aevc = qwr ? 4'd8 : 4'd0; end
+        else aio_hitc = 0;
     end
-    wire retr = is_io & ((mono_p & (p[3:0] == 10)) | (col_p & (p[3:0] == 10)));    // 3BA/3DA: made up here, as WinUAE does
-    reg [9:0] line; reg [11:0] dot;                         // 262 lines of 63.5 us
+    reg [11:0] aio; reg [3:0] aev; reg aio_hit, is_shm, retr, both, isloc; reg [16:0] sh_a;
+    always @(posedge clk) begin
+        aio <= aioc; aev <= aevc; aio_hit <= aio_hitc; is_shm <= is_shmc; sh_a <= sh_ac; retr <= retrc;
+        both <= &hb & ~(is_io & (byte0_loc | byte1_loc)); isloc <= is_io & ~aio_hitc & (hb[0] ? byte0_loc : byte1_loc) & (p[15:8] == 0);
+    end
+    wire retrc = is_io & ((mono_p & (p[3:0] == 10)) | (col_p & (p[3:0] == 10)));    // 3BA/3DA: made up here, as WinUAE does
+    reg [9:0] line; reg [6:0] dot;                          // 262 lines of 76 timer ticks, 63.7 us
     always @(posedge clk) if (rst) begin line <= 0; dot <= 0; end
-        else if (dot == 3177) begin dot <= 0; line <= (line == 261) ? 10'd0 : line + 1'b1; end else dot <= dot + 1'b1;
+        else if (tick_pit) begin if (dot == 75) begin dot <= 0; line <= (line == 261) ? 10'd0 : line + 1'b1; end else dot <= dot + 1'b1; end
+    reg vbl, hbl; always @(posedge clk) begin vbl <= line < 40; hbl <= dot < 14; end
+    integer k;
     // which local ports exist
     wire byte0_loc = loc({qa[15:2], h, 1'b0}), byte1_loc = loc({qa[15:2], h, 1'b1});
     function loc(input [15:0] x);                           // must be done by bytes: chipset, Janus ports
@@ -184,7 +214,6 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
                x[7:0] == 8'h92 || x[7:1] == 7'h50 || x[7:5] == 3'b110 || x[7:1] == 7'h78)) || x[15:3] == 13'h005F || x[15:3] == 13'h006F ||
                x[15:4] == 12'h03B || x[15:4] == 12'h03D;
     endfunction
-    wire both = &hb & ~(is_io & (byte0_loc | byte1_loc));
     wire [7:0] hbyte = hb[0] ? hd[7:0] : hd[15:8];
 
     // ---- who has the memory for DMA and the loader ----
@@ -214,12 +243,17 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
             IDLE: if (bound & ~cpu_reset & ~cpu_ads_n & (bs == B_CPU | bs == B_HOLD) & ~cpu_hlda) begin   // straight from the pin: HLDA may fall as T1 begins
                 qa <= la; q31 <= cpu_a31; qwr <= cpu_wr; qdc <= cpu_dc; qmio <= cpu_mio; pend <= ~lbe_n; n <= 0;
                 dbuf_to_cpu <= ~cpu_wr; dbuf_oe_n <= 0;
-                if (hit) begin
-                    st <= FAST; sr_oe_n <= cpu_wr; sr_ce_n <= la[23] ? 2'b01 : 2'b10;
+                if (s33) st <= CHK;
+                else if (hit) begin
+                    st <= FAST; cpu_ready_n <= 0; sr_oe_n <= cpu_wr; sr_ce_n <= la[23] ? 2'b01 : 2'b10;
                     we_arm <= cpu_wr & ~rom_hit;
                 end else st <= CAPT;
             end
-            FAST: begin cpu_ready_n <= 0; st <= FIN; end
+            CHK: if (hit) begin
+                    st <= HIT; sr_oe_n <= qwr; sr_ce_n <= qa[23] ? 2'b01 : 2'b10; we_arm <= qwr & ~rom_hit;
+                end else begin st <= CAPT; n <= 1; end
+            HIT: begin we_arm <= we_arm; cpu_ready_n <= 0; st <= FAST; end    // one wait state; WE# two clocks long
+            FAST: st <= FIN;
             FIN: begin                                       // the 386 has just sampled READY#
                 cpu_ready_n <= 1; dbuf_oe_n <= 1; sr_oe_n <= 1; sr_ce_n <= 2'b11; od_oe <= 0; st <= IDLE;
             end
@@ -230,18 +264,18 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
                     if (~qmio & ~qdc) st <= INTA;
                     else if (qmio & ~qdc & qwr) begin shut <= pend[0]; st <= DONE; end    // halt or shutdown
                     else if (qmio & q31) begin if (~qwr & (&qa[23:18])) qd <= rvq; st <= DONE; end
-                    else st <= STEP;
+                    else st <= PRE;
                 end
             end
             INTA: begin                                      // the second cycle has A2 low and takes the vector
                 if (~qa[2]) begin qd <= {24'hFFFFFF, vec}; inta <= 1; end
                 st <= DONE;
             end
-            STEP: if (pend == 0) st <= DONE;
-                else begin
+            PRE: if (pend == 0) st <= DONE; else begin n <= n + 1'b1; if (n == 1) begin st <= STEP; n <= 0; end end
+            STEP: begin
                     step16 <= both; stepodd <= ~hb[0]; n <= 0;
-                    if (retr) begin qd[8*{h, ~hb[0]} +: 8] <= qwr ? hbyte : {4'h0, line < 40, 2'b00, (line < 40) | (dot < 600)}; pend[{h, ~hb[0]}] <= 0; end
-                    else if (is_io & ~aio_hit & (hb[0] ? byte0_loc : byte1_loc) & (p[15:8] == 0)) begin
+                    if (retr) begin for (k = 0; k < 4; k = k + 1) if (k == {h, ~hb[0]}) qd[8*k +: 8] <= qwr ? hbyte : {4'h0, vbl, 2'b00, vbl | hbl}; pend[{h, ~hb[0]}] <= 0; st <= PRE; end
+                    else if (isloc) begin
                         io_a <= p; io_d <= hbyte; st <= CHIP;
                     end else if (~lk_busy & ~lk_v & ~(i_req & ~i_ack)) begin
                         lk_busy <= 1; lk_cpu <= 1; lk_v <= 1; st <= LINK;
@@ -259,28 +293,28 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
                 n <= n + 1'b1;
                 if (n == 0) io_wr <= qwr;
                 if (n == 3) begin
-                    io_rd <= ~qwr; if (~qwr) qd[8*{h, stepodd} +: 8] <= io_q;
-                    pend[{h, stepodd}] <= 0; st <= STEP;
+                    io_rd <= ~qwr; if (~qwr) for (k = 0; k < 4; k = k + 1) if (k == {h, stepodd}) qd[8*k +: 8] <= io_q;
+                    pend[{h, stepodd}] <= 0; st <= PRE; n <= 0;
                 end
             end
             LINK: if (resp & lk_cpu) begin
-                lk_busy <= 0; st <= STEP;
+                lk_busy <= 0; st <= PRE; n <= 0;
                 if (step16) begin if (~qwr) begin if (h) qd[31:16] <= resp_d; else qd[15:0] <= resp_d; end if (h) pend[3:2] <= 0; else pend[1:0] <= 0; end
-                else begin if (~qwr) qd[8*{h, stepodd} +: 8] <= (stepodd | aio_hit) ? resp_d[15:8] : resp_d[7:0]; pend[{h, stepodd}] <= 0; end
+                else begin if (~qwr) for (k = 0; k < 4; k = k + 1) if (k == {h, stepodd}) qd[8*k +: 8] <= (stepodd | aio_hit) ? resp_d[15:8] : resp_d[7:0]; pend[{h, stepodd}] <= 0; end
             end
-            DONE: begin                                      // read data out, then READY# in the second half of a state
+            DONE: begin                                      // read data out, then READY# for one whole state
                 od <= qd; od_oe <= ~qwr;
-                if (~bound & (od_oe | qwr)) begin cpu_ready_n <= 0; st <= FIN; end
+                if (bound & (od_oe | qwr)) begin cpu_ready_n <= 0; st <= FAST; end
             end
             default: st <= IDLE;
             endcase
 
             // ---- DMA to and from the ISA bus ----
-            if (i_req & ~i_ack & ~lk_busy & ~lk_v & ~(st == STEP && pend != 0)) begin
+            if (i_req & ~i_ack & ~lk_busy & ~lk_v & (st != STEP)) begin
                 lk_busy <= 1; lk_cpu <= 0; lk_v <= 1;
                 lk_d <= {i_we ? 4'd7 : 4'd6, 21'd0, i_ch, 2'b11, i_wd, i_tc, 6'd0};
             end
-            else if (ka & ~lk_busy & ~lk_v & ~(st == STEP && pend != 0)) begin        // tell the Amiga its key was read
+            else if (ka & ~lk_busy & ~lk_v & (st != STEP)) begin        // tell the Amiga its key was read
                 ka <= 0; lk_v <= 1; lk_d <= {4'd9, 42'd0, 4'd5, 3'd0};     // no answer comes back; lk_v holds the next one off
             end
             if (resp & ~lk_cpu) begin lk_busy <= 0; i_ack <= 1; end
@@ -327,18 +361,7 @@ module fpga_cpu #(parameter RAM_MB = 8, parameter FLASH_BASE = 24'h200000, param
             end
         end
     assign led_run = ~cpu_reset;
+    assign rtc_scl = 1'bz, rtc_sda = 1'bz;
 
-`ifdef SYNTHESIS
-    // 100 MHz VCO math is in the README: 50 MHz in, 50 MHz out, shifted early
-    wire fb, lock;
-    (* ICP_CURRENT="12", LPF_RESISTOR="8", MFG_ENABLE_FILTEROPAMP="1", MFG_GMCREF_SEL="2" *)
-    EHXPLLL #(.PLLRST_ENA("DISABLED"), .INTFB_WAKE("DISABLED"), .STDBY_ENABLE("DISABLED"), .DPHASE_SOURCE("DISABLED"),
-        .OUTDIVIDER_MUXA("DIVA"), .OUTDIVIDER_MUXB("DIVB"), .CLKOP_ENABLE("ENABLED"), .CLKOP_DIV(12), .CLKOP_CPHASE(5), .CLKOP_FPHASE(0),
-        .CLKOS_ENABLE("ENABLED"), .CLKOS_DIV(12), .CLKOS_CPHASE(11), .CLKOS_FPHASE(0), .FEEDBK_PATH("CLKOP"), .CLKI_DIV(1), .CLKFB_DIV(1))
-    u_pll (.CLKI(clk50), .CLKFB(fb), .CLKOP(fb), .CLKOS(cpu_clk2_src), .LOCK(lock), .RST(1'b0), .STDBY(1'b0), .PHASESEL0(1'b0), .PHASESEL1(1'b0),
-        .PHASEDIR(1'b1), .PHASESTEP(1'b1), .PHASELOADREG(1'b1), .PLLWAKESYNC(1'b0), .ENCLKOP(1'b0), .ENCLKOS(1'b0));
-`else
-    assign cpu_clk2_src = clk50;
-`endif
 endmodule
 `default_nettype wire

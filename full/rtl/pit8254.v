@@ -1,4 +1,4 @@
-// 8254 timer, clocked at 1.193182 MHz by an enable derived from 50 MHz. No BCD counting.
+// 8254 timer. tick is a one-clock enable at 1.193182 MHz. No BCD counting.
 `default_nettype none
 module pit_ch (
     input wire clk, rst, tick, gate, input wire wr_ctl, wr_cnt, rd_cnt, latch_cnt, latch_st, input wire [7:0] d,
@@ -60,14 +60,9 @@ module pit_ch (
         end
 endmodule
 module pit8254 (
-    input wire clk, rst, input wire [1:0] a, input wire rd, wr, input wire [7:0] d, output wire [7:0] q,
+    input wire clk, rst, tick, input wire [1:0] a, input wire rd, wr, input wire [7:0] d, output wire [7:0] q,
     input wire gate2, output wire [2:0] out
 );
-    reg [25:0] acc; reg tick;                               // 1.193182 MHz out of 50 MHz
-    always @(posedge clk)
-        if (rst) begin acc <= 0; tick <= 0; end
-        else if (acc >= 26'd50000000 - 26'd1193182) begin acc <= acc - (26'd50000000 - 26'd1193182); tick <= 1; end
-        else begin acc <= acc + 26'd1193182; tick <= 0; end
     wire ctl = wr & (a == 3), rb = ctl & (d[7:6] == 3), latch = ctl & ~rb & (d[5:4] == 0);
     wire [7:0] qq [0:2];
     genvar i;

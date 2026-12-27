@@ -146,7 +146,7 @@ int main(int argc,char**argv){
   ide.C=hdd.size()/512/16/63; auto*r=t->rootp; CHECK(img.size()==262148,"image size %zu",img.size()); for(size_t i=0;i<img.size();i++) r->board->flash[i]=img[i];
   for(u32 i=0;i<2097152;i++) r->board->ram[i]=0xA5A5A5A5u^i;
   t->c_ads_n=1; t->c_hlda=0; t->z_as_n=t->z_uds_n=t->z_lds_n=1; t->z_read=1; t->z_cfgin_n=0; t->z_rst_n=0; t->i_iochrdy=1; t->i_iocs16_n=t->i_memcs16_n=1; t->i_irq=1;
-  t->clk=1; t->eval();
+  t->jp_n=1; t->clk=1; t->eval();
   if(getenv("FAST")) r->board->u_cpu__DOT__u_c__DOT__u_r__DOT__mem[0x3f]=1;   // Bochs BIOS: no boot menu pause
   for(int i=0;i<600;i++) tick(); t->z_rst_n=1;
   // the Amiga: autoconfig, colour display and keyboard on, buffer at D0000, then release the PC
