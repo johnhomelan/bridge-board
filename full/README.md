@@ -1,7 +1,7 @@
 # Full bridgeboard: 486, SRAM, PC chipset, DMA, ISA and Janus
 
 **Status: Verilog simulated and fitted to the chips. In simulation it boots FreeDOS from floppy and
-hard disk. Schematic drawn, parts placed on the PCB, not routed. Nothing built.**
+hard disk. Schematic drawn, PCB laid out on 6 layers. Nothing built.**
 
 Two LFE5U-45F-6TG144, joined by 12 wires (`rtl/link.v`):
 
@@ -142,16 +142,17 @@ the next can start. Not supported: bus-master cards, memory-to-memory, DMA to me
 
 ## TIMING
 486 figures: Intel 271329-003 for the DX2-66 and AMD 20736B, both for a 33 MHz bus: outputs 14 ns, setup 5 ns, hold 3 ns.
-**No 40 MHz figures from AMD were found**, so the 33 MHz ones are used there too. Buffers 4.5 ns, 2 ns for loaded tracks (eight SRAMs
+**No 40 MHz figures from AMD were found**, so the 33 MHz ones are used there too. Buffers 4.5 ns, 3.5 ns for loaded tracks (up to 191 mm from buffer to SRAM, 137 mm for data; eight SRAMs
 are about 50 pF on each address line), U33 6.5 ns, SRAM 10 ns. Worst case at 40 MHz, on paper:
 
 | | Needed | Have |
 |---|---|---|
-| Address at the FPGA | 20.5 ns | 27.5 ns |
-| First word of a read | 49 ns | 75 ns |
-| Next word of a burst | 42 ns | 50 ns |
+| Address at the FPGA | 22 ns | 27.5 ns |
+| First word of a read | 50.5 ns | 75 ns |
+| Next word of a burst | 43.5 ns | 50 ns |
 | WE# off before the address changes | 72 ns | 78 ns |
 
+- The memory tracks branch and have no series resistors, and nobody has simulated their ringing. Start at 25 MHz (no jumper on JP1).
 - The PLL sends the 486 its clock early, so that the 486 sees each edge about 2.5 ns before the FPGA. **The PLL phase in
   `clocks.v` is an estimate**: check it with a scope and adjust `CPHASE`.
 - The simulation has no delay in the SRAM or the buffers' data path; the table above is the only check of those.
@@ -178,6 +179,11 @@ are about 50 pF on each address line), U33 6.5 ns, SRAM 10 ns. Worst case at 40 
 - The rear edge is 25.4 mm past ISA pin A1, as on PC cards, with two slots (H1, H2) for a standard ISA bracket, Keystone 9202. Two
   published cards put the holes 20.4 and 21.3 mm from A1, so they are slots, 4.1 x 3.2 mm, for M3 or 4-40 screws. The bracket needs
   an opening for the HDMI plug. Not tried in a real A2000.
+- **Layout: 6 layers** (signals, GND, signals, signals, supplies, signals), 0.16 mm tracks, 0.15 mm gaps, 0.5 mm vias with 0.3 mm holes.
+  A 4-layer attempt stayed at about 190 connections to sort out in each pass after twelve passes. `tools/route_full.py` prepares the supplies, Freerouting 1.9.0 did
+  the bulk, `tools/finish_full.py` closed the last 14 connections and `tools/edge5v.py` strengthened the +5 V contacts.
+- `tools/audit_full.py` and KiCad's rule check: all 2494 pins as in the schematic, nothing open, no shorts, no gaps too small. What
+  is left: printed part numbers that overlap, and three harmless track ends.
 - `build.sh` stops if synthesis leaves a signal unconnected. It once did, in the VGA's port decoding, and no simulation could show it.
 - The boot and DOS simulations run everything on one clock; bus speeds are the bench's job.
 `build.sh`: on the schematic's pins `fpga_cpu` reaches 65 MHz where 40 is needed and `fpga_bridge` 69 where 50 is needed.

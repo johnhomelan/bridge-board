@@ -112,7 +112,7 @@ def ses(b,path):
     r=g(st[0][0],'routes')[0]; res=g(r,'resolution')[0]; assert res[1]=='um'; k=1/(1000*float(res[2]))
     have={(t.GetLayer(),*sorted([(t.GetStart().x,t.GetStart().y),(t.GetEnd().x,t.GetEnd().y)])) for t in b.GetTracks() if t.GetClass()=='PCB_TRACK'}
     hv={(t.GetPosition().x,t.GetPosition().y) for t in b.GetTracks() if t.GetClass()=='PCB_VIA'}
-    lay={'F.Cu':P.F_Cu,'B.Cu':P.B_Cu,'In1.Cu':P.In1_Cu,'In2.Cu':P.In2_Cu}
+    lay={'F.Cu':P.F_Cu,'B.Cu':P.B_Cu,'In1.Cu':P.In1_Cu,'In2.Cu':P.In2_Cu,'In3.Cu':P.In3_Cu,'In4.Cu':P.In4_Cu}
     for n in g(g(r,'network_out')[0],'net'):
         N=b.FindNet(n[1]); assert N,n[1]
         for w in g(n,'wire'):

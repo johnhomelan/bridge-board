@@ -4,7 +4,7 @@ The Amiga side of the bridgeboard (FPGA B), for a Zorro-only test card with no P
 It has not run on hardware yet.
 
 The next step, the same card with the ISA slots added, is in `isa/`.
-The full card, with a 486 (DX2-66 to DX4-120), up to 32 MB and DMA, is in `full/`, with VGA to HDMI through a Raspberry Pi Pico 2: schematic drawn and parts placed, not routed yet; the logic boots FreeDOS in simulation.
+The full card, with a 486 (DX2-66 to DX4-120), up to 32 MB and DMA, is in `full/`, with VGA to HDMI through a Raspberry Pi Pico 2: schematic drawn and a 6-layer PCB laid out, nothing built; the logic boots FreeDOS in simulation.
 
 ## Files
 - `rtl/z2_janus.v`      Zorro II slave, address windows, read path
