@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid 5248314a-a7d7-5285-9ed0-365010a7137d) 
+  (uuid 58302afd-46a2-576d-9248-4a88796b87b3) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: CPU FPGA") 
@@ -1355,7 +1355,7 @@
     (pts (xy 177.8 66.04) (xy 175.26 66.04)) 
     (stroke (width 0) (type default)) 
     (uuid 99e8eb5f-ddcf-5af2-9604-287da840bd6f)) 
-  (global_label "RTC_SDA" 
+  (global_label "LBE3_n" 
     (shape bidirectional) 
     (at 175.26 66.04 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1364,7 +1364,7 @@
     (pts (xy 177.8 68.58) (xy 175.26 68.58)) 
     (stroke (width 0) (type default)) 
     (uuid cc75b0b0-7311-5457-9fe2-388cf793f417)) 
-  (global_label "LBE3_n" 
+  (global_label "LBE2_n" 
     (shape bidirectional) 
     (at 175.26 68.58 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1373,7 +1373,7 @@
     (pts (xy 177.8 71.12) (xy 175.26 71.12)) 
     (stroke (width 0) (type default)) 
     (uuid 2ce350de-77b7-545a-8761-90b8fef39484)) 
-  (global_label "LBE2_n" 
+  (global_label "LA7" 
     (shape bidirectional) 
     (at 175.26 71.12 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1382,7 +1382,7 @@
     (pts (xy 177.8 73.66) (xy 175.26 73.66)) 
     (stroke (width 0) (type default)) 
     (uuid 27fce40d-85fc-5f25-a613-f14a6c38fb8a)) 
-  (global_label "LA7" 
+  (global_label "LD31" 
     (shape bidirectional) 
     (at 175.26 73.66 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1400,7 +1400,7 @@
     (pts (xy 177.8 78.74) (xy 175.26 78.74)) 
     (stroke (width 0) (type default)) 
     (uuid 97980632-3211-5a58-8aac-4f2cc26a7af9)) 
-  (global_label "LD31" 
+  (global_label "LD30" 
     (shape bidirectional) 
     (at 175.26 78.74 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1409,7 +1409,7 @@
     (pts (xy 177.8 81.28) (xy 175.26 81.28)) 
     (stroke (width 0) (type default)) 
     (uuid ac702d6d-908e-5f37-b5c4-e7521026b382)) 
-  (global_label "LD30" 
+  (global_label "LD29" 
     (shape bidirectional) 
     (at 175.26 81.28 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1418,7 +1418,7 @@
     (pts (xy 177.8 83.82) (xy 175.26 83.82)) 
     (stroke (width 0) (type default)) 
     (uuid d9e5644e-fb91-530b-b0db-f46a939021c8)) 
-  (global_label "LD29" 
+  (global_label "LD28" 
     (shape bidirectional) 
     (at 175.26 83.82 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1427,7 +1427,7 @@
     (pts (xy 177.8 86.36) (xy 175.26 86.36)) 
     (stroke (width 0) (type default)) 
     (uuid d3d4db72-f177-5454-89bf-f7d1dd8897a9)) 
-  (global_label "LD28" 
+  (global_label "LA6" 
     (shape bidirectional) 
     (at 175.26 86.36 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1436,7 +1436,7 @@
     (pts (xy 177.8 88.9) (xy 175.26 88.9)) 
     (stroke (width 0) (type default)) 
     (uuid 026eed2e-1922-5a3e-80a7-5ea78aa621b1)) 
-  (global_label "LA6" 
+  (global_label "LA5" 
     (shape bidirectional) 
     (at 175.26 88.9 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1445,7 +1445,7 @@
     (pts (xy 177.8 91.44) (xy 175.26 91.44)) 
     (stroke (width 0) (type default)) 
     (uuid 66b3a607-49e9-5295-9bc3-2cc09154375a)) 
-  (global_label "LA5" 
+  (global_label "LA4" 
     (shape bidirectional) 
     (at 175.26 91.44 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1463,7 +1463,7 @@
     (pts (xy 177.8 96.52) (xy 175.26 96.52)) 
     (stroke (width 0) (type default)) 
     (uuid 548eb45b-91d3-5522-a56e-891d8cf5a866)) 
-  (global_label "LA4" 
+  (global_label "RTC_SDA" 
     (shape bidirectional) 
     (at 175.26 96.52 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -2604,4 +2604,4 @@
   (text "CPU_CLK = 25, 33.3 or 40 MHz from the PLL; everything else keeps time from X1." 
     (at 35.56 162.56 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 4267c57d-cc21-57bd-aec1-181d1ad2dcca)))
+    (uuid 8060114f-cf40-5bc0-bbad-30fb3177b327)))

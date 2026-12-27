@@ -172,9 +172,12 @@ are about 50 pF on each address line), U33 6.5 ns, SRAM 10 ns. Worst case at 40 
 - `sim/tb.sh`: 560 to 2050 checks on the whole card at each bus speed, with 8, 16, 24 and 32 MB, and with VGA off and on. The 486 pin model uses the slowest data sheet
   delays, drives X until then and checks setup and hold; the Amiga runs at 7.09 MHz; ISA cards cover memory, I/O and DMA. It also checks that
   two drivers are never on one wire. Of 21 faults planted in the 386 version, 20 were caught.
-- `tools/pcb_full.py` places the 345 parts on a 280 x 106 mm board and discards any routing: no overlaps, no clearance errors.
+- `tools/pcb_full.py` places the 347 parts on a 294 x 106 mm board and discards any routing: no overlaps, no clearance errors.
   `tools/pins_full.py` then exchanges FPGA pins and buffer channels so that fewer wires cross, and `tools/gen_full.py` draws the
   schematic to match.
+- The rear edge is 25.4 mm past ISA pin A1, as on PC cards, with two slots (H1, H2) for a standard ISA bracket, Keystone 9202. Two
+  published cards put the holes 20.4 and 21.3 mm from A1, so they are slots, 4.1 x 3.2 mm, for M3 or 4-40 screws. The bracket needs
+  an opening for the HDMI plug. Not tried in a real A2000.
 - `build.sh` stops if synthesis leaves a signal unconnected. It once did, in the VGA's port decoding, and no simulation could show it.
 - The boot and DOS simulations run everything on one clock; bus speeds are the bench's job.
 `build.sh`: on the schematic's pins `fpga_cpu` reaches 65 MHz where 40 is needed and `fpga_bridge` 69 where 50 is needed.

@@ -152,9 +152,9 @@
   (text "486 bridgeboard for the Amiga 2000" 
     (at 50.8 38.1 0) 
     (effects (font (size 4 4)) (justify left bottom)) 
-    (uuid 25b83b9a-38d2-5d39-b5a2-56a8d04e1a04)) 
+    (uuid 5037e795-a8e9-5cf3-9a07-4a0378106d12)) 
   (text "Sheets connect through global labels. 5 V side: ZS_ Zorro slot, I_ ISA slot, P_ 486. Everything else is 3.3 V." 
     (at 50.8 48.3 0) 
     (effects (font (size 2.2 2.2)) (justify left bottom)) 
-    (uuid 5d1d953d-a60b-5dcc-a543-7d59937eb9cb)) 
+    (uuid 86002644-0abb-585e-994f-7cde27a2e2ed)) 
   (sheet_instances (path "/" (page "1"))))

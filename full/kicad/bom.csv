@@ -28,6 +28,7 @@ Qty,Value,References,Footprint
 1,SS14,D5,Diode_SMD:D_SMA_Handsoldering
 7,10u 10V,C6 C8 C9 C10 C11 C109 C111,Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder
 1,Fit to turn HDMI off,JP5,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical
+2,"Card bracket, Keystone 9202",H1 H2,bridgeboard:Bracket_Slot
 3,TLV62569DBV,U38 U30 U31,Package_TO_SOT_SMD:SOT-23-5_HandSoldering
 3,2.2u Isat 3A+,L3 L1 L2,Inductor_SMD:L_Bourns-SRN4018
 3,100k 1%,R65 R102 R104,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder

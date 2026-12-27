@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid edafc4cc-827f-510d-92f3-d54e4704b098) 
+  (uuid ca1fbcf6-2fda-583c-9239-3c1c497c15b3) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: HDMI output, Raspberry Pi Pico 2") 
@@ -620,6 +620,26 @@
           (at 0 0 90) 
           (length 0) hide 
           (name "+3V3" (effects (font (size 1.27 1.27)))) 
+          (number "1" (effects (font (size 1.27 1.27))))))) 
+    (symbol "Mechanical:MountingHole_Pad" 
+      (pin_numbers hide) 
+      (pin_names (offset 1.016) hide) 
+      (in_bom yes) 
+      (on_board yes) 
+      (property "Reference" "H" (at 0 6.35 0) (effects (font (size 1.27 1.27)))) 
+      (property "Value" "MountingHole_Pad" (at 0 4.445 0) (effects (font (size 1.27 1.27)))) 
+      (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_keywords" "mounting hole" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_description" "Mounting Hole with connection" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (property "ki_fp_filters" "MountingHole*Pad*" (at 0 0 0) (effects (font (size 1.27 1.27)) hide)) 
+      (symbol "MountingHole_Pad_0_1" 
+        (circle (center 0 1.27) (radius 1.27) (stroke (width 1.27) (type default)) (fill (type none)))) 
+      (symbol "MountingHole_Pad_1_1" 
+        (pin input line 
+          (at 0 -2.54 90) 
+          (length 2.54) 
+          (name "1" (effects (font (size 1.27 1.27)))) 
           (number "1" (effects (font (size 1.27 1.27)))))))) 
   (symbol 
     (lib_id "Device:R") 
@@ -1741,15 +1761,79 @@
     (at 314.96 179.07 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
     (uuid 0db90d68-cbfa-57dc-a749-f0911d28c097)) 
+  (symbol 
+    (lib_id "Mechanical:MountingHole_Pad") 
+    (at 345.44 60.96 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 1314e41f-7f54-571d-9a6c-f14a0408b39b) 
+    (property "Reference" "H1" (at 345.44 54.61 0) (effects (font (size 1.27 1.27)))) 
+    (property "Value" "Card bracket, Keystone 9202" (at 345.44 56.515 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "bridgeboard:Bracket_Slot" (at 345.44 60.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 345.44 60.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "bridgeboard486" 
+        (path "/181f5986-e94e-5448-91db-1c820e8f4254/32a8d402-768d-5a0d-a0d1-519e49e1dcf3" (reference "H1") (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 345.44 63.5 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid 72f1d26e-b6ec-5a11-bf5e-4237203b4d0b) 
+    (property "Reference" "#PWR073" (at 345.44 69.85 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 345.44 67.31 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 345.44 63.5 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 345.44 63.5 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "bridgeboard486" 
+        (path "/181f5986-e94e-5448-91db-1c820e8f4254/32a8d402-768d-5a0d-a0d1-519e49e1dcf3" 
+          (reference "#PWR073") 
+          (unit 1))))) 
+  (symbol 
+    (lib_id "Mechanical:MountingHole_Pad") 
+    (at 365.76 60.96 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid dbbea9bd-fa25-5a69-89be-8942acc7badf) 
+    (property "Reference" "H2" (at 365.76 54.61 0) (effects (font (size 1.27 1.27)))) 
+    (property "Value" "Card bracket, Keystone 9202" (at 365.76 56.515 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "bridgeboard:Bracket_Slot" (at 365.76 60.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 365.76 60.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "bridgeboard486" 
+        (path "/181f5986-e94e-5448-91db-1c820e8f4254/32a8d402-768d-5a0d-a0d1-519e49e1dcf3" (reference "H2") (unit 1))))) 
+  (symbol 
+    (lib_id "power:GND") 
+    (at 365.76 63.5 0) 
+    (unit 1) 
+    (in_bom yes) 
+    (on_board yes) 
+    (dnp no) 
+    (uuid a0cdb911-f050-5698-bf4e-999bc594127f) 
+    (property "Reference" "#PWR074" (at 365.76 69.85 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Value" "GND" (at 365.76 67.31 0) (effects (font (size 1.27 1.27)))) 
+    (property "Footprint" "" (at 365.76 63.5 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Datasheet" "" (at 365.76 63.5 0) (effects (font (size 1.27 1.27)) hide)) 
+    (instances 
+      (project "bridgeboard486" 
+        (path "/181f5986-e94e-5448-91db-1c820e8f4254/32a8d402-768d-5a0d-a0d1-519e49e1dcf3" 
+          (reference "#PWR074") 
+          (unit 1))))) 
   (text "The Pico runs full/pico. It stands on headers, so its USB socket stays free for loading; D5 lets USB and card power be on together." 
     (at 35.56 25.4 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 2ddfa256-8810-5931-97b3-e65a4cee5b76)) 
+    (uuid c225808f-5295-52ce-b9c1-d4d5900661d0)) 
   (text "JP5 fitted: no video on the card. A0000-BFFFF, 3B0-3DF and C0000-C7FFF then belong to a VGA card in an ISA slot. Leave U39 off too if it is not wanted." 
     (at 35.56 208.28 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid aae48695-03d7-5e07-bde1-eb03700e9914)) 
+    (uuid 1063d107-eaa3-5874-a072-ee8ab533b6b3)) 
   (text "Keep each pair short, side by side and equal, resistors next to the Pico. Picture only: DVI signals, no sound, no display ID." 
     (at 187.96 35.56 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid a86ac0df-3e6c-5563-9a01-d279266991e4)))
+    (uuid 921a771b-e2d6-5f9a-a19d-7f0d7a71a82b)))

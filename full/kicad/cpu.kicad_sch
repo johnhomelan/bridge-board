@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid 2121c473-7789-58a7-9e2c-b349351f3bc5) 
+  (uuid 5248314a-a7d7-5285-9ed0-365010a7137d) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: 486 socket and control signals") 
@@ -3224,7 +3224,7 @@
     (pts (xy 345.44 162.56) (xy 345.44 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid ef0fda40-0824-5c99-a615-0ad65bf2b8f6)) 
-  (global_label "P_BLAST_n" 
+  (global_label "P_MIO_n" 
     (shape bidirectional) 
     (at 345.44 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3233,7 +3233,7 @@
     (pts (xy 347.98 162.56) (xy 347.98 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid 8ed31b12-dda9-584a-baed-d7097d329604)) 
-  (global_label "P_MIO_n" 
+  (global_label "P_BLAST_n" 
     (shape bidirectional) 
     (at 347.98 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3251,7 +3251,7 @@
     (pts (xy 353.06 162.56) (xy 353.06 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid ed687cfb-f7a8-5e8e-beb8-e266df69c6ac)) 
-  (global_label "P_CLKMUL" 
+  (global_label "P_DP3" 
     (shape bidirectional) 
     (at 353.06 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3260,7 +3260,7 @@
     (pts (xy 355.6 162.56) (xy 355.6 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid f38c4948-adaa-535f-8852-453fe8cd4fce)) 
-  (global_label "P_DP3" 
+  (global_label "P_CLKMUL" 
     (shape bidirectional) 
     (at 355.6 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -4021,12 +4021,12 @@
   (text "486 inputs from the FPGA are TTL level and take 3.3 V, the clock too. Pull-ups go to VCPU so that a 3.45 V chip never sees 5 V from them." 
     (at 35.56 22.86 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid 14aa07ab-bf61-5506-9d08-07a58e4e05fb)) 
+    (uuid aae48695-03d7-5e07-bde1-eb03700e9914)) 
   (text "WB/WT# low: write-through cache. A30 is not decoded. RDY# and HOLD are not used, only BRDY# and BOFF#. FERR# goes to a shift register as IRQ13; IGNNE# stays off." 
     (at 35.56 135.89 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid fcd3b9fe-47c3-5920-8861-a55a0c0b47fb)) 
+    (uuid a86ac0df-3e6c-5563-9a01-d279266991e4)) 
   (text "Middle row: safe levels until the FPGA has loaded, and while the 486 floats its bus." 
     (at 35.56 203.2 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid 457f368f-8f7f-54d2-bcca-9d4e4d9672cd)))
+    (uuid 437aaa72-33a4-5665-9286-8d14c65e2d46)))

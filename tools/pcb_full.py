@@ -6,7 +6,8 @@ import numpy as np, pcbnew as P, xml.etree.ElementTree as E
 from scipy.optimize import linear_sum_assignment as lsa
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D=ROOT+'/full/kicad/'; B=ROOT+'/build/full/'; NAME='bridgeboard486'
 FP='/usr/share/kicad/footprints/'; mm=P.FromMM; V=lambda x,y:P.VECTOR2I(mm(float(x)),mm(float(y)))
-LAYERS=int(os.environ.get('LAYERS','4')); XL,XR,YT,YB,YS=50.27,330.0,29.0,135.0,127.2; Z1=177.13; I1=Z1+142.0
+LAYERS=int(os.environ.get('LAYERS','4')); XL,YT,YB,YS=50.27,29.0,135.0,127.2; Z1=177.13; I1=Z1+142.0
+XR=I1+25.4                                                   # the rear edge of an ISA card, 25.4 mm from pin A1; the bracket stands just behind it
 r=E.parse(B+'netlist.xml').getroot(); comp={c.get('ref'):c for c in r.iter('comp')}; netof={}
 for n in r.iter('net'):
     for x in n.iter('node'): netof[(x.get('ref'),x.get('pin'))]=n.get('name')
@@ -40,7 +41,8 @@ put('U5',76.5,57,90)
 for u,y in (('U10',37.7),('U11',51.1),('U9',64.5),('U8',77.9)): put(u,107,y)
 for k,(lo,hi) in enumerate((('U12','U13'),('U14','U15'),('U34','U35'),('U36','U37'))): put(lo,123.6+13.2*k,45,90); put(hi,123.6+13.2*k,71.5,270)
 put('U1',187,58,0); put('U2',184,96.5,0)
-put('U39',300,58); put('J8',XR-3.5,80,90)
+put('U39',311,58); put('J8',XR-3.5,84,90)
+put('H1',I1+20.85,YB-68.45); put('H2',I1+20.85,YB-11.9)      # Keystone 9202: 20.40 or 21.29 from A1, 11.88-11.94 and 68.40-68.51 above the fingers' edge
 X=lambda u:sum(q for q in [at(j,n)[0] for j in('J1','J4') for n,_,_,net in pads[j] if net and net in {z for _,_,_,z in pads[u]} and not net.startswith('+') and net!='GND'])/max(1,len([1 for j in('J1','J4') for n,_,_,net in pads[j] if net and net in {z for _,_,_,z in pads[u]} and not net.startswith('+') and net!='GND']))
 if os.environ.get('MEANS'): print({u:round(X(u),1) for u in 'U16 U17 U18 U19 U20 U21 U22 U23 U24 U25 U26 U27 U28 RN1 RN2 RN3 RN4 RN6'.split()}); sys.exit()
 json_=json.load(open(ROOT+'/tools/full_places.json')) 
@@ -80,6 +82,7 @@ def rect(x0,y0,x1,y1): return max(0,int(math.floor((x0-XL)/S))),max(0,int(math.f
 def mark(ref,d):
     if box[ref] is None: return
     x,y,a,k=pos[ref]; q=bx(ref,a,k); w=WIDE.get(ref,0); i0,j0,i1,j1=rect(x+q[0]-w,y+q[1]-w,x+q[2]+w,y+q[3]+w); occ[int(k),i0:i1,j0:j1]+=d
+    if ref[0]=='H': occ[1-int(k),i0:i1,j0:j1]+=d             # the bracket's tab may lie on either side
     if ref in thr:
         for _,px,py,_ in pp(ref,a,k): e=.55 if ref=='U5' else 1.2; i0,j0,i1,j1=rect(x+px-e,y+py-e,x+px+e,y+py+e); occ[1-int(k),i0:i1,j0:j1]+=d
 big=list(pos); [mark(k,1) for k in big if box[k]]

@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid eb8f2e78-cd98-5379-a634-6a7333ed11c0) 
+  (uuid 2572f420-d23e-579f-bf58-bc82b95c87cd) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: Bridge FPGA: Amiga and ISA") 
@@ -1274,7 +1274,7 @@
     (pts (xy 177.8 63.5) (xy 175.26 63.5)) 
     (stroke (width 0) (type default)) 
     (uuid 24caf5f6-6445-528b-b9ef-aa9870aaa8ed)) 
-  (global_label "ISA_AD10" 
+  (global_label "ISA_AD9" 
     (shape bidirectional) 
     (at 175.26 63.5 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1283,7 +1283,7 @@
     (pts (xy 177.8 66.04) (xy 175.26 66.04)) 
     (stroke (width 0) (type default)) 
     (uuid 9b811587-7b1c-5b79-8f6e-803c87c6b410)) 
-  (global_label "ISA_AD9" 
+  (global_label "ISA_AD10" 
     (shape bidirectional) 
     (at 175.26 66.04 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1310,7 +1310,7 @@
     (pts (xy 177.8 73.66) (xy 175.26 73.66)) 
     (stroke (width 0) (type default)) 
     (uuid c10882e0-5465-5a04-90ad-007d90f980ad)) 
-  (global_label "ISA_AD1" 
+  (global_label "ISA_AD7" 
     (shape bidirectional) 
     (at 175.26 73.66 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1319,7 +1319,7 @@
     (pts (xy 177.8 76.2) (xy 175.26 76.2)) 
     (stroke (width 0) (type default)) 
     (uuid 99c0c5ec-c2fb-56d3-a3c3-d49209ce09c4)) 
-  (global_label "ISA_AD2" 
+  (global_label "ISA_AD6" 
     (shape bidirectional) 
     (at 175.26 76.2 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1328,7 +1328,7 @@
     (pts (xy 177.8 78.74) (xy 175.26 78.74)) 
     (stroke (width 0) (type default)) 
     (uuid 9f08e6cb-d97a-5ee1-a47a-fbbe176f347e)) 
-  (global_label "ISA_DACK2" 
+  (global_label "ISA_AD1" 
     (shape bidirectional) 
     (at 175.26 78.74 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1337,7 +1337,7 @@
     (pts (xy 177.8 81.28) (xy 175.26 81.28)) 
     (stroke (width 0) (type default)) 
     (uuid ff469ae3-11b9-53d6-9e13-335b6ee317a7)) 
-  (global_label "ISA_AD3" 
+  (global_label "ISA_AD2" 
     (shape bidirectional) 
     (at 175.26 81.28 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1346,7 +1346,7 @@
     (pts (xy 177.8 83.82) (xy 175.26 83.82)) 
     (stroke (width 0) (type default)) 
     (uuid 18deda0f-0f81-538d-88bb-8b18805081d5)) 
-  (global_label "ISA_AD4" 
+  (global_label "ISA_AD3" 
     (shape bidirectional) 
     (at 175.26 83.82 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1355,7 +1355,7 @@
     (pts (xy 177.8 86.36) (xy 175.26 86.36)) 
     (stroke (width 0) (type default)) 
     (uuid def8fe78-41ed-5f50-b37a-b33265a62f9f)) 
-  (global_label "ISA_AD5" 
+  (global_label "ISA_AD4" 
     (shape bidirectional) 
     (at 175.26 86.36 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1364,7 +1364,7 @@
     (pts (xy 177.8 88.9) (xy 175.26 88.9)) 
     (stroke (width 0) (type default)) 
     (uuid aa8b87be-d083-532b-bb9a-e087c4c679eb)) 
-  (global_label "ISA_TC" 
+  (global_label "ISA_AD5" 
     (shape bidirectional) 
     (at 175.26 88.9 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1373,7 +1373,7 @@
     (pts (xy 177.8 91.44) (xy 175.26 91.44)) 
     (stroke (width 0) (type default)) 
     (uuid ab371eaa-90ed-5806-83b9-1b5b810fa3dd)) 
-  (global_label "ISA_AD6" 
+  (global_label "ISA_TC" 
     (shape bidirectional) 
     (at 175.26 91.44 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1391,7 +1391,7 @@
     (pts (xy 177.8 96.52) (xy 175.26 96.52)) 
     (stroke (width 0) (type default)) 
     (uuid f63a5e2f-4d20-575e-a5ca-7c49ece37415)) 
-  (global_label "ISA_AD7" 
+  (global_label "ISA_BCLK" 
     (shape bidirectional) 
     (at 175.26 96.52 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1409,7 +1409,7 @@
     (pts (xy 177.8 101.6) (xy 175.26 101.6)) 
     (stroke (width 0) (type default)) 
     (uuid fbe98ed3-ab95-53f9-b60f-b1b60ffe3997)) 
-  (global_label "ISA_BCLK" 
+  (global_label "ISA_IOR_n" 
     (shape bidirectional) 
     (at 175.26 101.6 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1418,7 +1418,7 @@
     (pts (xy 177.8 104.14) (xy 175.26 104.14)) 
     (stroke (width 0) (type default)) 
     (uuid dba92794-d9af-5ada-8e12-ac6ed0da742a)) 
-  (global_label "ISA_IOR_n" 
+  (global_label "ISA_IOW_n" 
     (shape bidirectional) 
     (at 175.26 104.14 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1427,7 +1427,7 @@
     (pts (xy 177.8 106.68) (xy 175.26 106.68)) 
     (stroke (width 0) (type default)) 
     (uuid d0974663-062a-5b2e-96e6-ea9f616848ab)) 
-  (global_label "ISA_IOW_n" 
+  (global_label "ISA_MEMR_n" 
     (shape bidirectional) 
     (at 175.26 106.68 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1436,7 +1436,7 @@
     (pts (xy 177.8 109.22) (xy 175.26 109.22)) 
     (stroke (width 0) (type default)) 
     (uuid 295aefae-073d-5378-a827-b6485c180fa7)) 
-  (global_label "ISA_MEMR_n" 
+  (global_label "ISA_MEMW_n" 
     (shape bidirectional) 
     (at 175.26 109.22 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1445,7 +1445,7 @@
     (pts (xy 177.8 111.76) (xy 175.26 111.76)) 
     (stroke (width 0) (type default)) 
     (uuid 8d73c695-7e19-55ad-936e-326573c0bd1f)) 
-  (global_label "ISA_MEMW_n" 
+  (global_label "ISA_SMEMR_n" 
     (shape bidirectional) 
     (at 175.26 111.76 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1454,7 +1454,7 @@
     (pts (xy 177.8 114.3) (xy 175.26 114.3)) 
     (stroke (width 0) (type default)) 
     (uuid f734b265-3841-5ec2-a0e8-1e4730d4c80d)) 
-  (global_label "ISA_SMEMR_n" 
+  (global_label "ISA_SMEMW_n" 
     (shape bidirectional) 
     (at 175.26 114.3 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1463,7 +1463,7 @@
     (pts (xy 177.8 116.84) (xy 175.26 116.84)) 
     (stroke (width 0) (type default)) 
     (uuid b53e387f-557a-5dc0-a89a-d4c2806735bb)) 
-  (global_label "ISA_SMEMW_n" 
+  (global_label "ISA_REFRESH_n" 
     (shape bidirectional) 
     (at 175.26 116.84 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1472,7 +1472,7 @@
     (pts (xy 177.8 119.38) (xy 175.26 119.38)) 
     (stroke (width 0) (type default)) 
     (uuid 633710cc-4f46-5a21-8640-b6ff68262db3)) 
-  (global_label "ISA_REFRESH_n" 
+  (global_label "ISA_RESETDRV" 
     (shape bidirectional) 
     (at 175.26 119.38 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1481,7 +1481,7 @@
     (pts (xy 177.8 121.92) (xy 175.26 121.92)) 
     (stroke (width 0) (type default)) 
     (uuid 2930c9e1-ecb0-55bb-9549-605298a4f16e)) 
-  (global_label "ISA_RESETDRV" 
+  (global_label "ISA_IOCHRDY" 
     (shape bidirectional) 
     (at 175.26 121.92 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1490,7 +1490,7 @@
     (pts (xy 177.8 124.46) (xy 175.26 124.46)) 
     (stroke (width 0) (type default)) 
     (uuid 72851d70-c362-5ae7-98d4-4d92f02a4b45)) 
-  (global_label "ISA_IOCHRDY" 
+  (global_label "ISA_MEMCS16_n" 
     (shape bidirectional) 
     (at 175.26 124.46 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1516,7 +1516,7 @@
     (pts (xy 294.64 43.18) (xy 297.18 43.18)) 
     (stroke (width 0) (type default)) 
     (uuid a9c877b8-a103-50a1-8db6-8ff8edf4502b)) 
-  (global_label "ISA_MEMCS16_n" 
+  (global_label "ISA_IOCS16_n" 
     (shape bidirectional) 
     (at 297.18 43.18 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -1525,7 +1525,7 @@
     (pts (xy 294.64 45.72) (xy 297.18 45.72)) 
     (stroke (width 0) (type default)) 
     (uuid b59bab86-9c53-587e-a578-ed553e52818c)) 
-  (global_label "ISA_IOCS16_n" 
+  (global_label "ISA_DACK2" 
     (shape bidirectional) 
     (at 297.18 45.72 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -1534,7 +1534,7 @@
     (pts (xy 294.64 48.26) (xy 297.18 48.26)) 
     (stroke (width 0) (type default)) 
     (uuid 29ea87bd-3c3f-54d2-a3f2-de73a220c119)) 
-  (global_label "ISA_DACK0" 
+  (global_label "ISA_DACK1" 
     (shape bidirectional) 
     (at 297.18 48.26 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -1543,7 +1543,7 @@
     (pts (xy 294.64 50.8) (xy 297.18 50.8)) 
     (stroke (width 0) (type default)) 
     (uuid 1d026879-d1b2-5c6d-8982-9b14c09c19b4)) 
-  (global_label "ISA_DACK1" 
+  (global_label "ISA_DACK0" 
     (shape bidirectional) 
     (at 297.18 50.8 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -1552,7 +1552,7 @@
     (pts (xy 294.64 53.34) (xy 297.18 53.34)) 
     (stroke (width 0) (type default)) 
     (uuid 785a488f-5ef0-5553-9379-50183bd45ff9)) 
-  (global_label "V_CLK" 
+  (global_label "ISA_DBUF_OE_n" 
     (shape bidirectional) 
     (at 297.18 53.34 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -1561,7 +1561,7 @@
     (pts (xy 294.64 55.88) (xy 297.18 55.88)) 
     (stroke (width 0) (type default)) 
     (uuid e3a7a091-9488-5d18-a1c3-b1ad6cd4517e)) 
-  (global_label "ISA_DBUF_OE_n" 
+  (global_label "V_D1" 
     (shape bidirectional) 
     (at 297.18 55.88 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -1570,7 +1570,7 @@
     (pts (xy 294.64 58.42) (xy 297.18 58.42)) 
     (stroke (width 0) (type default)) 
     (uuid c3958360-1f4a-50f7-a332-269e3989fadb)) 
-  (global_label "V_D1" 
+  (global_label "ISA_LE_LO" 
     (shape bidirectional) 
     (at 297.18 58.42 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -1579,7 +1579,7 @@
     (pts (xy 294.64 60.96) (xy 297.18 60.96)) 
     (stroke (width 0) (type default)) 
     (uuid 32db7193-3485-540b-992a-2fb8ba30c52b)) 
-  (global_label "V_D0" 
+  (global_label "ISA_BALE" 
     (shape bidirectional) 
     (at 297.18 60.96 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -1588,7 +1588,7 @@
     (pts (xy 294.64 63.5) (xy 297.18 63.5)) 
     (stroke (width 0) (type default)) 
     (uuid f1189624-b0ae-54a4-ad1e-5d496523a04d)) 
-  (global_label "ISA_LE_LO" 
+  (global_label "V_D0" 
     (shape bidirectional) 
     (at 297.18 63.5 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -1597,7 +1597,7 @@
     (pts (xy 294.64 66.04) (xy 297.18 66.04)) 
     (stroke (width 0) (type default)) 
     (uuid 7dfcde8b-853e-5962-bb3b-e6298db4a004)) 
-  (global_label "ISA_BALE" 
+  (global_label "V_CLK" 
     (shape bidirectional) 
     (at 297.18 66.04 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2374,8 +2374,8 @@
   (text "JP1 bus speed: none 25 MHz, A 33 MHz, B 40 MHz. Read at power-up through the shift registers." 
     (at 111.76 167.64 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid 3e8707be-02cc-50aa-94f0-4cfb14f4cf8b)) 
+    (uuid 2307d328-2977-536e-9b03-c23e4d1ddc87)) 
   (text "JP2: see full/README.md, Accelerators and caches." 
     (at 238.76 175.26 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid 416a09f6-4383-5872-a33e-90d55a80d10f)))
+    (uuid 89b483ca-4c4f-5527-9084-7c72a5d63cb1)))

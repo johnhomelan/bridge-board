@@ -52,6 +52,17 @@ def socket():
         o.append(f'  (pad "{p}" thru_hole {"rect" if p=="A1" else "circle"} (at {x:.2f} {y:.2f}) (size 1.55 1.55) (drill 0.9) (layers "*.Cu" "*.Mask"))')
     open(OUT+'bridgeboard.pretty/PGA168_Socket.kicad_mod','w').write('\n'.join(o)+'\n)\n')
 socket()
+# hole for a PC card bracket: a slot, because published cards for the same bracket (Keystone 9202) differ by 0.9 mm; the outline is the bracket's tab
+open(OUT+'bridgeboard.pretty/Bracket_Slot.kicad_mod','w').write('''(footprint "Bracket_Slot" (version 20221018) (generator gen_full)
+  (layer "F.Cu") (attr through_hole)
+  (descr "Slot for an M3 or 4-40 screw and the tab of an ISA bracket, which reaches to the left; grounds the bracket")
+  (fp_text reference "REF**" (at 0 -5.4) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+  (fp_text value "Bracket_Slot" (at 0 5.4) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+  (fp_rect (start -5 -4.1) (end 4.3 4.1) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
+  (fp_rect (start -5 -4.1) (end 4.3 4.1) (stroke (width 0.05) (type solid)) (fill none) (layer "B.CrtYd"))
+  (pad "1" thru_hole oval (at 0 0) (size 7 6.1) (drill oval 4.1 3.2) (layers "*.Cu" "*.Mask"))
+)
+''')
 # ---------- SRAM. Pins read from the drawing in ISSI's data sheet (Dec 2015 and Jul 2016): 36 is VDD, 37 VSS ----------
 SRP=dict(zip(range(1,49),'A4 A3 A2 A1 A0 NC CS# IO0 IO1 IO2 IO3 VDD VSS IO4 IO5 IO6 IO7 WE# NC A19 A18 A17 A16 A15 A14 A13 A12 A11 A10 A9 A20 IO8 IO9 IO10 IO11 VDD VSS IO12 IO13 IO14 IO15 LB# UB# OE# A8 A7 A6 A5'.split()))
 sp=lambda n:[p for p,v in SRP.items() if v==n][0]
@@ -158,6 +169,7 @@ add('F1','Device','Polyfuse','0.2A PTC','Fuse:Fuse_1206_3216Metric_Pad1.42x1.75m
 for i,(a,b) in enumerate((('V_CLK','PI_CLK'),('V_D0','PI_D0'),('V_D1','PI_D1'))): Rz('33','hdmi',16+i*8,58,a,b)
 add('D5','Device','D_Schottky','SS14','Diode_SMD:D_SMA_Handsoldering','hdmi',[(1,50*g,62*g)],{1:'PI_VSYS',2:'+5V'}); Cz('10u 10V','hdmi',60,62,'PI_VSYS'); Cz('100n','hdmi',66,62,'PI_VSYS')
 add('JP5','Connector_Generic','Conn_01x02','Fit to turn HDMI off','Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical','hdmi',[(1,134*g,70*g)],{1:'JP_VGA_n',2:'GND'}); Rz('10k','hdmi',124,68,'+3V3','JP_VGA_n')
+for i in (1,2): add(f'H{i}','Mechanical','MountingHole_Pad','Card bracket, Keystone 9202','bridgeboard:Bracket_Slot','hdmi',[(1,(128+i*8)*g,24*g)],{1:'GND'})
 # -- 486 supply: 3.45 V from a buck, or 5 V through Q3. 5 V needs JP3 fitted AND the VOLDET pin open; 3 V chips ground it --
 add('U38','Regulator_Switching','TLV62569DBV','TLV62569DBV','Package_TO_SOT_SMD:SOT-23-5_HandSoldering','cpupwr',[(1,30*g,24*g)],{1:'CPU5_n',2:'GND',3:'SWC',4:'+5V',5:'FBC'}); add('L3','Device','L','2.2u Isat 3A+','Inductor_SMD:L_Bourns-SRN4018','cpupwr',[(1,42*g,23*g)],{1:'SWC',2:'VCPU'})
 Rz('100k 1%','cpupwr',50,22,'VCPU','FBC'); Rz('21.0k 1%','cpupwr',50,37,'FBC','GND'); Cz('10u 10V','cpupwr',18,26,'+5V'); Cz('10u 10V','cpupwr',60,26,'VCPU'); Cz('10u 10V','cpupwr',66,26,'VCPU'); Cz('10u 10V','cpupwr',72,26,'VCPU')
