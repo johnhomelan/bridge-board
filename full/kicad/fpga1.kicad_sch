@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid 290cef5a-1f1f-5129-983e-088d1852f6c7) 
+  (uuid 5248314a-a7d7-5285-9ed0-365010a7137d) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: CPU FPGA") 
@@ -2604,4 +2604,4 @@
   (text "CPU_CLK = 25, 33.3 or 40 MHz from the PLL; everything else keeps time from X1." 
     (at 35.56 162.56 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 32f49d4a-061d-546e-b782-0f0d3757f2a7)))
+    (uuid 4267c57d-cc21-57bd-aec1-181d1ad2dcca)))

@@ -23,13 +23,11 @@ cpu=box('i486_PGA168','U',[
   [u486(n,'input') for n in ('RDY#','BS8#','BS16#','BOFF#','AHOLD','FLUSH#','IGNNE#','UP#','SMI#','STPCLK#','SRESET','INV','WB/WT#','TCK','TDI','TMS')]+[None,u486('CLKMUL','input'),u486('VOLDET','passive')],15.24),
  ([(p,'VCC','power_in') for p in sorted((p for p,v in P486.items() if v=='VCC'),key=key)]+[None,(pos('VCC5'),'VCC5','passive')]+[(p,'NC','no_connect') for p in ('A13','C13')],
   [(p,'VSS','power_in') for p in sorted((p for p,v in P486.items() if v=='VSS'),key=key)],10.16)],'bridgeboard:PGA168_Socket')
-# Raspberry Pi Pico 2 (Pico 2 data sheet, pinout) and a 15-pin VGA socket
+# Raspberry Pi Pico 2 (Pico 2 data sheet, pinout) 
 PICO={1:'GP0',2:'GP1',3:'GND',4:'GP2',5:'GP3',6:'GP4',7:'GP5',8:'GND',9:'GP6',10:'GP7',11:'GP8',12:'GP9',13:'GND',14:'GP10',15:'GP11',16:'GP12',17:'GP13',18:'GND',19:'GP14',20:'GP15',
  21:'GP16',22:'GP17',23:'GND',24:'GP18',25:'GP19',26:'GP20',27:'GP21',28:'GND',29:'GP22',30:'RUN',31:'GP26',32:'GP27',33:'AGND',34:'GP28',35:'ADC_VREF',36:'3V3_OUT',37:'3V3_EN',38:'GND',39:'VSYS',40:'VBUS'}
 ptype=lambda n:'power_in' if n in('GND','AGND') else 'bidirectional' if n[:2]=='GP' else 'passive'
 pico=box('Raspberry_Pi_Pico_2','U',[([(str(p),PICO[p],ptype(PICO[p])) for p in range(1,21)],[(str(p),PICO[p],ptype(PICO[p])) for p in range(40,20,-1)],12.7)],'bridgeboard:Raspberry_Pi_Pico_2')
-VGAP={1:'RED',2:'GREEN',3:'BLUE',4:'ID2',5:'GND',6:'RGND',7:'GGND',8:'BGND',9:'KEY',10:'SGND',11:'ID0',12:'SDA',13:'HSYNC',14:'VSYNC',15:'SCL'}
-de15=box('VGA_DE15','J',[([(str(p),VGAP[p],'passive') for p in (1,2,3,13,14)]+[None]+[(str(p),VGAP[p],'passive') for p in (4,11,12,15,9)],[(str(p),VGAP[p],'passive') for p in (5,6,7,8,10)]+[None,('0','SHELL','passive')],7.62)],'Connector_Dsub:DSUB-15-HD_Female_Horizontal_P2.29x1.98mm_EdgePinOffset3.03mm_Housed_MountingHolesOffset4.94mm')
 def picofp():
     o=['(footprint "Raspberry_Pi_Pico_2" (version 20221018) (generator gen_full)','  (layer "F.Cu") (attr through_hole)','  (descr "Raspberry Pi Pico 2 on two 20-way headers or sockets, 17.78 mm apart; USB end at the top")',
        '  (fp_text reference "REF**" (at 0 -27.5) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))','  (fp_text value "Raspberry_Pi_Pico_2" (at 0 27) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))']
@@ -59,7 +57,7 @@ SRP=dict(zip(range(1,49),'A4 A3 A2 A1 A0 NC CS# IO0 IO1 IO2 IO3 VDD VSS IO4 IO5 
 sp=lambda n:[p for p,v in SRP.items() if v==n][0]
 sram=box('IS61WV204816BLL','U',[([(str(sp(f'A{i}')),f'A{i}','input') for i in range(21)]+[None]+[(str(sp(n)),'~{%s}'%n[:-1],'input') for n in ('CS#','OE#','WE#','LB#','UB#')],
   [(str(sp(f'IO{i}')),f'IO{i}','bidirectional') for i in range(16)]+[None]+[(str(p),SRP[p],'power_in') for p in (12,36,13,37)]+[None]+[(str(p),'NC','no_connect') for p in (6,19)],12.7)],'Package_SO:TSOP-I-48_18.4x12mm_P0.5mm')
-CUST={**CUST,'i486_PGA168':cpu,'Raspberry_Pi_Pico_2':pico,'VGA_DE15':de15,'IS61WV204816BLL':sram,'74LVCH16245A':[Q('74LVCH16245A') if x=='74LVC16245A' else x for x in json.loads(json.dumps(buf))]}
+CUST={**CUST,'i486_PGA168':cpu,'Raspberry_Pi_Pico_2':pico,'IS61WV204816BLL':sram,'74LVCH16245A':[Q('74LVCH16245A') if x=='74LVC16245A' else x for x in json.loads(json.dumps(buf))]}
 CUST['74LVCH16245A']=box('74LVCH16245A','U',[(L,Rr,12.7),(gnds,[],7.62)],'Package_SO:TSSOP-48_6.1x12.5mm_P0.5mm')
 # ---------- FPGA pins: a list of ports in perimeter order for each chip ----------
 b8=[39,40,41,44,45,48,50,51,52]                                # shared with configuration: outputs only
@@ -144,19 +142,18 @@ Nc('RN9','10k','cpu',140,62,'VCPU',['P_MIO_n','P_BLAST_n','P_FERR_n','P_DP0','P_
 for i,(vv,a,b) in enumerate((('4.7k','P_A30','GND'),('4.7k','P_A31','GND'),('1k','P_AHOLD','GND'),('1k','P_SRESET','GND'),('1k','P_WBWT_n','GND'),('1k','P_HOLD','GND'),
     ('4.7k','+3V3','CPU_RESET'),('4.7k','+3V3','CPU_BRDY_n'),('4.7k','+3V3','CPU_EADS_n'),('4.7k','+3V3','CPU_A20M_n'),('4.7k','CPU_KEN_n','GND'),('4.7k','+3V3','CPU_BOFF_n'),('4.7k','CPU_INTR','GND'),('4.7k','CPU_NMI','GND'),('4.7k','CPU_CLK','GND'))): Rz(vv,'cpu',16+i*9,88,a,b)
 Cz('100n','cpu',104,102,'+3V3')
-# -- VGA: the bridge FPGA sends the picture over three wires; six bits a colour through resistors into the monitor's 75 ohms --
+# -- HDMI: the bridge FPGA sends the picture over three wires; the Pico's HSTX pins drive the pairs through 270 ohms, as on Raspberry Pi's own DVI board --
 npi={p:('GND' if x in('GND','AGND') else None) for p,x in PICO.items()}
-for c,col in enumerate('RGB'):
-    for b in range(6): npi[[p for p,x in PICO.items() if x==f'GP{6*c+b}'][0]]=f'PI_{col}{b}'
-npi.update({24:'PI_HS',25:'PI_VS',26:'PI_CLK',27:'PI_D0',29:'PI_D1',39:'PI_VSYS'})
-add('U39','bridgeboard','Raspberry_Pi_Pico_2','Raspberry Pi Pico 2','bridgeboard:Raspberry_Pi_Pico_2','vga',[(1,40*g,18*g)],npi)
-add('J8','bridgeboard','VGA_DE15','VGA','Connector_Dsub:DSUB-15-HD_Female_Horizontal_P2.29x1.98mm_EdgePinOffset3.03mm_Housed_MountingHolesOffset4.94mm','vga',[(1,134*g,18*g)],{1:'VGA_R',2:'VGA_G',3:'VGA_B',13:'VGA_HS',14:'VGA_VS',5:'GND',6:'GND',7:'GND',8:'GND',10:'GND',0:'GND',4:None,11:None,12:None,15:None,9:None})
-for c,col in enumerate('RGB'):
-    for b,vv in enumerate(('17.4k 1%','8.87k 1%','4.42k 1%','2.21k 1%','1.10k 1%','549 1%')): Rz(vv,'vga',72+b*7,20+c*16,f'PI_{col}{b}',f'VGA_{col}')
-Rz('47','vga',72,68,'PI_HS','VGA_HS'); Rz('47','vga',79,68,'PI_VS','VGA_VS')
-for i,(a,b) in enumerate((('V_CLK','PI_CLK'),('V_D0','PI_D0'),('V_D1','PI_D1'))): Rz('33','vga',16+i*8,58,a,b)
-add('D5','Device','D_Schottky','SS14','Diode_SMD:D_SMA_Handsoldering','vga',[(1,50*g,62*g)],{1:'PI_VSYS',2:'+5V'}); Cz('10u 10V','vga',60,62,'PI_VSYS'); Cz('100n','vga',66,62,'PI_VSYS')
-add('JP5','Connector_Generic','Conn_01x02','Fit to turn VGA off','Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical','vga',[(1,112*g,70*g)],{1:'JP_VGA_n',2:'GND'}); Rz('10k','vga',98,68,'+3V3','JP_VGA_n')
+npi.update({26:'PI_CLK',27:'PI_D0',29:'PI_D1',39:'PI_VSYS'})
+TM=[(16,1,'D2P'),(17,3,'D2N'),(19,4,'D1P'),(20,6,'D1N'),(21,7,'D0P'),(22,9,'D0N'),(24,10,'CKP'),(25,12,'CKN')]   # Pico pin, HDMI pin
+nh={p:'GND' for p in (2,5,8,11,17,'SH')}; nh.update({13:None,14:None,15:None,16:None,18:'HDMI_5V',19:None})
+for i,(p,h,nm) in enumerate(TM): npi[p]='PI_'+nm; nh[h]='TM_'+nm; Rz('270','hdmi',74+i*8,24,'PI_'+nm,'TM_'+nm)
+add('U39','bridgeboard','Raspberry_Pi_Pico_2','Raspberry Pi Pico 2','bridgeboard:Raspberry_Pi_Pico_2','hdmi',[(1,40*g,18*g)],npi)
+add('J8','Connector','HDMI_A','10029449-111RLF','Connector_HDMI:HDMI_A_Amphenol_10029449-x01xLF_Horizontal','hdmi',[(1,100*g,56*g)],nh)
+add('F1','Device','Polyfuse','0.2A PTC','Fuse:Fuse_1206_3216Metric_Pad1.42x1.75mm_HandSolder','hdmi',[(1,78*g,48*g)],{1:'+5V',2:'HDMI_5V'}); Cz('100n','hdmi',86,48,'HDMI_5V')
+for i,(a,b) in enumerate((('V_CLK','PI_CLK'),('V_D0','PI_D0'),('V_D1','PI_D1'))): Rz('33','hdmi',16+i*8,58,a,b)
+add('D5','Device','D_Schottky','SS14','Diode_SMD:D_SMA_Handsoldering','hdmi',[(1,50*g,62*g)],{1:'PI_VSYS',2:'+5V'}); Cz('10u 10V','hdmi',60,62,'PI_VSYS'); Cz('100n','hdmi',66,62,'PI_VSYS')
+add('JP5','Connector_Generic','Conn_01x02','Fit to turn HDMI off','Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical','hdmi',[(1,134*g,70*g)],{1:'JP_VGA_n',2:'GND'}); Rz('10k','hdmi',124,68,'+3V3','JP_VGA_n')
 # -- 486 supply: 3.45 V from a buck, or 5 V through Q3. 5 V needs JP3 fitted AND the VOLDET pin open; 3 V chips ground it --
 add('U38','Regulator_Switching','TLV62569DBV','TLV62569DBV','Package_TO_SOT_SMD:SOT-23-5_HandSoldering','cpupwr',[(1,30*g,24*g)],{1:'CPU5_n',2:'GND',3:'SWC',4:'+5V',5:'FBC'}); add('L3','Device','L','2.2u Isat 3A+','Inductor_SMD:L_Bourns-SRN4018','cpupwr',[(1,42*g,23*g)],{1:'SWC',2:'VCPU'})
 Rz('100k 1%','cpupwr',50,22,'VCPU','FBC'); Rz('21.0k 1%','cpupwr',50,37,'FBC','GND'); Cz('10u 10V','cpupwr',18,26,'+5V'); Cz('10u 10V','cpupwr',60,26,'VCPU'); Cz('10u 10V','cpupwr',66,26,'VCPU'); Cz('10u 10V','cpupwr',72,26,'VCPU')
@@ -253,21 +250,21 @@ for k,y in ((0,74),(1,90)):
     for i in range(4): Cz('100n','power',62+i*5,y,'VCCAUX')
     for i in range(9): Cz('100n','power',84+i*5,y,'+3V3')
     for i in range(2): Cz('1u','power',130+i*5,y,'+3V3')
-for i,(n,x,y) in enumerate([('+5V',112,16),('GND',119,16),('+3V3',126,16),('+1V1',133,16),('VCCAUX',140,16),('VBAT',147,16),('VCPU',154,16)]): add(f'#FLG{i+1:02d}','power','PWR_FLAG','PWR_FLAG','','power',[(1,x*g,y*g)],{1:n})
+for i,(n,x,y) in enumerate([('+5V',112,16),('GND',119,16),('+3V3',126,16),('+1V1',133,16),('VCCAUX',140,16),('VBAT',147,16),('VCPU',154,16),('HDMI_5V',154,26)]): add(f'#FLG{i+1:02d}','power','PWR_FLAG','PWR_FLAG','','power',[(1,x*g,y*g)],{1:n})
 # ---------- drawing, by gen.py ----------
 D=SRC[SRC.index(M2):SRC.index(M3)]
 a=D.index("SHEETS=["); b=D.index('\n',a)
-D=D[:a]+'''SHEETS=['cpu','cpupwr','membuf','sram','fpga1','fpga2','config','zorro','isa','isa2','vga','power']
-TIT=dict(cpu='486 socket and control signals',vga='VGA output, Raspberry Pi Pico 2',cpupwr='486 supply voltage, multiplier',membuf='486 address and data buffers',sram='SRAM',fpga1='CPU FPGA',fpga2='Bridge FPGA: Amiga and ISA',config='FPGA configuration and JTAG',
+D=D[:a]+'''SHEETS=['cpu','cpupwr','membuf','sram','fpga1','fpga2','config','zorro','isa','isa2','hdmi','power']
+TIT=dict(cpu='486 socket and control signals',hdmi='HDMI output, Raspberry Pi Pico 2',cpupwr='486 supply voltage, multiplier',membuf='486 address and data buffers',sram='SRAM',fpga1='CPU FPGA',fpga2='Bridge FPGA: Amiga and ISA',config='FPGA configuration and JTAG',
   zorro='Zorro II connector and buffers',isa='ISA edge, latches, buffers, DACK',isa2='ISA interrupts, DMA requests',power='Power and battery-backed clock')
 '''+D[b+1:]
 exec(D)
 text('cpu','486 inputs from the FPGA are TTL level and take 3.3 V, the clock too. Pull-ups go to VCPU so that a 3.45 V chip never sees 5 V from them.',14,9,1.6)
 text('cpu','WB/WT# low: write-through cache. A30 is not decoded. RDY# and HOLD are not used, only BRDY# and BOFF#. FERR# goes to a shift register as IRQ13; IGNNE# stays off.',14,53.5,1.6)
 text('cpu','Middle row: safe levels until the FPGA has loaded, and while the 486 floats its bus.',14,80,1.6)
-text('vga','The Pico runs full/pico. It stands on headers, so its USB socket stays free for loading; D5 lets USB and card power be on together.',14,10,1.8)
-text('vga','JP5 fitted: no VGA. A0000-BFFFF, 3B0-3DF and C0000-C7FFF then belong to a VGA card in an ISA slot. Leave U39 off too if it is not wanted.',14,78,1.8)
-text('vga','0.7 V full scale into 75 ohms; the monitor has the other end of the divider.',72,12,1.6)
+text('hdmi','The Pico runs full/pico. It stands on headers, so its USB socket stays free for loading; D5 lets USB and card power be on together.',14,10,1.8)
+text('hdmi','JP5 fitted: no video on the card. A0000-BFFFF, 3B0-3DF and C0000-C7FFF then belong to a VGA card in an ISA slot. Leave U39 off too if it is not wanted.',14,82,1.8)
+text('hdmi','Keep each pair short, side by side and equal, resistors next to the Pico. Picture only: DVI signals, no sound, no display ID.',74,14,1.6)
 text('cpupwr','JP3 open: 3.45 V, for any DX4 and 3 V DX2. JP3 fitted: 5 V, for 5 V chips. A chip that grounds VOLDET gets 3.45 V whatever JP3 says; D4 lights at 5 V.',14,12,1.8)
 text('cpupwr','JP4: open x3 (DX4-100, DX4-120), fitted x2 (3 V DX2; x4 on Am5x86). A 5 V DX2 has no such pin.',14,44,1.8)
 text('cpupwr','0.6 V x (1 + 100k/21k) = 3.46 V',22,16,1.6); text('cpupwr','With 5 V chosen the buck is off and Q3 is on.',92,16,1.6)

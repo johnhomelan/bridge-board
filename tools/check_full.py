@@ -122,22 +122,19 @@ for i,f in fi.items():
 for i,n in {1:'JP0_n',2:'JP1_n',8:'JP_IO_n',13:'P_FERR_n'}.items():
     if pin[('U28' if i<8 else 'U27',str(Q[i%8]))]!=n: say('scan input',i)
 if pin[('U26',str(Q[4]))]!='JP_VGA_n' or pin[('JP5','1')]!='JP_VGA_n': say('VGA jumper')
-# VGA: from the firmware's pin numbers to the socket, by resistor value; the link in the order vga.pio reads it
-GP={0:1,1:2,2:4,3:5,4:6,5:7,6:9,7:10,8:11,9:12,10:14,11:15,12:16,13:17,14:19,15:20,16:21,17:22,18:24,19:25,20:26,21:27,22:29}      # Pico 2 data sheet
+# HDMI: from the firmware's pin numbers to the socket; the link in the order link.pio reads it
+GP={12:16,13:17,14:19,15:20,16:21,17:22,18:24,19:25,20:26,21:27,22:29}      # Pico 2 data sheet
 val={c.get('ref'):c.findtext('value') for c in r.iter('comp')}
 def rthru(net):
     for (u,p),n in pin.items():
         if n==net and u[0]=='R' and u[1].isdigit(): return val[u],pin[(u,'2' if p=='1' else '1')]
     return None,None
-for c in range(3):
-    g=0
-    for b in range(6):
-        v,n=rthru(pin[('U39',str(GP[6*c+b]))]); v=v.split()[0]; ohm=float(v[:-1])*1000 if v[-1]=='k' else float(v); g+=1/ohm
-        if n!=pin[('J8',str(c+1))] or abs(ohm*2**b/17560-1)>.02: say('VGA colour',c,'bit',b,v)
-    if abs(3.3*g/(g+1/75)-.7)>.02: say('VGA level',3.3*g/(g+1/75))
-for q,p in((18,13),(19,14)):
-    if rthru(pin[('U39',str(GP[q]))])[1]!=pin[('J8',str(p))]: say('VGA sync',q)
+mc=open(R+'/full/pico/main.c').read()
+if 'GP12+ 13- pair 2 (red), GP14+ 15- pair 1 (green), GP16+ 17- pair 0 (blue), GP18+ 19- clock' not in mc or '(20 - 10 * k)' not in mc: say('firmware pin order changed')
+for q,h in((12,1),(13,3),(14,4),(15,6),(16,7),(17,9),(18,10),(19,12)):         # HDMI type A: D2 1/3, D1 4/6, D0 7/9, clock 10/12
+    if rthru(pin[('U39',str(GP[q]))])!=('270',pin[('J8',str(h))]): say('HDMI GP',q)
+if any(pin[('J8',str(h))]!='GND' for h in(2,5,8,11,17)) or pin[('J8','18')]!=pin[('F1','2')] or pin[('F1','1')]!='+5V': say('HDMI supply')
 for q,sg in((20,'v_clk'),(21,'v_d[0]'),(22,'v_d[1]')):
     if rthru(pin[('U39',str(GP[q]))])[1]!=pin[('U2',bp[sg])]: say('Pico link',sg)
-print('VGA followed from the Pico to the socket')
+print('HDMI followed from the Pico to the socket')
 print('slot, DMA and interrupt lines followed'); print('PASS' if not bad else f'{bad} problems'); sys.exit(bad!=0)

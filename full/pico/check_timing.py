@@ -1,5 +1,5 @@
 # Two checks of the Pico firmware without a Pico. Needs unicorn, capstone, arm-none-eabi-gcc.
-#  1. link_rx in vga.pio against the FPGA's wires, with any phase between the clocks, clock error and skew.
+#  1. link_rx in link.pio against the FPGA's wires, with any phase between the clocks, clock error and skew.
 #  2. processor cycles for each kind of scan line and each word, from the compiled code: every instruction is run in
 #     an emulator and priced by the Cortex-M4's timing table (Arm prints none for the M33, a similar machine).
 import os,random,struct,subprocess,sys
@@ -24,7 +24,7 @@ def link(mhz,skew,ppm,seed):
             if n==16: got.append(isr); n=0
         now+=p
     return got==words
-for mhz in(141.6,151.2):
+for mhz in(150,):
     ok=[s for s in [x/2 for x in range(-24,25)] if all(link(mhz,s,ppm,k) for k in range(40) for ppm in(-100,100))]
     print(f'link at {mhz} MHz: right with data from {min(ok)} to {max(ok)} ns after the clock edge' if ok else 'link fails'); bad|=not ok or min(ok)>-3 or max(ok)<3
 from unicorn import *; from unicorn.arm_const import *; from capstone import *
@@ -52,22 +52,22 @@ def fold(x):
     while x: v^=x&3; x>>=2
     return v
 def reg(r,d): w=3<<30|r<<18|d; w|=(fold(w)^1)<<28; return call('vga_word',w)
-call('vga_reset'); T=0x20088000; OUT=0x20089000
-crt={3:(0x5f,0x4f,0x50,0x82,0x55,0x81,0xbf,0x1f,0,0x4f,0x0d,0x0e,0,0,0,0,0x9c,0x8e,0x8f,0x28,0x1f,0x96,0xb9,0xa3,0xff),0x12:(0x5f,0x4f,0x50,0x82,0x54,0x80,0x0b,0x3e,0,0x40,0,0,0,0,0,0,0xea,0x8c,0xdf,0x28,0,0xe7,4,0xe3,0xff),0x13:(0x5f,0x4f,0x50,0x82,0x54,0x80,0xbf,0x1f,0,0x41,0,0,0,0,0,0,0x9c,0x8e,0x8f,0x28,0x40,0x96,0xb9,0xa3,0xff)}
+call('vga_reset'); T=0x20087000; OUT=0x20089000
+crt={3:(0x5f,0x4f,0x50,0x82,0x55,0x81,0xbf,0x1f,0,0x4f,0x0d,0x0e,0,0,0,0,0x9c,0x8e,0x8f,0x28,0x1f,0x96,0xb9,0xa3,0xff),0x12:(0x5f,0x4f,0x50,0x82,0x54,0x80,0x0b,0x3e,0,0x40,0,0,0,0,0,0,0xea,0x8c,0xdf,0x28,0,0xe7,4,0xe3,0xff),0x0d:(0x2d,0x27,0x28,0x90,0x2b,0x80,0xbf,0x1f,0,0xc0,0,0,0,0,0,0,0x9c,0x8e,0x8f,0x14,0,0x96,0xb9,0xe3,0xff),0x13:(0x5f,0x4f,0x50,0x82,0x54,0x80,0xbf,0x1f,0,0x41,0,0,0,0,0,0,0x9c,0x8e,0x8f,0x28,0x40,0x96,0xb9,0xa3,0xff)}
 rnd=random.Random(1); pic=bytes(rnd.getrandbits(8) for _ in range(262144)); u.mem_write(sym['vga_mem'],pic)
 import ctypes; subprocess.check_call(['gcc','-O2','-w','-shared','-fPIC',R+'/vga_core.c','-o',O+'/h.so']); H=ctypes.CDLL(O+'/h.so'); ctypes.memmove(ctypes.addressof((ctypes.c_uint32*65536).in_dll(H,'vga_mem')),pic,262144)
 HT=(ctypes.c_uint32*16)(); HL=(ctypes.c_uint32*1024)(); H.vga_reset(); differ=0
 def reg(r,d): w=3<<30|r<<18|d; w|=(fold(w)^1)<<28; H.vga_word(ctypes.c_uint32(w)); return call('vga_word',w)
 for i in range(256): reg(256+i,rnd.getrandbits(18))
-for name,m,misc,sr1,g5,g6,pan,limit in(('80-column text, every colour different',3,0x67,0,0x10,0x0e,8,31.78*141.6),('text, scrolled sideways',3,0x67,0,0x10,0x0e,3,31.78*141.6),('640 x 480, 16 colours',0x12,0xe3,1,0,5,0,31.75*151.2),('the same, scrolled sideways',0x12,0xe3,1,0,5,3,31.75*151.2),('320 x 200, 256 colours',0x13,0x63,1,0x40,5,0,31.75*151.2)):
+for name,m,misc,sr1,g5,g6,pan,limit in(('80-column text, every colour different',3,0x67,0,0x10,0x0e,8,31.78*150),('text, scrolled sideways',3,0x67,0,0x10,0x0e,3,31.78*150),('640 x 480, 16 colours',0x12,0xe3,1,0,5,0,31.75*150),('the same, scrolled sideways',0x12,0xe3,1,0,5,3,31.75*150),('320 x 200, 256 colours',0x13,0x63,1,0x40,5,0,31.75*150),('80-column text in 8-dot letters',3,0x63,1,0x10,0x0e,0,31.75*150),('320 x 200, 16 colours',0x0d,0x63,9,0,5,0,31.75*150)):
     for i,x in enumerate(crt[m]): reg(0x20+i,x)
     for i in range(16): reg(0x40+i,i)
     for r,d in((0x60,1),(0x55,1),(8,misc),(1,sr1),(0x15,g5),(0x16,g6),(0x50,0x0c if m==3 else 1),(0x52,15),(0x53,pan)): reg(r,d)
-    H.vga_frame(HT); fr=call('vga_frame',T); L=[]; dots=struct.unpack('<I',u.mem_read(T,4))[0]
+    H.vga_frame(HT); fr=call('vga_frame',T); L=[]; dots,rows=struct.unpack('<II',u.mem_read(T,8))
     for y in range(120):
         L.append(call('vga_line',T,y,OUT)); H.vga_line(HT,y,ctypes.byref(HL,128)); differ+=bytes(u.mem_read(OUT,dots*4))!=bytes(HL)[128:128+dots*4]
     w=max(L[70:]); print(f'{name}: {w} cycles a line of {limit:.0f} ({100*w/limit:.0f}%), {fr} for a new frame'); bad|=w>limit*.95 or fr>25*limit
-print(f'{differ} of 600 lines differ from the C version that the simulation uses'); bad|=differ!=0
+print(f'{differ} of 840 lines differ from the C version that the simulation uses'); bad|=differ!=0
 w=1<<30|0x1234<<8|0x55; w|=(fold(w)^1)<<28; one=call('vga_word',w); h=2<<30|15<<24|0x1234; h|=(fold(h)^fold(0x1234567)^1)<<28; two=call('vga_word',h)+call('vga_word',0x1234567)
-print(f'a word from the card: {one} cycles for a byte, {two} for two words; one arrives every {.36*141.6:.0f}'); bad|=one>45
+print(f'a word from the card: {one} cycles for a byte, {two} for two words; one arrives every {.36*150:.0f}'); bad|=one>45
 print('FAIL' if bad else 'PASS'); sys.exit(bad)

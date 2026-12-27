@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid 5d295c4c-593f-5061-88c4-c1e1c56d0ae0) 
+  (uuid eb8f2e78-cd98-5379-a634-6a7333ed11c0) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: Bridge FPGA: Amiga and ISA") 
@@ -2374,8 +2374,8 @@
   (text "JP1 bus speed: none 25 MHz, A 33 MHz, B 40 MHz. Read at power-up through the shift registers." 
     (at 111.76 167.64 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid 05348cb8-0c29-511c-afa4-0c3d9333dbc8)) 
+    (uuid 3e8707be-02cc-50aa-94f0-4cfb14f4cf8b)) 
   (text "JP2: see full/README.md, Accelerators and caches." 
     (at 238.76 175.26 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid 510c5978-2b51-5a18-aaac-88a188332da1)))
+    (uuid 416a09f6-4383-5872-a33e-90d55a80d10f)))

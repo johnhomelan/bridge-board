@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid b98d0f91-92f1-5489-a534-161dc2685369) 
+  (uuid c4797548-c467-55c8-822e-e5dac2cc1fbe) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: 486 supply voltage, multiplier") 
@@ -392,7 +392,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid a3ef6404-1d04-5ae7-81fb-fee8c2ae2b04) 
+    (uuid 1314e41f-7f54-571d-9a6c-f14a0408b39b) 
     (property "Reference" "U38" (at 71.2 52.36 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "TLV62569DBV" (at 71.2 54.96 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Package_TO_SOT_SMD:SOT-23-5_HandSoldering" 
@@ -407,12 +407,12 @@
   (wire 
     (pts (xy 68.58 60.96) (xy 66.04 60.96)) 
     (stroke (width 0) (type default)) 
-    (uuid 2c0c23ca-4a0f-50e1-9cef-6ec531ee52a4)) 
+    (uuid 72f1d26e-b6ec-5a11-bf5e-4237203b4d0b)) 
   (global_label "CPU5_n" 
     (shape bidirectional) 
     (at 66.04 60.96 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid c7a148dd-aa32-5165-aa06-d975f08125f8)) 
+    (uuid dbbea9bd-fa25-5a69-89be-8942acc7badf)) 
   (symbol 
     (lib_id "power:GND") 
     (at 76.2 68.58 0) 
@@ -420,43 +420,43 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 629cb4c1-0310-5b81-8bea-d8c4f9152fa5) 
-    (property "Reference" "#PWR065" (at 76.2 74.93 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid a0cdb911-f050-5698-bf4e-999bc594127f) 
+    (property "Reference" "#PWR073" (at 76.2 74.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 76.2 72.39 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 76.2 68.58 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 76.2 68.58 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR065") 
+          (reference "#PWR073") 
           (unit 1))))) 
   (wire 
     (pts (xy 83.82 58.42) (xy 86.36 58.42)) 
     (stroke (width 0) (type default)) 
-    (uuid 8cc102b0-14c6-588c-ac6c-98c3da44239b)) 
+    (uuid 6db379f6-a02a-5d1b-9ce3-2bfed73de737)) 
   (global_label "SWC" 
     (shape bidirectional) 
     (at 86.36 58.42 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid b58bc4f9-b298-5194-b3ce-d92b45b2e457)) 
+    (uuid 610c625f-79cf-5c16-87d0-33ef2da1d347)) 
   (wire 
     (pts (xy 68.58 58.42) (xy 66.04 58.42)) 
     (stroke (width 0) (type default)) 
-    (uuid c6addda0-9f16-5797-86ee-79c545bed079)) 
+    (uuid 997adac4-5d8d-5a25-b4f8-e3e464ea355d)) 
   (global_label "+5V" 
     (shape bidirectional) 
     (at 66.04 58.42 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 3c3fcf49-1b64-5e49-85b6-ac5bf250cab1)) 
+    (uuid d839df92-fe02-5312-889a-984b5e0020fe)) 
   (wire 
     (pts (xy 83.82 60.96) (xy 86.36 60.96)) 
     (stroke (width 0) (type default)) 
-    (uuid 4c42c977-20fc-523b-957d-0393f3bd79ed)) 
+    (uuid c125158b-8419-5fd2-b6c8-b1f65dabba5e)) 
   (global_label "FBC" 
     (shape bidirectional) 
     (at 86.36 60.96 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid e66f6f59-b2ed-5cbe-93e5-b3d04a3410be)) 
+    (uuid eaf5da41-c635-5f2f-8342-270406ac1ccd)) 
   (symbol 
     (lib_id "Device:L") 
     (at 106.68 58.42 0) 
@@ -464,7 +464,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 2ca4f7c7-ea41-5642-9b7e-86ad90a500ce) 
+    (uuid da6bf47e-5c72-5646-b235-4361190121ba) 
     (property "Reference" "L3" (at 108.68 57.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "2.2u Isat 3A+" (at 108.68 59.72 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Inductor_SMD:L_Bourns-SRN4018" 
@@ -477,21 +477,21 @@
   (wire 
     (pts (xy 106.68 54.61) (xy 106.68 52.07)) 
     (stroke (width 0) (type default)) 
-    (uuid 401a3437-4f60-5b35-92bd-25f950f9f18d)) 
+    (uuid 60c03db6-9126-50ed-bf3d-784e15c691d6)) 
   (global_label "SWC" 
     (shape bidirectional) 
     (at 106.68 52.07 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid d9b8ac69-cbcd-5323-9125-5b0b7d450422)) 
+    (uuid 6eb04aad-420e-5242-895c-09051ea6043e)) 
   (wire 
     (pts (xy 106.68 62.23) (xy 106.68 64.77)) 
     (stroke (width 0) (type default)) 
-    (uuid 8b6a3d7e-ca67-5b80-a2d7-0f4e0977864f)) 
+    (uuid b4b6f5f9-1d73-5108-84db-787123944ff8)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 106.68 64.77 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 4f44cd3e-5897-53e2-a002-5ebe316bff07)) 
+    (uuid d8e4f1e1-5dbc-5392-b78d-1f7d0fdf0e97)) 
   (symbol 
     (lib_id "Device:R") 
     (at 127.0 55.88 0) 
@@ -499,8 +499,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 6544ae5a-9b33-5cec-b67d-f2bf72c001c5) 
-    (property "Reference" "R77" (at 129.0 54.88 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid eadcfb21-9b6e-5cfe-a34a-ed7ba4acb630) 
+    (property "Reference" "R65" (at 129.0 54.88 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100k 1%" (at 129.0 57.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
       (at 129.0 57.28 0) 
@@ -509,26 +509,26 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "R77") 
+          (reference "R65") 
           (unit 1))))) 
   (wire 
     (pts (xy 127.0 52.07) (xy 127.0 49.53)) 
     (stroke (width 0) (type default)) 
-    (uuid 3420b7e0-0137-5b98-8908-344c3b14d70a)) 
+    (uuid f8020f0c-86ba-5142-bb41-1cc999330083)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 127.0 49.53 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid a409686f-0140-57f3-94b1-c9fd826b96f7)) 
+    (uuid 9684e9ca-3606-5669-ab34-85b3468475b8)) 
   (wire 
     (pts (xy 127.0 59.69) (xy 127.0 62.23)) 
     (stroke (width 0) (type default)) 
-    (uuid 630a036e-c7f4-566f-9fbc-4cf41fd59924)) 
+    (uuid 9495d801-13e5-51aa-a4df-a01964b4f474)) 
   (global_label "FBC" 
     (shape bidirectional) 
     (at 127.0 62.23 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 4cc8bd44-8260-5962-9795-76168450f833)) 
+    (uuid 590f304d-757e-5acf-8fc3-f56d32e986ac)) 
   (symbol 
     (lib_id "Device:R") 
     (at 127.0 93.98 0) 
@@ -536,8 +536,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 1340851d-2e0b-57c9-ab3d-8ef81246de14) 
-    (property "Reference" "R78" (at 129.0 92.98 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 8db7e140-447a-5ac2-aef7-ebb4bb2373fc) 
+    (property "Reference" "R66" (at 129.0 92.98 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "21.0k 1%" (at 129.0 95.38 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
       (at 129.0 95.38 0) 
@@ -546,17 +546,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "R78") 
+          (reference "R66") 
           (unit 1))))) 
   (wire 
     (pts (xy 127.0 90.17) (xy 127.0 87.63)) 
     (stroke (width 0) (type default)) 
-    (uuid 0c56a4f6-91af-5880-9d33-8572bda9254d)) 
+    (uuid ac818c0e-6e64-563c-bff7-a2954f0f8049)) 
   (global_label "FBC" 
     (shape bidirectional) 
     (at 127.0 87.63 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 2b0c1136-1b43-56a6-9da5-f2d8fe2d671d)) 
+    (uuid a8e86c84-57c5-564a-bfac-09e7c6d0b92d)) 
   (symbol 
     (lib_id "power:GND") 
     (at 127.0 97.79 0) 
@@ -564,15 +564,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 8c9edf1b-8054-5e0c-ba6e-043ef5c5deaa) 
-    (property "Reference" "#PWR066" (at 127.0 104.14 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid 24ea8bcd-5c5f-53e1-aeb2-4c8aa72fb0ff) 
+    (property "Reference" "#PWR074" (at 127.0 104.14 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 127.0 101.6 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 127.0 97.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 127.0 97.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR066") 
+          (reference "#PWR074") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -581,8 +581,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid e645440d-23cd-5654-b86e-40cccc6c1cbb) 
-    (property "Reference" "C7" (at 47.72 65.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 2f52b6c9-ce98-5e04-8b6c-94cf0a6a0b5b) 
+    (property "Reference" "C8" (at 47.72 65.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "10u 10V" (at 47.72 67.44 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 47.72 67.44 0) 
@@ -590,7 +590,7 @@
     (property "Datasheet" "" (at 47.72 67.44 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
     (instances 
       (project "bridgeboard486" 
-        (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" (reference "C7") (unit 1))))) 
+        (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" (reference "C8") (unit 1))))) 
   (symbol 
     (lib_id "power:+5V") 
     (at 45.72 62.23 0) 
@@ -598,15 +598,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid d72b3c80-d90d-561b-b3d0-c8093e98593d) 
-    (property "Reference" "#PWR067" (at 45.72 66.04 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid dffa2da4-559b-50c1-99db-b1dbcb1b003d) 
+    (property "Reference" "#PWR075" (at 45.72 66.04 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+5V" (at 45.72 58.674 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 45.72 62.23 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 45.72 62.23 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR067") 
+          (reference "#PWR075") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -615,15 +615,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid f730a594-76f8-512d-83b4-ed21e9c9f601) 
-    (property "Reference" "#PWR068" (at 45.72 76.2 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid 69db259d-9cb4-543b-a0b1-ddcd38a4a49f) 
+    (property "Reference" "#PWR076" (at 45.72 76.2 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 45.72 73.66 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 45.72 69.85 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 45.72 69.85 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR068") 
+          (reference "#PWR076") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -632,8 +632,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid cb60935e-9afd-5cf7-9658-ef8e58388b87) 
-    (property "Reference" "C8" (at 154.4 65.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 1c9ec514-bc8c-5aa2-bd40-c624c9cbaf5b) 
+    (property "Reference" "C9" (at 154.4 65.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "10u 10V" (at 154.4 67.44 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 154.4 67.44 0) 
@@ -641,16 +641,16 @@
     (property "Datasheet" "" (at 154.4 67.44 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
     (instances 
       (project "bridgeboard486" 
-        (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" (reference "C8") (unit 1))))) 
+        (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" (reference "C9") (unit 1))))) 
   (wire 
     (pts (xy 152.4 62.23) (xy 152.4 59.69)) 
     (stroke (width 0) (type default)) 
-    (uuid 729bb975-3244-5fd4-851b-8e524ee1c9f1)) 
+    (uuid 2cc09970-9ba2-5983-a88a-7b1bd42a8d72)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 152.4 59.69 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 4499b3e0-8209-5b12-9c14-2d86f4f0a002)) 
+    (uuid 8dd25920-7ebb-5642-b46a-969ca74a122f)) 
   (symbol 
     (lib_id "power:GND") 
     (at 152.4 69.85 0) 
@@ -658,15 +658,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 89c66554-70d4-5bb8-83af-490e36c67a5f) 
-    (property "Reference" "#PWR069" (at 152.4 76.2 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid dd9b5337-707f-5f3e-9625-7c16e842e5bb) 
+    (property "Reference" "#PWR077" (at 152.4 76.2 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 152.4 73.66 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 152.4 69.85 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 152.4 69.85 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR069") 
+          (reference "#PWR077") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -675,8 +675,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid d3737b29-81fc-5ef4-abd4-2bef89ab0efc) 
-    (property "Reference" "C9" (at 169.64 65.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 7ff6217a-8cb0-50c3-817a-8ef225cf4ad6) 
+    (property "Reference" "C10" (at 169.64 65.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "10u 10V" (at 169.64 67.44 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 169.64 67.44 0) 
@@ -684,16 +684,18 @@
     (property "Datasheet" "" (at 169.64 67.44 0) (effects (font (size 1.27 1.27)) (justify left) hide)) 
     (instances 
       (project "bridgeboard486" 
-        (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" (reference "C9") (unit 1))))) 
+        (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
+          (reference "C10") 
+          (unit 1))))) 
   (wire 
     (pts (xy 167.64 62.23) (xy 167.64 59.69)) 
     (stroke (width 0) (type default)) 
-    (uuid e771e2de-3e79-53d5-87e5-cfb51a4f7f47)) 
+    (uuid df409e02-1e30-5a53-8906-97ac4e40a88d)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 167.64 59.69 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid d49edb57-4484-5979-825d-bb25c7496369)) 
+    (uuid 894ea8a9-7c45-5038-b82d-6057baa68cae)) 
   (symbol 
     (lib_id "power:GND") 
     (at 167.64 69.85 0) 
@@ -701,15 +703,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 63482e9d-c390-5fda-910c-34f562743de4) 
-    (property "Reference" "#PWR070" (at 167.64 76.2 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid fc4fac43-71f1-5531-addb-2a7af0f16ef5) 
+    (property "Reference" "#PWR078" (at 167.64 76.2 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 167.64 73.66 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 167.64 69.85 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 167.64 69.85 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR070") 
+          (reference "#PWR078") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -718,8 +720,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid e1a3df10-5c5d-5ac4-8a38-34e925d0ebb1) 
-    (property "Reference" "C10" (at 184.88 65.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 8ddffc5a-9fad-5950-98a2-a3427458e7fc) 
+    (property "Reference" "C11" (at 184.88 65.04 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "10u 10V" (at 184.88 67.44 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 184.88 67.44 0) 
@@ -728,17 +730,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C10") 
+          (reference "C11") 
           (unit 1))))) 
   (wire 
     (pts (xy 182.88 62.23) (xy 182.88 59.69)) 
     (stroke (width 0) (type default)) 
-    (uuid f5cfc222-a6df-54fb-994c-c3d5b9e18197)) 
+    (uuid 5ac785b3-7cec-5328-bf6e-6846c3dfb49e)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 182.88 59.69 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 98419aa7-2b4c-5ead-b7b0-e4e57b6b97da)) 
+    (uuid 1a416490-6e28-5931-bb09-1dfdae11f9c8)) 
   (symbol 
     (lib_id "power:GND") 
     (at 182.88 69.85 0) 
@@ -746,15 +748,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 55f2e9ce-a3d7-5b80-a8b1-3153f549bc95) 
-    (property "Reference" "#PWR071" (at 182.88 76.2 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid 342376e8-3c4b-5f84-b50f-ba2c6b58fc9f) 
+    (property "Reference" "#PWR079" (at 182.88 76.2 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 182.88 73.66 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 182.88 69.85 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 182.88 69.85 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR071") 
+          (reference "#PWR079") 
           (unit 1))))) 
   (symbol 
     (lib_id "Transistor_FET:AO3401A") 
@@ -763,7 +765,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 9584f356-ed0d-52f5-bd6b-f041fe93cc07) 
+    (uuid 35ff6ef0-92d3-5fc6-bd3c-5ba06833d2b5) 
     (property "Reference" "Q3" (at 259.08 64.135 0) (effects (font (size 1.27 1.27)))) 
     (property "Value" "AO3401A" (at 259.08 66.04 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "Package_TO_SOT_SMD:SOT-23" 
@@ -776,30 +778,30 @@
   (wire 
     (pts (xy 248.92 66.04) (xy 246.38 66.04)) 
     (stroke (width 0) (type default)) 
-    (uuid 1ede83b7-bf0d-568b-b6d7-7657271fc73a)) 
+    (uuid 3e67ac11-474e-52e3-9120-a764bc8901d5)) 
   (global_label "CPU5_n" 
     (shape bidirectional) 
     (at 246.38 66.04 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid b6ac2a60-5d0b-5ad5-8f8e-9d09d263ad75)) 
+    (uuid dc82381c-dcfd-5fa3-9daf-68e8072cdfb3)) 
   (wire 
     (pts (xy 256.54 71.12) (xy 256.54 73.66)) 
     (stroke (width 0) (type default)) 
-    (uuid 87732b7a-9b99-557d-a5b1-53628f8257c6)) 
+    (uuid f753129e-2951-54b1-b2c3-b8cec6f40276)) 
   (global_label "+5V" 
     (shape bidirectional) 
     (at 256.54 73.66 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 64e17a20-83c0-5158-ba20-06524d04d1ea)) 
+    (uuid 22251e5b-045a-5323-a769-5958bb706f3c)) 
   (wire 
     (pts (xy 256.54 60.96) (xy 256.54 58.42)) 
     (stroke (width 0) (type default)) 
-    (uuid 35920802-94a2-5772-b578-cbdf65a16be1)) 
+    (uuid 2863101d-90cf-52b5-9d4c-ba6b0dec7197)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 256.54 58.42 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 2d69915a-9769-5c6f-87c5-db1462c1917f)) 
+    (uuid d3e5afab-45f7-5edb-a1d5-47dfa4f18d77)) 
   (symbol 
     (lib_id "Transistor_FET:BSS138") 
     (at 254.0 121.92 0) 
@@ -807,7 +809,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid b3926506-9e60-5817-ad10-03ed964c254e) 
+    (uuid 43e32694-00dd-5093-8de3-7233e5272dde) 
     (property "Reference" "Q2" (at 259.5 120.62 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "BSS138" (at 259.5 123.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Package_TO_SOT_SMD:SOT-23" 
@@ -820,30 +822,30 @@
   (wire 
     (pts (xy 248.92 121.92) (xy 246.38 121.92)) 
     (stroke (width 0) (type default)) 
-    (uuid bb583c20-8ac4-5b5e-ab4e-552eb7ce0c41)) 
+    (uuid 74b15a28-8fd1-592b-abe8-ae09c9164858)) 
   (global_label "VOLDET" 
     (shape bidirectional) 
     (at 246.38 121.92 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid a91b727e-ba9f-537e-bb85-c75a906b5ea4)) 
+    (uuid 3135da57-5bb4-551b-9e1d-9650d6026574)) 
   (wire 
     (pts (xy 256.54 127.0) (xy 256.54 129.54)) 
     (stroke (width 0) (type default)) 
-    (uuid eaa7163d-ba52-5fa3-a122-8692d541175b)) 
+    (uuid 9337c3a6-c40e-50c5-b720-f4c7e480b774)) 
   (global_label "JP3_A" 
     (shape bidirectional) 
     (at 256.54 129.54 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 3219d979-b536-505a-be14-8843a2f2763d)) 
+    (uuid a27996fa-a050-503d-b782-44baf4316de2)) 
   (wire 
     (pts (xy 256.54 116.84) (xy 256.54 114.3)) 
     (stroke (width 0) (type default)) 
-    (uuid 10b85c64-7d1d-5960-8e53-2c8eae8b2d9c)) 
+    (uuid a50d2028-828c-551c-b436-65d6fd32d924)) 
   (global_label "CPU5_n" 
     (shape bidirectional) 
     (at 256.54 114.3 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 1bdf8cd6-6351-5967-936b-94a2c7d9a49f)) 
+    (uuid 87b4726e-6ecc-53fa-a89a-2ff810a830d5)) 
   (symbol 
     (lib_id "Device:R") 
     (at 213.36 116.84 0) 
@@ -851,8 +853,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 682a47d4-ea55-5372-ab1a-eab3fbb8c4eb) 
-    (property "Reference" "R79" (at 215.36 115.84 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 3980a13e-e863-5892-ae21-4347bd718de9) 
+    (property "Reference" "R67" (at 215.36 115.84 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "10k" (at 215.36 118.24 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
       (at 215.36 118.24 0) 
@@ -861,7 +863,7 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "R79") 
+          (reference "R67") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:+5V") 
@@ -870,25 +872,25 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 1d51e1ee-ff18-5131-91d0-54396c83c370) 
-    (property "Reference" "#PWR072" (at 213.36 116.84 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid d674904f-91ce-53c0-b0c8-00bdf78783b4) 
+    (property "Reference" "#PWR080" (at 213.36 116.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+5V" (at 213.36 109.474 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 213.36 113.03 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 213.36 113.03 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR072") 
+          (reference "#PWR080") 
           (unit 1))))) 
   (wire 
     (pts (xy 213.36 120.65) (xy 213.36 123.19)) 
     (stroke (width 0) (type default)) 
-    (uuid 3f60d352-97fa-5ab2-ab6d-40f739006eca)) 
+    (uuid 7a3731f5-b409-5a92-be4b-120b11fa69c5)) 
   (global_label "VOLDET" 
     (shape bidirectional) 
     (at 213.36 123.19 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 8b4cc2a7-fb02-5e5d-89e1-b29f34627a49)) 
+    (uuid d4523a05-51d2-5f74-b907-0f7f4120c6c1)) 
   (symbol 
     (lib_id "Device:R") 
     (at 289.56 116.84 0) 
@@ -896,8 +898,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid d1d7a21b-b4f6-5791-90e0-7bae3439def5) 
-    (property "Reference" "R80" (at 291.56 115.84 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid d4a363fa-de06-56cf-81c7-b8bcfdf8307d) 
+    (property "Reference" "R68" (at 291.56 115.84 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "10k" (at 291.56 118.24 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
       (at 291.56 118.24 0) 
@@ -906,7 +908,7 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "R80") 
+          (reference "R68") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:+5V") 
@@ -915,25 +917,25 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid f55beaca-3940-5097-9937-4a76aa309230) 
-    (property "Reference" "#PWR073" (at 289.56 116.84 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid 047f8383-7a45-5d24-978e-2e73d85daaaa) 
+    (property "Reference" "#PWR081" (at 289.56 116.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+5V" (at 289.56 109.474 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 289.56 113.03 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 289.56 113.03 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR073") 
+          (reference "#PWR081") 
           (unit 1))))) 
   (wire 
     (pts (xy 289.56 120.65) (xy 289.56 123.19)) 
     (stroke (width 0) (type default)) 
-    (uuid 47d4ab1e-8678-5e68-94db-6dd3b02f12f9)) 
+    (uuid c38f7571-fc73-56b2-b007-6dccbe00ab39)) 
   (global_label "CPU5_n" 
     (shape bidirectional) 
     (at 289.56 123.19 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid b23409b1-9b24-5fa5-ae5e-a3e7885c2bdd)) 
+    (uuid 05a3e053-426a-5533-9ef5-6cd775c27f55)) 
   (symbol 
     (lib_id "Connector_Generic:Conn_01x02") 
     (at 314.96 127.0 0) 
@@ -941,7 +943,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 9066c15a-20b0-556c-8ae3-1f6e065667a0) 
+    (uuid 2f0561b7-0cc8-5b70-9019-07449185e206) 
     (property "Reference" "JP3" (at 314.96 124.46 0) (effects (font (size 1.27 1.27)))) 
     (property "Value" "Fit for a 5 V 486" (at 314.96 132.08 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical" 
@@ -956,21 +958,21 @@
   (wire 
     (pts (xy 309.88 127.0) (xy 307.34 127.0)) 
     (stroke (width 0) (type default)) 
-    (uuid 4efed085-c238-519e-bc83-0c3f7500f91e)) 
+    (uuid a3ef6404-1d04-5ae7-81fb-fee8c2ae2b04)) 
   (global_label "JP3_A" 
     (shape bidirectional) 
     (at 307.34 127.0 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 5eb16a4a-f50f-5cf8-b9da-d718f20fe65a)) 
+    (uuid 2c0c23ca-4a0f-50e1-9cef-6ec531ee52a4)) 
   (wire 
     (pts (xy 309.88 129.54) (xy 307.34 129.54)) 
     (stroke (width 0) (type default)) 
-    (uuid 26159c36-e32e-5c8c-b606-3e2e96362daf)) 
+    (uuid c7a148dd-aa32-5165-aa06-d975f08125f8)) 
   (global_label "GND" 
     (shape bidirectional) 
     (at 307.34 129.54 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 31e601f8-0bc3-5058-80de-1a49a8661cf3)) 
+    (uuid 629cb4c1-0310-5b81-8bea-d8c4f9152fa5)) 
   (symbol 
     (lib_id "Connector_Generic:Conn_01x02") 
     (at 152.4 152.4 0) 
@@ -978,7 +980,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 6cf903b9-6af3-5fc1-85e5-1f374997b161) 
+    (uuid 8cc102b0-14c6-588c-ac6c-98c3da44239b) 
     (property "Reference" "JP4" (at 152.4 149.86 0) (effects (font (size 1.27 1.27)))) 
     (property "Value" "CLKMUL low: x2" (at 152.4 157.48 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical" 
@@ -993,21 +995,21 @@
   (wire 
     (pts (xy 147.32 152.4) (xy 144.78 152.4)) 
     (stroke (width 0) (type default)) 
-    (uuid cbf091e5-783e-5668-898b-4780217a7f09)) 
+    (uuid b58bc4f9-b298-5194-b3ce-d92b45b2e457)) 
   (global_label "JP4_A" 
     (shape bidirectional) 
     (at 144.78 152.4 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid f009b90f-ffb7-5c05-90d6-6f97de95301a)) 
+    (uuid c6addda0-9f16-5797-86ee-79c545bed079)) 
   (wire 
     (pts (xy 147.32 154.94) (xy 144.78 154.94)) 
     (stroke (width 0) (type default)) 
-    (uuid b88a3751-e10d-5f12-93bb-6002ee62e28c)) 
+    (uuid 3c3fcf49-1b64-5e49-85b6-ac5bf250cab1)) 
   (global_label "GND" 
     (shape bidirectional) 
     (at 144.78 154.94 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid f211180e-cbb4-5c2e-8912-f5447004e608)) 
+    (uuid 4c42c977-20fc-523b-957d-0393f3bd79ed)) 
   (symbol 
     (lib_id "Device:R") 
     (at 121.92 142.24 0) 
@@ -1015,8 +1017,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid d3b9204d-3606-55d8-a628-7875d90d6e95) 
-    (property "Reference" "R81" (at 123.92 141.24 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid e66f6f59-b2ed-5cbe-93e5-b3d04a3410be) 
+    (property "Reference" "R69" (at 123.92 141.24 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "470" (at 123.92 143.64 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
       (at 123.92 143.64 0) 
@@ -1025,26 +1027,26 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "R81") 
+          (reference "R69") 
           (unit 1))))) 
   (wire 
     (pts (xy 121.92 138.43) (xy 121.92 135.89)) 
     (stroke (width 0) (type default)) 
-    (uuid fc60cb32-9494-57a2-a284-9b871f47e1d7)) 
+    (uuid 2ca4f7c7-ea41-5642-9b7e-86ad90a500ce)) 
   (global_label "P_CLKMUL" 
     (shape bidirectional) 
     (at 121.92 135.89 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 208dafe4-5d6b-5dd0-9254-37f3e78b209a)) 
+    (uuid 401a3437-4f60-5b35-92bd-25f950f9f18d)) 
   (wire 
     (pts (xy 121.92 146.05) (xy 121.92 148.59)) 
     (stroke (width 0) (type default)) 
-    (uuid 999f326b-4170-554c-b51e-540f8b06d8d9)) 
+    (uuid d9b8ac69-cbcd-5323-9125-5b0b7d450422)) 
   (global_label "JP4_A" 
     (shape bidirectional) 
     (at 121.92 148.59 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid dd6a3ccb-b4c7-5ed4-91f1-7aa18397350d)) 
+    (uuid 8b6a3d7e-ca67-5b80-a2d7-0f4e0977864f)) 
   (symbol 
     (lib_id "Device:C") 
     (at 40.64 198.12 0) 
@@ -1052,8 +1054,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid adc7e45a-a1ba-53a9-9ffb-7270db7c1fcc) 
-    (property "Reference" "C11" (at 42.64 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 4f44cd3e-5897-53e2-a002-5ebe316bff07) 
+    (property "Reference" "C12" (at 42.64 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 42.64 199.52 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 42.64 199.52 0) 
@@ -1062,17 +1064,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C11") 
+          (reference "C12") 
           (unit 1))))) 
   (wire 
     (pts (xy 40.64 194.31) (xy 40.64 191.77)) 
     (stroke (width 0) (type default)) 
-    (uuid f25040ca-a755-5377-9f26-ed8662844d38)) 
+    (uuid 6544ae5a-9b33-5cec-b67d-f2bf72c001c5)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 40.64 191.77 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 169f4862-3279-5e1b-9e9d-1a203ff9d52c)) 
+    (uuid 3420b7e0-0137-5b98-8908-344c3b14d70a)) 
   (symbol 
     (lib_id "power:GND") 
     (at 40.64 201.93 0) 
@@ -1080,15 +1082,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid ba78b505-b7a8-5e61-b878-73f78bae2465) 
-    (property "Reference" "#PWR074" (at 40.64 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid a409686f-0140-57f3-94b1-c9fd826b96f7) 
+    (property "Reference" "#PWR082" (at 40.64 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 40.64 205.74 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 40.64 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 40.64 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR074") 
+          (reference "#PWR082") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1097,8 +1099,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 2953742f-cbba-5910-a888-0af93de52c8d) 
-    (property "Reference" "C12" (at 62.96 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 630a036e-c7f4-566f-9fbc-4cf41fd59924) 
+    (property "Reference" "C13" (at 62.96 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 62.96 199.52 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 62.96 199.52 0) 
@@ -1107,17 +1109,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C12") 
+          (reference "C13") 
           (unit 1))))) 
   (wire 
     (pts (xy 60.96 194.31) (xy 60.96 191.77)) 
     (stroke (width 0) (type default)) 
-    (uuid b3fe69ad-69aa-5a81-8004-94d873b52d41)) 
+    (uuid 4cc8bd44-8260-5962-9795-76168450f833)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 60.96 191.77 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 11938bba-cf14-520c-a7af-f7cdcba2a74c)) 
+    (uuid 1340851d-2e0b-57c9-ab3d-8ef81246de14)) 
   (symbol 
     (lib_id "power:GND") 
     (at 60.96 201.93 0) 
@@ -1125,15 +1127,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid c197cc0e-9646-5304-ad44-5d9624e6d994) 
-    (property "Reference" "#PWR075" (at 60.96 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid 0c56a4f6-91af-5880-9d33-8572bda9254d) 
+    (property "Reference" "#PWR083" (at 60.96 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 60.96 205.74 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 60.96 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 60.96 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR075") 
+          (reference "#PWR083") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1142,8 +1144,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 7b8913df-cfeb-5aa7-85f3-495e2afee36f) 
-    (property "Reference" "C13" (at 83.28 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 2b0c1136-1b43-56a6-9da5-f2d8fe2d671d) 
+    (property "Reference" "C14" (at 83.28 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 83.28 199.52 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 83.28 199.52 0) 
@@ -1152,17 +1154,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C13") 
+          (reference "C14") 
           (unit 1))))) 
   (wire 
     (pts (xy 81.28 194.31) (xy 81.28 191.77)) 
     (stroke (width 0) (type default)) 
-    (uuid a833115a-b465-5bdb-9062-7dff7575c72b)) 
+    (uuid 8c9edf1b-8054-5e0c-ba6e-043ef5c5deaa)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 81.28 191.77 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 60ead979-eba7-5199-ba85-240f5e53b116)) 
+    (uuid e645440d-23cd-5654-b86e-40cccc6c1cbb)) 
   (symbol 
     (lib_id "power:GND") 
     (at 81.28 201.93 0) 
@@ -1170,15 +1172,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid bc5f3fca-3d28-53bb-9427-54321d9ca2dd) 
-    (property "Reference" "#PWR076" (at 81.28 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid d72b3c80-d90d-561b-b3d0-c8093e98593d) 
+    (property "Reference" "#PWR084" (at 81.28 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 81.28 205.74 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 81.28 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 81.28 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR076") 
+          (reference "#PWR084") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1187,8 +1189,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 7dcd7c1b-dc7f-5d0e-bca8-439a8c20522e) 
-    (property "Reference" "C14" (at 103.6 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid f730a594-76f8-512d-83b4-ed21e9c9f601) 
+    (property "Reference" "C15" (at 103.6 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 103.6 199.52 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 103.6 199.52 0) 
@@ -1197,17 +1199,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C14") 
+          (reference "C15") 
           (unit 1))))) 
   (wire 
     (pts (xy 101.6 194.31) (xy 101.6 191.77)) 
     (stroke (width 0) (type default)) 
-    (uuid 5da89c0f-23ce-5cb1-b56f-726e90a3840c)) 
+    (uuid cb60935e-9afd-5cf7-9658-ef8e58388b87)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 101.6 191.77 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 47c16c10-ea64-55cf-8a0a-108672922e57)) 
+    (uuid 729bb975-3244-5fd4-851b-8e524ee1c9f1)) 
   (symbol 
     (lib_id "power:GND") 
     (at 101.6 201.93 0) 
@@ -1215,15 +1217,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 304dcc7e-6e46-5a57-a2e9-11b034585dec) 
-    (property "Reference" "#PWR077" (at 101.6 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid 4499b3e0-8209-5b12-9c14-2d86f4f0a002) 
+    (property "Reference" "#PWR085" (at 101.6 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 101.6 205.74 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 101.6 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 101.6 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR077") 
+          (reference "#PWR085") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1232,8 +1234,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 1fd93cfa-b88c-5bec-8c70-dd36edca8c30) 
-    (property "Reference" "C15" (at 123.92 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 89c66554-70d4-5bb8-83af-490e36c67a5f) 
+    (property "Reference" "C16" (at 123.92 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 123.92 199.52 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 123.92 199.52 0) 
@@ -1242,17 +1244,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C15") 
+          (reference "C16") 
           (unit 1))))) 
   (wire 
     (pts (xy 121.92 194.31) (xy 121.92 191.77)) 
     (stroke (width 0) (type default)) 
-    (uuid 9ca5f673-1c0f-52e3-9c8b-acb4adce222c)) 
+    (uuid d3737b29-81fc-5ef4-abd4-2bef89ab0efc)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 121.92 191.77 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 37e4f6a7-2387-5f83-a9f0-dfa112e504f6)) 
+    (uuid e771e2de-3e79-53d5-87e5-cfb51a4f7f47)) 
   (symbol 
     (lib_id "power:GND") 
     (at 121.92 201.93 0) 
@@ -1260,15 +1262,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 1bc8ffe9-4deb-5b43-a744-80ba90ce6283) 
-    (property "Reference" "#PWR078" (at 121.92 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid d49edb57-4484-5979-825d-bb25c7496369) 
+    (property "Reference" "#PWR086" (at 121.92 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 121.92 205.74 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 121.92 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 121.92 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR078") 
+          (reference "#PWR086") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1277,8 +1279,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 3b534860-bf56-5b2e-9188-e660883ee9e8) 
-    (property "Reference" "C16" (at 144.24 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 63482e9d-c390-5fda-910c-34f562743de4) 
+    (property "Reference" "C17" (at 144.24 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 144.24 199.52 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 144.24 199.52 0) 
@@ -1287,17 +1289,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C16") 
+          (reference "C17") 
           (unit 1))))) 
   (wire 
     (pts (xy 142.24 194.31) (xy 142.24 191.77)) 
     (stroke (width 0) (type default)) 
-    (uuid ee4db49c-e6d2-59c2-8d8a-3c4268fff67e)) 
+    (uuid e1a3df10-5c5d-5ac4-8a38-34e925d0ebb1)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 142.24 191.77 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 448aa4e3-dc5c-53a6-96fc-d4f43477f896)) 
+    (uuid f5cfc222-a6df-54fb-994c-c3d5b9e18197)) 
   (symbol 
     (lib_id "power:GND") 
     (at 142.24 201.93 0) 
@@ -1305,15 +1307,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 1bbcb2f3-f8ae-5064-8aa6-a0b56ef1470c) 
-    (property "Reference" "#PWR079" (at 142.24 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid 98419aa7-2b4c-5ead-b7b0-e4e57b6b97da) 
+    (property "Reference" "#PWR087" (at 142.24 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 142.24 205.74 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 142.24 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 142.24 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR079") 
+          (reference "#PWR087") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1322,8 +1324,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid dd717bd5-ca6d-5b32-88ce-6332d1bb69b3) 
-    (property "Reference" "C17" (at 164.56 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 55f2e9ce-a3d7-5b80-a8b1-3153f549bc95) 
+    (property "Reference" "C18" (at 164.56 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 164.56 199.52 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 164.56 199.52 0) 
@@ -1332,17 +1334,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C17") 
+          (reference "C18") 
           (unit 1))))) 
   (wire 
     (pts (xy 162.56 194.31) (xy 162.56 191.77)) 
     (stroke (width 0) (type default)) 
-    (uuid ac4ddab0-0dd5-5df0-9a1e-2cfdd3392d1f)) 
+    (uuid 9584f356-ed0d-52f5-bd6b-f041fe93cc07)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 162.56 191.77 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 364b45fb-054c-5a17-91cf-fe6c99f95835)) 
+    (uuid 1ede83b7-bf0d-568b-b6d7-7657271fc73a)) 
   (symbol 
     (lib_id "power:GND") 
     (at 162.56 201.93 0) 
@@ -1350,15 +1352,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid f3b2e38c-a3f8-5666-9f2e-51be37299672) 
-    (property "Reference" "#PWR080" (at 162.56 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid b6ac2a60-5d0b-5ad5-8f8e-9d09d263ad75) 
+    (property "Reference" "#PWR088" (at 162.56 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 162.56 205.74 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 162.56 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 162.56 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR080") 
+          (reference "#PWR088") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1367,8 +1369,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 690c9fc9-d03e-5b6f-bfbe-290633edab3e) 
-    (property "Reference" "C18" (at 184.88 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 87732b7a-9b99-557d-a5b1-53628f8257c6) 
+    (property "Reference" "C19" (at 184.88 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 184.88 199.52 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 184.88 199.52 0) 
@@ -1377,17 +1379,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C18") 
+          (reference "C19") 
           (unit 1))))) 
   (wire 
     (pts (xy 182.88 194.31) (xy 182.88 191.77)) 
     (stroke (width 0) (type default)) 
-    (uuid 6c7d6bf7-45bf-59e4-bb0f-c06a0723a688)) 
+    (uuid 64e17a20-83c0-5158-ba20-06524d04d1ea)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 182.88 191.77 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 14cd5040-8915-5603-9419-26fcd8836708)) 
+    (uuid 35920802-94a2-5772-b578-cbdf65a16be1)) 
   (symbol 
     (lib_id "power:GND") 
     (at 182.88 201.93 0) 
@@ -1395,15 +1397,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid b779ac4f-f17d-538b-b1f3-c13074e46b37) 
-    (property "Reference" "#PWR081" (at 182.88 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid 2d69915a-9769-5c6f-87c5-db1462c1917f) 
+    (property "Reference" "#PWR089" (at 182.88 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 182.88 205.74 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 182.88 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 182.88 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR081") 
+          (reference "#PWR089") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1412,8 +1414,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid a6e67903-279b-5f0f-a053-fc732efb4bbb) 
-    (property "Reference" "C19" (at 205.2 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid b3926506-9e60-5817-ad10-03ed964c254e) 
+    (property "Reference" "C20" (at 205.2 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 205.2 199.52 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 205.2 199.52 0) 
@@ -1422,17 +1424,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C19") 
+          (reference "C20") 
           (unit 1))))) 
   (wire 
     (pts (xy 203.2 194.31) (xy 203.2 191.77)) 
     (stroke (width 0) (type default)) 
-    (uuid 5d042e33-eaab-5603-a02f-517a400828cb)) 
+    (uuid bb583c20-8ac4-5b5e-ab4e-552eb7ce0c41)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 203.2 191.77 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid ad33fc38-b88f-5d05-bf25-9e0af7a09ca7)) 
+    (uuid a91b727e-ba9f-537e-bb85-c75a906b5ea4)) 
   (symbol 
     (lib_id "power:GND") 
     (at 203.2 201.93 0) 
@@ -1440,15 +1442,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 78647ff3-fe7a-534e-95cf-3287c3fd376c) 
-    (property "Reference" "#PWR082" (at 203.2 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid eaa7163d-ba52-5fa3-a122-8692d541175b) 
+    (property "Reference" "#PWR090" (at 203.2 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 203.2 205.74 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 203.2 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 203.2 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR082") 
+          (reference "#PWR090") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1457,8 +1459,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid b9137307-ee59-5b66-9b82-5d0b3e3630aa) 
-    (property "Reference" "C20" (at 225.52 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 3219d979-b536-505a-be14-8843a2f2763d) 
+    (property "Reference" "C21" (at 225.52 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 225.52 199.52 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 225.52 199.52 0) 
@@ -1467,17 +1469,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C20") 
+          (reference "C21") 
           (unit 1))))) 
   (wire 
     (pts (xy 223.52 194.31) (xy 223.52 191.77)) 
     (stroke (width 0) (type default)) 
-    (uuid 7a29aa04-0735-5f37-a5ad-ba2933da2d43)) 
+    (uuid 10b85c64-7d1d-5960-8e53-2c8eae8b2d9c)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 223.52 191.77 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid b875ef1e-1149-53c9-bfb5-299161c997cc)) 
+    (uuid 1bdf8cd6-6351-5967-936b-94a2c7d9a49f)) 
   (symbol 
     (lib_id "power:GND") 
     (at 223.52 201.93 0) 
@@ -1485,15 +1487,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 428996e4-a959-59fb-88c0-0869b233e818) 
-    (property "Reference" "#PWR083" (at 223.52 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid 682a47d4-ea55-5372-ab1a-eab3fbb8c4eb) 
+    (property "Reference" "#PWR091" (at 223.52 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 223.52 205.74 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 223.52 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 223.52 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR083") 
+          (reference "#PWR091") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1502,8 +1504,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid de92dac0-b3f3-59c0-894a-8429f903aca2) 
-    (property "Reference" "C21" (at 245.84 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 1d51e1ee-ff18-5131-91d0-54396c83c370) 
+    (property "Reference" "C22" (at 245.84 197.12 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 245.84 199.52 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 245.84 199.52 0) 
@@ -1512,17 +1514,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C21") 
+          (reference "C22") 
           (unit 1))))) 
   (wire 
     (pts (xy 243.84 194.31) (xy 243.84 191.77)) 
     (stroke (width 0) (type default)) 
-    (uuid a5e9adc0-e7ff-530e-a460-e83f665b41c4)) 
+    (uuid 3f60d352-97fa-5ab2-ab6d-40f739006eca)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 243.84 191.77 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 021f031a-51ba-5db7-80bb-16d93bbff5d4)) 
+    (uuid 8b4cc2a7-fb02-5e5d-89e1-b29f34627a49)) 
   (symbol 
     (lib_id "power:GND") 
     (at 243.84 201.93 0) 
@@ -1530,15 +1532,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid b761b0d9-3f63-5bfa-a678-c67de56cad90) 
-    (property "Reference" "#PWR084" (at 243.84 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid d1d7a21b-b4f6-5791-90e0-7bae3439def5) 
+    (property "Reference" "#PWR092" (at 243.84 208.28 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 243.84 205.74 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 243.84 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 243.84 201.93 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR084") 
+          (reference "#PWR092") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1547,8 +1549,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 799665af-6119-5ae5-bac2-afff0b534e08) 
-    (property "Reference" "C22" (at 42.64 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid f55beaca-3940-5097-9937-4a76aa309230) 
+    (property "Reference" "C23" (at 42.64 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 42.64 235.08 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 42.64 235.08 0) 
@@ -1557,17 +1559,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C22") 
+          (reference "C23") 
           (unit 1))))) 
   (wire 
     (pts (xy 40.64 229.87) (xy 40.64 227.33)) 
     (stroke (width 0) (type default)) 
-    (uuid 04f1f96f-e00a-5def-ac95-aed8ecff0b3b)) 
+    (uuid 47d4ab1e-8678-5e68-94db-6dd3b02f12f9)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 40.64 227.33 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 2f82425e-40dc-5887-86eb-fbd98809fb77)) 
+    (uuid b23409b1-9b24-5fa5-ae5e-a3e7885c2bdd)) 
   (symbol 
     (lib_id "power:GND") 
     (at 40.64 237.49 0) 
@@ -1575,15 +1577,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid d2ee0378-86bf-5e44-870a-ee5a8fa17a6c) 
-    (property "Reference" "#PWR085" (at 40.64 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid 9066c15a-20b0-556c-8ae3-1f6e065667a0) 
+    (property "Reference" "#PWR093" (at 40.64 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 40.64 241.3 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 40.64 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 40.64 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR085") 
+          (reference "#PWR093") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1592,8 +1594,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 27b3b430-033f-5152-9b5f-65bf5c097ce8) 
-    (property "Reference" "C23" (at 62.96 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 4efed085-c238-519e-bc83-0c3f7500f91e) 
+    (property "Reference" "C24" (at 62.96 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 62.96 235.08 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 62.96 235.08 0) 
@@ -1602,17 +1604,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C23") 
+          (reference "C24") 
           (unit 1))))) 
   (wire 
     (pts (xy 60.96 229.87) (xy 60.96 227.33)) 
     (stroke (width 0) (type default)) 
-    (uuid ba315787-e602-5e0d-86a6-ffe69a388137)) 
+    (uuid 5eb16a4a-f50f-5cf8-b9da-d718f20fe65a)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 60.96 227.33 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 4d2133a5-ab69-5c47-9a4d-1eae0d1a3cb6)) 
+    (uuid 26159c36-e32e-5c8c-b606-3e2e96362daf)) 
   (symbol 
     (lib_id "power:GND") 
     (at 60.96 237.49 0) 
@@ -1620,15 +1622,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid f88a16ce-8ee1-54f2-a218-c8faa21989ec) 
-    (property "Reference" "#PWR086" (at 60.96 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid 31e601f8-0bc3-5058-80de-1a49a8661cf3) 
+    (property "Reference" "#PWR094" (at 60.96 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 60.96 241.3 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 60.96 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 60.96 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR086") 
+          (reference "#PWR094") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1637,8 +1639,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 5c7cfab0-78c2-5975-b29f-bb2f39c2aac3) 
-    (property "Reference" "C24" (at 83.28 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 6cf903b9-6af3-5fc1-85e5-1f374997b161) 
+    (property "Reference" "C25" (at 83.28 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 83.28 235.08 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 83.28 235.08 0) 
@@ -1647,17 +1649,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C24") 
+          (reference "C25") 
           (unit 1))))) 
   (wire 
     (pts (xy 81.28 229.87) (xy 81.28 227.33)) 
     (stroke (width 0) (type default)) 
-    (uuid e8d24daf-67f7-5c1e-92cb-95b3e5197824)) 
+    (uuid cbf091e5-783e-5668-898b-4780217a7f09)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 81.28 227.33 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid c03c2171-a8eb-57e5-aad3-d0176f157004)) 
+    (uuid f009b90f-ffb7-5c05-90d6-6f97de95301a)) 
   (symbol 
     (lib_id "power:GND") 
     (at 81.28 237.49 0) 
@@ -1665,15 +1667,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 40337720-a66b-5792-b579-1badbce2bff2) 
-    (property "Reference" "#PWR087" (at 81.28 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid b88a3751-e10d-5f12-93bb-6002ee62e28c) 
+    (property "Reference" "#PWR095" (at 81.28 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 81.28 241.3 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 81.28 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 81.28 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR087") 
+          (reference "#PWR095") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1682,8 +1684,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 63c68a3a-e3fd-5de5-9868-71afcb6e064d) 
-    (property "Reference" "C25" (at 103.6 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid f211180e-cbb4-5c2e-8912-f5447004e608) 
+    (property "Reference" "C26" (at 103.6 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 103.6 235.08 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 103.6 235.08 0) 
@@ -1692,17 +1694,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C25") 
+          (reference "C26") 
           (unit 1))))) 
   (wire 
     (pts (xy 101.6 229.87) (xy 101.6 227.33)) 
     (stroke (width 0) (type default)) 
-    (uuid 8e159f38-d894-5206-8ea7-3a1fc54af840)) 
+    (uuid d3b9204d-3606-55d8-a628-7875d90d6e95)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 101.6 227.33 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 9ecbe021-758d-5d3b-85a3-f3a4b93d07a1)) 
+    (uuid fc60cb32-9494-57a2-a284-9b871f47e1d7)) 
   (symbol 
     (lib_id "power:GND") 
     (at 101.6 237.49 0) 
@@ -1710,15 +1712,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 5695a20d-5af6-5034-8e30-b72622ec0fd6) 
-    (property "Reference" "#PWR088" (at 101.6 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid 208dafe4-5d6b-5dd0-9254-37f3e78b209a) 
+    (property "Reference" "#PWR096" (at 101.6 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 101.6 241.3 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 101.6 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 101.6 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR088") 
+          (reference "#PWR096") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1727,8 +1729,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid e315a5d8-5e88-5a0f-a7a4-e1e0ce8ac3e9) 
-    (property "Reference" "C26" (at 123.92 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 999f326b-4170-554c-b51e-540f8b06d8d9) 
+    (property "Reference" "C27" (at 123.92 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 123.92 235.08 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 123.92 235.08 0) 
@@ -1737,17 +1739,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C26") 
+          (reference "C27") 
           (unit 1))))) 
   (wire 
     (pts (xy 121.92 229.87) (xy 121.92 227.33)) 
     (stroke (width 0) (type default)) 
-    (uuid 57fcc3b4-3084-53dd-b29f-924c144ceb4f)) 
+    (uuid dd6a3ccb-b4c7-5ed4-91f1-7aa18397350d)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 121.92 227.33 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid a36b3013-015b-53fe-acea-86c50ffc74a7)) 
+    (uuid adc7e45a-a1ba-53a9-9ffb-7270db7c1fcc)) 
   (symbol 
     (lib_id "power:GND") 
     (at 121.92 237.49 0) 
@@ -1755,15 +1757,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 95c3def9-598e-51ce-9d2c-6ab33b575ee9) 
-    (property "Reference" "#PWR089" (at 121.92 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid f25040ca-a755-5377-9f26-ed8662844d38) 
+    (property "Reference" "#PWR097" (at 121.92 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 121.92 241.3 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 121.92 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 121.92 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR089") 
+          (reference "#PWR097") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1772,8 +1774,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 2322cae3-e5a3-5295-ad58-d03a5f898f52) 
-    (property "Reference" "C27" (at 144.24 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 169f4862-3279-5e1b-9e9d-1a203ff9d52c) 
+    (property "Reference" "C28" (at 144.24 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 144.24 235.08 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 144.24 235.08 0) 
@@ -1782,17 +1784,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C27") 
+          (reference "C28") 
           (unit 1))))) 
   (wire 
     (pts (xy 142.24 229.87) (xy 142.24 227.33)) 
     (stroke (width 0) (type default)) 
-    (uuid 89d0040c-f4b1-5396-83d6-d7dbe25e95b6)) 
+    (uuid ba78b505-b7a8-5e61-b878-73f78bae2465)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 142.24 227.33 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid b158af82-2ff8-5b41-89f1-9091945acf7d)) 
+    (uuid 2953742f-cbba-5910-a888-0af93de52c8d)) 
   (symbol 
     (lib_id "power:GND") 
     (at 142.24 237.49 0) 
@@ -1800,15 +1802,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 10f53302-ba4a-522f-ac7a-d49892817d0a) 
-    (property "Reference" "#PWR090" (at 142.24 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid b3fe69ad-69aa-5a81-8004-94d873b52d41) 
+    (property "Reference" "#PWR098" (at 142.24 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 142.24 241.3 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 142.24 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 142.24 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR090") 
+          (reference "#PWR098") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1817,8 +1819,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid a22717e5-a4ec-5266-84aa-81ce2efb12be) 
-    (property "Reference" "C28" (at 164.56 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 11938bba-cf14-520c-a7af-f7cdcba2a74c) 
+    (property "Reference" "C29" (at 164.56 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 164.56 235.08 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 164.56 235.08 0) 
@@ -1827,17 +1829,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C28") 
+          (reference "C29") 
           (unit 1))))) 
   (wire 
     (pts (xy 162.56 229.87) (xy 162.56 227.33)) 
     (stroke (width 0) (type default)) 
-    (uuid fac47fbd-35f2-5e79-8025-8b356b24b42e)) 
+    (uuid c197cc0e-9646-5304-ad44-5d9624e6d994)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 162.56 227.33 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 915c165b-e675-5efe-b180-43573e7b7bb0)) 
+    (uuid 7b8913df-cfeb-5aa7-85f3-495e2afee36f)) 
   (symbol 
     (lib_id "power:GND") 
     (at 162.56 237.49 0) 
@@ -1845,15 +1847,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 6d8eb1de-87c2-510d-af82-e95373f8b449) 
-    (property "Reference" "#PWR091" (at 162.56 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid a833115a-b465-5bdb-9062-7dff7575c72b) 
+    (property "Reference" "#PWR099" (at 162.56 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 162.56 241.3 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 162.56 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 162.56 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR091") 
+          (reference "#PWR099") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1862,8 +1864,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 9ed39ea8-f861-5560-b402-dea66310c368) 
-    (property "Reference" "C29" (at 184.88 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 60ead979-eba7-5199-ba85-240f5e53b116) 
+    (property "Reference" "C30" (at 184.88 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 184.88 235.08 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 184.88 235.08 0) 
@@ -1872,17 +1874,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C29") 
+          (reference "C30") 
           (unit 1))))) 
   (wire 
     (pts (xy 182.88 229.87) (xy 182.88 227.33)) 
     (stroke (width 0) (type default)) 
-    (uuid e43e9c45-2ed9-5b17-946f-d79b9ae3fdf3)) 
+    (uuid bc5f3fca-3d28-53bb-9427-54321d9ca2dd)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 182.88 227.33 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid e0f83477-13b3-598f-a63f-ee3396d9362a)) 
+    (uuid 7dcd7c1b-dc7f-5d0e-bca8-439a8c20522e)) 
   (symbol 
     (lib_id "power:GND") 
     (at 182.88 237.49 0) 
@@ -1890,15 +1892,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 91607067-baee-5e9f-ad94-3fbe497364a5) 
-    (property "Reference" "#PWR092" (at 182.88 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid 5da89c0f-23ce-5cb1-b56f-726e90a3840c) 
+    (property "Reference" "#PWR100" (at 182.88 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 182.88 241.3 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 182.88 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 182.88 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR092") 
+          (reference "#PWR100") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1907,8 +1909,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 89164c2a-6d70-5115-9d87-ae9f595d9f83) 
-    (property "Reference" "C30" (at 205.2 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 47c16c10-ea64-55cf-8a0a-108672922e57) 
+    (property "Reference" "C31" (at 205.2 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 205.2 235.08 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 205.2 235.08 0) 
@@ -1917,17 +1919,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C30") 
+          (reference "C31") 
           (unit 1))))) 
   (wire 
     (pts (xy 203.2 229.87) (xy 203.2 227.33)) 
     (stroke (width 0) (type default)) 
-    (uuid dcd15251-35e0-5d85-b7e9-0b708c387b6e)) 
+    (uuid 304dcc7e-6e46-5a57-a2e9-11b034585dec)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 203.2 227.33 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid d06f4e3e-532f-5170-bf2c-831abcb98ccb)) 
+    (uuid 1fd93cfa-b88c-5bec-8c70-dd36edca8c30)) 
   (symbol 
     (lib_id "power:GND") 
     (at 203.2 237.49 0) 
@@ -1935,15 +1937,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid d2f13385-9fee-55fc-a2a7-aba61fd08f53) 
-    (property "Reference" "#PWR093" (at 203.2 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid 9ca5f673-1c0f-52e3-9c8b-acb4adce222c) 
+    (property "Reference" "#PWR101" (at 203.2 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 203.2 241.3 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 203.2 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 203.2 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR093") 
+          (reference "#PWR101") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1952,8 +1954,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 5d4eeb63-5ecf-5204-ad44-88ca171c041d) 
-    (property "Reference" "C31" (at 225.52 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 37e4f6a7-2387-5f83-a9f0-dfa112e504f6) 
+    (property "Reference" "C32" (at 225.52 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 225.52 235.08 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 225.52 235.08 0) 
@@ -1962,17 +1964,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C31") 
+          (reference "C32") 
           (unit 1))))) 
   (wire 
     (pts (xy 223.52 229.87) (xy 223.52 227.33)) 
     (stroke (width 0) (type default)) 
-    (uuid b67d4f9d-a7ab-501f-bef5-b16d453a7a87)) 
+    (uuid 1bc8ffe9-4deb-5b43-a744-80ba90ce6283)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 223.52 227.33 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid bad5b6fd-6058-54ad-8eb6-ac3c69a9564d)) 
+    (uuid 3b534860-bf56-5b2e-9188-e660883ee9e8)) 
   (symbol 
     (lib_id "power:GND") 
     (at 223.52 237.49 0) 
@@ -1980,15 +1982,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 1a695492-02c2-5e83-8a7d-fd4d6551a5e5) 
-    (property "Reference" "#PWR094" (at 223.52 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid ee4db49c-e6d2-59c2-8d8a-3c4268fff67e) 
+    (property "Reference" "#PWR102" (at 223.52 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 223.52 241.3 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 223.52 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 223.52 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR094") 
+          (reference "#PWR102") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1997,8 +1999,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 377f4797-5701-5a2d-8320-8efb76c36de6) 
-    (property "Reference" "C32" (at 245.84 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 448aa4e3-dc5c-53a6-96fc-d4f43477f896) 
+    (property "Reference" "C33" (at 245.84 232.68 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "100n" (at 245.84 235.08 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" 
       (at 245.84 235.08 0) 
@@ -2007,17 +2009,17 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "C32") 
+          (reference "C33") 
           (unit 1))))) 
   (wire 
     (pts (xy 243.84 229.87) (xy 243.84 227.33)) 
     (stroke (width 0) (type default)) 
-    (uuid 90a3b88c-9fa4-54c3-a67e-7893023106ea)) 
+    (uuid 1bbcb2f3-f8ae-5064-8aa6-a0b56ef1470c)) 
   (global_label "VCPU" 
     (shape bidirectional) 
     (at 243.84 227.33 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid e28565f2-07b2-5e76-9008-1a1dfe6eba03)) 
+    (uuid dd717bd5-ca6d-5b32-88ce-6332d1bb69b3)) 
   (symbol 
     (lib_id "power:GND") 
     (at 243.84 237.49 0) 
@@ -2025,15 +2027,15 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid 44eba2f1-ba5c-5a23-bcc2-bec7e812874f) 
-    (property "Reference" "#PWR095" (at 243.84 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
+    (uuid ac4ddab0-0dd5-5df0-9a1e-2cfdd3392d1f) 
+    (property "Reference" "#PWR103" (at 243.84 243.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 243.84 241.3 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 243.84 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 243.84 237.49 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "#PWR095") 
+          (reference "#PWR103") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:R") 
@@ -2042,8 +2044,8 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid cb5106a3-8a0f-51ea-945f-9051da08cff8) 
-    (property "Reference" "R82" (at 342.36 54.88 0) (effects (font (size 1.27 1.27)) (justify left))) 
+    (uuid 364b45fb-054c-5a17-91cf-fe6c99f95835) 
+    (property "Reference" "R70" (at 342.36 54.88 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Value" "1k" (at 342.36 57.28 0) (effects (font (size 1.27 1.27)) (justify left))) 
     (property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" 
       (at 342.36 57.28 0) 
@@ -2052,26 +2054,26 @@
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/31496dd1-6c14-5a10-9e0f-920afd3ebd0c" 
-          (reference "R82") 
+          (reference "R70") 
           (unit 1))))) 
   (wire 
     (pts (xy 340.36 52.07) (xy 340.36 49.53)) 
     (stroke (width 0) (type default)) 
-    (uuid 92d1701d-99a7-570b-bdfa-ecce36fa563e)) 
+    (uuid f3b2e38c-a3f8-5666-9f2e-51be37299672)) 
   (global_label "CPU5_n" 
     (shape bidirectional) 
     (at 340.36 49.53 90) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid e141472d-4a62-50b2-a286-2dc25af7fce6)) 
+    (uuid 690c9fc9-d03e-5b6f-bfbe-290633edab3e)) 
   (wire 
     (pts (xy 340.36 59.69) (xy 340.36 62.23)) 
     (stroke (width 0) (type default)) 
-    (uuid 4f40fcca-7f48-572a-b5c7-6fd7f7db1d4c)) 
+    (uuid 6c7d6bf7-45bf-59e4-bb0f-c06a0723a688)) 
   (global_label "LED4_K" 
     (shape bidirectional) 
     (at 340.36 62.23 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 29963be8-e044-594a-b292-b4c5296ce981)) 
+    (uuid 14cd5040-8915-5603-9419-26fcd8836708)) 
   (symbol 
     (lib_id "Device:LED") 
     (at 350.52 86.36 0) 
@@ -2079,7 +2081,7 @@
     (in_bom yes) 
     (on_board yes) 
     (dnp no) 
-    (uuid e1ea6375-f8d5-5796-80aa-bf791d8892f5) 
+    (uuid b779ac4f-f17d-538b-b1f3-c13074e46b37) 
     (property "Reference" "D4" (at 350.52 83.16 0) (effects (font (size 1.27 1.27)))) 
     (property "Value" "486 at 5 V" (at 350.52 89.56 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder" 
@@ -2092,34 +2094,34 @@
   (wire 
     (pts (xy 346.71 86.36) (xy 344.17 86.36)) 
     (stroke (width 0) (type default)) 
-    (uuid f6e5879c-5551-53c7-9015-272851c4621c)) 
+    (uuid a6e67903-279b-5f0f-a053-fc732efb4bbb)) 
   (global_label "LED4_K" 
     (shape bidirectional) 
     (at 344.17 86.36 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid b2583a5b-a35e-53e3-bcfd-77fef94d73ee)) 
+    (uuid 5d042e33-eaab-5603-a02f-517a400828cb)) 
   (wire 
     (pts (xy 354.33 86.36) (xy 356.87 86.36)) 
     (stroke (width 0) (type default)) 
-    (uuid 8dcfc146-8259-5cd9-8c92-01b903fd0181)) 
+    (uuid ad33fc38-b88f-5d05-bf25-9e0af7a09ca7)) 
   (global_label "+5V" 
     (shape bidirectional) 
     (at 356.87 86.36 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
-    (uuid 70905b55-5ae4-59f9-9b6e-ba36a1eb5090)) 
+    (uuid 78647ff3-fe7a-534e-95cf-3287c3fd376c)) 
   (text "JP3 open: 3.45 V, for any DX4 and 3 V DX2. JP3 fitted: 5 V, for 5 V chips. A chip that grounds VOLDET gets 3.45 V whatever JP3 says; D4 lights at 5 V." 
     (at 35.56 30.48 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 2c294a03-2dc7-55b6-9b2f-386a2d80ab75)) 
+    (uuid 437aaa72-33a4-5665-9286-8d14c65e2d46)) 
   (text "JP4: open x3 (DX4-100, DX4-120), fitted x2 (3 V DX2; x4 on Am5x86). A 5 V DX2 has no such pin." 
     (at 35.56 111.76 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 1a840240-10bc-5d8c-b55e-40c4f70b48bf)) 
+    (uuid c225808f-5295-52ce-b9c1-d4d5900661d0)) 
   (text "0.6 V x (1 + 100k/21k) = 3.46 V" 
     (at 55.88 40.64 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid 0b1d73c9-0bfa-5639-92b9-bd26aa2e6694)) 
+    (uuid 1063d107-eaa3-5874-a072-ee8ab533b6b3)) 
   (text "With 5 V chosen the buck is off and Q3 is on." 
     (at 233.68 40.64 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid 6b78b905-36da-52fb-9cba-5889bb5df1ed)))
+    (uuid 921a771b-e2d6-5f9a-a19d-7f0d7a71a82b)))

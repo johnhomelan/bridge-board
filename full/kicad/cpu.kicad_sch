@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid 6041670b-d1e2-598b-985f-b44ffb1dcd94) 
+  (uuid 2121c473-7789-58a7-9e2c-b349351f3bc5) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: 486 socket and control signals") 
@@ -4021,12 +4021,12 @@
   (text "486 inputs from the FPGA are TTL level and take 3.3 V, the clock too. Pull-ups go to VCPU so that a 3.45 V chip never sees 5 V from them." 
     (at 35.56 22.86 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid 6862b983-60fa-5fbd-8fdd-985dddec48b2)) 
+    (uuid 14aa07ab-bf61-5506-9d08-07a58e4e05fb)) 
   (text "WB/WT# low: write-through cache. A30 is not decoded. RDY# and HOLD are not used, only BRDY# and BOFF#. FERR# goes to a shift register as IRQ13; IGNNE# stays off." 
     (at 35.56 135.89 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid 3de37d93-57f5-50fb-9298-0dab490181df)) 
+    (uuid fcd3b9fe-47c3-5920-8861-a55a0c0b47fb)) 
   (text "Middle row: safe levels until the FPGA has loaded, and while the 486 floats its bus." 
     (at 35.56 203.2 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid a149e9b3-377e-5f73-924b-5a1dc84fe664)))
+    (uuid 457f368f-8f7f-54d2-bcca-9d4e4d9672cd)))

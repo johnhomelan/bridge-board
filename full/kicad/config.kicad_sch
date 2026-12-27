@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid 837a367b-0c2d-5405-926f-fde90a931367) 
+  (uuid 96c9011d-babb-504b-9c92-696fb31cebb6) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: FPGA configuration and JTAG") 
@@ -3053,4 +3053,4 @@
   (text "CFG[2:0] = 010: each FPGA loads itself from its own flash. U3 also holds the BIOS, from 200000." 
     (at 40.64 22.86 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 452166f9-cf18-5e00-8315-a72463188622)))
+    (uuid 969c1fc1-249a-5678-9e4e-cf7604e42ab5)))

@@ -132,10 +132,10 @@
     (stroke (width 0.1524) (type solid)) 
     (fill (color 0 0 0 0.0000)) 
     (uuid 32a8d402-768d-5a0d-a0d1-519e49e1dcf3) 
-    (property "Sheetname" "VGA output, Raspberry Pi Pico 2" 
+    (property "Sheetname" "HDMI output, Raspberry Pi Pico 2" 
       (at 152.4 230.14000000000001 0) 
       (effects (font (size 2 2)) (justify left bottom))) 
-    (property "Sheetfile" "vga.kicad_sch" (at 152.4 270.04 0) (effects (font (size 2 2)) (justify left top))) 
+    (property "Sheetfile" "hdmi.kicad_sch" (at 152.4 270.04 0) (effects (font (size 2 2)) (justify left top))) 
     (instances (project "bridgeboard486" (path "/181f5986-e94e-5448-91db-1c820e8f4254" (page "12"))))) 
   (sheet 
     (at 279.4 231.14000000000001) 
@@ -152,9 +152,9 @@
   (text "486 bridgeboard for the Amiga 2000" 
     (at 50.8 38.1 0) 
     (effects (font (size 4 4)) (justify left bottom)) 
-    (uuid 3ac3afab-42fb-5a44-9aa7-656350d9ec9e)) 
+    (uuid 25b83b9a-38d2-5d39-b5a2-56a8d04e1a04)) 
   (text "Sheets connect through global labels. 5 V side: ZS_ Zorro slot, I_ ISA slot, P_ 486. Everything else is 3.3 V." 
     (at 50.8 48.3 0) 
     (effects (font (size 2.2 2.2)) (justify left bottom)) 
-    (uuid 1aa1ea00-0b20-584e-891e-4bcd741c0e87)) 
+    (uuid 5d1d953d-a60b-5dcc-a543-7d59937eb9cb)) 
   (sheet_instances (path "/" (page "1"))))

@@ -70,34 +70,41 @@ Zorro II memory space (200000-9FFFFF), which accelerators normally cache.
   with JP2 off and the data cache off, get Janus working, then try the cache and JP2 one at a time.
 - The card's Zorro side was designed for 7.09 MHz 68000 bus timing, which the Vampire has to keep to for any Zorro card.
 
-## VGA
+## Video: VGA in the PC, HDMI out
 On the card, with a jumper to turn it off. All the BIOS's modes to 640 x 480 in 16 colours and 320 x 200 in 256, and mode X; no SVGA.
 
-- `rtl/vga.v`, in `fpga_cpu`: the registers and the planar memory logic. The 256 kB of video memory are hidden parts of the
+- `rtl/vga.v`, in `fpga_cpu`: a VGA's registers and planar memory logic. The 256 kB of video memory are hidden parts of the
   SRAM, so they cost nothing.
 - Every change goes to `fpga_bridge` and on over three wires (25 MHz clock, two data) to a **Raspberry Pi Pico 2** (U39), which
-  keeps its own copy and makes the signal: 18-bit colour through resistors. Firmware in `pico/`.
-- The wires only go one way. The card also sends the whole picture again about twice a second, so an error or a late start
-  puts itself right.
-- **JP5 fitted: VGA off.** A0000-BFFFF, 3B0-3DF and C0000-C7FFF then belong to a VGA card in an ISA slot. The Pico can be
+  keeps its own copy and makes the HDMI signal with its HSTX pins, in the full 18-bit colour of a VGA. Firmware in `pico/`.
+- The HDMI side is always 60 Hz: 640 x 480, or 720 x 480 while the PC shows 720 dots, as in 80-column text. Modes of 400 or 350
+  lines have black bars above and below. Going from one width to the other makes the monitor blink, like any change of mode.
+- It is a DVI signal on an HDMI socket: picture only, and the monitor is not asked what it can show.
+- The three wires only go one way. The card also sends the whole picture again about twice a second, so an error or a late
+  start puts itself right.
+- **JP5 fitted: video off.** A0000-BFFFF, 3B0-3DF and C0000-C7FFF then belong to a VGA card in an ISA slot. The Pico can be
   left out.
 - The Janus colour and mono screens and the A0000 buffer come first where the Amiga has them switched on.
 - The flash needs a VGA BIOS at C0000, for example the LGPL one from the Bochs project (`sim/vga.sh` shows how).
 - A BIOS that fills E0000-EFFFF takes the last quarter of video memory. The usual 64 kB ones do not.
 
 Limits:
-- The Pico's frames are not in step with the retrace bit in port 3DA, so fast animation may tear.
+- The Pico's frames are not in step with the retrace bit in port 3DA, nor at the PC's 70 Hz, so fast animation may tear.
 - Palette and scroll changes are taken once a frame. Effects that change them in the middle of a frame do not show.
-- The border colour is black. Dot clocks are 25.2 and 28.32 MHz.
+- The border colour is black.
 - Long runs of writes go at about 3 million bytes or 1.4 million double words a second.
+- Some televisions expect 720 x 480 in the narrower video range and will lose the darkest and brightest shades.
+- J8 has 0.5 mm pins: it can be soldered with an iron, but needs flux and care.
 
-Pico firmware: `PICO_SDK_PATH=... cmake -S full/pico -B build/pico && cmake --build build/pico`, then copy `bridge_vga.uf2` to
+Pico firmware: `PICO_SDK_PATH=... cmake -S full/pico -B build/pico && cmake --build build/pico`, then copy `bridge_hdmi.uf2` to
 the Pico with its button held down. **It has never run on a real Pico.** What has been checked:
-- `pico/vga_core.c`, which decodes the words and draws the lines, is the same code in the simulation.
-- `pico/check_timing.py`: the wires are read correctly with data up to 5 ns early or late, and drawing a line takes at most
-  93% of the time there is, by emulating the compiled code with the Cortex-M4's timing table. That is tight. If a line is
+- `pico/vga_core.c`, which decodes the words and draws the lines, is the same code in the simulation, and so is `pico/hdmi.h`,
+  which makes the HDMI commands. The simulation expands them and checks every sync symbol and dot of the frame.
+- `pico/check_timing.py`: the wires are read correctly with data up to 6 ns early or late, and drawing a line takes at most
+  92% of the time there is, by emulating the compiled code with the Cortex-M4's timing table. That is tight. If a line is
   late an old one is shown in its place; the monitor stays in step.
-- `pico/main.c` (DMA, clocks, the two cores) has only been compiled.
+- `pico/main.c` (DMA, clocks, HSTX set-up, the two cores) has only been compiled. Its HSTX set-up follows Raspberry Pi's
+  `dvi_out_hstx_encoder` example.
 
 ## Schematic
 `kicad/`, 13 sheets, drawn by `tools/gen_full.py`, which also writes `cpu.lpf`, `bridge.lpf` and the parts list.

@@ -22,6 +22,7 @@ typedef uint64_t u64;
 extern "C" {
 #include "vga.h"
 #include "../../full/pico/vga_core.h"
+#include "../../full/pico/hdmi.h"
 void *pcmalloc(long n){ return calloc(1,n); } uint32_t get_uticks(){ return 1; }
 PCIDevice *pci_register_device(PCIBus*,const char*,int,uint16_t,uint16_t,uint8_t,uint16_t){ return 0; } void pci_register_bar(PCIDevice*,unsigned,uint32_t,int,void*,void(*)(void*,int,uint32_t,bool)){}
 }
@@ -116,15 +117,20 @@ static bool vga_on=false; static VGAState*ref; static std::vector<u8> refram(262
 static void pico_tick(){ static bool c=false,lost=false; static u32 w; static int n; static u64 last; bool k=t->v_clk;
   if(k!=c){ c=k; if(lost&&now-last>70){ lost=false; n=0; } last=now; if(lost) return; w=w<<2|t->v_d; if(++n==16){ n=0; pw_words++; if(spoil&&pw_words%spoil==0) w^=1u<<(pw_words/spoil%32); if(!vga_word(w)){ lost=true; pw_bad++; } } } }
 static void save_ppm(const std::string&f,const std::vector<u32>&p,int w,int h){ FILE*o=fopen(f.c_str(),"wb"); fprintf(o,"P6 %d %d 255\n",w,h); for(u32 x:p){ u8 c[3]={(u8)(x>>16),(u8)(x>>8),(u8)x}; fwrite(c,1,3,o); } fclose(o); }
-static void vga_shot(int n){ vga_timing T; static bool first=true; vga_frame(&T); u32 store[VGA_MARGIN+VGA_MAX_DOTS],*line=store+VGA_MARGIN; std::vector<u32> pic; int hs=0,vs=0;
-  for(int y=0;y<T.vtot;y++){ vga_line(&T,y,line); int k=0; for(int x=0;x<T.htot;x++){ if(((line[x]^T.idle)>>18)&1) k++; if(y<T.vde&&x<T.hde){ u32 p=line[x]; auto e=[](u32 v){ v&=63; return v<<2|v>>4; }; pic.push_back(e(p)<<16|e(p>>6)<<8|e(p>>12)); } } if(k==T.hse-T.hs) hs++; if(((line[0]^T.idle)>>19)&1) vs++; }
-  CHECK(hs==T.vtot&&vs==T.vse-T.vs,"sync pulses");
-  int W=T.hde,H=T.vde; memset(reffb.data(),0,reffb.size()); vga_refresh(ref,[](void*,int,int,int,int){},0,1); int bad=-1; int ox=0,oy=0;
+// One frame as main.c sends it, through a model of the HSTX command expander, then taken apart as a monitor does
+static void vga_shot(int n){ vga_size S; vga_frame(&S); const hdmi_format&F=S.w==720?hdmi_720:hdmi_640; int top=(480-S.h)/2; static u32 store[VGA_MARGIN+VGA_MAX_DOTS]; u32*line=store+VGA_MARGIN; std::vector<u32> sym; std::vector<u8> de;
+  auto send=[&](const u32*w,int k){ for(int i=0;i<k;){ u32 c=w[i++]; int m=c&0xfff; if((c&0xf000)==HSTX_RAW_REPEAT){ for(int j=0;j<m;j++){ sym.push_back(w[i]); de.push_back(0); } i++; } else if((c&0xf000)==HSTX_TMDS){ for(int j=0;j<m;j++){ sym.push_back(w[i++]); de.push_back(1); } } else CHECK(false,"HSTX command %08x",c); } };
+  for(int y=0;y<HDMI_LINES;y++){ if(y>=480){ u32 b[HDMI_BLANK]; hdmi_blank(&F,!(y>=480+F.vfront&&y<480+F.vfront+F.vsync),b); send(b,HDMI_BLANK); } else { memset(line,0,VGA_MAX_DOTS*4); if(y>=top&&y<top+S.h) vga_line(&S,y-top,line); hdmi_prefix(&F,line-HDMI_PREFIX); send(line-HDMI_PREFIX,HDMI_PREFIX+F.w); } }
+  int tot=F.front+F.sync+F.back+F.w; CHECK(sym.size()==(size_t)tot*525&&tot==(F.w==640?800:858),"HDMI frame size"); auto ctl=[](u32 x){ switch(x&1023){ case 0x354: return 0; case 0x0ab: return 1; case 0x154: return 2; case 0x2ab: return 3; } return -1; };
+  std::vector<u32> pic; int badsync=0; auto ror=[](u32 x,int k){ return x>>k|x<<(32-k); }; auto lane=[&](u32 x,int k){ u32 v=ror(x,k)&0xfc; return v|v>>6; };
+  for(int y=0;y<525;y++) for(int x=0;x<tot;x++){ u32 q=sym[y*tot+x]; bool d=de[y*tot+x], wd=y<480&&x>=tot-F.w, hs=x>=F.front&&x<F.front+F.sync, vs=y>=480+F.vfront&&y<480+F.vfront+F.vsync; if(d!=wd) badsync++; else if(!d){ if(ctl(q)!=(hs?0:1)+(vs?0:2)||(q>>10&1023)!=0x354||(q>>20)!=0x354) badsync++; } else { u32 p=lane(q,HDMI_ROT_R)<<16|lane(q,HDMI_ROT_G)<<8|lane(q,HDMI_ROT_B); if(y>=top&&y<top+S.h) pic.push_back(p); else if(p) badsync++; } }
+  CHECK(!badsync,"HDMI timing: %d wrong symbols",badsync);
+  int W=S.w,H=S.h; memset(reffb.data(),0,reffb.size()); vga_refresh(ref,[](void*,int,int,int,int){},0,1); int bad=-1; int ox=0,oy=0;
   auto rf=[&](int x,int y){ return *(u32*)&reffb[(y*1024+x)*4]&0xffffff; }; auto near=[](u32 a,u32 b){ for(int i=0;i<24;i+=8) if(abs((int)(a>>i&255)-(int)(b>>i&255))>4) return false; return true; };
   // the reference puts its picture in the middle, and shows 200-line and 320-dot modes at its own size
   int bx0=1024,by0=768,bx1=-1,by1=-1; for(int y=0;y<768;y++) for(int x=0;x<1024;x++) if(rf(x,y)){ bx0=std::min(bx0,x);by0=std::min(by0,y);bx1=std::max(bx1,x);by1=std::max(by1,y); }
   for(int sx=1;sx<=2&&bad!=0;sx++) for(int sy=1;sy<=2&&bad!=0;sy++){ int px=(1024-W/sx)/2,py=(768-H/sy)/2; for(int dx=-9;dx<=9&&bad!=0;dx++) for(int dy=-1;dy<=1&&bad!=0;dy++){ int b=0; for(int y=0;y<H;y+=1) for(int x=0;x<W;x++){ int qx=px+dx+x/sx,qy=py+dy+y/sy; if(!near(pic[y*W+x],rf(qx,qy))) b++; if(bad>=0&&b>=bad) goto next; } bad=b; ox=px+dx; oy=py+dy; next:; } }
-  shots++; if(bad) shots_bad++; printf("picture %d: %d x %d, %d x %d with blanking, %s MHz: %s (%d dots differ)\n",n,W,H,T.htot,T.vtot,T.clk28?"28.3":"25.2",bad?"differs":"same as the reference",bad); fflush(stdout);
+  shots++; if(bad) shots_bad++; printf("picture %d: %d x %d in HDMI %d x 480, 60 Hz: %s (%d dots differ)\n",n,W,H,F.w,bad?"differs":"same as the reference",bad); fflush(stdout);
   if(!pngdir.empty()){ save_ppm(pngdir+"/vga"+std::to_string(n)+".ppm",pic,W,H); if(bad){ std::vector<u32> q; for(int y=0;y<768;y++) for(int x=0;x<1024;x++) q.push_back(rf(x,y)); save_ppm(pngdir+"/ref"+std::to_string(n)+".ppm",q,1024,768); } } }
 static bool vport(u32 p){ return (p>=0x3c0&&p<=0x3cf&&p!=0x3c3)||(p>=0x3d4&&p<=0x3da)||(p>=0x3b4&&p<=0x3ba); }
 static void mirror(bool io,bool wr,u32 a,int n,u32 v){                          // v: what was written, or what the card answered
