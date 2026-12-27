@@ -1031,7 +1031,7 @@
     (pts (xy 58.42 38.1) (xy 55.88 38.1)) 
     (stroke (width 0) (type default)) 
     (uuid 6dd2b750-a677-5d94-87cd-9ff982c1e422)) 
-  (global_label "SPEAKER" 
+  (global_label "CPU_EADS_n" 
     (shape bidirectional) 
     (at 55.88 38.1 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1040,7 +1040,7 @@
     (pts (xy 58.42 40.64) (xy 55.88 40.64)) 
     (stroke (width 0) (type default)) 
     (uuid f55da5af-37fe-5417-893e-838621d887b3)) 
-  (global_label "CPU_EADS_n" 
+  (global_label "CPU_A20M_n" 
     (shape bidirectional) 
     (at 55.88 40.64 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1049,7 +1049,7 @@
     (pts (xy 58.42 43.18) (xy 55.88 43.18)) 
     (stroke (width 0) (type default)) 
     (uuid 534ce462-bdf4-58c0-8126-9c3553696349)) 
-  (global_label "CPU_A20M_n" 
+  (global_label "CPU_BOFF_n" 
     (shape bidirectional) 
     (at 55.88 43.18 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1058,7 +1058,7 @@
     (pts (xy 58.42 45.72) (xy 55.88 45.72)) 
     (stroke (width 0) (type default)) 
     (uuid 8510fd34-01f8-5354-ae08-bde0a3521f17)) 
-  (global_label "CPU_BOFF_n" 
+  (global_label "CPU_NMI" 
     (shape bidirectional) 
     (at 55.88 45.72 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1094,7 +1094,7 @@
     (pts (xy 58.42 55.88) (xy 55.88 55.88)) 
     (stroke (width 0) (type default)) 
     (uuid f52bce3b-6511-574c-b891-8c10557d03d0)) 
-  (global_label "CPU_NMI" 
+  (global_label "LK_CB0" 
     (shape bidirectional) 
     (at 55.88 55.88 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1112,7 +1112,7 @@
     (pts (xy 58.42 60.96) (xy 55.88 60.96)) 
     (stroke (width 0) (type default)) 
     (uuid e4ab6462-aa9a-5794-83d2-898b3ed24990)) 
-  (global_label "LK_CB0" 
+  (global_label "LK_CB1" 
     (shape bidirectional) 
     (at 55.88 60.96 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1121,7 +1121,7 @@
     (pts (xy 58.42 63.5) (xy 55.88 63.5)) 
     (stroke (width 0) (type default)) 
     (uuid 3c49eeea-9a11-507a-9eb3-ac94c989649a)) 
-  (global_label "LK_CB1" 
+  (global_label "LK_CB2" 
     (shape bidirectional) 
     (at 55.88 63.5 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1130,7 +1130,7 @@
     (pts (xy 58.42 66.04) (xy 55.88 66.04)) 
     (stroke (width 0) (type default)) 
     (uuid bc8dbb94-adf2-565d-abdf-769fdd037f94)) 
-  (global_label "LK_CB2" 
+  (global_label "SPEAKER" 
     (shape bidirectional) 
     (at 55.88 66.04 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1264,7 +1264,7 @@
     (pts (xy 58.42 157.48) (xy 55.88 157.48)) 
     (stroke (width 0) (type default)) 
     (uuid 7f705cad-f765-5ed7-98bd-77ec50f75ae4)) 
-  (global_label "SH_LD_n" 
+  (global_label "LK_BC0" 
     (shape bidirectional) 
     (at 55.88 157.48 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1273,7 +1273,7 @@
     (pts (xy 58.42 160.02) (xy 55.88 160.02)) 
     (stroke (width 0) (type default)) 
     (uuid de990411-100b-5784-a30e-d087ab489264)) 
-  (global_label "SH_CLK" 
+  (global_label "LK_BC1" 
     (shape bidirectional) 
     (at 55.88 160.02 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1282,7 +1282,7 @@
     (pts (xy 58.42 162.56) (xy 55.88 162.56)) 
     (stroke (width 0) (type default)) 
     (uuid bb356fbc-d255-5b0f-b54c-0e2ba9694ea4)) 
-  (global_label "LK_BC0" 
+  (global_label "LK_BC2" 
     (shape bidirectional) 
     (at 55.88 162.56 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1291,7 +1291,7 @@
     (pts (xy 58.42 165.1) (xy 55.88 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid 9ab78d29-bbcd-5e95-b142-7130fc06c9e4)) 
-  (global_label "LK_BC1" 
+  (global_label "LK_BC3" 
     (shape bidirectional) 
     (at 55.88 165.1 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1318,7 +1318,7 @@
     (pts (xy 58.42 172.72) (xy 55.88 172.72)) 
     (stroke (width 0) (type default)) 
     (uuid 713d9e15-b90f-5158-a973-44bb7284421f)) 
-  (global_label "LK_BC2" 
+  (global_label "LK_BC4" 
     (shape bidirectional) 
     (at 55.88 172.72 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1336,7 +1336,7 @@
     (pts (xy 58.42 177.8) (xy 55.88 177.8)) 
     (stroke (width 0) (type default)) 
     (uuid f73aef53-da68-54d6-b9a2-86eb84beb3f3)) 
-  (global_label "LK_BC3" 
+  (global_label "LK_BC5" 
     (shape bidirectional) 
     (at 55.88 177.8 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1345,7 +1345,7 @@
     (pts (xy 58.42 180.34) (xy 55.88 180.34)) 
     (stroke (width 0) (type default)) 
     (uuid 75c5a1b3-f436-599a-9da8-8420fb2af0ad)) 
-  (global_label "LK_BC4" 
+  (global_label "SH_LD_n" 
     (shape bidirectional) 
     (at 55.88 180.34 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1354,7 +1354,7 @@
     (pts (xy 58.42 182.88) (xy 55.88 182.88)) 
     (stroke (width 0) (type default)) 
     (uuid db446905-e6b2-511c-9f92-fbf5901772bc)) 
-  (global_label "LK_BC5" 
+  (global_label "SH_CLK" 
     (shape bidirectional) 
     (at 55.88 182.88 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 

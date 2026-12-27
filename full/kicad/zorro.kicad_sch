@@ -1767,7 +1767,7 @@
     (pts (xy 175.26 38.1) (xy 172.72 38.1)) 
     (stroke (width 0) (type default)) 
     (uuid 61a43a2e-fe1b-5407-aee3-4457e35e30dc)) 
-  (global_label "Z_AD1" 
+  (global_label "Z_AD0" 
     (shape bidirectional) 
     (at 172.72 38.1 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1776,7 +1776,7 @@
     (pts (xy 175.26 40.64) (xy 172.72 40.64)) 
     (stroke (width 0) (type default)) 
     (uuid 23b1623b-6d8a-5e16-af68-2c4a4f60aaef)) 
-  (global_label "Z_AD2" 
+  (global_label "Z_AD15" 
     (shape bidirectional) 
     (at 172.72 40.64 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1785,7 +1785,7 @@
     (pts (xy 175.26 43.18) (xy 172.72 43.18)) 
     (stroke (width 0) (type default)) 
     (uuid 14dd70f3-7e05-525b-bc5a-59b3734ae36e)) 
-  (global_label "Z_AD3" 
+  (global_label "Z_AD14" 
     (shape bidirectional) 
     (at 172.72 43.18 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1794,7 +1794,7 @@
     (pts (xy 175.26 45.72) (xy 172.72 45.72)) 
     (stroke (width 0) (type default)) 
     (uuid 05a2e9cc-5aa2-55de-84fa-baef53a15ed2)) 
-  (global_label "Z_AD4" 
+  (global_label "Z_AD13" 
     (shape bidirectional) 
     (at 172.72 45.72 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1803,7 +1803,7 @@
     (pts (xy 175.26 48.26) (xy 172.72 48.26)) 
     (stroke (width 0) (type default)) 
     (uuid 80341fcd-bd67-5026-a97e-4bd3fa3684de)) 
-  (global_label "Z_AD5" 
+  (global_label "Z_AD12" 
     (shape bidirectional) 
     (at 172.72 48.26 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1812,7 +1812,7 @@
     (pts (xy 175.26 50.8) (xy 172.72 50.8)) 
     (stroke (width 0) (type default)) 
     (uuid 5f953a07-5405-5e8d-a78c-bd5d25fd30f7)) 
-  (global_label "Z_AD6" 
+  (global_label "Z_AD11" 
     (shape bidirectional) 
     (at 172.72 50.8 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1821,7 +1821,7 @@
     (pts (xy 175.26 53.34) (xy 172.72 53.34)) 
     (stroke (width 0) (type default)) 
     (uuid f026031a-2240-5c7a-ba42-6b0cd534c2b3)) 
-  (global_label "Z_AD7" 
+  (global_label "Z_AD10" 
     (shape bidirectional) 
     (at 172.72 53.34 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1830,7 +1830,7 @@
     (pts (xy 175.26 55.88) (xy 172.72 55.88)) 
     (stroke (width 0) (type default)) 
     (uuid a4401ac1-de35-5d33-845d-64432bb69008)) 
-  (global_label "Z_AD8" 
+  (global_label "Z_AD9" 
     (shape bidirectional) 
     (at 172.72 55.88 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1839,7 +1839,7 @@
     (pts (xy 175.26 58.42) (xy 172.72 58.42)) 
     (stroke (width 0) (type default)) 
     (uuid 3b573746-a108-57d8-9d19-06ea70eb74a8)) 
-  (global_label "Z_AD9" 
+  (global_label "Z_AD1" 
     (shape bidirectional) 
     (at 172.72 58.42 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1848,7 +1848,7 @@
     (pts (xy 175.26 60.96) (xy 172.72 60.96)) 
     (stroke (width 0) (type default)) 
     (uuid d58cfd74-893b-54cb-b4f3-5b098bb7d09c)) 
-  (global_label "Z_AD10" 
+  (global_label "Z_AD8" 
     (shape bidirectional) 
     (at 172.72 60.96 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1857,7 +1857,7 @@
     (pts (xy 175.26 63.5) (xy 172.72 63.5)) 
     (stroke (width 0) (type default)) 
     (uuid 13bbb7dd-a8b6-50ff-9b16-4ca39a2d0f84)) 
-  (global_label "Z_AD11" 
+  (global_label "Z_AD2" 
     (shape bidirectional) 
     (at 172.72 63.5 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1866,7 +1866,7 @@
     (pts (xy 175.26 66.04) (xy 172.72 66.04)) 
     (stroke (width 0) (type default)) 
     (uuid ac2e269e-cdc2-5551-9ad4-9925a5d31803)) 
-  (global_label "Z_AD12" 
+  (global_label "Z_AD7" 
     (shape bidirectional) 
     (at 172.72 66.04 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1875,7 +1875,7 @@
     (pts (xy 175.26 68.58) (xy 172.72 68.58)) 
     (stroke (width 0) (type default)) 
     (uuid 20930427-6b99-568b-b47e-74e265722616)) 
-  (global_label "Z_AD13" 
+  (global_label "Z_AD3" 
     (shape bidirectional) 
     (at 172.72 68.58 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1884,7 +1884,7 @@
     (pts (xy 175.26 71.12) (xy 172.72 71.12)) 
     (stroke (width 0) (type default)) 
     (uuid 1313f04f-f4bd-57bf-ad2b-ccad96de5747)) 
-  (global_label "Z_AD14" 
+  (global_label "Z_AD4" 
     (shape bidirectional) 
     (at 172.72 71.12 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1893,7 +1893,7 @@
     (pts (xy 175.26 73.66) (xy 172.72 73.66)) 
     (stroke (width 0) (type default)) 
     (uuid c619edc2-71e2-5e76-9024-53c9e42bc25f)) 
-  (global_label "Z_AD15" 
+  (global_label "Z_AD6" 
     (shape bidirectional) 
     (at 172.72 73.66 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1902,7 +1902,7 @@
     (pts (xy 175.26 76.2) (xy 172.72 76.2)) 
     (stroke (width 0) (type default)) 
     (uuid a4522e34-9f52-5d19-bb71-9132fed44217)) 
-  (global_label "Z_AD0" 
+  (global_label "Z_AD5" 
     (shape bidirectional) 
     (at 172.72 76.2 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -1947,7 +1947,7 @@
     (pts (xy 205.74 38.1) (xy 208.28 38.1)) 
     (stroke (width 0) (type default)) 
     (uuid f4f0754e-1b4d-54cc-b98e-3c2bdb1be5aa)) 
-  (global_label "ZS_A1" 
+  (global_label "Z_SPARE" 
     (shape bidirectional) 
     (at 208.28 38.1 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -1956,7 +1956,7 @@
     (pts (xy 205.74 40.64) (xy 208.28 40.64)) 
     (stroke (width 0) (type default)) 
     (uuid 14605266-5694-55f9-b612-dac02b00e3f9)) 
-  (global_label "ZS_A2" 
+  (global_label "ZS_A15" 
     (shape bidirectional) 
     (at 208.28 40.64 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -1965,7 +1965,7 @@
     (pts (xy 205.74 43.18) (xy 208.28 43.18)) 
     (stroke (width 0) (type default)) 
     (uuid 058d021a-147a-54c7-b206-ec2ce6118c85)) 
-  (global_label "ZS_A3" 
+  (global_label "ZS_A14" 
     (shape bidirectional) 
     (at 208.28 43.18 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -1974,7 +1974,7 @@
     (pts (xy 205.74 45.72) (xy 208.28 45.72)) 
     (stroke (width 0) (type default)) 
     (uuid 80c73fa1-476f-5b47-bfd8-599b8578715f)) 
-  (global_label "ZS_A4" 
+  (global_label "ZS_A13" 
     (shape bidirectional) 
     (at 208.28 45.72 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -1983,7 +1983,7 @@
     (pts (xy 205.74 48.26) (xy 208.28 48.26)) 
     (stroke (width 0) (type default)) 
     (uuid c70c818e-efc3-5335-b466-b94b5e6e0430)) 
-  (global_label "ZS_A5" 
+  (global_label "ZS_A12" 
     (shape bidirectional) 
     (at 208.28 48.26 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -1992,7 +1992,7 @@
     (pts (xy 205.74 50.8) (xy 208.28 50.8)) 
     (stroke (width 0) (type default)) 
     (uuid 86cade2f-1f6e-52e0-8a89-6febf96d4be1)) 
-  (global_label "ZS_A6" 
+  (global_label "ZS_A11" 
     (shape bidirectional) 
     (at 208.28 50.8 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2001,7 +2001,7 @@
     (pts (xy 205.74 53.34) (xy 208.28 53.34)) 
     (stroke (width 0) (type default)) 
     (uuid e77d96c7-d4d4-54ce-92cb-aedc71e3e559)) 
-  (global_label "ZS_A7" 
+  (global_label "ZS_A10" 
     (shape bidirectional) 
     (at 208.28 53.34 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2010,7 +2010,7 @@
     (pts (xy 205.74 55.88) (xy 208.28 55.88)) 
     (stroke (width 0) (type default)) 
     (uuid da7620ff-a9d7-561e-9e15-5705c0d73470)) 
-  (global_label "ZS_A8" 
+  (global_label "ZS_A9" 
     (shape bidirectional) 
     (at 208.28 55.88 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2019,7 +2019,7 @@
     (pts (xy 205.74 58.42) (xy 208.28 58.42)) 
     (stroke (width 0) (type default)) 
     (uuid 900f4aa4-fa21-5f8e-b301-f2510e823cb1)) 
-  (global_label "ZS_A9" 
+  (global_label "ZS_A1" 
     (shape bidirectional) 
     (at 208.28 58.42 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2028,7 +2028,7 @@
     (pts (xy 205.74 60.96) (xy 208.28 60.96)) 
     (stroke (width 0) (type default)) 
     (uuid e253c4aa-d312-552e-b77f-4e2734384f30)) 
-  (global_label "ZS_A10" 
+  (global_label "ZS_A8" 
     (shape bidirectional) 
     (at 208.28 60.96 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2037,7 +2037,7 @@
     (pts (xy 205.74 63.5) (xy 208.28 63.5)) 
     (stroke (width 0) (type default)) 
     (uuid 56283113-a3e9-55ae-a2a6-7289a3c7a15c)) 
-  (global_label "ZS_A11" 
+  (global_label "ZS_A2" 
     (shape bidirectional) 
     (at 208.28 63.5 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2046,7 +2046,7 @@
     (pts (xy 205.74 66.04) (xy 208.28 66.04)) 
     (stroke (width 0) (type default)) 
     (uuid ad16cc10-acee-5994-b187-452700f2fa27)) 
-  (global_label "ZS_A12" 
+  (global_label "ZS_A7" 
     (shape bidirectional) 
     (at 208.28 66.04 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2055,7 +2055,7 @@
     (pts (xy 205.74 68.58) (xy 208.28 68.58)) 
     (stroke (width 0) (type default)) 
     (uuid ec872d69-41a4-5f4e-be9e-c554aecaa8f4)) 
-  (global_label "ZS_A13" 
+  (global_label "ZS_A3" 
     (shape bidirectional) 
     (at 208.28 68.58 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2064,7 +2064,7 @@
     (pts (xy 205.74 71.12) (xy 208.28 71.12)) 
     (stroke (width 0) (type default)) 
     (uuid dca735bb-9b35-530f-875d-a63331b33798)) 
-  (global_label "ZS_A14" 
+  (global_label "ZS_A4" 
     (shape bidirectional) 
     (at 208.28 71.12 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2073,7 +2073,7 @@
     (pts (xy 205.74 73.66) (xy 208.28 73.66)) 
     (stroke (width 0) (type default)) 
     (uuid b75c7bbe-4a0a-524d-a3d0-ee241ba6fe35)) 
-  (global_label "ZS_A15" 
+  (global_label "ZS_A6" 
     (shape bidirectional) 
     (at 208.28 73.66 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2082,7 +2082,7 @@
     (pts (xy 205.74 76.2) (xy 208.28 76.2)) 
     (stroke (width 0) (type default)) 
     (uuid 4040fc66-4fc5-5067-9d22-c0357fede8f6)) 
-  (global_label "Z_SPARE" 
+  (global_label "ZS_A5" 
     (shape bidirectional) 
     (at 208.28 76.2 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2237,138 +2237,138 @@
     (pts (xy 175.26 109.22) (xy 172.72 109.22)) 
     (stroke (width 0) (type default)) 
     (uuid 073ae32b-7209-549c-a0f3-6b53bc453cb6)) 
-  (global_label "Z_AH16" 
+  (global_label "Z_DOE" 
     (shape bidirectional) 
     (at 172.72 109.22 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
     (uuid 3ccfc07b-c85a-5747-b308-52def48f3487)) 
-  (wire 
-    (pts (xy 175.26 111.76) (xy 172.72 111.76)) 
-    (stroke (width 0) (type default)) 
-    (uuid e56d2c59-7626-52c9-a209-21938f9057f8)) 
-  (global_label "Z_AH17" 
-    (shape bidirectional) 
-    (at 172.72 111.76 180) 
-    (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 4a5d6ada-5d39-5604-a3a3-d7780248e7fa)) 
+  (no_connect (at 175.26 111.76) (uuid e56d2c59-7626-52c9-a209-21938f9057f8)) 
   (wire 
     (pts (xy 175.26 114.3) (xy 172.72 114.3)) 
     (stroke (width 0) (type default)) 
-    (uuid 5c79ae68-0a21-5c28-847c-8e3dfbf69e91)) 
-  (global_label "Z_AH18" 
+    (uuid 4a5d6ada-5d39-5604-a3a3-d7780248e7fa)) 
+  (global_label "Z_AS_n" 
     (shape bidirectional) 
     (at 172.72 114.3 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 12914aa5-216b-5c66-8bc3-9a9991f1548a)) 
+    (uuid 5c79ae68-0a21-5c28-847c-8e3dfbf69e91)) 
   (wire 
     (pts (xy 175.26 116.84) (xy 172.72 116.84)) 
     (stroke (width 0) (type default)) 
-    (uuid 012c048c-022c-5642-88ac-caa8b10f5f21)) 
-  (global_label "Z_AH19" 
+    (uuid 12914aa5-216b-5c66-8bc3-9a9991f1548a)) 
+  (global_label "Z_UDS_n" 
     (shape bidirectional) 
     (at 172.72 116.84 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 11a82692-4bd1-540b-93d2-9aafbfcc6124)) 
+    (uuid 012c048c-022c-5642-88ac-caa8b10f5f21)) 
   (wire 
     (pts (xy 175.26 119.38) (xy 172.72 119.38)) 
     (stroke (width 0) (type default)) 
-    (uuid 58235232-906f-5f10-9d2e-0f59de61d26c)) 
-  (global_label "Z_AH20" 
+    (uuid 11a82692-4bd1-540b-93d2-9aafbfcc6124)) 
+  (global_label "Z_LDS_n" 
     (shape bidirectional) 
     (at 172.72 119.38 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 0d89c765-67f8-5685-b082-99ff89a28bce)) 
+    (uuid 58235232-906f-5f10-9d2e-0f59de61d26c)) 
   (wire 
     (pts (xy 175.26 121.92) (xy 172.72 121.92)) 
     (stroke (width 0) (type default)) 
-    (uuid 13da2253-4e02-5a3e-bf61-53b151769aa3)) 
-  (global_label "Z_AH21" 
+    (uuid 0d89c765-67f8-5685-b082-99ff89a28bce)) 
+  (global_label "Z_READ" 
     (shape bidirectional) 
     (at 172.72 121.92 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid ca5fdd9a-8a0c-5631-9f79-92f10432c268)) 
+    (uuid 13da2253-4e02-5a3e-bf61-53b151769aa3)) 
   (wire 
     (pts (xy 175.26 124.46) (xy 172.72 124.46)) 
     (stroke (width 0) (type default)) 
-    (uuid e6d263b5-87b9-578e-b1d2-0f25ed6b596b)) 
-  (global_label "Z_AH22" 
+    (uuid ca5fdd9a-8a0c-5631-9f79-92f10432c268)) 
+  (global_label "Z_AH23" 
     (shape bidirectional) 
     (at 172.72 124.46 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 58173e33-1c7d-5d35-8bdc-c9e713d8312f)) 
+    (uuid e6d263b5-87b9-578e-b1d2-0f25ed6b596b)) 
   (wire 
     (pts (xy 175.26 127.0) (xy 172.72 127.0)) 
     (stroke (width 0) (type default)) 
-    (uuid aeb0d1a6-8ed1-5c7b-84a4-44cfc7430878)) 
-  (global_label "Z_AH23" 
+    (uuid 58173e33-1c7d-5d35-8bdc-c9e713d8312f)) 
+  (global_label "Z_AH21" 
     (shape bidirectional) 
     (at 172.72 127.0 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid a7aca3f4-0748-5aee-9a94-abf652683b64)) 
+    (uuid aeb0d1a6-8ed1-5c7b-84a4-44cfc7430878)) 
   (wire 
     (pts (xy 175.26 129.54) (xy 172.72 129.54)) 
     (stroke (width 0) (type default)) 
-    (uuid c10b4397-1aab-58b7-90d5-cc40672820ff)) 
-  (global_label "Z_RST_n" 
+    (uuid a7aca3f4-0748-5aee-9a94-abf652683b64)) 
+  (global_label "Z_AH22" 
     (shape bidirectional) 
     (at 172.72 129.54 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid b438a9a4-b381-5f47-b02f-9133d0950c0c)) 
+    (uuid c10b4397-1aab-58b7-90d5-cc40672820ff)) 
   (wire 
     (pts (xy 175.26 132.08) (xy 172.72 132.08)) 
     (stroke (width 0) (type default)) 
-    (uuid f7811da2-e874-5719-8a53-cee0cc2a12ea)) 
-  (global_label "Z_AS_n" 
+    (uuid b438a9a4-b381-5f47-b02f-9133d0950c0c)) 
+  (global_label "Z_AH20" 
     (shape bidirectional) 
     (at 172.72 132.08 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 8e6d1cbf-d4a4-5f42-a9eb-d43bb478c3f0)) 
+    (uuid f7811da2-e874-5719-8a53-cee0cc2a12ea)) 
   (wire 
     (pts (xy 175.26 134.62) (xy 172.72 134.62)) 
     (stroke (width 0) (type default)) 
-    (uuid 01d7d55e-6588-5187-8a87-4d362017cd3e)) 
-  (global_label "Z_UDS_n" 
+    (uuid 8e6d1cbf-d4a4-5f42-a9eb-d43bb478c3f0)) 
+  (global_label "Z_RST_n" 
     (shape bidirectional) 
     (at 172.72 134.62 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 650abef5-19bb-57a8-9edd-826ea2427064)) 
+    (uuid 01d7d55e-6588-5187-8a87-4d362017cd3e)) 
   (wire 
     (pts (xy 175.26 137.16) (xy 172.72 137.16)) 
     (stroke (width 0) (type default)) 
-    (uuid 8fc5098c-8466-5c44-beac-1584e56aa7ef)) 
-  (global_label "Z_LDS_n" 
+    (uuid 650abef5-19bb-57a8-9edd-826ea2427064)) 
+  (global_label "Z_AH19" 
     (shape bidirectional) 
     (at 172.72 137.16 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid e32ffd73-ede7-5d0a-8651-a148a569019e)) 
+    (uuid 8fc5098c-8466-5c44-beac-1584e56aa7ef)) 
   (wire 
     (pts (xy 175.26 139.7) (xy 172.72 139.7)) 
     (stroke (width 0) (type default)) 
-    (uuid e9984ee4-2d6f-5e9e-82eb-03347a43eaba)) 
-  (global_label "Z_READ" 
+    (uuid e32ffd73-ede7-5d0a-8651-a148a569019e)) 
+  (global_label "Z_AH18" 
     (shape bidirectional) 
     (at 172.72 139.7 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 547c130c-c334-5a55-aa4a-5ab3b4c09510)) 
+    (uuid e9984ee4-2d6f-5e9e-82eb-03347a43eaba)) 
   (wire 
     (pts (xy 175.26 142.24) (xy 172.72 142.24)) 
     (stroke (width 0) (type default)) 
-    (uuid a1a45b42-412f-5281-8b83-69db7c9c47db)) 
-  (global_label "Z_DOE" 
+    (uuid 547c130c-c334-5a55-aa4a-5ab3b4c09510)) 
+  (global_label "Z_AH17" 
     (shape bidirectional) 
     (at 172.72 142.24 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 24e2bc17-0f87-5015-ad02-56f52d448a6d)) 
+    (uuid a1a45b42-412f-5281-8b83-69db7c9c47db)) 
   (wire 
     (pts (xy 175.26 144.78) (xy 172.72 144.78)) 
     (stroke (width 0) (type default)) 
-    (uuid d7ef4fac-15f3-57e4-9ffb-d979bd9f46e2)) 
-  (global_label "Z_CFGIN_n" 
+    (uuid 24e2bc17-0f87-5015-ad02-56f52d448a6d)) 
+  (global_label "Z_AH16" 
     (shape bidirectional) 
     (at 172.72 144.78 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid d7ef4fac-15f3-57e4-9ffb-d979bd9f46e2)) 
+  (wire 
+    (pts (xy 175.26 147.32) (xy 172.72 147.32)) 
+    (stroke (width 0) (type default)) 
     (uuid b3f96dc9-9a46-5c04-8910-22eff30150bb)) 
-  (no_connect (at 175.26 147.32) (uuid b323e061-2d06-5253-a16c-acde89ed06cf)) 
+  (global_label "Z_CFGIN_n" 
+    (shape bidirectional) 
+    (at 172.72 147.32 180) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid b323e061-2d06-5253-a16c-acde89ed06cf)) 
   (wire 
     (pts (xy 175.26 152.4) (xy 172.72 152.4)) 
     (stroke (width 0) (type default)) 
@@ -2409,7 +2409,7 @@
     (pts (xy 205.74 109.22) (xy 208.28 109.22)) 
     (stroke (width 0) (type default)) 
     (uuid 0f37d6d5-bed6-52c4-86d0-89ea2ae8c297)) 
-  (global_label "ZS_A16" 
+  (global_label "ZS_DOE" 
     (shape bidirectional) 
     (at 208.28 109.22 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2418,7 +2418,7 @@
     (pts (xy 205.74 111.76) (xy 208.28 111.76)) 
     (stroke (width 0) (type default)) 
     (uuid 54f8e13c-a43b-56ec-a607-73e337b39172)) 
-  (global_label "ZS_A17" 
+  (global_label "Z_SPARE" 
     (shape bidirectional) 
     (at 208.28 111.76 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2427,7 +2427,7 @@
     (pts (xy 205.74 114.3) (xy 208.28 114.3)) 
     (stroke (width 0) (type default)) 
     (uuid 2d05f724-72fd-562d-bc16-67d44b3395b8)) 
-  (global_label "ZS_A18" 
+  (global_label "ZS_AS_n" 
     (shape bidirectional) 
     (at 208.28 114.3 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2436,7 +2436,7 @@
     (pts (xy 205.74 116.84) (xy 208.28 116.84)) 
     (stroke (width 0) (type default)) 
     (uuid 4eeca808-3deb-53ef-b978-166a48358dac)) 
-  (global_label "ZS_A19" 
+  (global_label "ZS_UDS_n" 
     (shape bidirectional) 
     (at 208.28 116.84 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2445,7 +2445,7 @@
     (pts (xy 205.74 119.38) (xy 208.28 119.38)) 
     (stroke (width 0) (type default)) 
     (uuid 9b2ef411-292c-5b56-bbdc-00200a43f1b9)) 
-  (global_label "ZS_A20" 
+  (global_label "ZS_LDS_n" 
     (shape bidirectional) 
     (at 208.28 119.38 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2454,7 +2454,7 @@
     (pts (xy 205.74 121.92) (xy 208.28 121.92)) 
     (stroke (width 0) (type default)) 
     (uuid 21410206-d10d-5e49-861e-d62e623eda81)) 
-  (global_label "ZS_A21" 
+  (global_label "ZS_READ" 
     (shape bidirectional) 
     (at 208.28 121.92 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2463,7 +2463,7 @@
     (pts (xy 205.74 124.46) (xy 208.28 124.46)) 
     (stroke (width 0) (type default)) 
     (uuid f38fd252-9738-5c1b-82c6-03a919451a46)) 
-  (global_label "ZS_A22" 
+  (global_label "ZS_A23" 
     (shape bidirectional) 
     (at 208.28 124.46 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2472,7 +2472,7 @@
     (pts (xy 205.74 127.0) (xy 208.28 127.0)) 
     (stroke (width 0) (type default)) 
     (uuid bc7b8d2a-c1ec-550b-b81f-706c49e83829)) 
-  (global_label "ZS_A23" 
+  (global_label "ZS_A21" 
     (shape bidirectional) 
     (at 208.28 127.0 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2481,7 +2481,7 @@
     (pts (xy 205.74 129.54) (xy 208.28 129.54)) 
     (stroke (width 0) (type default)) 
     (uuid ef4dc360-d5f1-5d99-ae5f-38a8b169d0ed)) 
-  (global_label "ZS_RST_n" 
+  (global_label "ZS_A22" 
     (shape bidirectional) 
     (at 208.28 129.54 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2490,7 +2490,7 @@
     (pts (xy 205.74 132.08) (xy 208.28 132.08)) 
     (stroke (width 0) (type default)) 
     (uuid 780ecd47-a730-584b-914e-ab90c4c28cf0)) 
-  (global_label "ZS_AS_n" 
+  (global_label "ZS_A20" 
     (shape bidirectional) 
     (at 208.28 132.08 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2499,7 +2499,7 @@
     (pts (xy 205.74 134.62) (xy 208.28 134.62)) 
     (stroke (width 0) (type default)) 
     (uuid 8b2db5da-e731-59d8-aad1-5fa4bec4e2a7)) 
-  (global_label "ZS_UDS_n" 
+  (global_label "ZS_RST_n" 
     (shape bidirectional) 
     (at 208.28 134.62 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2508,7 +2508,7 @@
     (pts (xy 205.74 137.16) (xy 208.28 137.16)) 
     (stroke (width 0) (type default)) 
     (uuid 3d54f45b-4cf9-521c-83f1-6b756730c1c6)) 
-  (global_label "ZS_LDS_n" 
+  (global_label "ZS_A19" 
     (shape bidirectional) 
     (at 208.28 137.16 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2517,7 +2517,7 @@
     (pts (xy 205.74 139.7) (xy 208.28 139.7)) 
     (stroke (width 0) (type default)) 
     (uuid ebfbc1d9-c7e0-535c-b713-48918fc80139)) 
-  (global_label "ZS_READ" 
+  (global_label "ZS_A18" 
     (shape bidirectional) 
     (at 208.28 139.7 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2526,7 +2526,7 @@
     (pts (xy 205.74 142.24) (xy 208.28 142.24)) 
     (stroke (width 0) (type default)) 
     (uuid 66a66176-4a24-548e-bab9-d4c91a2212d0)) 
-  (global_label "ZS_DOE" 
+  (global_label "ZS_A17" 
     (shape bidirectional) 
     (at 208.28 142.24 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2535,7 +2535,7 @@
     (pts (xy 205.74 144.78) (xy 208.28 144.78)) 
     (stroke (width 0) (type default)) 
     (uuid 07701152-7d26-5d66-ab36-aa7076c723a9)) 
-  (global_label "ZS_CFGIN_n" 
+  (global_label "ZS_A16" 
     (shape bidirectional) 
     (at 208.28 144.78 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2544,7 +2544,7 @@
     (pts (xy 205.74 147.32) (xy 208.28 147.32)) 
     (stroke (width 0) (type default)) 
     (uuid 56d3bf5f-3988-58ea-a866-e4a2af1328ae)) 
-  (global_label "Z_SPARE" 
+  (global_label "ZS_CFGIN_n" 
     (shape bidirectional) 
     (at 208.28 147.32 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2699,7 +2699,7 @@
     (pts (xy 175.26 180.34) (xy 172.72 180.34)) 
     (stroke (width 0) (type default)) 
     (uuid a0e0f7af-a39f-5ec4-a5e6-dadc7a019713)) 
-  (global_label "Z_AD0" 
+  (global_label "Z_AD5" 
     (shape bidirectional) 
     (at 172.72 180.34 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -2708,7 +2708,7 @@
     (pts (xy 175.26 182.88) (xy 172.72 182.88)) 
     (stroke (width 0) (type default)) 
     (uuid acd253ed-51d4-54aa-a9aa-5769071c45c4)) 
-  (global_label "Z_AD1" 
+  (global_label "Z_AD4" 
     (shape bidirectional) 
     (at 172.72 182.88 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -2717,7 +2717,7 @@
     (pts (xy 175.26 185.42) (xy 172.72 185.42)) 
     (stroke (width 0) (type default)) 
     (uuid 085bc96c-e8f5-52da-ac11-55f768f1df8a)) 
-  (global_label "Z_AD2" 
+  (global_label "Z_AD6" 
     (shape bidirectional) 
     (at 172.72 185.42 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -2726,7 +2726,7 @@
     (pts (xy 175.26 187.96) (xy 172.72 187.96)) 
     (stroke (width 0) (type default)) 
     (uuid e3932c49-9ea1-50c9-b206-d91f4662aa0b)) 
-  (global_label "Z_AD3" 
+  (global_label "Z_AD7" 
     (shape bidirectional) 
     (at 172.72 187.96 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -2735,7 +2735,7 @@
     (pts (xy 175.26 190.5) (xy 172.72 190.5)) 
     (stroke (width 0) (type default)) 
     (uuid 397cd252-ffad-5f2f-bec3-c81505debaed)) 
-  (global_label "Z_AD4" 
+  (global_label "Z_AD3" 
     (shape bidirectional) 
     (at 172.72 190.5 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -2744,7 +2744,7 @@
     (pts (xy 175.26 193.04) (xy 172.72 193.04)) 
     (stroke (width 0) (type default)) 
     (uuid b2c42f1c-c3e7-5d21-82d8-c5bc48203e3d)) 
-  (global_label "Z_AD5" 
+  (global_label "Z_AD8" 
     (shape bidirectional) 
     (at 172.72 193.04 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -2753,7 +2753,7 @@
     (pts (xy 175.26 195.58) (xy 172.72 195.58)) 
     (stroke (width 0) (type default)) 
     (uuid 40be5986-66c5-5fcd-84b3-5f0ee7f89982)) 
-  (global_label "Z_AD6" 
+  (global_label "Z_AD2" 
     (shape bidirectional) 
     (at 172.72 195.58 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -2762,7 +2762,7 @@
     (pts (xy 175.26 198.12) (xy 172.72 198.12)) 
     (stroke (width 0) (type default)) 
     (uuid 08182981-bf3c-51e8-9b8a-293f99e602ef)) 
-  (global_label "Z_AD7" 
+  (global_label "Z_AD9" 
     (shape bidirectional) 
     (at 172.72 198.12 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -2771,7 +2771,7 @@
     (pts (xy 175.26 200.66) (xy 172.72 200.66)) 
     (stroke (width 0) (type default)) 
     (uuid db42cd67-2adb-57ec-acd9-059394aac8a4)) 
-  (global_label "Z_AD8" 
+  (global_label "Z_AD1" 
     (shape bidirectional) 
     (at 172.72 200.66 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -2780,7 +2780,7 @@
     (pts (xy 175.26 203.2) (xy 172.72 203.2)) 
     (stroke (width 0) (type default)) 
     (uuid f0f5233c-4b6e-5e91-a88f-f1a7e5bc69a4)) 
-  (global_label "Z_AD9" 
+  (global_label "Z_AD0" 
     (shape bidirectional) 
     (at 172.72 203.2 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -2879,7 +2879,7 @@
     (pts (xy 205.74 180.34) (xy 208.28 180.34)) 
     (stroke (width 0) (type default)) 
     (uuid 249a589b-e501-54c8-8032-27cfc64a4597)) 
-  (global_label "ZS_D0" 
+  (global_label "ZS_D5" 
     (shape bidirectional) 
     (at 208.28 180.34 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2888,7 +2888,7 @@
     (pts (xy 205.74 182.88) (xy 208.28 182.88)) 
     (stroke (width 0) (type default)) 
     (uuid c2373ce5-df59-59a9-aeeb-089e3f98a41c)) 
-  (global_label "ZS_D1" 
+  (global_label "ZS_D4" 
     (shape bidirectional) 
     (at 208.28 182.88 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2897,7 +2897,7 @@
     (pts (xy 205.74 185.42) (xy 208.28 185.42)) 
     (stroke (width 0) (type default)) 
     (uuid e23b19dd-8d1a-5532-b0b1-77d34f9f83e9)) 
-  (global_label "ZS_D2" 
+  (global_label "ZS_D6" 
     (shape bidirectional) 
     (at 208.28 185.42 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2906,7 +2906,7 @@
     (pts (xy 205.74 187.96) (xy 208.28 187.96)) 
     (stroke (width 0) (type default)) 
     (uuid 75a94dbd-716e-573c-bdc8-b79d01de23b7)) 
-  (global_label "ZS_D3" 
+  (global_label "ZS_D7" 
     (shape bidirectional) 
     (at 208.28 187.96 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2915,7 +2915,7 @@
     (pts (xy 205.74 190.5) (xy 208.28 190.5)) 
     (stroke (width 0) (type default)) 
     (uuid 13c5fd83-ad3f-5f1f-9876-be0f7382153e)) 
-  (global_label "ZS_D4" 
+  (global_label "ZS_D3" 
     (shape bidirectional) 
     (at 208.28 190.5 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2924,7 +2924,7 @@
     (pts (xy 205.74 193.04) (xy 208.28 193.04)) 
     (stroke (width 0) (type default)) 
     (uuid 3dbd2ae2-a2d3-5e56-8fed-18d94fb776e1)) 
-  (global_label "ZS_D5" 
+  (global_label "ZS_D8" 
     (shape bidirectional) 
     (at 208.28 193.04 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2933,7 +2933,7 @@
     (pts (xy 205.74 195.58) (xy 208.28 195.58)) 
     (stroke (width 0) (type default)) 
     (uuid 81d8563b-bcab-5626-ac75-b1351158750e)) 
-  (global_label "ZS_D6" 
+  (global_label "ZS_D2" 
     (shape bidirectional) 
     (at 208.28 195.58 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2942,7 +2942,7 @@
     (pts (xy 205.74 198.12) (xy 208.28 198.12)) 
     (stroke (width 0) (type default)) 
     (uuid 79d72655-4485-58a4-9272-1d236a9e4a7d)) 
-  (global_label "ZS_D7" 
+  (global_label "ZS_D9" 
     (shape bidirectional) 
     (at 208.28 198.12 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2951,7 +2951,7 @@
     (pts (xy 205.74 200.66) (xy 208.28 200.66)) 
     (stroke (width 0) (type default)) 
     (uuid 9957d24f-6fc6-5b65-a9be-2fc2cc738dd7)) 
-  (global_label "ZS_D8" 
+  (global_label "ZS_D1" 
     (shape bidirectional) 
     (at 208.28 200.66 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -2960,7 +2960,7 @@
     (pts (xy 205.74 203.2) (xy 208.28 203.2)) 
     (stroke (width 0) (type default)) 
     (uuid ecb1f8ce-12af-5e39-8c8f-1ddf90afdd47)) 
-  (global_label "ZS_D9" 
+  (global_label "ZS_D0" 
     (shape bidirectional) 
     (at 208.28 203.2 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 

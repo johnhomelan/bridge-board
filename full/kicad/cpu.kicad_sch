@@ -3032,7 +3032,7 @@
     (pts (xy 223.52 162.56) (xy 223.52 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid dcaef970-d635-5900-93d1-f04aa1f60215)) 
-  (global_label "P_RDY_n" 
+  (global_label "P_BS16_n" 
     (shape bidirectional) 
     (at 223.52 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3041,7 +3041,7 @@
     (pts (xy 226.06 162.56) (xy 226.06 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid 1df21bff-1123-5d15-ad08-988aae6c0820)) 
-  (global_label "P_BS8_n" 
+  (global_label "P_RDY_n" 
     (shape bidirectional) 
     (at 226.06 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3050,48 +3050,48 @@
     (pts (xy 228.6 162.56) (xy 228.6 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid 91816db6-44f1-5190-9f79-7d4baac0aa27)) 
-  (global_label "P_BS16_n" 
+  (global_label "P_BS8_n" 
     (shape bidirectional) 
     (at 228.6 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
     (uuid cb0499ee-9cc6-5999-a759-298e09034c85)) 
-  (no_connect (at 231.14 162.56) (uuid 09291cb4-ef3e-5579-8a46-5c669a0ae9c9)) 
+  (wire 
+    (pts (xy 231.14 162.56) (xy 231.14 165.1)) 
+    (stroke (width 0) (type default)) 
+    (uuid 09291cb4-ef3e-5579-8a46-5c669a0ae9c9)) 
+  (global_label "P_FLUSH_n" 
+    (shape bidirectional) 
+    (at 231.14 165.1 270) 
+    (effects (font (size 1.27 1.27)) (justify right)) 
+    (uuid dcc10102-1b5f-531d-b06c-d86a6fd3538d)) 
   (wire 
     (pts (xy 233.68 162.56) (xy 233.68 165.1)) 
     (stroke (width 0) (type default)) 
-    (uuid dcc10102-1b5f-531d-b06c-d86a6fd3538d)) 
-  (global_label "P_FLUSH_n" 
+    (uuid b4df4826-3de9-59df-b540-f1c96024fc77)) 
+  (global_label "P_IGNNE_n" 
     (shape bidirectional) 
     (at 233.68 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid b4df4826-3de9-59df-b540-f1c96024fc77)) 
+    (uuid b1c369d5-336b-524a-bb2c-49a63b5ec01b)) 
   (wire 
     (pts (xy 236.22 162.56) (xy 236.22 165.1)) 
     (stroke (width 0) (type default)) 
-    (uuid b1c369d5-336b-524a-bb2c-49a63b5ec01b)) 
-  (global_label "P_IGNNE_n" 
+    (uuid 4793a168-4a26-594c-8abb-8cb1cd28d634)) 
+  (global_label "P_UP_n" 
     (shape bidirectional) 
     (at 236.22 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 4793a168-4a26-594c-8abb-8cb1cd28d634)) 
+    (uuid 9d4acb6c-3ed8-5e47-9bc4-869ebbb5103c)) 
   (wire 
     (pts (xy 238.76 162.56) (xy 238.76 165.1)) 
     (stroke (width 0) (type default)) 
-    (uuid 9d4acb6c-3ed8-5e47-9bc4-869ebbb5103c)) 
-  (global_label "P_UP_n" 
+    (uuid 104abdc5-2bc4-565b-9545-4f939ebdefe3)) 
+  (global_label "P_SMI_n" 
     (shape bidirectional) 
     (at 238.76 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid 104abdc5-2bc4-565b-9545-4f939ebdefe3)) 
-  (wire 
-    (pts (xy 241.3 162.56) (xy 241.3 165.1)) 
-    (stroke (width 0) (type default)) 
     (uuid 0dc95a71-e414-57af-9a7b-cf83ab8c6384)) 
-  (global_label "P_SMI_n" 
-    (shape bidirectional) 
-    (at 241.3 165.1 270) 
-    (effects (font (size 1.27 1.27)) (justify right)) 
-    (uuid deaef4d5-2662-538c-aeb3-dc0a66371e7d)) 
+  (no_connect (at 241.3 162.56) (uuid deaef4d5-2662-538c-aeb3-dc0a66371e7d)) 
   (symbol 
     (lib_id "Device:R_Network08") 
     (at 294.64 157.48 0) 
@@ -3124,7 +3124,7 @@
     (pts (xy 284.48 162.56) (xy 284.48 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid d4a7e7a0-1a57-558e-8ea3-32b82cf735d2)) 
-  (global_label "P_STPCLK_n" 
+  (global_label "P_TCK" 
     (shape bidirectional) 
     (at 284.48 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3142,7 +3142,7 @@
     (pts (xy 289.56 162.56) (xy 289.56 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid 8aee7170-4267-531b-b408-89c6f7287533)) 
-  (global_label "P_TCK" 
+  (global_label "P_TDI" 
     (shape bidirectional) 
     (at 289.56 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3151,7 +3151,7 @@
     (pts (xy 292.1 162.56) (xy 292.1 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid f6bda6c8-9b77-5145-b440-5106a414d168)) 
-  (global_label "P_TDI" 
+  (global_label "P_TMS" 
     (shape bidirectional) 
     (at 292.1 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3160,7 +3160,7 @@
     (pts (xy 294.64 162.56) (xy 294.64 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid 0b766390-6364-5db7-8685-0c379244113b)) 
-  (global_label "P_TMS" 
+  (global_label "P_STPCLK_n" 
     (shape bidirectional) 
     (at 294.64 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3224,7 +3224,7 @@
     (pts (xy 345.44 162.56) (xy 345.44 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid ef0fda40-0824-5c99-a615-0ad65bf2b8f6)) 
-  (global_label "P_MIO_n" 
+  (global_label "P_BLAST_n" 
     (shape bidirectional) 
     (at 345.44 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3233,7 +3233,7 @@
     (pts (xy 347.98 162.56) (xy 347.98 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid 8ed31b12-dda9-584a-baed-d7097d329604)) 
-  (global_label "P_BLAST_n" 
+  (global_label "P_MIO_n" 
     (shape bidirectional) 
     (at 347.98 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3251,7 +3251,7 @@
     (pts (xy 353.06 162.56) (xy 353.06 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid ed687cfb-f7a8-5e8e-beb8-e266df69c6ac)) 
-  (global_label "P_DP0" 
+  (global_label "P_CLKMUL" 
     (shape bidirectional) 
     (at 353.06 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3260,7 +3260,7 @@
     (pts (xy 355.6 162.56) (xy 355.6 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid f38c4948-adaa-535f-8852-453fe8cd4fce)) 
-  (global_label "P_DP1" 
+  (global_label "P_DP3" 
     (shape bidirectional) 
     (at 355.6 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3278,7 +3278,7 @@
     (pts (xy 360.68 162.56) (xy 360.68 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid 9bfe05ae-9035-5132-94e3-efccd8d70d5d)) 
-  (global_label "P_DP3" 
+  (global_label "P_DP0" 
     (shape bidirectional) 
     (at 360.68 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3287,7 +3287,7 @@
     (pts (xy 363.22 162.56) (xy 363.22 165.1)) 
     (stroke (width 0) (type default)) 
     (uuid 2a902cea-dd14-55de-b3c6-8a4717829a64)) 
-  (global_label "P_CLKMUL" 
+  (global_label "P_DP1" 
     (shape bidirectional) 
     (at 363.22 165.1 270) 
     (effects (font (size 1.27 1.27)) (justify right)) 

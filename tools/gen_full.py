@@ -74,6 +74,10 @@ assert len(ring)==85 and len(cpu_ports)<=85 and len(br_ports)<=85,(len(ring),len
 def pinmap(pf,ports,b8p,flash):
     m={93:'clk50'}; m.update((a,b) for a,b in zip(ring,ports) if b); m.update(zip(b8,b8p)); m.update(flash); return m
 CP=pinmap('C',cpu_ports,cpu_b8,{46:'fl_so',47:'fl_si',49:'fl_cs_n'}); BP=pinmap('B',br_ports,br_b8,{})
+# the board's wishes: tools/pins_full.py has exchanged pins of equal standing so that the wires cross less
+OV=json.load(open(HERE+'/full_pins.json')) if os.path.exists(HERE+'/full_pins.json') else None; json.dump(sorted(IO),open(B+'/iopins.json','w'))
+if OV:
+    for new,old in ((OV['cpu'],CP),(OV['bridge'],BP)): assert sorted(new.values())==sorted(old.values()); old.clear(); old.update({int(p):q for p,q in new.items()})
 net=lambda s:re.sub(r'\[(\d+)\]',r'\1',s).upper().replace('_N','_n') if True else s
 def nn(pf,port):                                             # net name for a port of FPGA pf
     b=re.sub(r'_n(?=$|\d|\[)','#',port); b=re.sub(r'\[(\d+)\]',r'\1',b).upper()
@@ -252,6 +256,10 @@ for k,y in ((0,74),(1,90)):
     for i in range(2): Cz('1u','power',130+i*5,y,'+3V3')
 for i,(n,x,y) in enumerate([('+5V',112,16),('GND',119,16),('+3V3',126,16),('+1V1',133,16),('VCCAUX',140,16),('VBAT',147,16),('VCPU',154,16),('HDMI_5V',154,26)]): add(f'#FLG{i+1:02d}','power','PWR_FLAG','PWR_FLAG','','power',[(1,x*g,y*g)],{1:n})
 # ---------- drawing, by gen.py ----------
+if OV:
+    N={p['ref']:p['nets'] for p in parts if p['ref'] in OV['nets']}; have=lambda: sorted(str(N[r].get(q)) for r,o in OV['nets'].items() for q in o); was=have()
+    for r,o in OV['nets'].items(): N[r].update(o)
+    assert have()==was                                       # nothing lost, nothing twice
 D=SRC[SRC.index(M2):SRC.index(M3)]
 a=D.index("SHEETS=["); b=D.index('\n',a)
 D=D[:a]+'''SHEETS=['cpu','cpupwr','membuf','sram','fpga1','fpga2','config','zorro','isa','isa2','hdmi','power']
