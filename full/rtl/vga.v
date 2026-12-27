@@ -4,6 +4,10 @@
 // is number {o[1:0], o[15:2]}, which puts the 256-colour screen of the BIOS, in chain-4, exactly where
 // the 486 addresses it: those cycles go straight to the SRAM at full speed (fast, below).
 //
+// Other writes are worked out as they come, with the registers and latches of that moment, and wait in a
+// queue of 32 SRAM words. The bus is taken for many at once: at 16 words, after 128 quiet clocks, before a
+// read, or when a scan has the bus anyway.
+//
 // The Pico is not sent every write. A bit for every word says that it has changed; a scan goes round the
 // bits and sends the changed words, 16 at most at a time, as they are by then. What is overwritten
 // before it was sent is never sent. A slower scan sends everything about twice a second, so the Pico may
@@ -101,13 +105,35 @@ module vga (
     reg rh; reg [8:0] rh_r; reg [17:0] rh_d;                 // a register change waits here while memory uses the queue
 
     // ---- memory cycles, one byte (or word, or all four in chain-4) at a time; also the scans ----
-    localparam E_IDLE = 0, E_GNT = 1, E_PICK = 2, E_ALU = 3, E_SET = 4, E_WE = 5, E_R0 = 6, E_R1 = 7, E_R2 = 8, E_REL = 9, E_HEAD = 10, E_S0 = 11, E_S1 = 12, E_ONE = 13, E_SUM = 14;
-    reg [3:0] es; reg busy, isw, scan; reg [16:2] ea; reg [3:0] left, now; reg [31:0] ed; reg [31:0] lat;
-    reg [15:0] off; reg [31:0] host, wdat; reg [3:0] wbe;
-    wire ch4 = sr[4][3], oew = ~sr[4][2], oer = gr[5][4]; wire oe_now = isw ? oew : oer;
+    localparam E_IDLE = 0, E_GNT = 1, E_PICK = 2, E_SET = 4, E_WE = 5, E_R0 = 6, E_R1 = 7, E_R2 = 8, E_REL = 9, E_HEAD = 10, E_S0 = 11, E_S1 = 12, E_ONE = 13, E_SUM = 14;
+    reg [3:0] es; reg busy, scan; reg [16:2] ea; reg [3:0] left, now; reg [31:0] lat;
+    reg [15:0] off;
+    wire ch4 = sr[4][3], oew = ~sr[4][2], oer = gr[5][4];
     wire [1:0] ln = left[0] ? 2'd0 : left[1] ? 2'd1 : left[2] ? 2'd2 : 2'd3; wire hh = (left[1:0] == 0);
     wire [15:0] abase = {ea[15] & ~win[1], ea[14:2], 2'b00};
-    always @(posedge clk) fast <= mem_on & ch4 & (sr[2][3:0] == 4'hF) & ~win[1] & ~busy;
+
+    // ---- writes: a piece a clock, through the planar logic into the queue ----
+    reg fe_v; reg [16:2] fa; reg [3:0] fl; reg [31:0] fd; reg p1_v; reg [15:0] p1_o; reg [31:0] host, alu; reg [3:0] wbe;
+    reg [51:0] qm [0:31]; reg [5:0] qw, qr; wire [5:0] qn = qw - qr; wire [51:0] qh = qm[qr[4:0]]; reg [7:0] qt; wire qpop = (es == E_WE);
+    wire drain = (qn >= 16) | ((qn != 0) & qt[7]);
+    wire [1:0] fln = fl[0] ? 2'd0 : fl[1] ? 2'd1 : fl[2] ? 2'd2 : 2'd3; wire fhh = (fl[1:0] == 0); wire [15:0] fbase = {fa[15] & ~win[1], fa[14:2], 2'b00};
+    wire [3:0] frest = ch4 ? 4'd0 : oew ? (fhh ? 4'd0 : fl & 4'b1100) : fl & ~(4'd1 << fln);
+    always @(posedge clk) begin
+        if (p1_v & (wbe != 0)) qm[qw[4:0]] <= {p1_o, wbe, alu};
+        if (rst) begin fe_v <= 0; fa <= 0; fl <= 0; fd <= 0; p1_v <= 0; p1_o <= 0; host <= 0; wbe <= 0; qw <= 0; qr <= 0; qt <= 0; end
+        else begin
+            if (start & op_wr) begin fe_v <= 1; fa <= op_a; fl <= op_be; fd <= op_d; end
+            else if (fe_v) begin fl <= frest; if (frest == 0) fe_v <= 0; end
+            p1_v <= fe_v & (fl != 0);
+            if (ch4) begin p1_o <= fbase; host <= fd; wbe <= fl & sr[2][3:0]; end
+            else if (oew) begin p1_o <= fbase | {14'd0, fhh, 1'b0}; host <= {2{fhh ? fd[31:16] : fd[15:0]}}; wbe <= sr[2][3:0] & {2{fhh ? fl[3:2] : fl[1:0]}}; end
+            else begin p1_o <= fbase | fln; host <= {4{fd[8*fln +: 8]}}; wbe <= sr[2][3:0]; end
+            if (p1_v & (wbe != 0)) begin qw <= qw + 1'b1; qt <= 0; end else if (~qt[7]) qt <= qt + 1'b1;
+            if (qpop) qr <= qr + 1'b1;
+        end
+    end
+
+    always @(posedge clk) fast <= mem_on & ch4 & (sr[2][3:0] == 4'hF) & ~win[1] & ~busy & ~start & ~fe_v & ~p1_v & (qn == 0);
 
     // ---- one bit for each word, 16 to a block, numbered as in the SRAM. One operation a clock: read, then write ----
     (* ram_style = "block" *) reg [15:0] dm [0:4095]; reg [15:0] dq; reg [11:0] sp;
@@ -123,7 +149,7 @@ module vga (
     end
     integer k0; initial for (k0 = 0; k0 < 4096; k0 = k0 + 1) dm[k0] = 0;
     reg p_we; reg [15:0] p_o;                                // from the planar logic: plane offset written
-    reg quiet /*verilator public_flat_rd*/; always @(posedge clk) quiet <= clean[12] & (fn == 0) & ~w_v & ~tx_v & ~busy & ~s_v & ~bk_v & ~rh & ~fl_v & ~fl_go;
+    reg quiet /*verilator public_flat_rd*/; always @(posedge clk) quiet <= clean[12] & (fn == 0) & ~w_v & ~tx_v & ~busy & ~fe_v & ~p1_v & (qn == 0) & ~s_v & ~bk_v & ~rh & ~fl_v & ~fl_go;
     reg bk_done;
     always @(posedge clk)
         if (rst) begin sp <= 0; s_v <= 0; s_p <= 0; o_v <= 0; o_set <= 0; o_all <= 0; o_a <= 0; o_b <= 0; bk_v <= 0; bk_a <= 0; bk_m <= 0; pace <= 0; sa <= 0; due <= 0; since <= 0; clean <= 0; fl_v <= 0; fl_go <= 0; end
@@ -150,10 +176,10 @@ module vga (
     wire [3:0] hi = bk_m[15] ? 15 : bk_m[14] ? 14 : bk_m[13] ? 13 : bk_m[12] ? 12 : bk_m[11] ? 11 : bk_m[10] ? 10 : bk_m[9] ? 9 : bk_m[8] ? 8 : bk_m[7] ? 7 : bk_m[6] ? 6 : bk_m[5] ? 5 : bk_m[4] ? 4 : bk_m[3] ? 3 : bk_m[2] ? 2 : bk_m[1] ? 1 : 0;
     reg [3:0] si0, si1, sc; reg first, last; reg [31:0] sum; reg rh1; always @(posedge clk) rh1 <= rh;
     wire [31:0] head = {8'b10001111, 4'd0, si1 - si0, bk_a[9:0], si0, bk_a[11:10]};     // plane offset of the first word
-    assign ready = ~busy; assign breq = (es == E_GNT);
+    assign ready = ~busy & ~fe_v & (qn < 24); assign breq = (es == E_GNT);
     function [7:0] rot(input [7:0] x, input [2:0] n); rot = {x, x} >> n; endfunction
     function [7:0] fun(input [1:0] f, input [7:0] x, input [7:0] l); fun = (f == 0) ? x : (f == 1) ? (x & l) : (f == 2) ? (x | l) : (x ^ l); endfunction
-    reg [31:0] alu; reg [7:0] hb, hr, m; integer j, jc, jr;
+    reg [7:0] hb, hr, m; integer j, jc, jr;
     always @* begin
         alu = 0; m = 0; hb = 0; hr = 0;
         for (j = 0; j < 4; j = j + 1) begin
@@ -169,43 +195,42 @@ module vga (
         if (ch4) alu = host;                                 // the 256-colour mode of the BIOS bypasses all that
     end
     reg [7:0] cmp; always @* begin cmp = 8'hFF; for (jc = 0; jc < 4; jc = jc + 1) if (gr[7][jc]) cmp = cmp & ~(b_q[8*jc +: 8] ^ {8{gr[2][jc]}}); end
+    wire [3:0] work = busy ? E_PICK : scan ? E_HEAD : E_REL;
     // where it is in the SRAM
-    wire [15:0] bo = scan ? {bk_a, sc} : {off[1:0], off[15:2]};
+    wire wrs = (es == E_SET) | (es == E_WE); wire [15:0] wo = qh[51:36];
+    wire [15:0] bo = wrs ? {wo[1:0], wo[15:2]} : scan ? {bk_a, sc} : {off[1:0], off[15:2]};
     assign b_a = {bo[15] ? {3'b110 | {2'b00, bo[14]}, ~bo[14]} : {3'b101, bo[14]}, bo[13:0]};
-    assign b_be = (es == E_SET || es == E_WE) ? wbe : 4'b1111;
-    assign b_d = wdat, b_drv = (es == E_SET) | (es == E_WE), b_we = (es == E_WE), b_rd = (es == E_R0) | (es == E_R1) | (es == E_S0) | (es == E_S1);
+    assign b_be = wrs ? qh[35:32] : 4'b1111;
+    assign b_d = qh[31:0], b_drv = wrs, b_we = (es == E_WE), b_rd = (es == E_R0) | (es == E_R1) | (es == E_S0) | (es == E_S1);
     reg [17:0] rf [0:511]; reg [17:0] rfq; reg s_reg; reg [8:0] sreg;        // copy of all registers for the slow scan
     always @(posedge clk) begin rfq <= rf[sreg]; if (rh) rf[rh_r] <= rh_d; end
     always @(posedge clk)
-        if (rst) begin es <= E_IDLE; busy <= 0; isw <= 0; scan <= 0; ea <= 0; left <= 0; now <= 0; ed <= 0; lat <= 0; off <= 0; host <= 0; wdat <= 0; wbe <= 0; op_q <= 0; op_done <= 0; brel <= 0;
+        if (rst) begin es <= E_IDLE; busy <= 0; scan <= 0; ea <= 0; left <= 0; now <= 0; lat <= 0; off <= 0; op_q <= 0; op_done <= 0; brel <= 0;
             sreg <= 0; f_we <= 0; f_d <= 0; rh <= 0; rh_r <= 0; rh_d <= 0; fw <= 0; s_reg <= 0; p_we <= 0; p_o <= 0; bk_done <= 0; fl_done <= 0; fl_n <= 0; si0 <= 0; si1 <= 0; sc <= 0; first <= 0; last <= 0; sum <= 0; end
         else begin
             op_done <= 0; brel <= 0; f_we <= 0; p_we <= 0; bk_done <= 0; fl_done <= 0;
             if (f_we) fw <= fw + 1'b1;
             if (rp_v) begin rh <= 1; rh_r <= rp_r; rh_d <= rp_d; end
-            if (rh & ((es == E_IDLE) | (es == E_GNT) | (es == E_PICK) | (es == E_ALU))) begin f_we <= 1; f_d <= regw(rh_r, rh_d); rh <= rp_v; end
-            if (start) begin busy <= 1; isw <= op_wr; ea <= op_a; left <= op_be; ed <= op_d; end
+            if (rh & ((es == E_IDLE) | (es == E_GNT) | (es == E_PICK))) begin f_we <= 1; f_d <= regw(rh_r, rh_d); rh <= rp_v; end
+            if (start & ~op_wr) begin busy <= 1; ea <= op_a; left <= op_be; end
             if (fast_rd) for (jr = 0; jr < 4; jr = jr + 1) if (fast_be[jr]) lat[8*jr +: 8] <= fast_d[8*jr +: 8];
             case (es)
                 E_IDLE: begin
                     if (rh | rp_v) ;
                     else if (fl_go & ~fl_done) begin rh <= 1; rh_r <= {8'h16, fl_n}; rh_d <= cr[{4'd6, fl_n}]; fl_n <= ~fl_n; fl_done <= fl_n; end      // CRTC 0C, 0D
                     else if (s_reg & ~rh1) begin f_we <= 1; f_d <= regw(sreg, (sreg == 9'h060) ? 18'd1 : rfq); s_reg <= 0; sreg <= sreg + 1'b1; end
-                    if (start | busy) begin scan <= 0; es <= E_GNT; end
+                    if ((start & ~op_wr) | busy | drain) begin scan <= 0; es <= E_GNT; end
                     else if (bk_v & ~bk_done & f_room) begin scan <= 1; si0 <= lo; si1 <= hi; sc <= lo; first <= 1; sum <= 0; es <= E_GNT; end
                 end
-                E_GNT: if (bgnt) es <= scan ? E_HEAD : E_PICK;
-                E_PICK: begin                                // the next piece of the 486's word
-                    if (ch4) begin now <= left; left <= 0; off <= abase; host <= ed; wbe <= left & sr[2][3:0]; end
-                    else if (oe_now) begin
-                        now <= hh ? left & 4'b1100 : left & 4'b0011; if (hh) left[3:2] <= 0; else left[1:0] <= 0;
-                        off <= abase | {14'd0, hh, 1'b0}; host <= {2{hh ? ed[31:16] : ed[15:0]}}; wbe <= sr[2][3:0] & {2{hh ? left[3:2] : left[1:0]}};
-                    end else begin now <= 4'd1 << ln; left[ln] <= 0; off <= abase | ln; host <= {4{ed[8*ln +: 8]}}; wbe <= sr[2][3:0]; end
-                    es <= isw ? E_ALU : E_R0;
+                E_GNT: if (bgnt) begin if (busy) scan <= 0; es <= (qn != 0) ? E_SET : work; end       // the queue first. A scan steps back for a read
+                E_PICK: begin                                // the next piece of what the 486 reads
+                    if (ch4) begin now <= left; left <= 0; off <= abase; end
+                    else if (oer) begin now <= hh ? left & 4'b1100 : left & 4'b0011; if (hh) left[3:2] <= 0; else left[1:0] <= 0; off <= abase | {14'd0, hh, 1'b0}; end
+                    else begin now <= 4'd1 << ln; left[ln] <= 0; off <= abase | ln; end
+                    es <= E_R0;
                 end
-                E_ALU: begin wdat <= alu; es <= E_SET; end
                 E_SET: es <= E_WE;
-                E_WE: begin p_we <= (wbe != 0); p_o <= off; es <= (left == 0) ? E_REL : E_PICK; end
+                E_WE: begin p_we <= 1; p_o <= wo; es <= (qn > 1) ? E_SET : work; end      // two clocks a word
                 E_R0: es <= E_R1;                            // the address goes out
                 E_R1: es <= E_R2;                            // the SRAM answers
                 E_R2: begin
@@ -223,7 +248,7 @@ module vga (
                 E_S1: begin last <= (sc == si1); sc <= sc + 1'b1; es <= E_S0; end
                 E_ONE: begin f_we <= 1; f_d <= {1'b1, head | {2'b00, fold(head) ^ fold(sum) ^ 2'b01, 28'd0}}; es <= E_SUM; end
                 E_SUM: begin f_we <= 1; f_d <= {1'b0, sum}; es <= E_REL; bk_done <= 1; s_reg <= 1; end      // the one word, or the check
-                E_REL: begin brel <= 1; es <= E_IDLE; if (~scan) begin busy <= 0; op_done <= ~isw; end end
+                E_REL: begin brel <= 1; es <= E_IDLE; if (~scan & busy) begin busy <= 0; op_done <= 1; end end
                 default: es <= E_IDLE;
             endcase
         end

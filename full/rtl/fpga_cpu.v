@@ -296,7 +296,8 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
             NEXT: begin qa[3:2] <= la[3:2]; pend <= ~lbe_n; n <= 0; st <= CAPT; end    // more of a burst that is not from SRAM
             CAPT: begin
                 n <= n + 1'b1;                               // write data is good at the first of these; two clocks for the reset vector
-                if (n == 1) begin
+                if ((n == 0) & vgam & qwr & v_ready) begin qd <= ld; v_start <= 1; cpu_brdy_n <= 0; st <= RDY; end   // into the VGA's queue
+                else if (n == 1) begin
                     n <= 0; if (qwr) qd <= ld; else qd <= 32'hFFFFFFFF;
                     if (~qmio & ~qdc & ~qwr) st <= INTA;
                     else if (~qmio & ~qdc) begin shut <= pend[0]; st <= DONE; end    // special cycle: BE0# is shutdown
@@ -305,7 +306,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
                     else st <= PRE;
                 end
             end
-            VW: if (v_ready) begin v_start <= 1; st <= DONE; end                      // the 486 goes on; the write is made at the next IDLE
+            VW: if (v_ready) begin v_start <= 1; st <= DONE; end                      // the 486 goes on; the write waits in the queue
             VR: if (v_ready) begin v_start <= 1; dbuf_oe_n <= 1; st <= VWAIT; end
             VWAIT: if (v_done) begin qd <= v_oq; vr_ok <= 1; vr_a <= qa; cpu_ken_n <= 0; st <= IDLE; end
             INTA: begin                                      // the second cycle has A2 low and takes the vector

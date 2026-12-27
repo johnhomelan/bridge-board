@@ -97,7 +97,8 @@ Limits:
 - After a read in 256 colours the latches hold only the bytes that were read, where a real VGA loads all four.
 - Palette and scroll changes are taken once a frame. Effects that change them in the middle of a frame do not show.
 - The border colour is black.
-- 16-colour modes and mode X go through the planar logic: 3 to 4 MB/s, in double words, about what a good ISA card does.
+- 16-colour modes and mode X go through the planar logic and a queue of 32 SRAM words, so that the bus changes hands once for many
+  writes. At 40 MHz: 5.1 MB/s in single bytes, 7.4 in double words; at 33 MHz 4.2 and 5.9. Reads in these modes are slow.
 - Some televisions expect 720 x 480 in the narrower video range and will lose the darkest and brightest shades.
 - J8 has 0.5 mm pins: it can be soldered with an iron, but needs flux and care.
 
@@ -168,12 +169,12 @@ are about 50 pF on each address line), U33 6.5 ns, SRAM 10 ns. Worst case at 40 
 - `sim/dos.sh`: FreeDOS (kernel ke2045, FreeCOM 0.86) from a floppy: runs a batch file that writes, copies and deletes files
   on both disks, makes the hard disk bootable with `SYS`, then boots from it and answers a command typed on the
   Amiga. The copied files are compared from outside. About ten minutes. No HIMEM or EMM386, so DOS stays below 640K.
-- `sim/tb.sh`: 560 to 2480 checks on the whole card at each bus speed, with 8, 16, 24 and 32 MB, and with VGA off and on. The 486 pin model uses the slowest data sheet
+- `sim/tb.sh`: 560 to 2050 checks on the whole card at each bus speed, with 8, 16, 24 and 32 MB, and with VGA off and on. The 486 pin model uses the slowest data sheet
   delays, drives X until then and checks setup and hold; the Amiga runs at 7.09 MHz; ISA cards cover memory, I/O and DMA. It also checks that
   two drivers are never on one wire. Of 21 faults planted in the 386 version, 20 were caught.
 - `build.sh` stops if synthesis leaves a signal unconnected. It once did, in the VGA's port decoding, and no simulation could show it.
 - The boot and DOS simulations run everything on one clock; bus speeds are the bench's job.
-`build.sh`: on the schematic's pins `fpga_cpu` reaches 64 MHz where 40 is needed and `fpga_bridge` 70 where 50 is needed.
+`build.sh`: on the schematic's pins `fpga_cpu` reaches 66 MHz where 40 is needed and `fpga_bridge` 70 where 50 is needed.
 
 ## Open
 - BIOS. The Bochs project's `BIOS-bochs-legacy` (LGPL) works in simulation together with `sim/videorom.asm`, a small text-only
