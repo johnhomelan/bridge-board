@@ -1,7 +1,7 @@
 # Full bridgeboard: 386DX, SRAM, PC chipset, DMA, ISA and Janus
 
-**Status: Verilog simulated and fitted to the chips. In simulation a real BIOS boots a test floppy. No DOS yet, no schematic
-or PCB, nothing built.**
+**Status: Verilog simulated and fitted to the chips. In simulation it boots FreeDOS from floppy and
+hard disk. No schematic or PCB, nothing built.**
 
 Two LFE5U-45F-6TG144 on one 50 MHz clock, joined by 12 wires (`rtl/link.v`):
 
@@ -45,6 +45,9 @@ Worst-case 386DX-25 figures from Intel data sheet 231630, 74LVC16245A 4.5 ns.
   and a floppy controller on ISA. The boot floppy (`sim/boottest.asm`) reads and writes both disks through the BIOS and echoes
   keys typed on the Amiga. A self-test ROM (`sim/selftest.asm`) runs first. About two minutes. Fetches tiny386 and
   the BIOS from GitHub; neither is included here. Protected-mode paging is not modelled.
+- `sim/dos.sh`: FreeDOS (kernel ke2045, FreeCOM 0.86) from a floppy: runs a batch file that writes, copies and deletes files
+  on both disks, makes the hard disk bootable with `SYS`, then boots from it and answers a command typed on the
+  Amiga. The copied files are compared from outside. About ten minutes. No HIMEM or EMM386, so DOS stays below 640K.
 - `sim/tb.sh`: 468 checks on the whole card, with a 386 pin model that uses the slowest data sheet delays and drives X
 until then, an Amiga at 7.09 MHz, and ISA cards for memory, I/O and DMA. It also checks that two drivers are never on
 one wire. 20 of 21 planted faults are caught; the other cannot show with 68000 timing.

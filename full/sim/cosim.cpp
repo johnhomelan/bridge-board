@@ -139,10 +139,10 @@ static std::string row(int y){ std::string s; for(int x=0;x<80;x++){ u8 c=shot[(
 static void print_shot(){ int last=24; while(last>0&&row(last).empty()) last--; puts("+--- the PC screen, read by the Amiga over Zorro ---"); for(int y=0;y<=last;y++) printf("| %s\n",row(y).c_str()); puts("+---"); }
 static bool on_screen(const std::string&w){ for(int y=0;y<25;y++) if(row(y).find(w)!=std::string::npos) return true; return false; }
 static std::vector<u8> slurp(const char*f){ std::vector<u8> v; FILE*h=fopen(f,"rb"); if(!h){ printf("cannot open %s\n",f); exit(2);} fseek(h,0,SEEK_END); v.resize(ftell(h)); rewind(h); if(fread(v.data(),1,v.size(),h)!=v.size()) exit(2); fclose(h); return v; }
-// usage: cosim image.bin [-fd floppy] [-hd disk] [-ms simulated] [-wait text] [-keys scancodes -then text] [-wfd out]
+// usage: cosim image.bin [-fd floppy] [-hd disk] [-ms simulated] [-wait text] [-keys scancodes -then text] [-wfd out] [-whd out]
 int main(int argc,char**argv){
-  Verilated::commandArgs(argc,argv); t=new Vboard; std::string want,keys,wfd,then; u64 key_t=0; double ms=2000; int key_at=0;
-  auto img=slurp(argv[1]); for(int i=2;i<argc-1;i+=2){ std::string o=argv[i]; if(o=="-fd") fdd=slurp(argv[i+1]); else if(o=="-hd") hdd=slurp(argv[i+1]); else if(o=="-ms") ms=atof(argv[i+1]); else if(o=="-wait") want=argv[i+1]; else if(o=="-keys") keys=argv[i+1]; else if(o=="-then") then=argv[i+1]; else if(o=="-wfd") wfd=argv[i+1]; }
+  Verilated::commandArgs(argc,argv); t=new Vboard; std::string want,keys,wfd,whd,then; u64 key_t=0; double ms=2000; int key_at=0;
+  auto img=slurp(argv[1]); for(int i=2;i<argc-1;i+=2){ std::string o=argv[i]; if(o=="-fd") fdd=slurp(argv[i+1]); else if(o=="-hd") hdd=slurp(argv[i+1]); else if(o=="-ms") ms=atof(argv[i+1]); else if(o=="-wait") want=argv[i+1]; else if(o=="-keys") keys=argv[i+1]; else if(o=="-whd") whd=argv[i+1]; else if(o=="-then") then=argv[i+1]; else if(o=="-wfd") wfd=argv[i+1]; }
   ide.C=hdd.size()/512/16/63; auto*r=t->rootp; CHECK(img.size()==262148,"image size %zu",img.size()); for(size_t i=0;i<img.size();i++) r->board->flash[i]=img[i];
   for(u32 i=0;i<2097152;i++) r->board->ram[i]=0xA5A5A5A5u^i;
   t->c_ads_n=1; t->c_hlda=0; t->z_as_n=t->z_uds_n=t->z_lds_n=1; t->z_read=1; t->z_cfgin_n=0; t->z_rst_n=0; t->i_iochrdy=1; t->i_iocs16_n=t->i_memcs16_n=1; t->i_irq=1;
@@ -174,6 +174,7 @@ int main(int argc,char**argv){
   zq.clear(); if(zs){ while(zs) { zq.push_back({BASE,0,3,false,nullptr}); while(!zq.empty()) amiga_tick(),tick(); } }
   take_shot([]{}); while(shot_busy) tick(); if(getenv("DUMP")){ u32 d=strtoul(getenv("DUMP"),0,16)>>2; for(int i=0;i<64;i++) printf("%s%08x",i%8?" ":"\n  ",r->board->ram[d+i*(i<32?1:1)+(i<32?0:96)]); puts(""); printf("ide st %02x err %02x left %d pos %d\n",ide.st,ide.err,ide.left,ide.pos); }
   print_shot(); if(then.empty()&&!want.empty()&&on_screen(want)) found=true; CHECK(t->fights==0,"fights %02x",t->fights); if(!wfd.empty()){ FILE*f=fopen(wfd.c_str(),"wb"); fwrite(fdd.data(),1,fdd.size(),f); fclose(f); }
+  if(!whd.empty()){ FILE*f=fopen(whd.c_str(),"wb"); fwrite(hdd.data(),1,hdd.size(),f); fclose(f); }
   printf("%.1f ms simulated, 386 released at %.1f ms, %llu instructions\n",now/50000.0,release,(unsigned long long)insn);
   printf("cycles: %llu code, %llu memory read, %llu memory write, %llu I/O read, %llu I/O write, %llu interrupt acknowledge\n",(unsigned long long)cyc[4],(unsigned long long)cyc[6],(unsigned long long)cyc[7],(unsigned long long)cyc[2],(unsigned long long)cyc[3],(unsigned long long)cyc[0]);
   printf("ISA: %d cycles, %d DMA transfers, %d refreshes; Zorro: %d cycles; POST code %02x; %d PC reset(s)\n",isa_cycles,dma_cycles,refreshes,zcount,t->post,resets);
