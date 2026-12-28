@@ -142,17 +142,29 @@ the next can start. Not supported: bus-master cards, memory-to-memory, DMA to me
 
 ## TIMING
 486 figures: Intel 271329-003 for the DX2-66 and AMD 20736B, both for a 33 MHz bus: outputs 14 ns, setup 5 ns, hold 3 ns.
-**No 40 MHz figures from AMD were found**, so the 33 MHz ones are used there too. Buffers 4.5 ns, 3.5 ns for loaded tracks (up to 191 mm from buffer to SRAM, 137 mm for data; eight SRAMs
-are about 50 pF on each address line), U33 6.5 ns, SRAM 10 ns. Worst case at 40 MHz, on paper:
+**No 40 MHz figures from AMD were found**, so the 33 MHz ones are used there too. Buffers 4.5 ns, U33 6.5 ns, SRAM 10 ns. The tracks: `tools/si` rebuilds the 65 memory
+lines from the board file for PCBWay's 6-layer build and runs them in ngspice, with weak, normal and strong chips. The chips are
+estimated from their data sheets, not maker's models, so take the numbers as a guide.
 
-| | Needed | Have |
+| Settled at the listener after | weak | normal | strong |
+|---|---|---|---|
+| Address, at the SRAMs | 8.1 ns | 5.5 ns | 9.7 ns |
+| Data read, at the buffers | 5.5 ns | 5.5 ns | 5.7 ns |
+| WE#, OE# | 7.9 ns | 6.0 ns | 3.7 ns |
+
+**The address lines ring** (1.2 V below ground with normal chips, 1.7 V with strong ones; the SRAM allows 2 V for 2 ns), so the card
+has to wait for them. The next word of a burst, the tightest step, then needs 52 ns at worst:
+
+| Bus | Have | Verdict |
 |---|---|---|
-| Address at the FPGA | 22 ns | 27.5 ns |
-| First word of a read | 50.5 ns | 75 ns |
-| Next word of a burst | 43.5 ns | 50 ns |
-| WE# off before the address changes | 72 ns | 78 ns |
+| 25 MHz | 80 ns | safe |
+| 33 MHz | 60 ns | safe, 8 ns over |
+| 40 MHz | 50 ns | **not safe with slow chips**, 46 to 48 ns with normal and fast ones |
 
-- The memory tracks branch and have no series resistors, and nobody has simulated their ringing. Start at 25 MHz (no jumper on JP1).
+- With all neighbours switching at once WE# and OE# move by at most 0.44 V and the 486's clock by 0.24 V, against 0.8 V allowed.
+- 74LVCH162245A in place of U8-U11 (same pins, 30 ohm built in) would damp the ringing but settle too late: 12 ns on the address lines before they were laid again.
+- `tools/memroute.py` lays every memory line chip after chip along the two rows; Freerouting had joined them like a tree. That
+  took the worst dip below ground from 2.15 to 1.72 V and cleaned up WE# and OE#, but did not shorten the settling.
 - The PLL sends the 486 its clock early, so that the 486 sees each edge about 2.5 ns before the FPGA. **The PLL phase in
   `clocks.v` is an estimate**: check it with a scope and adjust `CPHASE`.
 - The simulation has no delay in the SRAM or the buffers' data path; the table above is the only check of those.
@@ -181,9 +193,10 @@ are about 50 pF on each address line), U33 6.5 ns, SRAM 10 ns. Worst case at 40 
   an opening for the HDMI plug. Not tried in a real A2000.
 - **Layout: 6 layers** (signals, GND, signals, signals, supplies, signals), 0.16 mm tracks, 0.15 mm gaps, 0.5 mm vias with 0.3 mm holes.
   A 4-layer attempt stayed at about 190 connections to sort out in each pass after twelve passes. `tools/route_full.py` prepares the supplies, Freerouting 1.9.0 did
-  the bulk, `tools/finish_full.py` closed the last 14 connections and `tools/edge5v.py` strengthened the +5 V contacts.
+  the bulk, `tools/finish_full.py` closed the last 14 connections, `tools/edge5v.py` strengthened the +5 V contacts, `tools/memroute.py`
+  laid the memory lines again and `tools/labels.py` placed the part numbers.
 - `tools/audit_full.py` and KiCad's rule check: all 2494 pins as in the schematic, nothing open, no shorts, no gaps too small. What
-  is left: printed part numbers that overlap, and three harmless track ends.
+  is left: a dozen part numbers in smaller print and two harmless track ends. Height 106.0 mm, 98.2 mm above the edge connector.
 - `build.sh` stops if synthesis leaves a signal unconnected. It once did, in the VGA's port decoding, and no simulation could show it.
 - The boot and DOS simulations run everything on one clock; bus speeds are the bench's job.
 `build.sh`: on the schematic's pins `fpga_cpu` reaches 65 MHz where 40 is needed and `fpga_bridge` 69 where 50 is needed.

@@ -8,3 +8,4 @@ p.config
 __pycache__/
 build/
 logs/
+*.whl
