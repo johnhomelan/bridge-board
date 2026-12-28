@@ -18,7 +18,11 @@ module board #(parameter ROM_BYTES = 262144, parameter BANKS = 1, parameter TC =
     output wire        speaker, output wire [7:0] post, output wire [7:0] fights
 );
     wire [24:2] la; wire [3:0] lbe_n; wire [31:0] ld; wire atc, db, dtc, soe, swe, fcs, fsck, fsi; wire ab = c_reset | atc; reg fso; wire [5:0] l1x, l2x; 
+`ifdef VERILATOR
+    wire cup = 1, bup = 1;
+`else
     reg cup = 0, bup = 0; initial begin #(TC) @(negedge clk) cup = 1; end initial begin #(TB) @(negedge clk) bup = 1; end
+`endif
     
     // an FPGA that is still loading: its clock stands still and the link wires show what Lattice's pins do meanwhile
     reg [5:0] nz; always @(posedge clk) nz <= $random; wire [5:0] l1 = cup ? l1x : 6'b000111, l2 = bup ? l2x : {2'b11, nz[3:0]};

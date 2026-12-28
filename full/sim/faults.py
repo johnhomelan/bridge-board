@@ -11,7 +11,6 @@ M=[(C,"if (at40 & ~bwait) bwait <= 1; else","",'no extra clock in a burst at 40 
 (C,"cpu_a20m_n <= a20 | vecph","cpu_a20m_n <= 1",'no A20 gate'),
 (C,"(stepodd | aio_hit) ? resp_d[15:8] : resp_d[7:0]","resp_d[7:0]",'odd byte lane'),
 (C,"if (hw == 1) abuf_to_cpu <= 1;","if (hw == 0) abuf_to_cpu <= 1;",'address buffers turned too early'),
-(C,"else if ({1'b0} == 0) begin","",None),
 (C,"ilock <= qa[2];","ilock <= 0;",'bus taken inside an interrupt acknowledge'),
 (C,"want_rst | swr) &","want_rst) &",'keyboard reset ignored'),
 (C,"cold <= want_rst;","cold <= 0;",'chipset not reset with the 486'),
@@ -39,9 +38,8 @@ M=[(C,"if (at40 & ~bwait) bwait <= 1; else","",'no extra clock in a burst at 40 
 ('full/rtl/link.v',"n <= N - 1; end end","n <= N - 2; end end",'link length'),
 ('isa/rtl/isa_master.v',"aen <= dma;","aen <= 0;",'no AEN'),
 ('full/rtl/chipset.v',"am3 & ~taken[3]","1'b0",'Amiga interrupt too short')]
-M=[m for m in M if m[3]]
 S=['full/sim/tb_full.v','full/sim/board.v']+['full/rtl/'+f for f in sorted(os.listdir(R+'/full/rtl'))]+['isa/rtl/isa_master.v']+['rtl/'+f for f in('z2_janus.v','z2_autoconfig.v','janus_regs.v','janus_ram.v')]
-SET=[(4,1,2,0),(1,0,1,0),(1,1,2,1300000),(2,1,1,0)]     # banks, VGA, speed, CPU FPGA late by
+SET=[(4,1,2,0),(1,0,1,0),(1,1,2,1300000),(1,2,1,0)]     # banks, VGA, speed, CPU FPGA late by
 missed=0; pick=sys.argv[1:]
 for f,a,b,n in M:
     if pick and not any(p in n for p in pick): continue

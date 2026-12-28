@@ -1,5 +1,6 @@
 #!/bin/sh
-# The bench again, on what Yosys made of the Verilog: the cells that go into the FPGAs. Needs Yosys and Icarus Verilog. About ... minutes.
+# The bench again, on what Yosys made of the Verilog: the cells that go into the FPGAs. Needs Yosys and Icarus Verilog. An hour a run with the VGA (VGA=1, the default),
+# twenty minutes without (VGA=0).
 # Two lengths are cut for the simulation, as in tb.sh: the BIOS image (1 KB) and the ISA reset pulse.
 set -e
 cd "$(dirname "$0")/../.."; mkdir -p build/full/gate
@@ -17,5 +18,5 @@ sed -i -E '/INITVAL_[0-9A-F]{2}\(/d' $G/cpu.v $G/bridge.v
 sed -e 's/#(.ROM_BYTES(ROM_BYTES)) u_cpu/u_cpu/; s/#(.RESET_CLKS(2000)) u_br/u_br/; s/, .fl_sck(fsck)//; s/.cpu_clk(ck2)/.cpu_clk(ck2p)/; s/assign post = u_cpu.post;/assign post = 0; assign fsck = u_cpu.u_mclk.USRMCLKI; wire ck2p; assign #3.75 ck2 = ck2p;/' full/sim/board.v > $G/board.v
 sed '/^module DP16KD/,/^endmodule/d' "$C" > $G/cells.v                                  # its memory block is an empty shell
 sed "s/b.u_cpu.u_c.u_d.st/0/" full/sim/tb_full.v > $G/tb.v
-iverilog -g2012 -I "$(dirname "$C")" -P tb.VGA=1 -o $G/gate.vvp $G/tb.v $G/board.v $G/cpu.v $G/bridge.v full/sim/gates.v $G/cells.v
+iverilog -g2012 -I "$(dirname "$C")" -P tb.VGA=${VGA:-1} -o $G/gate.vvp $G/tb.v $G/board.v $G/cpu.v $G/bridge.v full/sim/gates.v $G/cells.v
 for s in ${1:-2 1 0}; do vvp $G/gate.vvp +speed=$s; done

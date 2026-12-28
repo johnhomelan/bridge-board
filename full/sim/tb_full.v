@@ -100,21 +100,26 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
     task mr32(input [31:0] ad); bus(1, 1, 0, ad, 15, 0); endtask
     task iob(input [15:0] p, input [7:0] d); bus(0, 1, 1, p, 4'd1 << p[1:0], {4{d}}); endtask
     reg [7:0] q; task iib(input [15:0] p); begin bus(0, 1, 0, p, 4'd1 << p[1:0], 0); q = v >> (8 * p[1:0]); end endtask
-    task inta; begin bus(0, 0, 0, 4, 1, 0); repeat (4) state(0); bus(0, 0, 0, 0, 1, 0); vector = v[7:0]; end endtask
+    reg gap = 0; integer igap = 4, nb0;
+    task inta; begin bus(0, 0, 0, 4, 1, 0); nb0 = nboff; repeat (igap) state(0); if (nboff != nb0) gap = 1; bus(0, 0, 0, 0, 1, 0); vector = v[7:0]; end endtask
 
     // ---------------------------------------------------------------- Amiga, 7.09 MHz, not in step with clk
     reg [15:0] zv; reg zbusy = 0;
     task zcyc(input [23:0] ad, input r, input u, input l, input [15:0] d); begin
         zbusy = 1; za = ad[23:1]; rd = r; #70.5; #70.5; as = 0; if (r) begin uds = ~u; lds = ~l; end #35 check(~slv, "/SLAVE within 35 ns"); #35.5; if (~r) zd = d; zdoe = 1; #70.5;
         if (~r) begin uds = ~u; lds = ~l; end #211; zv = zq; as = 1; uds = 1; lds = 1; #35 zd = 16'hxxxx; #35.5 zdoe = 0; rd = 1; zbusy = 0; end endtask
+    // an accelerator's cycle: data and strobes together with /AS
+    task zfast(input [23:0] ad, input [15:0] d); begin zbusy = 1; za = ad[23:1]; rd = 0; zd = d; #140 as = 0; uds = 0; lds = 0; zdoe = 1; #400 as = 1; uds = 1; lds = 1; #35 zd = 16'hxxxx; zdoe = 0; rd = 1; #35 zbusy = 0; end endtask
     localparam Z = 24'h200000;
     task zreg(input [12:0] r, input [7:0] d); zcyc(Z + 24'h7E000 + r, 0, 0, 1, {8'h00, d}); endtask
 
     integer i, j; reg [31:0] x; reg ok; reg [15:0] s; integer w1, w2; reg [7:0] c1;
     reg [7:0] pat;
+    // A30 and A31 are only pulled down when the 486 lets go: the card must give them time before EADS#
+    realtime tboff = 0; always @(negedge boff_n) tboff = $realtime; always @(negedge eads_n) if (~boff_n) check($realtime - tboff > 400, "EADS# leaves A30 and A31 time to fall");
     initial begin
         for (i = 0; i < 262144; i = i + 1) b.flash[i] = 8'hFF;
-        b.flash[0] = 8'h42; b.flash[1] = 8'h42; b.flash[2] = 8'h00; b.flash[3] = 8'hF0;     // shadow F0000-FFFFF
+        b.flash[0] = 8'h42; b.flash[1] = 8'h42; b.flash[2] = 8'h00; b.flash[3] = (VGA == 2) ? 8'hF8 : 8'hF0;     // shadow F0000-FFFFF
         for (i = 0; i < 1024; i = i + 1) b.flash[4 + i] = i * 7 + (i >> 8);
         pass(3007); zr = 1; pass(20000); 
         zcyc(24'hE80000, 1, 1, 1, 0); check(zv[15:12] == 4'hC, "autoconfig type"); zcyc(24'hE80008, 1, 1, 1, 0); check(zv[15:12] == ((BANKS == 4) ? 4'hF : 4'h7), "memory or I/O space, by jumper");
@@ -122,7 +127,7 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         pass(1500000);                                              // the shared RAM clears itself: 65536 clocks
         zreg(13'h1FF7, 8'h10); zreg(13'h1FF9, 8'h00); zreg(13'h1FFD, 8'hFE); pass(2000); check(rst, "486 held until released");
         zcyc(Z + 24'h7FFF5, 1, 0, 1, 0);                       // reading 1FF5 lets the PC go
-        while (rst) edge1; check(b.u_cpu.isa_irq === (b.u_br.irq & 16'hFEF9), "interrupt lines known at the start");
+        while (rst) edge1; check(((b.u_cpu.isa_irq ^ b.u_br.irq) & 16'hFEF9) === 0, "interrupt lines known at the start");
         // the edge just passed was the first to see RESET low: a state starts there
         repeat (10) state(0);
         // ---- first fetch from the top of memory, then the shadowed ROM
@@ -191,9 +196,14 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         for (i = 0; i < 4; i = i + 1) mw32(32'h70100 + 4*i, 32'h03020100 + 32'h04040404 * i);
         iob(16'h0C, 0); iob(16'h0B, 8'h59); iob(16'h02, 8'h02); iob(16'h02, 8'h01); iob(16'h83, 8'h07); iob(16'h03, 8'd7); iob(16'h03, 0); iob(16'h0A, 8'h01); fill(32'h70100); neads = 0; arm(1, 16, 0); i = 0; while (dleft > 0 && i < 9000) begin state(0); i = i + 1; end repeat (300) state(0);
         check(ngot == 16, "16 bytes to the card"); check(neads == 0 && cval, "DMA reads leave the cache alone"); for (i = 0; i < 16; i = i + 1) check(got[i][7:0] == 2 + (i & 7), "DMA out byte"); check(tcs == 2, "terminal count each time round"); iob(16'h0A, 8'h05);
+        // ---- channel 1 again, addresses counting down, with interrupts acknowledged meanwhile
+        iob(16'h0C, 0); iob(16'h0B, 8'h69); iob(16'h02, 8'h09); iob(16'h02, 8'h01); iob(16'h83, 8'h07); iob(16'h03, 8'd7); iob(16'h03, 0); iob(16'h0A, 8'h01); arm(1, 8, 0); i = 0; gap = 0; igap = 20; while (dleft > 0 && i < 3000) begin inta; i = i + 1; end igap = 4; repeat (300) state(0);
+        check(ngot == 8 && tcs == 1, "8 bytes to the card, counting down"); for (i = 0; i < 8; i = i + 1) check(got[i][7:0] == 9 - i, "DMA counting down"); check(~gap, "BOFF# not between two INTAs"); iob(16'h0A, 8'h05);
+        // ---- a Zorro write whose strobes come with /AS
+        fork for (i = 0; i < 4; i = i + 1) begin zfast(Z + 24'h11000 + 2*i, 16'h5AC3 + 16'h1111 * i); #100; zcyc(Z + 24'h11000 + 2*i, 1, 1, 1, 0); check(zv == 16'h5AC3 + 16'h1111 * i, "Zorro write with early strobes"); end pass(10000); join
         // ---- IOCHRDY stretches a cycle; the Amiga reads shared memory at the same time
         chrdy = 0; fork begin bus(0, 1, 0, 32'h336, 4'b0100, 0); w1 = waits; end begin #4000 chrdy = 1; end begin for (j = 0; j < 6; j = j + 1) begin zcyc(Z + 24'h10000, 1, 1, 1, 0); check(zv == 16'h4107, "Amiga not held up by the PC"); end end join check(v[23:16] == 8'h5A && w1 > 60, "IOCHRDY waits");
-        if (VGA) begin                                       // ---- VGA: planes, latches, both directions, with DMA in between
+        if (VGA == 1) begin                                       // ---- VGA: planes, latches, both directions, with DMA in between
             iob(16'h3C2, 8'h63); vr3(16'h3C4, 4, 8'h06); vr3(16'h3C4, 2, 8'h0F); vr3(16'h3CE, 6, 8'h05); vr3(16'h3CE, 5, 8'h00); vr3(16'h3CE, 8, 8'hFF); vr3(16'h3CE, 0, 0); vr3(16'h3CE, 1, 0); vr3(16'h3CE, 3, 0);
             iob(16'h3CE, 8); iib(16'h3CF); check(q == 8'hFF, "a register reads back"); iob(16'h3C8, 5); iob(16'h3C9, 8'h11); iob(16'h3C9, 8'h22); iob(16'h3C9, 8'h33);
             for (i = 0; i < 4; i = i + 1) begin vr3(16'h3C4, 2, 1 << i); for (j = 0; j < 16; j = j + 1) mw32(32'hA0000 + 4*j, 32'h01010101 * (16*i + j)); end

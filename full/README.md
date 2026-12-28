@@ -182,9 +182,10 @@ has to wait for them. The next word of a burst, the tightest step, then needs 52
 - `sim/dos.sh`: FreeDOS (kernel ke2045, FreeCOM 0.86) from a floppy: runs a batch file that writes, copies and deletes files
   on both disks, makes the hard disk bootable with `SYS`, then boots from it and answers a command typed on the
   Amiga. The copied files are compared from outside. About ten minutes. No HIMEM or EMM386, so DOS stays below 640K.
-- `sim/tb.sh`: 560 to 2050 checks on the whole card at each bus speed, with 8, 16, 24 and 32 MB, and with VGA off and on. The 486 pin model uses the slowest data sheet
+- `sim/tb.sh`: 560 to 2050 checks on the whole card at each bus speed, with 8, 16, 24 and 32 MB, with VGA off and on, and with the two FPGAs waking in either order. The 486 pin model uses the slowest data sheet
   delays, drives X until then and checks setup and hold; the Amiga runs at 7.09 MHz; ISA cards cover memory, I/O and DMA. It also checks that
-  two drivers are never on one wire. Of 21 faults planted in the 386 version, 20 were caught.
+  two drivers are never on one wire. `sim/faults.py` plants 35 faults one
+  at a time: all are caught, one of them (registers not sent again to the Pico) only by `sim/vga.sh` with `PICOERR=5000`.
 - `tools/pcb_full.py` places the 347 parts on a 294 x 106 mm board and discards any routing: no overlaps, no clearance errors.
   `tools/pins_full.py` then exchanges FPGA pins and buffer channels so that fewer wires cross, and `tools/gen_full.py` draws the
   schematic to match.
@@ -197,14 +198,37 @@ has to wait for them. The next word of a burst, the tightest step, then needs 52
   the bulk, `tools/finish_full.py` closed the last 14 connections, `tools/edge5v.py` strengthened the +5 V contacts, `tools/memroute.py`
   laid the memory lines again and `tools/labels.py` placed the part numbers.
 - `tools/audit_full.py` and KiCad's rule check: all 2494 pins as in the schematic, nothing open, no shorts, no gaps too small. What
-  is left: a dozen part numbers in smaller print and two harmless track ends. Height 106.0 mm, 98.2 mm above the edge connector.
+  is left: harmless track ends, three labels that touch another line, and about 210 notes that the solder mask is open between the contacts, which is meant. Height 106.0 mm, 98.2 mm above the edge connector.
 - `tools/review.py` looks for what the rule check does not judge. Voltage lost in the supply layers: 26 mV at most. One hole
   (U26 pin 16) still sits in a solder pad and seven touch one: use a little more solder there.
 - **5 V chips:** an early DX2-66 may draw 1.9 A, and Q3 then loses up to 0.11 V. Measure 5 V at the slot first; the chip wants 4.75 V.
   A 3.45 V chip is the better choice.
+- `sim/gate.sh`: the same bench on the cells Yosys made of the Verilog, before placement. The BIOS image and the ISA reset pulse are shortened.
+- `tools/powerup.py`: the supplies in ngspice, 5 V rising in 0.2 to 20 ms. No overshoot, no dips, 3.7 A at most with a 3.45 V chip and 6.8 A for a
+  moment with a 5 V one if 5 V appears in 0.2 ms. Lattice wants the flash's 3.3 V up before the 1.1 V: typically 0.23 ms in hand. With every tolerance the wrong
+  way it is 0.2 ms late; the FPGA then still spends its own start-up time (up to 33 ms) before it reads. If an FPGA fails to load when cold but loads with SW1 or
+  SW2, look here first.
+- FPGA pins: all 144 agree with Lattice's table FPGA-SC-02034, the 98 signal pins with Project Trellis as well. The Zorro edge agrees with LIV2's RIPPLE IDE
+  card in position, side and signal of all 100 contacts, the ISA edge with KiCad's, the 486 socket's orientation with ST's top view.
+- `tools/fab.sh` makes the files for PCBWay in `fab/` and `tools/gerbcheck.py` reads them back with gerbonara, rebuilds the connections from copper and holes
+  alone and compares: 2502 pins, nothing open, nothing joined, 0.150 mm between nets, 0.30 mm from a hole's edge to other copper.
+- The contacts end 0.8 mm from the edge (`tools/fingers.py`), clear of a 45 degree bevel.
 - `build.sh` stops if synthesis leaves a signal unconnected. It once did, in the VGA's port decoding, and no simulation could show it.
 - The boot and DOS simulations run everything on one clock; bus speeds are the bench's job.
 `build.sh`: on the schematic's pins `fpga_cpu` reaches 65 MHz where 40 is needed and `fpga_bridge` 69 where 50 is needed.
+
+## Programming and first power-up
+`build.sh` leaves `cpu.bit` and `bridge.bit` in `build/full`. They are compressed and set for a 38.8 MHz flash clock, so that each FPGA is awake about 75 ms after it
+starts to read. ecppack's own settings take 4 seconds, and the Amiga would have finished looking for cards.
+
+| Flash | Address | Contents |
+|---|---|---|
+| U3, through J5 | 000000 | `cpu.bit` |
+| U3, through J5 | 200000 | BIOS image from `sim/mkimage.py` |
+| U4, through J6 | 000000 | `bridge.bit` |
+
+A JTAG adapter with 3.3 V signals is needed. Before the 486 and the Pico go in, measure 3.3 V, 2.5 V, 1.1 V and the 486's supply at the socket, with JP3 open.
+Then start with JP1 open (25 MHz).
 
 ## Open
 - BIOS. The Bochs project's `BIOS-bochs-legacy` (LGPL) works in simulation together with `sim/videorom.asm`, a small text-only
