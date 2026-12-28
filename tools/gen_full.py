@@ -52,15 +52,15 @@ def socket():
         o.append(f'  (pad "{p}" thru_hole {"rect" if p=="A1" else "circle"} (at {x:.2f} {y:.2f}) (size 1.55 1.55) (drill 0.9) (layers "*.Cu" "*.Mask"))')
     open(OUT+'bridgeboard.pretty/PGA168_Socket.kicad_mod','w').write('\n'.join(o)+'\n)\n')
 socket()
-# hole for a PC card bracket: a slot, because published cards for the same bracket (Keystone 9202) differ by 0.9 mm; the outline is the bracket's tab
+# hole for a PC card bracket: 4 mm wide for a 3 mm screw, because published cards for the same bracket (Keystone 9202) differ by 0.9 mm; the outline is the bracket's tab
 open(OUT+'bridgeboard.pretty/Bracket_Slot.kicad_mod','w').write('''(footprint "Bracket_Slot" (version 20221018) (generator gen_full)
   (layer "F.Cu") (attr through_hole)
-  (descr "Slot for an M3 or 4-40 screw and the tab of an ISA bracket, which reaches to the left; grounds the bracket")
+  (descr "4 mm hole for an M3 or 4-40 screw with a washer, and the tab of an ISA bracket, which reaches to the left; grounds the bracket")
   (fp_text reference "REF**" (at 0 -5.4) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
   (fp_text value "Bracket_Slot" (at 0 5.4) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
   (fp_rect (start -5 -4.1) (end 4.3 4.1) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
   (fp_rect (start -5 -4.1) (end 4.3 4.1) (stroke (width 0.05) (type solid)) (fill none) (layer "B.CrtYd"))
-  (pad "1" thru_hole oval (at 0 0) (size 7 6.1) (drill oval 4.1 3.2) (layers "*.Cu" "*.Mask"))
+  (pad "1" thru_hole circle (at 0 0) (size 7 7) (drill 4) (layers "*.Cu" "*.Mask"))
 )
 ''')
 # ---------- SRAM. Pins read from the drawing in ISSI's data sheet (Dec 2015 and Jul 2016): 36 is VDD, 37 VSS ----------

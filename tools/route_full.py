@@ -60,7 +60,7 @@ def fan(b,cu):
         if (fc[0]-c[0])*ax[0]+(fc[1]-c[1])*ax[1]<0: ax=(-ax[0],-ax[1])
         if edge: ax=(0,-1)
         if 'TQFP' in f.GetFPIDAsString() and n=='+3V3': ax=(-ax[0],-ax[1])
-        heavy=-k>1; d,h,w=(.5,.3,.2) if fine else (.7,.35,.8) if heavy else (.6,.3,.4); w=min(w,min(s)); area=A[n].buffer(-(d/2+.12)); own=Polygon()
+        heavy=-k>1; d,h,w=(.5,.2,.2) if fine else (.7,.35,.8) if heavy else (.6,.3,.4); w=min(w,min(s)); area=A[n].buffer(-(d/2+.12)); own=Polygon()
         cand=[]
         for sg in ((1,) if fine or edge else (1,-1)):
             for r10 in range(0,46):
@@ -97,8 +97,8 @@ def classes(path):                                           # wider tracks for 
     tail=s[j:e-1]; w=re.sub(r'\(width [\d.]+\)','(width 350)',tail); assert w!=tail
     s=s[:i]+f'(class {cls} '+' '.join(rest)+'\n      '+tail+')\n    (class supply '+' '.join(wide_)+'\n      '+w+')'+s[e:]; open(path,'w').write(s); print(len(rest),'signal nets,',len(wide_),'supply nets')
 def rules(b):
-    s=b.GetDesignSettings(); s.m_TrackMinWidth=mm(.15); s.m_MinClearance=mm(.15); s.m_ViasMinSize=mm(.5); s.m_MinThroughDrill=mm(.3); s.m_CopperEdgeClearance=mm(.2); s.m_MinResolvedSpokes=1
-    c=s.m_NetSettings.m_DefaultNetClass; c.SetClearance(mm(.15)); c.SetTrackWidth(mm(.16)); c.SetViaDiameter(mm(.5)); c.SetViaDrill(mm(.3))
+    s=b.GetDesignSettings(); s.m_TrackMinWidth=mm(.15); s.m_MinClearance=mm(.15); s.m_ViasMinSize=mm(.5); s.m_MinThroughDrill=mm(.2); s.m_CopperEdgeClearance=mm(.2); s.m_MinResolvedSpokes=1
+    c=s.m_NetSettings.m_DefaultNetClass; c.SetClearance(mm(.15)); c.SetTrackWidth(mm(.16)); c.SetViaDiameter(mm(.5)); c.SetViaDrill(mm(.2))
 def planes(b,final):
     zone(b,'GND','G',[(E0,T),(E1,T),(E1,BOT),(E0,BOT)],0,solid=not final)
     for n,a in A.items():
@@ -116,7 +116,7 @@ if sys.argv[1]=='prep':
 else:
     b=P.LoadBoard(B+'powered.kicad_pcb'); ses(b,sys.argv[2] if len(sys.argv)>2 else B+'board.ses'); rules(b); planes(b,True)
     zone(b,'GND','F',[(E0,T),(E1,T),(E1,BOT),(E0,BOT)],0); zone(b,'GND','B',[(E0,T),(E1,T),(E1,BOT),(E0,BOT)],0); P.ZONE_FILLER(b).Fill(b.Zones()); PCB=os.environ.get('RESULT',PCB); P.SaveBoard(PCB,b)
-    pro=D+NAME+'.kicad_pro'; j=json.load(open(pro)); j.setdefault('board',{}).setdefault('design_settings',{}).setdefault('rules',{}).update(min_clearance=.15,min_track_width=.15,min_via_diameter=.5,min_through_hole_diameter=.3,min_copper_edge_clearance=.2,min_resolved_spokes=1)
-    c=j.setdefault('net_settings',{}).setdefault('classes',[{'name':'Default'}])[0]; c.update(name='Default',clearance=.15,track_width=.16,via_diameter=.5,via_drill=.3); json.dump(j,open(pro,'w'),indent=2)
+    pro=D+NAME+'.kicad_pro'; j=json.load(open(pro)); j.setdefault('board',{}).setdefault('design_settings',{}).setdefault('rules',{}).update(min_clearance=.15,min_track_width=.15,min_via_diameter=.5,min_through_hole_diameter=.2,min_copper_edge_clearance=.2,min_resolved_spokes=1)
+    c=j.setdefault('net_settings',{}).setdefault('classes',[{'name':'Default'}])[0]; c.update(name='Default',clearance=.15,track_width=.16,via_diameter=.5,via_drill=.2); json.dump(j,open(pro,'w'),indent=2)
     b=P.LoadBoard(PCB); P.WriteDRCReport(b,B+'drc.txt',P.EDA_UNITS_MILLIMETRES,True); t=b.GetTracks(); print(len([x for x in t if x.GetClass()=='PCB_TRACK']),'tracks,',len([x for x in t if x.GetClass()=='PCB_VIA']),'vias')
     print(dict(collections.Counter(l.split(']')[0][1:] for l in open(B+'drc.txt') if l.startswith('['))))

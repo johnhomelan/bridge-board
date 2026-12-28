@@ -78,7 +78,7 @@ def close(b,net):
     path=[(round(out[3*i],3),round(out[3*i+1],3),int(out[3*i+2])) for i in range(abs(n))]; k=[path[0]]; ln=0
     for i in range(1,len(path)):
         a,z=path[i-1],path[i]
-        if a[2]!=z[2]: via(b,net,a[0],a[1],.5,.3)
+        if a[2]!=z[2]: via(b,net,a[0],a[1],.5,.2)
     run=[path[0]]; segs=[]
     for i in range(1,len(path)+1):
         if i==len(path) or path[i][2]!=run[-1][2]: segs.append(run); run=[path[i]] if i<len(path) else []
@@ -90,7 +90,7 @@ def close(b,net):
         if len(r)>1: q.append(r[-1])
         for a,z in zip(q,q[1:]):
             t=P.PCB_TRACK(b); t.SetStart(V(*a[:2])); t.SetEnd(V(*z[:2])); t.SetWidth(mm(w)); t.SetLayer(SIG[a[2]]); t.SetNet(net_(b,net)); b.Add(t); ln+=math.dist(a[:2],z[:2])
-    if n<0: via(b,net,path[0][0],path[0][1],.5,.3)
+    if n<0: via(b,net,path[0][0],path[0][1],.5,.2)
     # whatever is in the way now has to go; its net is opened again
     mine=[t for t in b.GetTracks() if t.GetNetname()==net]; tr=STRtree([(Point(xy(t.GetPosition())) if t.GetClass()=='PCB_VIA' else LineString([xy(t.GetStart()),xy(t.GetEnd())])).buffer(T_(t.GetWidth())/2) for t in mine]); gone=collections.Counter()
     for t in list(b.GetTracks()):

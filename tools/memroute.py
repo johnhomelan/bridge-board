@@ -129,7 +129,7 @@ for h,L in COP.items():
     for c in L:
         if (n,*c) in done or (n,c[2],c[3],c[0],c[1],c[4],c[5]) in done: continue
         done.add((n,*c))
-        if c[5]<0: q=P.PCB_VIA(b); q.SetPosition(V(c[0],c[1])); q.SetWidth(mm(.5)); q.SetDrill(mm(.3))
+        if c[5]<0: q=P.PCB_VIA(b); q.SetPosition(V(c[0],c[1])); q.SetWidth(mm(.5)); q.SetDrill(mm(.2))
         else: q=P.PCB_TRACK(b); q.SetStart(V(*c[:2])); q.SetEnd(V(*c[2:4])); q.SetWidth(mm(.16)); q.SetLayer(SIG[c[5]])
         q.SetNet(b.FindNet(n)); b.Add(q)
 P.ZONE_FILLER(b).Fill(b.Zones()); P.SaveBoard(DST,b)

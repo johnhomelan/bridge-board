@@ -188,15 +188,20 @@ has to wait for them. The next word of a burst, the tightest step, then needs 52
 - `tools/pcb_full.py` places the 347 parts on a 294 x 106 mm board and discards any routing: no overlaps, no clearance errors.
   `tools/pins_full.py` then exchanges FPGA pins and buffer channels so that fewer wires cross, and `tools/gen_full.py` draws the
   schematic to match.
-- The rear edge is 25.4 mm past ISA pin A1, as on PC cards, with two slots (H1, H2) for a standard ISA bracket, Keystone 9202. Two
-  published cards put the holes 20.4 and 21.3 mm from A1, so they are slots, 4.1 x 3.2 mm, for M3 or 4-40 screws. The bracket needs
+- The rear edge is 25.4 mm past ISA pin A1, as on PC cards, with two holes (H1, H2) for a standard ISA bracket, Keystone 9202. Two
+  published cards put them 20.4 and 21.3 mm from A1, so they are 4 mm wide: use M3 or 4-40 screws with washers. The bracket needs
   an opening for the HDMI plug. Not tried in a real A2000.
-- **Layout: 6 layers** (signals, GND, signals, signals, supplies, signals), 0.16 mm tracks, 0.15 mm gaps, 0.5 mm vias with 0.3 mm holes.
+- **Layout: 6 layers** (signals, GND, signals, signals, supplies, signals), 0.16 mm tracks, 0.15 mm gaps, 0.5 mm vias with 0.2 mm holes, which leaves the
+  0.15 mm of copper round a hole that PCBWay asks for (`tools/fabfix.py`).
   A 4-layer attempt stayed at about 190 connections to sort out in each pass after twelve passes. `tools/route_full.py` prepares the supplies, Freerouting 1.9.0 did
   the bulk, `tools/finish_full.py` closed the last 14 connections, `tools/edge5v.py` strengthened the +5 V contacts, `tools/memroute.py`
   laid the memory lines again and `tools/labels.py` placed the part numbers.
 - `tools/audit_full.py` and KiCad's rule check: all 2494 pins as in the schematic, nothing open, no shorts, no gaps too small. What
   is left: a dozen part numbers in smaller print and two harmless track ends. Height 106.0 mm, 98.2 mm above the edge connector.
+- `tools/review.py` looks for what the rule check does not judge. Voltage lost in the supply layers: 26 mV at most. One hole
+  (U26 pin 16) still sits in a solder pad and seven touch one: use a little more solder there.
+- **5 V chips:** an early DX2-66 may draw 1.9 A, and Q3 then loses up to 0.11 V. Measure 5 V at the slot first; the chip wants 4.75 V.
+  A 3.45 V chip is the better choice.
 - `build.sh` stops if synthesis leaves a signal unconnected. It once did, in the VGA's port decoding, and no simulation could show it.
 - The boot and DOS simulations run everything on one clock; bus speeds are the bench's job.
 `build.sh`: on the schematic's pins `fpga_cpu` reaches 65 MHz where 40 is needed and `fpga_bridge` 69 where 50 is needed.
