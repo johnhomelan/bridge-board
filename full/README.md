@@ -187,7 +187,11 @@ has to wait for them. The next word of a burst, the tightest step, then needs 52
 - `sim/emm.sh`: FreeDOS with HimemX 3.40 and JEMM386 5.87, the 486 in virtual 8086 mode with its page tables read and marked over the bus. `sim/memtest.asm`
   writes 28 MB of XMS (2 KB in each, across a page boundary) and 100 pages of EMS and reads them back, then has a file read from floppy, by DMA, into expanded and
   into upper memory. Passes with VGA off and on, and with A20 off at the start (`A20OFF=1`), so that HIMEM has to switch it. QEMU gives the same results.
-  Microsoft's HIMEM.SYS and EMM386.EXE have not been tried, nor Windows or DOS extenders. About five minutes.
+  Microsoft's HIMEM.SYS and EMM386.EXE have not been tried, nor Windows. For a DOS extender see `sim/doom.sh`. About five minutes.
+- `sim/doom.sh DIR`: Doom (shareware 1.9, not included) with VGA on: DOS/4GW, 32-bit protected mode and mode X. Two runs, both to the end and back to DOS:
+  the first 70 tics of its first demo with HIMEM only, and a game under JEMM386 where the Amiga's keyboard walks, shoots and quits. The picture was compared
+  with the reference VGA's 30 times: no dot differed. 2048 reads in each run were left out: Doom reads a few cells it has not written since leaving
+  the BIOS's 256-colour mode, which the reference stores differently from a real VGA. No sound card is modelled, and the frame rate says nothing about the real card's. An hour or so each.
 - `sim/tb.sh`: 560 to 2050 checks on the whole card at each bus speed, with 8, 16, 24 and 32 MB, with VGA off and on, and with the two FPGAs waking in either order. The 486 pin model uses the slowest data sheet
   delays, drives X until then and checks setup and hold; the Amiga runs at 7.09 MHz; ISA cards cover memory, I/O and DMA. It also checks that
   two drivers are never on one wire. `sim/faults.py` plants 35 faults one

@@ -133,9 +133,18 @@ static void vga_shot(int n){ vga_size S; vga_frame(&S); const hdmi_format&F=S.w=
   shots++; if(bad) shots_bad++; printf("picture %d: %d x %d in HDMI %d x 480, 60 Hz: %s (%d dots differ)\n",n,W,H,F.w,bad?"differs":"same as the reference",bad); fflush(stdout);
   if(!pngdir.empty()){ save_ppm(pngdir+"/vga"+std::to_string(n)+".ppm",pic,W,H); if(bad){ std::vector<u32> q; for(int y=0;y<768;y++) for(int x=0;x<1024;x++) q.push_back(rf(x,y)); save_ppm(pngdir+"/ref"+std::to_string(n)+".ppm",q,1024,768); } } }
 static bool vport(u32 p){ return (p>=0x3c0&&p<=0x3cf&&p!=0x3c3)||(p>=0x3d4&&p<=0x3da)||(p>=0x3b4&&p<=0x3ba); }
+// The reference lays the 256-colour mode out in one piece, a real VGA (and the card) uses every fourth address of each plane. So when a program goes
+// over to mode X, what was there before differs, until it has been written: such cells are not compared, only counted (n_old).
+static u8 fresh[65536], v_sr[8], v_gr[16]; static bool moved=false; static u64 n_old;
+static bool gfx=false; static u64 n_vmem;                                          // graphics mode; accesses to video memory
 static void mirror(bool io,bool wr,u32 a,int n,u32 v){                          // v: what was written, or what the card answered
-  if(!vga_on) return; if(io){ for(int i=0;i<n;i++) if(vport(a+i)){ u8 b=v>>(8*i); if(wr) vga_ioport_write(ref,a+i,b); else { u8 x=vga_ioport_read(ref,a+i); if(a+i!=0x3da&&a+i!=0x3ba&&a+i!=0x3c2){ v_cmp++; CHECK(x==b,"port %x: card %02x, reference %02x",a+i,b,x); } } } return; }
-  if(a>=0xA0000&&a<0xC0000) for(int i=0;i<n;i++){ u8 b=v>>(8*i); if(wr) vga_mem_write(ref,a+i-0xA0000,b); else { u8 x=vga_mem_read(ref,a+i-0xA0000); v_cmp++; CHECK(x==b,"video memory %05x: card %02x, reference %02x",a+i,b,x); } } }
+  if(!vga_on) return;
+  static FILE*lg=getenv("VGALOG")?fopen(getenv("VGALOG"),"w"):0;                  // VGALOG=file: port writes, and memory accesses gathered into runs
+  if(lg&&gfx&&(io?(vport(a)&&a!=0x3c8&&a!=0x3c9&&a!=0x3da):(a>=0xA0000&&a<0xC0000))){ static u32 ra=0,rl=0,rv=0; static int rn=0; static bool rw=false; static int st=0; static u64 rc=0;
+    int step=(int)(a-rl); if(!io&&rc&&rw==wr&&rn==n&&(rc==1||step==st)){ if(rc==1) st=step; rl=a; rc++; }
+    else { if(rc) fprintf(lg,"%s %05x..%05x step %d x%d, %llu times, first %x\n",rw?"write":"read",ra,rl,rc>1?st:0,rn,(unsigned long long)rc,rv); rc=0; if(io) fprintf(lg,"%s %x %0*x\n",wr?"out":"in",a,n*2,v); else { ra=rl=a; rn=n; rw=wr; rv=v; rc=1; } } if(io||errors) fflush(lg); }
+  if(io){ for(int i=0;i<n;i++) if(vport(a+i)){ u8 b=v>>(8*i); if(wr){ static u8 gi,si; if(a+i==0x3ce) gi=b&15; if(a+i==0x3cf){ v_gr[gi]=b; if(gi==6) gfx=b&1; } if(a+i==0x3c4) si=b&7; if(a+i==0x3c5){ if(si==4&&((b^v_sr[4])&8)){ moved=true; memset(fresh,0,sizeof fresh); } v_sr[si]=b; } vga_ioport_write(ref,a+i,b); } else { u8 x=vga_ioport_read(ref,a+i); if(a+i!=0x3da&&a+i!=0x3ba&&a+i!=0x3c2){ v_cmp++; CHECK(x==b,"port %x: card %02x, reference %02x",a+i,b,x); } } } return; }
+  if(a>=0xA0000&&a<0xC0000) n_vmem++; if(a>=0xA0000&&a<0xC0000) for(int i=0;i<n;i++){ u8 b=v>>(8*i); bool x4=v_sr[4]&8; u32 o=(a+i)&0xffff; if(wr){ if(!x4) fresh[o]|=v_sr[2]&15; vga_mem_write(ref,a+i-0xA0000,b); } else { u8 x=vga_mem_read(ref,a+i-0xA0000); if(moved&&gfx&&!x4&&!(fresh[o]>>(v_gr[4]&3)&1)){ n_old++; continue; } v_cmp++; CHECK(x==b,"video memory %05x: card %02x, reference %02x",a+i,b,x); } } }
 // ------------------------------------------------------------------ one clock
 static void tick(){
   isa_tick(); amiga_tick(); t->clk=0; t->eval(); t->clk=1; t->eval(); now++; pico_tick(); if(shot_at&&now>shot_at){ shot_at=0; vga_shot(shot_n); }
@@ -210,6 +219,13 @@ int main(int argc,char**argv){
       hook_intr(cpu,t->c_intr);
       if(hook_halted(cpu)&&!(t->c_intr&&hook_if(cpu))){ if(!halted){ bus(false,false,true,0,4,0); halted=true; } if(!hook_if(cpu)){ printf("halted for good at %04x:%04x\n",hook_cs(cpu),hook_ip(cpu)); stop=true; } idle(50); }
       else { halted=false; cpui386_step(cpu,1); insn++; if((insn&3)==0) idle(1); if(hook_paging(cpu)){ n_pg++; if(hook_v86(cpu)) n_v86++; } }
+      // SHOTEVERY=ms: while a graphics mode is on, stop the 486 now and then until the Pico has caught up, and compare the pictures
+      static const double every=getenv("SHOTEVERY")?atof(getenv("SHOTEVERY")):0; static u64 nx=0,sec=0; static int k=0;
+      if(every&&vga_on&&gfx&&now>nx){ idle(3000000); printf("%.0f ms, %llu video memory accesses: ",now/50000.0,(unsigned long long)n_vmem); vga_shot(++k); nx=now+(u64)(every*50000); }
+      // GKEYS=ms:scancode,...: keys typed by the Amiga that long after the graphics mode came on
+      { static std::vector<std::pair<u64,int>> gk; static bool rd=false; static u64 g0=0; static size_t gi=0; if(!rd){ rd=true; if(const char*e=getenv("GKEYS")) for(const char*c=e;*c;){ char*q; double m=strtod(c,&q); if(*q!=':') break; int sc=strtol(q+1,&q,16); gk.push_back({(u64)(m*50000),sc}); c=*q==','?q+1:q; } }
+        if(gfx&&!g0) g0=now; if(g0&&gi<gk.size()&&now>g0+gk[gi].first){ printf("%.0f ms: the Amiga sends key %02x\n",now/50000.0,gk[gi].second); z_reg(0x1fff,gk[gi++].second); } }
+      if(every&&now>sec){ sec=now+25000000; printf("%.1f s: cs:ip %04x:%08x, %d disk commands, %llu million instructions, text mode %d\n",now/5e7,hook_cs(cpu),hook_ip(cpu),ide.cmds,(unsigned long long)insn/1000000,!gfx); fflush(stdout); }
       if(getenv("TRACE")&&insn%atoi(getenv("TRACE"))==0) printf("%.2f ms %04x:%04x\n",now/50000.0,hook_cs(cpu),hook_ip(cpu));
       // keys: scan codes in hex, typed by the Amiga 5 ms apart once the first text has been seen
       if(key_t&&key_at<(int)keys.size()&&now>key_t+250000){ key_t=now; z_reg(0x1fff,strtol(keys.substr(key_at,2).c_str(),0,16)); key_at+=2; }
@@ -224,6 +240,7 @@ int main(int argc,char**argv){
   printf("cycles: %llu code, %llu memory read, %llu memory write, %llu I/O read, %llu I/O write, %llu interrupt acknowledge\n",(unsigned long long)cyc[4],(unsigned long long)cyc[6],(unsigned long long)cyc[7],(unsigned long long)cyc[2],(unsigned long long)cyc[3],(unsigned long long)cyc[0]);
   printf("cache: %llu hits, %llu lines filled, %llu EADS#, %llu lines dropped\n",(unsigned long long)c_hit,(unsigned long long)c_fill,(unsigned long long)c_eads,(unsigned long long)c_inv);
   if(n_pg) printf("paging: %llu instructions with it on, %llu of them in virtual 8086 mode; %llu page table walks\n",(unsigned long long)n_pg,(unsigned long long)n_v86,(unsigned long long)hook_walks);
+  if(n_old) printf("%llu reads of cells not written since the 256-colour mode were not compared\n",(unsigned long long)n_old);
   if(vga_on){ printf("VGA: %llu reads agree with the reference, %llu words to the Pico, %llu spoiled ones noticed; bus taken back %llu times, %llu cycles restarted\n",(unsigned long long)v_cmp,(unsigned long long)pw_words,(unsigned long long)pw_bad,(unsigned long long)c_boff,(unsigned long long)c_again); CHECK(!shots_bad,"%d pictures differ",shots_bad); }
   printf("ISA: %d cycles, %d DMA transfers, %d refreshes; Zorro: %d cycles; POST code %02x; %d PC reset(s)\n",isa_cycles,dma_cycles,refreshes,zcount,t->post,resets);
   if(!want.empty()&&!found) { printf("FAIL: never saw \"%s\"\n",want.c_str()); errors++; }
