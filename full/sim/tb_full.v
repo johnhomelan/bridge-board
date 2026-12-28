@@ -2,7 +2,7 @@
 // The 486 model uses the data sheet's slowest output delays, drives X until then, and checks setup and hold at its inputs.
 `timescale 1ns/1ps
 `default_nettype none
-module tb #(parameter BANKS = 1, parameter VGA = 0);
+module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter TB = 0);
     reg clk = 0; always #10 clk = ~clk;
     integer speed = 2; initial if (!$value$plusargs("speed=%d", speed)) speed = 2; wire c2;    // 0-3: 25, 33, 40, 33 MHz; c2 is CLK at the 486
     integer checks = 0, bad = 0; integer t0;
@@ -14,7 +14,7 @@ module tb #(parameter BANKS = 1, parameter VGA = 0);
     wire [23:0] ia; wire sbhe; wire [15:0] iw; reg [15:0] ir; wire bclk, bale, mr, mw, smr, smw, ior, iow, rf, irst, aen, tc; wire [7:0] dack; reg chrdy = 1; reg [7:0] drq = 0; reg [15:0] irq = 1;
     wire spk; wire [7:0] post, fights;
     wire io16 = ~(~aen & (ia[9:0] == 10'h334));
-    board #(.ROM_BYTES(1024), .BANKS(BANKS)) b (.clk(clk), .jp_n(~speed[1:0]), .jp_io_n(BANKS != 4), .jp_vga_n(VGA != 0), .v_clk(v_clk), .v_d(v_d), .ck2(c2), .c_reset(rst), .c_boff_n(boff_), .c_brdy_n(rdy_), .c_ken_n(ken_), .c_eads_n(eads_), .c_a20m_n(a20m_), .c_ia(cia), .c_blast_n(blast_n), .c_ferr_n(ferr_n), .c_intr(intr), .c_nmi(nmi), .c_float(flt), .c_ads_n(ads_n), .c_wr(wr), .c_dc(dc), .c_mio(mio),
+    board #(.ROM_BYTES(1024), .BANKS(BANKS), .TC(TC), .TB(TB)) b (.clk(clk), .jp_n(~speed[1:0]), .jp_io_n(BANKS != 4), .jp_vga_n(VGA != 0), .v_clk(v_clk), .v_d(v_d), .ck2(c2), .c_reset(rst), .c_boff_n(boff_), .c_brdy_n(rdy_), .c_ken_n(ken_), .c_eads_n(eads_), .c_a20m_n(a20m_), .c_ia(cia), .c_blast_n(blast_n), .c_ferr_n(ferr_n), .c_intr(intr), .c_nmi(nmi), .c_float(flt), .c_ads_n(ads_n), .c_wr(wr), .c_dc(dc), .c_mio(mio),
         .c_a(a), .c_be_n(be_n), .c_do(dout), .c_doe(doe), .c_di(din), .z_rst_n(zr), .z_as_n(as), .z_uds_n(uds), .z_lds_n(lds), .z_read(rd), .z_doe(zdoe), .z_cfgin_n(1'b0), .z_a(za), .z_do(zd), .z_oe(1'b0),
         .z_di(zq), .z_slave_n(slv), .z_cfgout_n(cfgo), .z_int2(int2), .i_a(ia), .i_sbhe_n(sbhe), .i_dw(iw), .i_dr(ir), .i_bclk(bclk), .i_bale(bale), .i_memr_n(mr), .i_memw_n(mw), .i_smemr_n(smr), .i_smemw_n(smw),
         .i_ior_n(ior), .i_iow_n(iow), .i_refresh_n(rf), .i_reset(irst), .i_aen(aen), .i_tc(tc), .i_dack_n(dack), .i_iochrdy(chrdy), .i_memcs16_n(1'b1), .i_iocs16_n(io16), .i_drq(drq), .i_irq(irq),
@@ -122,7 +122,7 @@ module tb #(parameter BANKS = 1, parameter VGA = 0);
         pass(1500000);                                              // the shared RAM clears itself: 65536 clocks
         zreg(13'h1FF7, 8'h10); zreg(13'h1FF9, 8'h00); zreg(13'h1FFD, 8'hFE); pass(2000); check(rst, "486 held until released");
         zcyc(Z + 24'h7FFF5, 1, 0, 1, 0);                       // reading 1FF5 lets the PC go
-        while (rst) edge1;
+        while (rst) edge1; check(b.u_cpu.isa_irq === (b.u_br.irq & 16'hFEF9), "interrupt lines known at the start");
         // the edge just passed was the first to see RESET low: a state starts there
         repeat (10) state(0);
         // ---- first fetch from the top of memory, then the shadowed ROM

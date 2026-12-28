@@ -19,4 +19,7 @@ for t in ${1:-cpu bridge}; do
   done
   if grep "Max frequency" build/full/$t.pnr.log | tail -2 | grep -q FAIL; then echo "$t: no placement met timing"; exit 1; fi; echo "$t: seed $seed"
   grep -E "TRELLIS_IO|DP16KD|TRELLIS_COMB|TRELLIS_FF|EHXPLLL|MULT18" build/full/$t.pnr.log | head -8; grep "Max frequency" build/full/$t.pnr.log | tail -2 | cut -c1-120
+  # the image for the flash, at address 0. Compressed and clocked fast it loads in about 75 ms; ecppack's own settings take
+  # 4 seconds, and the Amiga would have finished looking for cards by then.
+  PACK=$(command -v ecppack || command -v yowasp-ecppack); (cd build/full && $PACK --compress --freq 38.8 $t.config --bit $t.bit); wc -c build/full/$t.bit
 done

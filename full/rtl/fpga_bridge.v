@@ -94,6 +94,7 @@ module fpga_bridge #(parameter RESET_CLKS = 50000) (
             if (kstb) begin p_key <= 1; key <= kd; end
             if (i3) p_am3 <= 1; if (i7) p_am7 <= 1;
             tick <= tick + 1'b1; if (&tick | (st_now != st_l)) p_st <= 1;
+            if (tick == 16'h4000) begin p_irq <= 1; p_drq <= 1; end     // said again every 1.3 ms, well after the status: the CPU FPGA may have been asleep when a line moved
             // ---- one packet at a time; DRQ goes ahead of the answer that lets the next transfer start ----
             if (tv & trdy) tv <= 0;
             else if (~tv & trdy) begin
