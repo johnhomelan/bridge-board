@@ -56,6 +56,8 @@ PC time, the ISA bus and the Amiga side always run from the 50 MHz oscillator, s
 All are IS61WV204816BLL-10TLI (2M x 16, TSOP-48). Fit them in that order. The card tests for each pair at power-up, before the
 486 starts, and puts the size in CMOS where the BIOS reads it, so there is nothing to set. U33 picks the pair from A23 and A24.
 DMA reaches the first 16 MB only, as on any AT. DOS programs need HIMEM or similar for memory above 1 MB, as usual.
+For EMM386: `DEVICE=JEMM386.EXE X=D000-DFFF I=E000-EFFF FRAME=E000`. X keeps it off the Janus buffer (JEMM386 also finds that by itself). The Bochs BIOS
+calls E8000-EFFFF reserved, so without I there is no room for the expanded memory window. Leave I out if an ISA card has memory there.
 
 ## Accelerators and caches (Vampire, 68030, 68040)
 This is about the Amiga's processor, not the 486. A cache in it can break Janus: the PC changes the shared memory behind its back, and the same memory shows up at
@@ -177,11 +179,15 @@ has to wait for them. The next word of a burst, the tightest step, then needs 52
   through a model of the 486's pins and its 8 KB cache into this Verilog, with an Amiga reading the screen over Zorro and models of an IDE disk
   and a floppy controller on ISA. The boot floppy (`sim/boottest.asm`) reads and writes both disks through the BIOS, fills and checks a block in every 8 MB bank and echoes
   keys typed on the Amiga. A self-test ROM (`sim/selftest.asm`) runs first. About two minutes. Fetches tiny386 and
-  the BIOS from GitHub; neither is included here. Protected-mode paging and the FPU are not modelled. With
+  the BIOS from GitHub; neither is included here. The FPU is not modelled. With
   invalidation switched off (`NOSNOOP=1`) the DMA and floppy tests fail, as they should.
 - `sim/dos.sh`: FreeDOS (kernel ke2045, FreeCOM 0.86) from a floppy: runs a batch file that writes, copies and deletes files
   on both disks, makes the hard disk bootable with `SYS`, then boots from it and answers a command typed on the
-  Amiga. The copied files are compared from outside. About ten minutes. No HIMEM or EMM386, so DOS stays below 640K.
+  Amiga. The copied files are compared from outside. About ten minutes. HIMEM and EMM386: `sim/emm.sh`.
+- `sim/emm.sh`: FreeDOS with HimemX 3.40 and JEMM386 5.87, the 486 in virtual 8086 mode with its page tables read and marked over the bus. `sim/memtest.asm`
+  writes 28 MB of XMS (2 KB in each, across a page boundary) and 100 pages of EMS and reads them back, then has a file read from floppy, by DMA, into expanded and
+  into upper memory. Passes with VGA off and on, and with A20 off at the start (`A20OFF=1`), so that HIMEM has to switch it. QEMU gives the same results.
+  Microsoft's HIMEM.SYS and EMM386.EXE have not been tried, nor Windows or DOS extenders. About five minutes.
 - `sim/tb.sh`: 560 to 2050 checks on the whole card at each bus speed, with 8, 16, 24 and 32 MB, with VGA off and on, and with the two FPGAs waking in either order. The 486 pin model uses the slowest data sheet
   delays, drives X until then and checks setup and hold; the Amiga runs at 7.09 MHz; ISA cards cover memory, I/O and DMA. It also checks that
   two drivers are never on one wire. `sim/faults.py` plants 35 faults one

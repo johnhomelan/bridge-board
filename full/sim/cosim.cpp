@@ -16,7 +16,7 @@
 extern "C" {
 #include "i386.h"
 u32 bus_rd(u32,int); void bus_wr(u32,int,u32); u32 bus_fetch(u32,int);
-int hook_halted(CPUI386*); int hook_if(CPUI386*); void hook_intr(CPUI386*,int); void hook_top(CPUI386*); u32 hook_cs(CPUI386*); u32 hook_ip(CPUI386*); int hook_paging(CPUI386*); u32 hook_reg(CPUI386*,int);
+int hook_halted(CPUI386*); int hook_if(CPUI386*); void hook_intr(CPUI386*,int); void hook_top(CPUI386*); u32 hook_cs(CPUI386*); u32 hook_ip(CPUI386*); int hook_paging(CPUI386*); u32 hook_reg(CPUI386*,int); int hook_v86(CPUI386*); extern unsigned long long hook_walks;
 }
 typedef uint64_t u64;
 extern "C" {
@@ -79,7 +79,7 @@ static void isa_tick(){
       else if(p==0x334) v=0xBEEF; else if(p==0x336) v=0x5A5A; else if(p==0x337) v=dc.done*0x101; else hit=false;
       is.d=v; is.drv=hit; }
     if(ior&&aen){ u16 v=0xffff; is.drv=true; if(dk&4){ u8 b=0; fdc.dma(true,b,t->i_tc); v=b*0x101; } else if(dk==(1<<dc.ch)&&dc.left){ v=dc.seq; dc.seq=dc.seq*5+0x1357; dc.left--; if(t->i_tc) dc.tcs++; dc.drq=false; dc.gap=8; } else CHECK(false,"nobody asked for DMA %02x",dk); is.d=v; }
-    if(mr&&!rf){ if((a>>16)==0xE){ is.d=isamem[a&0xffff]*0x101; is.drv=true; } }
+    if(mr&&!rf){ static bool none=getenv("NOISARAM"); if((a>>16)==0xE&&!none){ is.d=isamem[a&0xffff]*0x101; is.drv=true; } }
   }
   if(!any&&(is.ior||is.iow||is.mr||is.mw)){ is.rise=now; u16 v=is.d; bool w=is.iow||is.mw; if(!rf&&t->i_refresh_n) CHECK(now-is.fall>=8,"strobe only %llu ns",(unsigned long long)(now-is.fall)*20);
     if(is.iow&&!is.aen){ u16 q=is.a&0x3ff; u8 b=v; CHECK(a==is.a,"address moved during a write");
@@ -200,7 +200,7 @@ int main(int argc,char**argv){
   while(!zq.empty()) tick(); CHECK(!t->z_cfgout_n,"not configured"); for(int i=0;i<140000;i++) tick();   // shared RAM clears itself
   z_reg(0x1ff7,(vga_on?0:0x10)|0x40); z_reg(0x1ff9,0x00); z_reg(0x1ffd,0xff-1); zr(BASE+0x60000+0x1E000+0x1ff5,1,nullptr); while(!zq.empty()) tick();
   CPU_CB*cb; cpu=cpui386_new(4,(char*)0x1000,1ll<<32,&cb); cb->io=0; cb->pic=0; cb->pic_read_irq=inta; cb->io_read8=ior8; cb->io_write8=iow8; cb->io_read16=ior16; cb->io_write16=iow16; cb->io_read32=ior32; cb->io_write32=iow32; cb->io_read_string=ios_r; cb->io_write_string=ios_w;
-  u64 end=(u64)(ms*50000), next_shot=0; bool found=false; int resets=0; u64 insn=0; double release=0;
+  u64 end=(u64)(ms*50000), next_shot=0; bool found=false; int resets=0; u64 insn=0,n_pg=0,n_v86=0; double release=0;
   bool stop=false;
   while(!stop&&now<end&&errors<40){
     t->c_ads_n=1; t->c_doe=0; t->c_float=0; for(auto&p:pfa) p=1;
@@ -209,7 +209,7 @@ int main(int argc,char**argv){
     try { while(!stop&&now<end&&errors<40){
       hook_intr(cpu,t->c_intr);
       if(hook_halted(cpu)&&!(t->c_intr&&hook_if(cpu))){ if(!halted){ bus(false,false,true,0,4,0); halted=true; } if(!hook_if(cpu)){ printf("halted for good at %04x:%04x\n",hook_cs(cpu),hook_ip(cpu)); stop=true; } idle(50); }
-      else { halted=false; cpui386_step(cpu,1); insn++; if((insn&3)==0) idle(1); if(hook_paging(cpu)){ puts("paging is not modelled"); stop=true; } }
+      else { halted=false; cpui386_step(cpu,1); insn++; if((insn&3)==0) idle(1); if(hook_paging(cpu)){ n_pg++; if(hook_v86(cpu)) n_v86++; } }
       if(getenv("TRACE")&&insn%atoi(getenv("TRACE"))==0) printf("%.2f ms %04x:%04x\n",now/50000.0,hook_cs(cpu),hook_ip(cpu));
       // keys: scan codes in hex, typed by the Amiga 5 ms apart once the first text has been seen
       if(key_t&&key_at<(int)keys.size()&&now>key_t+250000){ key_t=now; z_reg(0x1fff,strtol(keys.substr(key_at,2).c_str(),0,16)); key_at+=2; }
@@ -223,6 +223,7 @@ int main(int argc,char**argv){
   printf("%.1f ms simulated, 486 released at %.1f ms, %llu instructions\n",now/50000.0,release,(unsigned long long)insn);
   printf("cycles: %llu code, %llu memory read, %llu memory write, %llu I/O read, %llu I/O write, %llu interrupt acknowledge\n",(unsigned long long)cyc[4],(unsigned long long)cyc[6],(unsigned long long)cyc[7],(unsigned long long)cyc[2],(unsigned long long)cyc[3],(unsigned long long)cyc[0]);
   printf("cache: %llu hits, %llu lines filled, %llu EADS#, %llu lines dropped\n",(unsigned long long)c_hit,(unsigned long long)c_fill,(unsigned long long)c_eads,(unsigned long long)c_inv);
+  if(n_pg) printf("paging: %llu instructions with it on, %llu of them in virtual 8086 mode; %llu page table walks\n",(unsigned long long)n_pg,(unsigned long long)n_v86,(unsigned long long)hook_walks);
   if(vga_on){ printf("VGA: %llu reads agree with the reference, %llu words to the Pico, %llu spoiled ones noticed; bus taken back %llu times, %llu cycles restarted\n",(unsigned long long)v_cmp,(unsigned long long)pw_words,(unsigned long long)pw_bad,(unsigned long long)c_boff,(unsigned long long)c_again); CHECK(!shots_bad,"%d pictures differ",shots_bad); }
   printf("ISA: %d cycles, %d DMA transfers, %d refreshes; Zorro: %d cycles; POST code %02x; %d PC reset(s)\n",isa_cycles,dma_cycles,refreshes,zcount,t->post,resets);
   if(!want.empty()&&!found) { printf("FAIL: never saw \"%s\"\n",want.c_str()); errors++; }

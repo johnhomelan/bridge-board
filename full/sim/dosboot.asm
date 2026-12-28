@@ -7,6 +7,16 @@
         nop
         times 0x3E-($-$$) db 0          ; the disk's parameters are left as mformat wrote them
 start:  cli
+%ifdef A20OFF
+        in al, 0x92                     ; so that HIMEM has to find out how to switch it
+        and al, 0xFC
+        out 0x92, al
+.kw:    in al, 0x64
+        test al, 2
+        jnz .kw
+        mov al, 0xDD                    ; and the keyboard controller's switch
+        out 0x64, al
+%endif
         xor ax, ax
         mov ds, ax
         mov ss, ax
