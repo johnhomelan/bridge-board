@@ -289,7 +289,7 @@ text('cpupwr','JP3 open: 3.45 V, for any DX4 and 3 V DX2. JP3 fitted: 5 V, for 5
 text('cpupwr','JP4: open x3 (DX4-100, DX4-120), fitted x2 (3 V DX2; x4 on Am5x86). A 5 V DX2 has no such pin.',14,44,1.8)
 text('cpupwr','0.6 V x (1 + 100k/21k) = 3.46 V',22,16,1.6); text('cpupwr','With 5 V chosen the buck is off and Q3 is on.',92,16,1.6)
 text('membuf','LVCH parts hold a floating bus at its last level. U8, U9 are off in reset and turn round for cache invalidation; U10, U11 turn round for reads.',30,9)
-text('sram','T1 T2 T2, then two clocks a word in a burst, at every speed.',14,9); text('sram','Fit chips in pairs, in order: U12+U13 8 MB, U14+U15 16 MB, U34+U35 24 MB, U36+U37 32 MB. The card counts them at power-up.',14,49)
+text('sram','T1 T2 T2, then two clocks a word in a burst, three at 40 MHz.',14,9); text('sram','Fit chips in pairs, in order: U12+U13 8 MB, U14+U15 16 MB, U34+U35 24 MB, U36+U37 32 MB. The card counts them at power-up.',14,49)
 text('fpga1','CPU_CLK = 25, 33.3 or 40 MHz from the PLL; everything else keeps time from X1.',14,64); text('fpga2','JP1 bus speed: none 25 MHz, A 33 MHz, B 40 MHz. Read at power-up through the shift registers.',44,66,1.6); text('fpga2','JP2: see full/README.md, Accelerators and caches.',94,69,1.6)
 text('config','CFG[2:0] = 010: each FPGA loads itself from its own flash. U3 also holds the BIOS, from 200000.',16,9)
 text('zorro','U16 is off while U18 drives the shared lines: A1-A15 and D0-D15 take turns.',60,10); text('zorro','These resistors keep the card silent on the bus until the FPGA has loaded.',104,72,1.5)

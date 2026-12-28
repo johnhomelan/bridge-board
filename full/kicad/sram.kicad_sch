@@ -5119,7 +5119,7 @@
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/429dd967-e487-544f-9a13-c946366e3c89" 
           (reference "#PWR183") 
           (unit 1))))) 
-  (text "T1 T2 T2, then two clocks a word in a burst, at every speed." 
+  (text "T1 T2 T2, then two clocks a word in a burst, three at 40 MHz." 
     (at 35.56 22.86 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
     (uuid 416a09f6-4383-5872-a33e-90d55a80d10f)) 

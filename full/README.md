@@ -36,7 +36,7 @@ JP1 with nothing fitted is 25 MHz, the setting for a first test of any chip. A a
 PC time, the ISA bus and the Amiga side always run from the 50 MHz oscillator, so none of this changes them.
 
 ## Bus and cache
-- SRAM: 3 clocks for a single read or write (T1 T2 T2), 9 for a cache line, at every speed.
+- SRAM: 3 clocks for a single read or write (T1 T2 T2), 9 for a cache line (12 at 40 MHz).
 - The 486's own cache holds SRAM only. Shared memory, the ISA bus and the BIOS copy are never cached (KEN#).
 - Write-through only. A chip that can do write-back is told not to (WB/WT#).
 - The card takes the bus with BOFF#, for DMA and for video memory. The 486 lets go at once, even in the middle of a cycle, and
@@ -159,7 +159,7 @@ has to wait for them. The next word of a burst, the tightest step, then needs 52
 |---|---|---|
 | 25 MHz | 80 ns | safe |
 | 33 MHz | 60 ns | safe, 8 ns over |
-| 40 MHz | 50 ns | **not safe with slow chips**, 46 to 48 ns with normal and fast ones |
+| 40 MHz | 75 ns, one clock more than the others | safe; the 50 ns of two clocks would not be with slow chips |
 
 - With all neighbours switching at once WE# and OE# move by at most 0.44 V and the 486's clock by 0.24 V, against 0.8 V allowed.
 - 74LVCH162245A in place of U8-U11 (same pins, 30 ohm built in) would damp the ringing but settle too late: 12 ns on the address lines before they were laid again.

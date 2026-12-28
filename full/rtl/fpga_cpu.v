@@ -2,11 +2,11 @@
 // base runs on clk, the 486's bus clock, whose speed the jumpers set (clocks.v).
 //
 // Timing. The PLL sends the 486 its clock early enough that it sees each edge about 2.5 ns before
-// this FPGA does (see TIMING in full/README.md). The same number of clocks serves every speed:
+// this FPGA does (see TIMING in full/README.md). The same clocks serve every speed, but for bursts at 40 MHz:
 //
 //   T1  | address, ADS#                  | latched at the end
 //   T2  | decoded; SRAM already reading  |
-//   T2  | BRDY#; WE# in the first half   | a burst goes on with two clocks for each further word
+//   T2  | BRDY#; WE# in the first half   | a burst goes on with two clocks for each further word, three at 40 MHz
 //
 // The 486's cache holds SRAM below A0000 and above 1 MB only: KEN# is low at rest and goes high for
 // everything else. The cache is write-through, so SRAM is always up to date; when DMA writes to it,
@@ -170,7 +170,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
     reg [31:0] rvq; always @(posedge clk) rvq <= rv[qa[3:2]];
     localparam IDLE = 0, RDY = 1, NEXT = 2, STEP = 3, CHIP = 4, LINK = 5, BURST = 6, DONE = 7, CAPT = 8, INTA = 9, CHK = 10, ROM = 11, PRE = 12, VW = 13, VR = 14, VWAIT = 15;
     reg [3:0] st; reg [24:2] qa; reg q31, qwr, qdc, qmio, fast; reg [3:0] pend; reg [31:0] qd; reg [1:0] n; reg step16, stepodd; reg [15:0] idx3b, idx3d; reg fcr80;
-    reg lk_cpu; reg lk_busy; reg ka;
+    reg lk_cpu; reg lk_busy; reg ka; reg bwait; wire at40 = (speed == 2);      // speed never changes while the 486 runs
     wire [24:14] pm = qa[24:14];
     wire low_ram  = (pm[24:16] < 9'h00A);
     wire ext_ram  = (pm[24:20] != 0) & ({1'b0, pm[24:23]} < banks);
@@ -265,7 +265,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
             sr_oe_n <= 1; own <= 1; oa <= 0; obe <= 0; od <= 0; od_oe <= 0; we_p <= 0; lk_v <= 0; lk_d <= 0; lk_busy <= 0; lk_cpu <= 0;
             io_a <= 0; io_rd <= 0; io_wr <= 0; io_d <= 0; inta <= 0; bs <= B_OFF; boff_q <= 1; ilock <= 0; v_start <= 0; v_gnt <= 0; v_txa <= 0; v_fwr <= 0; vrd <= 0; vr_ok <= 0; vr_a <= 0; is_ld <= 0; m_done <= 0; m_ack <= 0; m_rd <= 0; i_ack <= 0;
             rcnt <= 0; cold <= 1; swr <= 0; shut <= 0; pend <= 0; qd <= 0; n <= 0; idx3b <= 0; idx3d <= 0; fcr80 <= 0; step16 <= 0; stepodd <= 0;
-            qa <= 0; q31 <= 0; qwr <= 0; qdc <= 0; qmio <= 0; dack_l <= 0; ka <= 0;
+            qa <= 0; q31 <= 0; qwr <= 0; qdc <= 0; qmio <= 0; dack_l <= 0; ka <= 0; bwait <= 0;
         end else begin
             if (key_ack) ka <= 1;
             cpu_eads_n <= 1; cpu_a20m_n <= a20 | vecph; io_rd <= 0; io_wr <= 0; inta <= 0; m_done <= 0; m_ack <= 0; i_ack <= 0; shut <= 0;
@@ -288,11 +288,12 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
             end
             ROM: begin cpu_brdy_n <= 0; st <= RDY; end       // KEN# must be seen high a clock before BRDY#
             RDY: begin                                       // the 486 has just sampled BRDY#
+                bwait <= 0;
                 cpu_brdy_n <= 1; od_oe <= 0; if (~cpu_blast_n) vrd <= 0;
                 if (~cpu_blast_n) begin dbuf_oe_n <= 1; sr_oe_n <= 1; cpu_ken_n <= 0; st <= IDLE; end
                 else st <= fast ? BURST : NEXT;
             end
-            BURST: begin cpu_brdy_n <= 0; st <= RDY; end
+            BURST: if (at40 & ~bwait) bwait <= 1; else begin cpu_brdy_n <= 0; st <= RDY; end      // 50 ns is too little for the next word at 40 MHz: 75
             NEXT: begin qa[3:2] <= la[3:2]; pend <= ~lbe_n; n <= 0; st <= CAPT; end    // more of a burst that is not from SRAM
             CAPT: begin
                 n <= n + 1'b1;                               // write data is good at the first of these; two clocks for the reset vector
