@@ -247,7 +247,7 @@ starts to read. ecppack's own settings take 4 seconds, and the Amiga would have 
 | Flash | Address | Contents |
 |---|---|---|
 | U3, through J5 | 000000 | `cpu.bit` |
-| U3, through J5 | 200000 | BIOS image from `sim/mkimage.py` |
+| U3, through J5 | 200000 | BIOS image from `sim/mkimage.py`: VGA BIOS at C0000, `bios/janusrom.asm` assembled at C8000, PC BIOS at F0000, as `sim/janus.sh` makes it |
 | U4, through J6 | 000000 | `bridge.bit` |
 
 A JTAG adapter with 3.3 V signals is needed. Before the 486 and the Pico go in, measure 3.3 V, 2.5 V, 1.1 V and the 486's supply at the socket, with JP3 open.
