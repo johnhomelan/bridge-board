@@ -3,7 +3,7 @@
 import subprocess,os,shutil,sys,time
 R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); D=R+'/build/full/fault'
 C,B,D8,V,P='full/rtl/fpga_cpu.v','full/rtl/fpga_bridge.v','full/rtl/dma8237.v','full/rtl/vga.v','full/rtl/pic8259.v'
-M=[(C,"if (at40 & ~bwait) bwait <= 1; else","",'no extra clock in a burst at 40 MHz'),
+M=[(C,"BURST: if (at40 & ~bwait) bwait <= 1; else","BURST:",'no extra clock in a burst at 40 MHz'),
 (C,"cpu_eads_n <= cpu_reset;","cpu_eads_n <= 1;",'cache not told of DMA writes'),
 (C,"if (hw == 13) bs <= B_OFF;","if (hw == 3) bs <= B_OFF;",'EADS# too early after BOFF#'),
 (C,"hit & (~rom_hit | qwr)","hit",'KEN# late for the ROM copy'),
@@ -29,6 +29,10 @@ M=[(C,"if (at40 & ~bwait) bwait <= 1; else","",'no extra clock in a burst at 40 
 (B,"wire wait_w = ~z_read & ~dph;","wire wait_w = 0;",'Zorro write before its data'),
 (B,"dph  <= aoff & as_s[1];","dph  <= as_s[1];",'Zorro buffers overlap'),
 (B,"if (tick == 16'h4000) begin p_irq <= 1; p_drq <= 1; end","",'interrupt lines not repeated'),
+(B,"lkr[1] & ~as_s[0]","lkr[1]",'locked read in the middle of a TAS'),
+(B,"pwe <= ~(wlk & clob);","pwe <= 1;",'locked write over a lock given back'),
+(B,"pww & (~as_s[0] | (dph & am_a != pa))","pww",'486 writes in the middle of a TAS'),
+(C,"qlk ? 4'd9 :","0 ? 4'd9 :",'LOCK# not used'),
 (P,"win < low(isr)","1'b1",'interrupt priority'),
 (P,"casc ? v2 : v1","v1",'cascade vector'),
 (V,"if (qpop) qr <= qr + 1'b1;","if (qpop & (qr[4:0] != 31)) qr <= qr + 1'b1;",'write queue wraps wrongly'),

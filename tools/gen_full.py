@@ -17,8 +17,8 @@ pos=lambda s:[p for p,v in P486.items() if v==s][0]
 u486=lambda n,t:(pos(n),re.sub(r'(\w+)#$',r'~{\1}',n),t)
 key=lambda p:(p[0],int(p[1:]))
 cpu=box('i486_PGA168','U',[
- ([u486(f'A{i}','output') for i in range(2,32)],[u486(n,'output') for n in ('BE0#','BE1#','BE2#','BE3#')]+[None]+[u486(n,'output') for n in ('ADS#','W/R#','D/C#','M/IO#','BLAST#','HLDA','FERR#')]+[None]+
-  [u486(n,'output') for n in ('LOCK#','PLOCK#','BREQ','PCHK#','PWT','PCD','CACHE#','HITM#','SMIACT#','TDO')],15.24),
+ ([u486(f'A{i}','output') for i in range(2,32)],[u486(n,'output') for n in ('BE0#','BE1#','BE2#','BE3#')]+[None]+[u486(n,'output') for n in ('ADS#','W/R#','D/C#','M/IO#','BLAST#','LOCK#','HLDA','FERR#')]+[None]+
+  [u486(n,'output') for n in ('PLOCK#','BREQ','PCHK#','PWT','PCD','CACHE#','HITM#','SMIACT#','TDO')],15.24),
  ([u486(f'D{i}','bidirectional') for i in range(32)]+[None]+[u486(f'DP{i}','bidirectional') for i in range(4)],[u486(n,'input') for n in ('CLK','RESET','BRDY#','KEN#','EADS#','HOLD','INTR','NMI','A20M#')]+[None]+
   [u486(n,'input') for n in ('RDY#','BS8#','BS16#','BOFF#','AHOLD','FLUSH#','IGNNE#','UP#','SMI#','STPCLK#','SRESET','INV','WB/WT#','TCK','TDI','TMS')]+[None,u486('CLKMUL','input'),u486('VOLDET','passive')],15.24),
  ([(p,'VCC','power_in') for p in sorted((p for p,v in P486.items() if v=='VCC'),key=key)]+[None,(pos('VCC5'),'VCC5','passive')]+[(p,'NC','no_connect') for p in ('A13','C13')],
@@ -74,7 +74,7 @@ CUST['74LVCH16245A']=box('74LVCH16245A','U',[(L,Rr,12.7),(gnds,[],7.62)],'Packag
 b8=[39,40,41,44,45,48,50,51,52]                                # shared with configuration: outputs only
 ring=[p for p in list(range(110,145))+list(range(1,38))+list(range(67,109)) if p in IO and p!=93]
 v=lambda n,a,b:[f'{n}[{i}]' for i in (range(a,b+1) if b>=a else range(a,b-1,-1))]
-cpu_ports=v('ld',31,0)+['lbe_n[3]','lbe_n[2]','lbe_n[1]','lbe_n[0]','sr_oe_n','sr_we_n']+v('la',2,24)+['abuf_to_cpu','dbuf_oe_n','dbuf_to_cpu','cpu_a31','cpu_mio','cpu_dc','cpu_wr','cpu_ads_n','cpu_blast_n',None,'cpu_clk',
+cpu_ports=v('ld',31,0)+['lbe_n[3]','lbe_n[2]','lbe_n[1]','lbe_n[0]','sr_oe_n','sr_we_n']+v('la',2,24)+['abuf_to_cpu','dbuf_oe_n','dbuf_to_cpu','cpu_a31','cpu_mio','cpu_dc','cpu_wr','cpu_ads_n','cpu_blast_n','cpu_lock_n','cpu_clk',
   'cpu_reset','cpu_brdy_n','cpu_ken_n','rtc_sda']+v('lk_in',0,5)+v('lk_out',3,5)
 cpu_b8=['speaker','cpu_eads_n','cpu_a20m_n','cpu_boff_n','cpu_intr','cpu_nmi','lk_out[0]','lk_out[1]','lk_out[2]']
 br_ports=v('z_ad',15,0)+['z_dbuf_oe_n','z_dbuf_dir','z_abuf_oe_n']+v('z_ah',23,16)+['z_rst_n','z_as_n','z_uds_n','z_lds_n','z_read','z_doe','z_cfgin_n','z_slave_n','z_cfgout_n','int2_drive']+v('lk_in',0,5)+['v_clk','v_d[0]','v_d[1]']+v('isa_ad',15,0)+\
@@ -143,14 +143,14 @@ n486={}
 for p,x in P486.items():
     if x in('VCC','VCC5'): n486[p]='VCPU'
     elif x=='VSS': n486[p]='GND'
-    elif x in('NC','HLDA','LOCK#','PLOCK#','BREQ','PCHK#','PWT','PCD','CACHE#','HITM#','SMIACT#','TDO'): n486[p]=None
+    elif x in('NC','HLDA','PLOCK#','BREQ','PCHK#','PWT','PCD','CACHE#','HITM#','SMIACT#','TDO'): n486[p]=None
     elif re.fullmatch(r'(A|D|DP)\d+',x): n486[p]='P_'+x
     else: n486[p]={'BRDY#':'CPU_BRDY_n','KEN#':'CPU_KEN_n','EADS#':'CPU_EADS_n','A20M#':'CPU_A20M_n','RESET':'CPU_RESET','BOFF#':'CPU_BOFF_n','INTR':'CPU_INTR','NMI':'CPU_NMI','VOLDET':'VOLDET'}.get(x,'P_'+x.replace('/','').replace('#','_n'))
 add('U5','bridgeboard','i486_PGA168','486 in 168-pin PGA socket','bridgeboard:PGA168_Socket','cpu',[(1,30*g,14*g),(2,80*g,14*g),(3,126*g,14*g)],n486)
 # control outputs of the 486, always buffered; A31 tells the reset vector from low memory
 add('U6','74xx','74LS245','74LVC245A','Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm','cpu',[(1,34*g,62*g)],{1:'GND',19:'GND',10:'GND',20:'+3V3',2:'CPU_ADS_n',18:'P_ADS_n',3:'CPU_WR',17:'P_WR_n',4:'CPU_DC',16:'P_DC_n',5:'CPU_MIO',15:'P_MIO_n',
-    6:None,14:'U6_SPARE2',7:'CPU_A31',13:'P_A31',8:'CPU_BLAST_n',12:'P_BLAST_n',9:None,11:'U6_SPARE'})
-Rz('33','cpu',60,62,'CPU_CLK','P_CLK'); Rz('10k','cpu',68,62,'U6_SPARE','GND'); Rz('10k','cpu',76,62,'U6_SPARE2','GND')
+    6:'CPU_LOCK_n',14:'P_LOCK_n',7:'CPU_A31',13:'P_A31',8:'CPU_BLAST_n',12:'P_BLAST_n',9:None,11:'U6_SPARE'})
+Rz('33','cpu',60,62,'CPU_CLK','P_CLK'); Rz('10k','cpu',68,62,'U6_SPARE','GND'); Rz('10k','cpu',76,62,'P_LOCK_n','GND')
 def Nc(ref,vv,sh,x,y,com,p): add(ref,'Device','R_Network08',vv,'Resistor_THT:R_Array_SIP9',sh,[(1,x*g,y*g)],{1:com,**{i+2:n for i,n in enumerate(p)}})
 Nc('RN7','10k','cpu',92,62,'VCPU',['P_RDY_n','P_BS8_n','P_BS16_n',None,'P_FLUSH_n','P_IGNNE_n','P_UP_n','P_SMI_n']); Nc('RN8','10k','cpu',116,62,'VCPU',['P_STPCLK_n','P_INV','P_TCK','P_TDI','P_TMS','P_ADS_n','P_WR_n','P_DC_n'])
 Nc('RN9','10k','cpu',140,62,'VCPU',['P_MIO_n','P_BLAST_n','P_FERR_n','P_DP0','P_DP1','P_DP2','P_DP3','P_CLKMUL'])

@@ -7,7 +7,7 @@ Two LFE5U-45F-6TG144, joined by 12 wires (`rtl/link.v`):
 
 | FPGA | Does | Pins of 98 |
 |---|---|---|
-| `fpga_cpu` | 486 bus, SRAM, DMA (2x 8237), interrupts (2x 8259), 8254, CMOS clock, keyboard, VGA registers and memory, BIOS loader | 97 |
+| `fpga_cpu` | 486 bus, SRAM, DMA (2x 8237), interrupts (2x 8259), 8254, CMOS clock, keyboard, VGA registers and memory, BIOS loader | 98 |
 | `fpga_bridge` | Zorro II, Janus registers and 128 kB shared RAM, ISA bus, DRQ and IRQ inputs, wires to the Pico | 95, and 3 for its flash |
 
 It replaces the Zorro + ISA card; it is not an add-on for it.
@@ -36,7 +36,7 @@ JP1 with nothing fitted is 25 MHz, the setting for a first test of any chip. A a
 PC time, the ISA bus and the Amiga side always run from the 50 MHz oscillator, so none of this changes them.
 
 ## Bus and cache
-- SRAM: 3 clocks for a single read or write (T1 T2 T2), 9 for a cache line (12 at 40 MHz).
+- SRAM: 3 clocks for a single read or write (T1 T2 T2), 9 for a cache line. At 40 MHz 4 and 13: the address comes too late there to be used at once.
 - The 486's own cache holds SRAM only. Shared memory, the ISA bus and the BIOS copy are never cached (KEN#).
 - Write-through only. A chip that can do write-back is told not to (WB/WT#).
 - The card takes the bus with BOFF#, for DMA and for video memory. The 486 lets go at once, even in the middle of a cycle, and
@@ -161,15 +161,23 @@ has to wait for them. The next word of a burst, the tightest step, then needs 52
 |---|---|---|
 | 25 MHz | 80 ns | safe |
 | 33 MHz | 60 ns | safe, 8 ns over |
-| 40 MHz | 75 ns, one clock more than the others | safe; the 50 ns of two clocks would not be with slow chips |
+| 40 MHz | 75 ns, one clock more a word than the others | safe; the 50 ns of two clocks would not be with slow chips |
 
 - With all neighbours switching at once WE# and OE# move by at most 0.44 V and the 486's clock by 0.24 V, against 0.8 V allowed.
 - 74LVCH162245A in place of U8-U11 (same pins, 30 ohm built in) would damp the ringing but settle too late: 12 ns on the address lines before they were laid again.
 - `tools/memroute.py` lays every memory line chip after chip along the two rows; Freerouting had joined them like a tree. That
   took the worst dip below ground from 2.15 to 1.72 V and cleaned up WE# and OE#, but did not shorten the settling.
-- The PLL sends the 486 its clock early, so that the 486 sees each edge about 2.5 ns before the FPGA. **The PLL phase in
-  `clocks.v` is an estimate**: check it with a scope and adjust `CPHASE`.
-- The simulation has no delay in the SRAM or the buffers' data path; the table above is the only check of those.
+- The 486 must see each clock edge a little before the FPGA does. How much depends on the routes inside the FPGA, which nextpnr reports but does not
+  check. `tools/pintimes.py` adds them up from its delay file: 4 ns, and at least 1.2 ns to spare on every path of the 486 and the SRAM in the images
+  that `build.sh` makes now. It refuses a placement with less than 1 ns. **Until this was looked at the images had a lead of 10 ns instead of the 2.5 meant,
+  and would have failed at any speed**: the 486 moved its address while the SRAM was still being written.
+- Pad delays are Project Trellis's, the clock tree is worked out from Lattice's data sheet and the fastest chip is taken as twice as fast as the slowest.
+  A scope on U5 pin C3 and ADS# is still a good idea; `CPHASE` in `clocks.v` moves the lead in steps of 1.25 ns.
+
+## LOCK#
+Janus shares lock bytes that either processor takes by reading and writing them in one go: TAS on the Amiga, XCHG on the 486. The 486 marks its pair of
+cycles with LOCK# (U5 N15, through a spare channel of U6 to pin 107 of U1). The Amiga cannot be made to wait, so the 486 gives way: see `fpga_bridge.v`.
+Without it both can own a lock, or it stays taken for ever; the bench shows both within a few hundred tries.
 
 ## Checks
 - `sim/vga.sh`: the VGA BIOS sets 11 modes or variants and a test floppy draws in each, with thousands of random register and memory
@@ -194,8 +202,16 @@ has to wait for them. The next word of a burst, the tightest step, then needs 52
   the BIOS's 256-colour mode, which the reference stores differently from a real VGA. No sound card is modelled, and the frame rate says nothing about the real card's. An hour or so each.
 - `sim/tb.sh`: 560 to 2050 checks on the whole card at each bus speed, with 8, 16, 24 and 32 MB, with VGA off and on, and with the two FPGAs waking in either order. The 486 pin model uses the slowest data sheet
   delays, drives X until then and checks setup and hold; the Amiga runs at 7.09 MHz; ISA cards cover memory, I/O and DMA. It also checks that
-  two drivers are never on one wire. `sim/faults.py` plants 35 faults one
+  two drivers are never on one wire. `sim/faults.py` plants 39 faults one
   at a time: all are caught, one of them (registers not sent again to the Pico) only by `sim/vga.sh` with `PICOERR=5000`.
+- `sim/amiga.sh`: two processors at once. vAmiga's 68000 boots a Kickstart (the free AROS one; `KICK=` takes your own) and every one of its accesses to the card is a
+  Zorro II cycle on this Verilog, while the 486 runs a small ROM. Kickstart finds and places the card; then bytes, words, longs, MOVEM and TAS in the shared memory,
+  16 KB passed over and back, 200 interrupts one way and 100 the other, a key, and one counter that both raise 1000 times behind a TAS/XCHG lock.
+  **Commodore's janus.library has not been run**: `ADF=` and `IMG=` are there for it. By Commodore's reference manual and users' accounts it starts the PC and then waits for the
+  PC's BIOS to set up the shared memory. An ordinary PC BIOS does not do that, so a Janus extension to the BIOS is still to be written or found.
+- `sim/timing.sh`: the same bench with real delays: the 486's data sheet, buffers, SRAM, tracks as ngspice has them and the pins of the finished FPGA images.
+  Every signal is unknown from its first possible change until it has settled. All three speeds, slow and fast FPGAs with slow and fast chips round them, VGA off and
+  on: 24 runs, all pass. `LEAD=9.8` shows what the old images would have done.
 - `tools/pcb_full.py` places the 347 parts on a 294 x 106 mm board and discards any routing: no overlaps, no clearance errors.
   `tools/pins_full.py` then exchanges FPGA pins and buffer channels so that fewer wires cross, and `tools/gen_full.py` draws the
   schematic to match.

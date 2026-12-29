@@ -28,6 +28,8 @@ r('ent->ppte = &(mem[base_addr2 + j * 4]);','ent->pa = base_addr2 + j * 4; ent->
 r('*(ent->ppte) |= 1 << 6; // dirty','if (!ent->dirty) { pstore8(cpu, ent->pa, pload8(cpu, ent->pa) | 64); ent->dirty = true; }')
 r('static unsigned tlb_gen;','unsigned long long hook_walks; static unsigned tlb_gen;')
 s=s.replace('usleep(1);','')
+# XCHG with memory: LOCK# from the read to the write
+r('uword tmp = lb(b); \\\n\tsb(b, la(a)); \\','extern int bus_lock; bus_lock = 1; uword tmp = lb(b); \\\n\tsb(b, la(a)); \\'); r('\tsa(a, tmp);\n#define XCHGb','\tsa(a, tmp); bus_lock = 0;\n#define XCHGb')
 s+='''
 int  hook_halted(CPUI386 *c){return c->halt;} int hook_if(CPUI386 *c){return (c->flags&IF)!=0;}
 void hook_intr(CPUI386 *c,int v){c->intr=v;}  void hook_top(CPUI386 *c){c->seg[SEG_CS].base=0xffff0000;}

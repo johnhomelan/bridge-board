@@ -32,7 +32,7 @@ module vga (
     // loads the latches of the bytes it asked for only; a real VGA loads all four.
     output reg         fast, input wire fast_wr, fast_rd, input wire [15:2] fast_a, input wire [3:0] fast_be, input wire [31:0] fast_d,
     // the SRAM: request it, then drive it while granted, and let go
-    output wire        breq, input wire bgnt, output reg brel,
+    input  wire        at40, output wire breq, input wire bgnt, output reg brel,
     output wire [19:2] b_a, output wire [3:0] b_be, output wire [31:0] b_d, output wire b_drv, b_rd, b_we, input wire [31:0] b_q,
     // words for the Pico
     output reg         tx_v, output reg [31:0] tx_d, input wire tx_ack
@@ -202,10 +202,10 @@ module vga (
     assign b_a = {bo[15] ? {3'b110 | {2'b00, bo[14]}, ~bo[14]} : {3'b101, bo[14]}, bo[13:0]};
     assign b_be = wrs ? qh[35:32] : 4'b1111;
     assign b_d = qh[31:0], b_drv = wrs, b_we = (es == E_WE), b_rd = (es == E_R0) | (es == E_R1) | (es == E_S0) | (es == E_S1);
-    reg [17:0] rf [0:511]; reg [17:0] rfq; reg s_reg; reg [8:0] sreg;        // copy of all registers for the slow scan
+    reg more; reg [17:0] rf [0:511]; reg [17:0] rfq; reg s_reg; reg [8:0] sreg;        // copy of all registers for the slow scan
     always @(posedge clk) begin rfq <= rf[sreg]; if (rh) rf[rh_r] <= rh_d; end
     always @(posedge clk)
-        if (rst) begin es <= E_IDLE; busy <= 0; scan <= 0; ea <= 0; left <= 0; now <= 0; lat <= 0; off <= 0; op_q <= 0; op_done <= 0; brel <= 0;
+        if (rst) begin es <= E_IDLE; busy <= 0; scan <= 0; ea <= 0; left <= 0; now <= 0; lat <= 0; off <= 0; op_q <= 0; op_done <= 0; brel <= 0; more <= 0;
             sreg <= 0; f_we <= 0; f_d <= 0; rh <= 0; rh_r <= 0; rh_d <= 0; fw <= 0; s_reg <= 0; p_we <= 0; p_o <= 0; bk_done <= 0; fl_done <= 0; fl_n <= 0; si0 <= 0; si1 <= 0; sc <= 0; first <= 0; last <= 0; sum <= 0; end
         else begin
             op_done <= 0; brel <= 0; f_we <= 0; p_we <= 0; bk_done <= 0; fl_done <= 0;
@@ -232,20 +232,20 @@ module vga (
                 E_SET: es <= E_WE;
                 E_WE: begin p_we <= 1; p_o <= wo; es <= (qn > 1) ? E_SET : work; end      // two clocks a word
                 E_R0: es <= E_R1;                            // the address goes out
-                E_R1: es <= E_R2;                            // the SRAM answers
+                E_R1: begin more <= at40 & ~more; if (~at40 | more) es <= E_R2; end      // the SRAM answers; it gets a clock more at 40 MHz
                 E_R2: begin
                     lat <= b_q;
                     for (jr = 0; jr < 4; jr = jr + 1) if (now[jr])
                         op_q[8*jr +: 8] <= ch4 ? b_q[8*jr +: 8] : oer ? b_q[8*{gr[4][1], jr[0]} +: 8] : gr[5][3] ? cmp : b_q[8*gr[4][1:0] +: 8];
                     es <= (left == 0) ? E_REL : E_PICK;
                 end
-                // a block for the Pico: each address stands for two clocks on the pins, S1 and the S0 that takes its word
+                // a block for the Pico: each address stands for two clocks on the pins (three at 40 MHz), S1 and the S0 that takes its word
                 E_HEAD: begin if (si0 != si1) begin f_we <= 1; f_d <= {1'b1, head | {2'b00, fold(head) ^ 2'b01, 28'd0}}; end es <= E_S0; end
                 E_S0: begin
                     if (~first) begin if (si0 != si1) begin f_we <= 1; f_d <= {1'b0, b_q}; end sum <= sum ^ b_q; end
                     first <= 0; es <= (first | ~last) ? E_S1 : (si0 != si1) ? E_SUM : E_ONE;
                 end
-                E_S1: begin last <= (sc == si1); sc <= sc + 1'b1; es <= E_S0; end
+                E_S1: begin more <= at40 & ~more; if (~at40 | more) begin last <= (sc == si1); sc <= sc + 1'b1; es <= E_S0; end end
                 E_ONE: begin f_we <= 1; f_d <= {1'b1, head | {2'b00, fold(head) ^ fold(sum) ^ 2'b01, 28'd0}}; es <= E_SUM; end
                 E_SUM: begin f_we <= 1; f_d <= {1'b0, sum}; es <= E_REL; bk_done <= 1; s_reg <= 1; end      // the one word, or the check
                 E_REL: begin brel <= 1; es <= E_IDLE; if (~scan & busy) begin busy <= 0; op_done <= 1; end end

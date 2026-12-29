@@ -46,12 +46,13 @@ module fpga_bridge #(parameter RESET_CLKS = 50000) (
     // ---- shared memory ----
     wire [1:0] pc_we; reg [16:1] pa; reg [15:0] pd; wire [15:0] pq; reg [7:0] evt; reg [1:0] pbe; reg pwe;
     wire ready, pc_reset, i3, i7, kstb, buf_a0; wire [7:0] kd, mode; wire u0, u1, u2; wire [1:0] u3; wire sl_u;
+    wire am_we; wire [16:1] am_a;
     assign pc_we = pwe ? pbe : 2'b00;
     z2_janus u_j (.clk(clk), .z_rst_n(z_rst_n), .z_as_n(z_as_n), .z_uds_n(z_uds_n | wait_w), .z_lds_n(z_lds_n | wait_w),
         .z_read(z_read), .z_doe(z_doe), .z_cfgin_n(z_cfgin_n), .z_a({z_ah, aq}), .z_d_in(z_ad), .z_d_out(zd_out), .z_d_oe(zd_oe),
         .z_slave_n(sl_u), .z_cfgout_n(z_cfgout_n), .z_sel(sel), .z_int2(int2_drive), .io_space(io_s), .pc_we(pc_we), .pc_addr(pa), .pc_d(pd), .pc_q(pq),
         .pc_evt(evt), .pc_ready(ready), .pc_reset(pc_reset), .irq3_req(i3), .irq7_req(i7), .kbd_stb(kstb), .kbd_data(kd), .mode(mode),
-        .buf_at_a0000(buf_a0), .default_mda(u0), .speaker_on(u1), .drive_to_pc(u2), .flipper(u3));
+        .buf_at_a0000(buf_a0), .default_mda(u0), .speaker_on(u1), .drive_to_pc(u2), .flipper(u3), .am_we(am_we), .am_a(am_a));
     assign led_configured = ~z_cfgout_n;
 
     // ---- requests from the CPU FPGA, one at a time ----
@@ -60,7 +61,7 @@ module fpga_bridge #(parameter RESET_CLKS = 50000) (
     link_tx #(4) u_tx (.clk(clk), .rst(rst), .valid(tv), .data(td), .ready(trdy), .pin(lk_out));
     wire [3:0] op = rd[52:49]; wire [23:0] ra = rd[48:25]; wire [1:0] rb = rd[24:23]; wire [15:0] rw = rd[22:7]; wire [3:0] re = rd[6:3];
     reg req, m_we, m_io, m_dma, m_tc; reg [2:0] m_ch; reg [23:0] m_a; reg [1:0] m_be; reg [15:0] m_d; wire m_done; wire [15:0] m_q; wire tmo;
-    reg [2:0] sh; reg p_resp, p_wait; reg [15:0] r_q; reg restart;
+    reg [2:0] sh; reg [1:0] lkr; reg pww, wlk, clob; reg p_resp, p_wait; reg [15:0] r_q; reg restart;
     wire [7:0] drq_r; wire v_on = drq_r[4]; wire [7:0] drq = drq_r & 8'hEF; wire drq_new; wire [15:0] irq; reg [7:0] drq_l; reg [15:0] irq_l; reg p_drq, p_irq, p_key, p_am3, p_am7, p_st; reg [7:0] key; reg [15:0] tick; reg [9:0] st_l;
     // The jumpers sit on inputs of the shift registers that no ISA line needs: IRQ1 and IRQ2 are speed
     // jumpers A and B, IRQ8 asks the Amiga for I/O space (not cached), DRQ4 turns the VGA off. Low when fitted.
@@ -68,18 +69,28 @@ module fpga_bridge #(parameter RESET_CLKS = 50000) (
     wire [9:0] st_now = {ready, pc_reset, buf_a0, mode[6:0]};
     always @(posedge clk)
         if (rst) begin
-            req <= 0; m_we <= 0; m_io <= 0; m_dma <= 0; m_tc <= 0; m_ch <= 0; m_a <= 0; m_be <= 0; m_d <= 0; sh <= 0; p_resp <= 0; p_wait <= 0; r_q <= 0; restart <= 0;
+            req <= 0; m_we <= 0; m_io <= 0; m_dma <= 0; m_tc <= 0; m_ch <= 0; m_a <= 0; m_be <= 0; m_d <= 0; sh <= 0; lkr <= 0; pww <= 0; wlk <= 0; clob <= 0; p_resp <= 0; p_wait <= 0; r_q <= 0; restart <= 0;
             pa <= 0; pd <= 0; pbe <= 0; pwe <= 0; evt <= 0; tv <= 0; td <= 0; drq_l <= 0; irq_l <= 0; p_drq <= 0; p_irq <= 0; p_key <= 0; p_am3 <= 0; p_am7 <= 0; p_st <= 1; key <= 0; tick <= 0; st_l <= 0;
         end else begin
             pwe <= 0; evt <= 0; restart <= 0; sh <= {sh[1:0], 1'b0};
             if (rv) case (op)
                 0, 1, 2, 3: begin req <= 1; m_dma <= 0; m_we <= op[0]; m_io <= op[1]; m_a <= ra; m_be <= rb; m_d <= rw; m_tc <= 0; end
-                4: begin pa <= ra[16:1]; sh[0] <= 1; end
-                5: begin pa <= ra[16:1]; pd <= rw; pbe <= rb; pwe <= 1; if (re != 0) evt[re - 1] <= 1; p_resp <= 1; end
+                4: if (re == 9) begin lkr <= 2'b01; pbe <= rb; pa <= ra[16:1]; end else begin pa <= ra[16:1]; sh[0] <= 1; end
+                5: begin pd <= rw; pbe <= rb; pww <= 1; wlk <= (re == 9) & (pa == ra[16:1]); pa <= ra[16:1]; if (re != 0 && re != 9) evt[re - 1] <= 1; end
                 6, 7: begin req <= 1; m_dma <= 1; m_we <= op[0]; m_io <= 0; m_be <= 2'b11; m_ch <= ra[2:0]; m_d <= rw; m_tc <= rd[6]; end
                 9: if (re != 0) evt[re - 1] <= 1;                // 10 is a word for the Pico, below
                 default: ;
             endcase
+            // Locks. Janus shares bytes that either side takes by a read and a write nobody may come between: TAS on the Amiga, one /AS for both;
+            // XCHG on the 486, two cycles with LOCK#. The Amiga cannot be held up, so the 486 gives way:
+            // - its locked read waits for the end of a cycle of the Amiga's, then leaves FF ("taken") behind until its write comes;
+            // - its locked write is dropped if the Amiga has written there meanwhile (a lock given back must stay free);
+            // - no write of its goes into the middle of a cycle of the Amiga's on the same word, which may be a TAS.
+            // An Amiga cycle that begins now reaches the memory at least a clock after this.
+            if (am_we && am_a == pa) clob <= 1;
+            if (lkr[0]) lkr <= 2'b10;                        // the memory reads
+            if (lkr[1] & ~as_s[0]) begin lkr <= 0; pwe <= 1; pd <= 16'hFFFF; r_q <= pq; p_resp <= 1; clob <= 0; end
+            if (pww & (~as_s[0] | (dph & am_a != pa))) begin pww <= 0; pwe <= ~(wlk & clob); wlk <= 0; p_resp <= 1; end
             if (sh[1]) begin r_q <= pq; p_resp <= 1; end
             if (m_done) begin
                 req <= 0; r_q <= tmo ? 16'hFFFF : m_q;

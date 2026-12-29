@@ -2491,18 +2491,18 @@
       (pin output line 
         (at 17.78 -27.94 180) 
         (length 2.54) 
-        (name "HLDA" (effects (font (size 1.27 1.27)))) 
-        (number "P15" (effects (font (size 1.27 1.27))))) 
+        (name "~{LOCK}" (effects (font (size 1.27 1.27)))) 
+        (number "N15" (effects (font (size 1.27 1.27))))) 
       (pin output line 
         (at 17.78 -30.48 180) 
         (length 2.54) 
+        (name "HLDA" (effects (font (size 1.27 1.27)))) 
+        (number "P15" (effects (font (size 1.27 1.27))))) 
+      (pin output line 
+        (at 17.78 -33.02 180) 
+        (length 2.54) 
         (name "~{FERR}" (effects (font (size 1.27 1.27)))) 
         (number "C14" (effects (font (size 1.27 1.27))))) 
-      (pin output line 
-        (at 17.78 -35.56 180) 
-        (length 2.54) 
-        (name "~{LOCK}" (effects (font (size 1.27 1.27)))) 
-        (number "N15" (effects (font (size 1.27 1.27))))) 
       (pin output line 
         (at 17.78 -38.1 180) 
         (length 2.54) 

@@ -8,11 +8,11 @@
 //   3      33.3 MHz   A and B           (as A)
 //
 // The multiplier is the 486's own (CLKMUL pin). cpu leads cclk, so that after the pin and the track
-// the 486 sees each edge about 2.5 ns before the FPGA's registers do.
+// the 486 sees each edge about 4 ns before the FPGA's registers do.
 `default_nettype none
 module clocks (input wire clk50, input wire [1:0] speed, output wire cclk, cpu);
 `ifdef SYNTHESIS
-    // 800 MHz VCO; divide by 32, 24, 20. One step of CPHASE is 1.25 ns; cpu is 5 steps early.
+    // 800 MHz VCO; divide by 32, 24, 20. One step of CPHASE is 1.25 ns; cpu is 4 steps early, the rest comes from the routes: tools/pintimes.py adds it up
     wire a50, a25, a33, a40, b50, b25, b33, b40;
     `define PLL_FIXED .PLLRST_ENA("DISABLED"), .INTFB_WAKE("DISABLED"), .STDBY_ENABLE("DISABLED"), .DPHASE_SOURCE("DISABLED"), \
         .OUTDIVIDER_MUXA("DIVA"), .OUTDIVIDER_MUXB("DIVB"), .OUTDIVIDER_MUXC("DIVC"), .OUTDIVIDER_MUXD("DIVD"), \
@@ -25,7 +25,7 @@ module clocks (input wire clk50, input wire [1:0] speed, output wire cclk, cpu);
     EHXPLLL #(`PLL_FIXED, .CLKOS_CPHASE(31), .CLKOS2_CPHASE(23), .CLKOS3_CPHASE(19))
         u_a (`PLL_PORTS, .CLKFB(a50), .CLKOP(a50), .CLKOS(a25), .CLKOS2(a33), .CLKOS3(a40));
     (* ICP_CURRENT="12", LPF_RESISTOR="8", MFG_ENABLE_FILTEROPAMP="1", MFG_GMCREF_SEL="2" *)
-    EHXPLLL #(`PLL_FIXED, .CLKOS_CPHASE(31+27), .CLKOS2_CPHASE(23+19), .CLKOS3_CPHASE(19+15))
+    EHXPLLL #(`PLL_FIXED, .CLKOS_CPHASE(31+28), .CLKOS2_CPHASE(23+20), .CLKOS3_CPHASE(19+16))
         u_b (`PLL_PORTS, .CLKFB(b50), .CLKOP(b50), .CLKOS(b25), .CLKOS2(b33), .CLKOS3(b40));
     // speed only changes while everything on cclk is held in reset
     (* keep *) wire cmux = speed[0] ? a33 : speed[1] ? a40 : a25;
@@ -38,7 +38,9 @@ module clocks (input wire clk50, input wire [1:0] speed, output wire cclk, cpu);
     always @* case (speed) 0: h = 20.0; 2: h = 12.5; default: h = 15.0; endcase
     initial h = 20.0;
     always begin #(h) b = ~b; end
-    assign cpu = b; assign #2.5 cclk = b;                    // cpu as the 486 sees it
+    real lead; initial if (!$value$plusargs("lead=%f", lead)) lead = 2.5;
+    reg c = 0; always @(b) c <= #(lead) b;
+    assign cpu = b, cclk = c;                                // cpu as the 486 sees it
 `endif
 endmodule
 

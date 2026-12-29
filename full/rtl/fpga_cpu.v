@@ -8,6 +8,8 @@
 //   T2  | decoded; SRAM already reading  |
 //   T2  | BRDY#; WE# in the first half   | a burst goes on with two clocks for each further word, three at 40 MHz
 //
+// At 40 MHz there is one more T2 after T1, in which the address settles.
+//
 // The 486's cache holds SRAM below A0000 and above 1 MB only: KEN# is low at rest and goes high for
 // everything else. The cache is write-through, so SRAM is always up to date; when DMA writes to it,
 // EADS# makes the 486 drop its copy, with the address sent back through the turned-round buffers.
@@ -24,7 +26,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
     // 486
     output wire        cpu_clk,
     output reg         cpu_reset, cpu_boff_n, cpu_brdy_n, cpu_ken_n, cpu_eads_n, cpu_a20m_n, output wire cpu_intr, cpu_nmi,
-    input  wire        cpu_ads_n, cpu_wr, cpu_dc, cpu_mio, cpu_a31, cpu_blast_n,
+    input  wire        cpu_ads_n, cpu_wr, cpu_dc, cpu_mio, cpu_a31, cpu_blast_n, cpu_lock_n,
     // local 3.3 V bus, shared by the 486 buffers, the SRAM and this FPGA
     inout  wire [24:2] la, inout wire [3:0] lbe_n, inout wire [31:0] ld,
     output reg         abuf_to_cpu, dbuf_oe_n, dbuf_to_cpu,  // the address buffers are off while cpu_reset is high
@@ -97,7 +99,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
     vga u_v (.clk(clk), .clk50(clk50), .rst(crst), .on(v_on & v_room), .a(io_a), .rd(io_rd), .wr(io_wr), .d(io_d), .q(v_q), .hit(v_hit), .col(v_col),
         .start(v_start), .op_wr(qwr), .op_a(qa[16:2]), .op_be(pend), .op_d(qd), .ready(v_ready), .op_q(v_oq), .op_done(v_done), .win(v_win), .mem_on(v_mem),
         .fast(v_fast), .fast_wr(v_fwr), .fast_rd(v_frd), .fast_a(qa[15:2]), .fast_be(pend), .fast_d(ld),
-        .breq(v_req), .bgnt(v_gnt), .brel(v_rel), .b_a(v_ba), .b_be(v_bbe), .b_d(v_bd), .b_drv(v_drv), .b_rd(v_rd), .b_we(v_we), .b_q(ld), .tx_v(v_txv), .tx_d(v_txd), .tx_ack(v_txa));
+        .at40(at40), .breq(v_req), .bgnt(v_gnt), .brel(v_rel), .b_a(v_ba), .b_be(v_bbe), .b_d(v_bd), .b_drv(v_drv), .b_rd(v_rd), .b_we(v_we), .b_q(ld), .tx_v(v_txv), .tx_d(v_txd), .tx_ack(v_txa));
     reg intr_r, nmi_r; always @(posedge clk) begin intr_r <= intr_i; nmi_r <= nmi_i; end
     assign cpu_intr = intr_r; assign cpu_nmi = nmi_r;
 
@@ -169,8 +171,10 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
     // ---- 486 cycles ----
     reg [31:0] rvq; always @(posedge clk) rvq <= rv[qa[3:2]];
     localparam IDLE = 0, RDY = 1, NEXT = 2, STEP = 3, CHIP = 4, LINK = 5, BURST = 6, DONE = 7, CAPT = 8, INTA = 9, CHK = 10, ROM = 11, PRE = 12, VW = 13, VR = 14, VWAIT = 15;
-    reg [3:0] st; reg [24:2] qa; reg q31, qwr, qdc, qmio, fast; reg [3:0] pend; reg [31:0] qd; reg [1:0] n; reg step16, stepodd; reg [15:0] idx3b, idx3d; reg fcr80;
+    reg [3:0] st; reg [24:2] qa; reg q31, qwr, qdc, qmio, qlk, fast; reg [3:0] pend; reg [31:0] qd; reg [1:0] n; reg step16, stepodd; reg [15:0] idx3b, idx3d; reg fcr80;
     reg lk_cpu; reg lk_busy; reg ka; reg bwait; wire at40 = (speed == 2);      // speed never changes while the 486 runs
+    // At 40 MHz the address comes too late to be used at the end of T1: only ADS# is taken there, the rest a clock later. Every cycle is one clock longer.
+    reg ads_q, room_q; wire late = at40 & ~ads_q & room_q;   // a cycle has begun and its address is taken at the end of this clock
     wire [24:14] pm = qa[24:14];
     wire low_ram  = (pm[24:16] < 9'h00A);
     wire ext_ram  = (pm[24:20] != 0) & ({1'b0, pm[24:23]} < banks);
@@ -256,6 +260,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
     wire mem_we = is_ld ? ld_we : m_we; wire [24:0] ma = is_ld ? ld_a : {1'b0, m_addr}; wire [1:0] mb = is_ld ? 2'b11 : m_be; wire [15:0] mw = is_ld ? ld_w : m_wd;
     wire m_low = (ma[24:16] < 9'h00A), m_ext = (ma[24:20] != 0) & ({1'b0, ma[24:23]} < banks);
     wire m_ok = is_ld | m_low | m_ext;
+    wire room = (st == IDLE) & ~cpu_reset & (bs == B_CPU) & cpu_boff_n & boff_q & ~want;    // a cycle may begin now; one that begins as BOFF# goes low comes again
     wire want_rst = ~loaded | ~alive | ~jr_ready | jr_reset;
     reg swr, shut, ilock; wire want = ((m_req & ~m_ack) | v_req) & ~ilock;   // ilock: between the two halves of an interrupt acknowledge
 
@@ -265,16 +270,16 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
             sr_oe_n <= 1; own <= 1; oa <= 0; obe <= 0; od <= 0; od_oe <= 0; we_p <= 0; lk_v <= 0; lk_d <= 0; lk_busy <= 0; lk_cpu <= 0;
             io_a <= 0; io_rd <= 0; io_wr <= 0; io_d <= 0; inta <= 0; bs <= B_OFF; boff_q <= 1; ilock <= 0; v_start <= 0; v_gnt <= 0; v_txa <= 0; v_fwr <= 0; vrd <= 0; vr_ok <= 0; vr_a <= 0; is_ld <= 0; m_done <= 0; m_ack <= 0; m_rd <= 0; i_ack <= 0;
             rcnt <= 0; cold <= 1; swr <= 0; shut <= 0; pend <= 0; qd <= 0; n <= 0; idx3b <= 0; idx3d <= 0; fcr80 <= 0; step16 <= 0; stepodd <= 0;
-            qa <= 0; q31 <= 0; qwr <= 0; qdc <= 0; qmio <= 0; dack_l <= 0; ka <= 0; bwait <= 0;
+            qa <= 0; q31 <= 0; qwr <= 0; qdc <= 0; qmio <= 0; qlk <= 0; dack_l <= 0; ka <= 0; bwait <= 0; ads_q <= 1; room_q <= 0;
         end else begin
             if (key_ack) ka <= 1;
             cpu_eads_n <= 1; cpu_a20m_n <= a20 | vecph; io_rd <= 0; io_wr <= 0; inta <= 0; m_done <= 0; m_ack <= 0; i_ack <= 0; shut <= 0;
-            boff_q <= cpu_boff_n; v_start <= 0; v_txa <= 0; v_fwr <= 0; if (lk_v & lk_rdy) lk_v <= 0;
+            boff_q <= cpu_boff_n; ads_q <= cpu_ads_n; room_q <= room & ~late; v_start <= 0; v_txa <= 0; v_fwr <= 0; if (lk_v & lk_rdy) lk_v <= 0;
 
             // ---- 486 side ----
             case (st)
-            IDLE: if (~cpu_reset & ~cpu_ads_n & (bs == B_CPU) & cpu_boff_n & boff_q & ~want) begin   // a cycle that begins as BOFF# goes low comes again
-                qa <= la; q31 <= cpu_a31; qwr <= cpu_wr; qdc <= cpu_dc; qmio <= cpu_mio; pend <= ~lbe_n; n <= 0;
+            IDLE: if (at40 ? late : (~cpu_ads_n & room)) begin
+                qa <= la; q31 <= cpu_a31; qwr <= cpu_wr; qdc <= cpu_dc; qmio <= cpu_mio; qlk <= ~cpu_lock_n; pend <= ~lbe_n; n <= 0;
                 dbuf_to_cpu <= ~cpu_wr; dbuf_oe_n <= 0; sr_oe_n <= cpu_wr | ~cpu_mio | cpu_a31;   // read before knowing if it is SRAM
                 st <= CHK;
             end
@@ -286,7 +291,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
                 end else if (hit | vf) begin cpu_ken_n <= 1; st <= ROM; fast <= 1; vrd <= vf; end
                 else begin cpu_ken_n <= 1; sr_oe_n <= 1; st <= (vr_ok & ~qwr & qmio & (qa == vr_a)) ? DONE : CAPT; end
             end
-            ROM: begin cpu_brdy_n <= 0; st <= RDY; end       // KEN# must be seen high a clock before BRDY#
+            ROM: if (at40 & ~bwait) bwait <= 1; else begin cpu_brdy_n <= 0; st <= RDY; end       // KEN# must be seen high a clock before BRDY#; at 40 MHz BLAST# needs one more to follow it
             RDY: begin                                       // the 486 has just sampled BRDY#
                 bwait <= 0;
                 cpu_brdy_n <= 1; od_oe <= 0; if (~cpu_blast_n) vrd <= 0;
@@ -294,7 +299,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
                 else st <= fast ? BURST : NEXT;
             end
             BURST: if (at40 & ~bwait) bwait <= 1; else begin cpu_brdy_n <= 0; st <= RDY; end      // 50 ns is too little for the next word at 40 MHz: 75
-            NEXT: begin qa[3:2] <= la[3:2]; pend <= ~lbe_n; n <= 0; st <= CAPT; end    // more of a burst that is not from SRAM
+            NEXT: if (at40 & ~bwait) bwait <= 1; else begin qa[3:2] <= la[3:2]; pend <= ~lbe_n; n <= 0; st <= CAPT; end    // more of a burst that is not from SRAM
             CAPT: begin
                 n <= n + 1'b1;                               // write data is good at the first of these; two clocks for the reset vector
                 if ((n == 0) & vgam & qwr & v_ready) begin qd <= ld; v_start <= 1; cpu_brdy_n <= 0; st <= RDY; end   // into the VGA's queue
@@ -322,7 +327,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
                         io_a <= p; io_d <= hbyte; st <= CHIP;
                     end else if (~lk_busy & ~lk_v & ~(i_req & ~i_ack)) begin
                         lk_busy <= 1; lk_cpu <= 1; lk_v <= 1; st <= LINK;
-                        if (is_shm)       lk_d <= {4'd5 - {3'd0, ~qwr}, 7'd0, sh_a[16:1], 1'b0, hb, both ? hd : {2{hbyte}}, (qwr & s_mono) ? 4'd1 : (qwr & s_col) ? 4'd2 : 4'd0, 3'd0};
+                        if (is_shm)       lk_d <= {4'd5 - {3'd0, ~qwr}, 7'd0, sh_a[16:1], 1'b0, hb, both ? hd : {2{hbyte}}, qlk ? 4'd9 : (qwr & s_mono) ? 4'd1 : (qwr & s_col) ? 4'd2 : 4'd0, 3'd0};   // 9: half of a locked pair
                         else if (aio_hit) lk_d <= {4'd5 - {3'd0, ~qwr}, 7'd0, 5'b11110, aio[11:1], 1'b0, 2'b10, {2{hbyte}}, aev, 3'd0};
                         else              lk_d <= {{2'b00, is_io, qwr}, is_io ? 8'h00 : sa[23:16], sa[15:1], 1'b0, both ? 2'b11 : hb[0] ? 2'b01 : 2'b10, both ? hd : {2{hbyte}}, 7'd0};
                         if (aio_hit & qwr) begin
@@ -367,7 +372,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
             case (bs)
             B_CPU: begin
                 own <= 0; abuf_to_cpu <= 0; hw <= 0;
-                if (want & ~cpu_reset & boff_q & (st == IDLE | st == VWAIT)) begin cpu_boff_n <= 0; is_ld <= 0; bs <= B_HOLD; end
+                if (want & ~cpu_reset & boff_q & ((st == IDLE & ~late) | st == VWAIT)) begin cpu_boff_n <= 0; is_ld <= 0; bs <= B_HOLD; end
             end
             B_HOLD: begin                                    // the 486 floats a clock later: turn the address buffers round
                 hw <= hw + 1'b1; if (hw == 1) abuf_to_cpu <= 1;
@@ -409,7 +414,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
                 cold <= want_rst; swr <= 0; vecph <= 1; ilock <= 0;
                 if (want_rst) rcnt <= 0; else if (~&rcnt) rcnt <= rcnt + 1'b1;
                 if (~want_rst & (&rcnt) & (bs == B_CPU) & ~own) cpu_reset <= 0;
-            end else if ((want_rst | swr) & (bs == B_CPU) & (st == IDLE || st == DONE) & ~want & ~v_start & cpu_boff_n) begin
+            end else if ((want_rst | swr) & (bs == B_CPU) & ((st == IDLE & ~late) || st == DONE) & ~want & ~v_start & cpu_boff_n) begin
                 cpu_reset <= 1; rcnt <= 0; bs <= B_OFF; dbuf_oe_n <= 1; sr_oe_n <= 1; cpu_brdy_n <= 1; cpu_ken_n <= 0; od_oe <= 0; st <= IDLE; cpu_boff_n <= 1;
             end
         end

@@ -8,13 +8,19 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
     integer checks = 0, bad = 0; integer t0;
     task check(input ok, input [8*40-1:0] what); begin checks = checks + 1; if (ok !== 1'b1) begin bad = bad + 1; $display("FAIL %0s at %0t", what, $time); end end endtask
 
-    wire rst, boff_, rdy_, ken_, eads_, a20m_, intr, nmi; wire boff_n, rdy_n, ken_n, eads_n, a20m_n; assign #4 boff_n = boff_, rdy_n = rdy_, ken_n = ken_, eads_n = eads_, a20m_n = a20m_;   // FPGA clock to pin
-     wire [31:4] cia; reg blast_n = 1, ferr_n = 1; reg flt = 0, ads_n = 1, wr = 0, dc = 0, mio = 0, doe = 0; reg [31:2] a = 0; reg [3:0] be_n = 15; reg [31:0] dout = 0; wire [31:0] din;
+    wire rst, boff_, rdy_, ken_, eads_, a20m_, intr, nmi; wire boff_n, rdy_n, ken_n, eads_n, a20m_n;
+`ifdef DELAYS
+    localparam real TQ = 0, TA = 14, TD = 14;                // the 486 alone; the card adds the rest
+`else
+    localparam real TQ = 4, TA = 20.5, TD = 20.5;            // FPGA clock to pin; 14 ns after the edge (Intel 271329-003, AMD 20736), plus 6.5 ns of buffer and loaded track
+`endif
+    assign #(TQ) boff_n = boff_, rdy_n = rdy_, ken_n = ken_, eads_n = eads_, a20m_n = a20m_;   // FPGA clock to pin
+     wire [31:4] cia; reg blast_n = 1, ferr_n = 1; wire lock_n; reg lk_ = 1; reg nolock = 0; initial nolock = $test$plusargs("nolock"); assign lock_n = lk_ | nolock; reg flt = 0, ads_n = 1, wr = 0, dc = 0, mio = 0, doe = 0; reg [31:2] a = 0; reg [3:0] be_n = 15; reg [31:0] dout = 0; wire [31:0] din;
     reg zr = 0, as = 1, uds = 1, lds = 1, rd = 1, zdoe = 0; reg [23:1] za = 23'h55555; reg [15:0] zd = 0; wire [15:0] zq; wire slv, cfgo, int2;
     wire [23:0] ia; wire sbhe; wire [15:0] iw; reg [15:0] ir; wire bclk, bale, mr, mw, smr, smw, ior, iow, rf, irst, aen, tc; wire [7:0] dack; reg chrdy = 1; reg [7:0] drq = 0; reg [15:0] irq = 1;
     wire spk; wire [7:0] post, fights;
     wire io16 = ~(~aen & (ia[9:0] == 10'h334));
-    board #(.ROM_BYTES(1024), .BANKS(BANKS), .TC(TC), .TB(TB)) b (.clk(clk), .jp_n(~speed[1:0]), .jp_io_n(BANKS != 4), .jp_vga_n(VGA != 0), .v_clk(v_clk), .v_d(v_d), .ck2(c2), .c_reset(rst), .c_boff_n(boff_), .c_brdy_n(rdy_), .c_ken_n(ken_), .c_eads_n(eads_), .c_a20m_n(a20m_), .c_ia(cia), .c_blast_n(blast_n), .c_ferr_n(ferr_n), .c_intr(intr), .c_nmi(nmi), .c_float(flt), .c_ads_n(ads_n), .c_wr(wr), .c_dc(dc), .c_mio(mio),
+    board #(.ROM_BYTES(1024), .BANKS(BANKS), .TC(TC), .TB(TB)) b (.clk(clk), .jp_n(~speed[1:0]), .jp_io_n(BANKS != 4), .jp_vga_n(VGA != 0), .v_clk(v_clk), .v_d(v_d), .ck2(c2), .c_reset(rst), .c_boff_n(boff_), .c_brdy_n(rdy_), .c_ken_n(ken_), .c_eads_n(eads_), .c_a20m_n(a20m_), .c_ia(cia), .c_blast_n(blast_n), .c_ferr_n(ferr_n), .c_lock_n(lock_n), .c_intr(intr), .c_nmi(nmi), .c_float(flt), .c_ads_n(ads_n), .c_wr(wr), .c_dc(dc), .c_mio(mio),
         .c_a(a), .c_be_n(be_n), .c_do(dout), .c_doe(doe), .c_di(din), .z_rst_n(zr), .z_as_n(as), .z_uds_n(uds), .z_lds_n(lds), .z_read(rd), .z_doe(zdoe), .z_cfgin_n(1'b0), .z_a(za), .z_do(zd), .z_oe(1'b0),
         .z_di(zq), .z_slave_n(slv), .z_cfgout_n(cfgo), .z_int2(int2), .i_a(ia), .i_sbhe_n(sbhe), .i_dw(iw), .i_dr(ir), .i_bclk(bclk), .i_bale(bale), .i_memr_n(mr), .i_memw_n(mw), .i_smemr_n(smr), .i_smemw_n(smw),
         .i_ior_n(ior), .i_iow_n(iow), .i_refresh_n(rf), .i_reset(irst), .i_aen(aen), .i_tc(tc), .i_dack_n(dack), .i_iochrdy(chrdy), .i_memcs16_n(1'b1), .i_iocs16_n(io16), .i_drq(drq), .i_irq(irq),
@@ -53,9 +59,13 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
 
     // ---------------------------------------------------------------- 486 pins. The 486 sees its clock edge 2.5 ns before the FPGA does
     reg [31:0] v; integer waits, ncyc = 0; reg [7:0] vector; reg [31:0] ln [0:3]; reg filled; integer clocks;
-    // 14 ns after the edge (Intel 271329-003, AMD 20736), plus 6.5 ns of buffer and loaded track
-    localparam real TA = 20.5, TD = 20.5, TX = 3.0;
-    wire one_wait = 1;                                       // every SRAM cycle is T1 T2 T2
+    localparam real TX = 3.0;
+    // read data must stand 5 ns before the edge and 3 ns after it
+    realtime tdi = 0, tr_ = 0;
+`ifdef DELAYS
+    always @(din) begin tdi = $realtime; if (tr_ > 0 && $realtime - tr_ < 3) check(0, "read data held 3 ns"); end
+`endif
+    wire [1:0] one_wait = (speed == 2) ? 2 : 1;              // every SRAM cycle is T1 T2 T2, and one more T2 at 40 MHz
     task edge1; @(posedge c2); endtask
     // setup and hold of what the card drives
     realtime cf = 0; always @(boff_n) cf = $realtime;
@@ -82,11 +92,11 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         blast_n <= #TX 1'bx; blast_n <= #TA ~(c & ~kp);  if (c & ~kp) blast_n <= #TA 1; else blast_n <= #TA 0; end
         waits = 0; r = 0; filled = 0; clocks = 1; k = 0;
         while (!r & !bo) begin
-            edge1; clocks = clocks + 1; r = ~rdy_n; v = din; if (~boff_n) begin bo = 1; r = 0; check(k == 0, "BOFF# in a burst"); end
+            edge1; clocks = clocks + 1; r = ~rdy_n; v = (TQ == 0 && $realtime - tdi < 5) ? 32'bx : din; if (r & ~w) tr_ = $realtime; if (~boff_n) begin bo = 1; r = 0; check(k == 0, "BOFF# in a burst"); end
             if (r) begin
                 if (k == 0) filled = c & ~kp;
                 ln[ad[3:2]] = v; if (filled && k < 3) begin k = k + 1; r = 0; ad[3:2] = adr[3:2] ^ k; a <= #TX 30'bx; a <= #TA ad[31:2]; blast_n <= #TX 1'bx; blast_n <= #TA (k != 3); end
-            end else if (k == 0 && !bo) begin waits = waits + 1; if (c) begin blast_n <= #TX 1'bx; blast_n <= #TA ~ken_n; end end
+            end else if (k == 0 && !bo) begin waits = waits + 1; if (c & blast_n !== ~ken_n) begin blast_n <= #TX 1'bx; blast_n <= #TA ~ken_n; end end
             kp = ken_n; if (rst) r = 1;
             if (waits > 3000) begin check(0, "BRDY# never came"); $display("   cycle: mio %b dc %b wr %b addr %h be %b  fsm %0d bs %0d lk_busy %b lk_v %b i_req %b dma st %0d pend %b", m, d, w, ad, be, b.u_cpu.st, b.u_cpu.bs, b.u_cpu.lk_busy, b.u_cpu.lk_v, b.u_cpu.i_req, b.u_cpu.u_c.u_d.st, b.u_cpu.pend); r = 1; end end
         if (bo) begin nagain = nagain + 1; floated; end end
@@ -111,6 +121,11 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
     // an accelerator's cycle: data and strobes together with /AS
     task zfast(input [23:0] ad, input [15:0] d); begin zbusy = 1; za = ad[23:1]; rd = 0; zd = d; #140 as = 0; uds = 0; lds = 0; zdoe = 1; #400 as = 1; uds = 1; lds = 1; #35 zd = 16'hxxxx; zdoe = 0; rd = 1; #35 zbusy = 0; end endtask
     localparam Z = 24'h200000;
+    // The Janus locks: a byte is free with bit 7 clear. The Amiga takes it with TAS, a read and a write in one /AS; the 486 with XCHG, two locked cycles.
+    task ztas(input [23:0] ad, output got); reg [7:0] b8; begin zbusy = 1; za = ad[23:1]; rd = 1; #141 as = 0; uds = ad[0]; lds = ~ad[0]; #70.5 zdoe = 1; #281.5 b8 = ad[0] ? zq[7:0] : zq[15:8]; got = ~b8[7]; uds = 1; lds = 1; zdoe = 0; #141 rd = 0; #70.5 zd = {2{b8 | 8'h80}}; zdoe = 1;
+        #70.5 uds = ad[0]; lds = ~ad[0]; #211 as = 1; uds = 1; lds = 1; #35 zd = 16'hxxxx; #35.5 zdoe = 0; rd = 1; zbusy = 0; end endtask
+    task xchg(input [31:0] ad, output got); begin align; lk_ <= #TX 1'bx; lk_ <= #TA 0; bus(1, 1, 0, ad, 4'd1 << ad[1:0], 0); got = ~v[8 * ad[1:0] + 7]; bus(1, 1, 1, ad, 4'd1 << ad[1:0], 32'hFFFFFFFF); lk_ <= #TX 1'bx; lk_ <= #TA 1; end endtask
+    integer owner = 0, both = 0, wins1 = 0, wins2 = 0; reg g1, g2;
     task zreg(input [12:0] r, input [7:0] d); zcyc(Z + 24'h7E000 + r, 0, 0, 1, {8'h00, d}); endtask
 
     integer i, j; reg [31:0] x; reg ok; reg [15:0] s; integer w1, w2; reg [7:0] c1;
@@ -132,12 +147,12 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         repeat (10) state(0);
         // ---- first fetch from the top of memory, then the shadowed ROM
         bus(1, 0, 0, 32'hFFFFFFF0, 15, 0); check(v == {b.flash[4+1011], b.flash[4+1010], b.flash[4+1009], b.flash[4+1008]}, "reset vector");
-        bus(1, 0, 0, 32'h000FFFF0, 15, 0); check(v == {b.flash[4+1011], b.flash[4+1010], b.flash[4+1009], b.flash[4+1008]}, "same in low memory"); check(waits == 2, "ROM wait states");
+        bus(1, 0, 0, 32'h000FFFF0, 15, 0); check(v == {b.flash[4+1011], b.flash[4+1010], b.flash[4+1009], b.flash[4+1008]}, "same in low memory"); check(waits == (speed == 2 ? 4 : 2), "ROM wait states");
         bus(1, 0, 0, 32'h000FFC04, 15, 0); check(v == {b.flash[4+7], b.flash[4+6], b.flash[4+5], b.flash[4+4]}, "start of the loaded image");
         mw32(32'h000FFC04, 32'h0); mr32(32'h000FFC04); check(v == {b.flash[4+7], b.flash[4+6], b.flash[4+5], b.flash[4+4]}, "ROM cannot be written");
         // ---- line fills: four words in nine clocks from any starting word; nothing but SRAM is cached
         for (i = 0; i < 4; i = i + 1) mw32(32'h3000 + 4*i, 32'hC0DE0000 + i);
-        for (j = 0; j < 4; j = j + 1) begin fill(32'h3000 + 4*j); check(filled && clocks == (speed == 2 ? 12 : 9), "line fill, nine clocks, twelve at 40 MHz"); ok = 1; for (i = 0; i < 4; i = i + 1) if (ln[i] !== 32'hC0DE0000 + i) ok = 0; check(ok && v == 32'hC0DE0000 + j, "burst data"); end
+        for (j = 0; j < 4; j = j + 1) begin fill(32'h3000 + 4*j); check(filled && clocks == (speed == 2 ? 13 : 9), "line fill, nine clocks, thirteen at 40 MHz"); ok = 1; for (i = 0; i < 4; i = i + 1) if (ln[i] !== 32'hC0DE0000 + i) ok = 0; check(ok && v == 32'hC0DE0000 + j, "burst data"); end
         fill(32'h00100000); check(filled, "cached above 1 MB"); fill(32'h0009FFF0); check(filled, "cached to 640K"); fill(32'h000FFFF0); check(~filled, "ROM copy not cached"); fill(32'h000D0000); check(~filled, "shared memory not cached"); fill(32'h000B8000); check(~filled, "nor the screen"); fill(32'h000E0000); check(~filled, "nor ISA memory");
         cval = 0;
         // ---- RAM: back-to-back cycles, no waits, byte lanes, both sides of 1 MB
@@ -199,6 +214,11 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         // ---- channel 1 again, addresses counting down, with interrupts acknowledged meanwhile
         iob(16'h0C, 0); iob(16'h0B, 8'h69); iob(16'h02, 8'h09); iob(16'h02, 8'h01); iob(16'h83, 8'h07); iob(16'h03, 8'd7); iob(16'h03, 0); iob(16'h0A, 8'h01); arm(1, 8, 0); i = 0; gap = 0; igap = 20; while (dleft > 0 && i < 3000) begin inta; i = i + 1; end igap = 4; repeat (300) state(0);
         check(ngot == 8 && tcs == 1, "8 bytes to the card, counting down"); for (i = 0; i < 8; i = i + 1) check(got[i][7:0] == 9 - i, "DMA counting down"); check(~gap, "BOFF# not between two INTAs"); iob(16'h0A, 8'h05);
+        // ---- both processors take one lock, 300 times each, at every distance between their cycles
+        zcyc(Z + 24'h00300, 0, 1, 0, 0);
+        fork for (i = 0; i < 300; i = i + 1) begin ztas(Z + 24'h00300, g1); if (g1) begin if (owner != 0) both = both + 1; owner = owner | 1; wins1 = wins1 + 1; #(50 + 13 * (i % 37)); owner = owner & 2; zcyc(Z + 24'h00300, 0, 1, 0, 0); end #(7 * (i % 53)); end
+             for (j = 0; j < 300; j = j + 1) begin xchg(32'hD0300, g2); if (g2) begin if (owner != 0) both = both + 1; owner = owner | 2; wins2 = wins2 + 1; pass(60 + 11 * (j % 29)); owner = owner & 1; bus(1, 1, 1, 32'hD0300, 1, 0); end pass(1 + 9 * (j % 31)); end join
+        check(both == 0, "one owner at a time"); check(wins1 > 9 && wins2 > 9, "and both get their turn"); mr32(32'hD0300); check(v[7:0] == 0, "a lock given back is free"); if (both != 0 || wins1 < 10 || wins2 < 10 || v[7:0] != 0) $display("  lock: Amiga %0d, 486 %0d times, both at once %0d times", wins1, wins2, both);
         // ---- a Zorro write whose strobes come with /AS
         fork for (i = 0; i < 4; i = i + 1) begin zfast(Z + 24'h11000 + 2*i, 16'h5AC3 + 16'h1111 * i); #100; zcyc(Z + 24'h11000 + 2*i, 1, 1, 1, 0); check(zv == 16'h5AC3 + 16'h1111 * i, "Zorro write with early strobes"); end pass(10000); join
         // ---- IOCHRDY stretches a cycle; the Amiga reads shared memory at the same time
@@ -216,7 +236,7 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
             pass(1000000); for (i = 0; i < 64; i = i + 1) check(vm[i] === 32'h30201000 + 32'h01010101 * (i / 4), "the Pico has it"); check(vreg[9'h105] === {6'h11, 6'h22, 6'h33}, "and the palette"); check(vbad == 0 && vwords > 100, "clean words to the Pico"); check(nagain > 20, "cycles were taken back");
             // ---- 256 colours: no wait states, straight to the SRAM; the latches follow; only the last of many writes goes out
             vr3(16'h3C4, 4, 8'h0E); vr3(16'h3CE, 5, 8'h40); pass(3000); ok = 1; for (i = 0; i < 64; i = i + 1) begin mw32(32'hA0000 + 4*i, 32'h04030201 * i ^ 32'h3C00A55A); if (waits != one_wait && nagain == w1) ok = 0; w1 = nagain; end check(ok, "256 colours: writes without wait states");
-            j = 0; ok = 1; for (i = 0; i < 64; i = i + 1) begin mr32(32'hA0000 + 4*i); if (v !== (32'h04030201 * i ^ 32'h3C00A55A)) ok = 0; if (filled) ok = 0; if (waits > 2) j = j + 1; end check(ok, "256 colours: read back, not cached"); check(j < 16, "256 colours: reads with one wait state more");
+            j = 0; ok = 1; for (i = 0; i < 64; i = i + 1) begin mr32(32'hA0000 + 4*i); if (v !== (32'h04030201 * i ^ 32'h3C00A55A)) ok = 0; if (filled) ok = 0; if (waits > one_wait + 1 + (speed == 2)) j = j + 1; end check(ok, "256 colours: read back, not cached"); check(j < 16, "256 colours: reads with one wait state more");
             mr32(32'hA0020); vr3(16'h3C4, 4, 8'h06); vr3(16'h3CE, 5, 8'h01); bus(1, 1, 1, 32'hA0200, 4'b0001, 0); vr3(16'h3C4, 4, 8'h0E); vr3(16'h3CE, 5, 8'h40); pass(8000); check(b.ram[23'h28080] === (32'h04030201 * 8 ^ 32'h3C00A55A), "latches loaded by a 256-colour read");
             bus(1, 1, 1, 32'hA0004, 4'b0100, 32'h00770000); pass(1000000); ok = 1; for (i = 0; i < 64; i = i + 1) if (vm[4*i] !== b.ram[23'h28000 + i]) ok = 0; check(ok && vm[4][23:16] == 8'h77, "the Pico has the 256-colour picture");
             j = vdata; w1 = $time / 1000; for (i = 0; i < 3000; i = i + 1) mw32(32'hA0010, i); w1 = $time / 1000 - w1; pass(1000000); check(vm[16] === 2999, "the last of 3000 writes arrives"); check(vdata - j < 1000, "and the others mostly do not"); $display("  3000 writes to one place in %0d us (%0d MB/s): %0d words to the Pico, the slow scan included", w1, 12000 / w1, vdata - j);

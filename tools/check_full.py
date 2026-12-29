@@ -55,7 +55,7 @@ for i,l in enumerate(top,1):
     for c,n in zip(cols,w): P486[f'{c}{i}']=n
 assert len(P486)==168
 fixed={'VCC':'VCPU','VSS':'GND','NC':None,'BRDY#':'CPU_BRDY_n','KEN#':'CPU_KEN_n','EADS#':'CPU_EADS_n','A20M#':'CPU_A20M_n','RESET':'CPU_RESET','BOFF#':'CPU_BOFF_n','INTR':'CPU_INTR','NMI':'CPU_NMI','VOLDET':'VOLDET'}
-nc={'HLDA','LOCK#','PLOCK#','BREQ','PCHK#','PWT','PCD','CACHE#','HITM#','SMIACT#','TDO'}
+nc={'HLDA','PLOCK#','BREQ','PCHK#','PWT','PCD','CACHE#','HITM#','SMIACT#','TDO'}
 for g,n in P486.items():
     want=fixed.get(n,None if n in nc else 'P_'+n.replace('/','').replace('#','_n')); got=pin.get(('U5',g)); got=None if got and got.startswith('unconnected-') else got
     if g=='J1': want='VCPU'                                  # NC here, VCC5 on Intel's DX4

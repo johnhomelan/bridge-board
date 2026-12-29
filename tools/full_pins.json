@@ -150,6 +150,7 @@
 "31": "cpu_dc",
 "33": "cpu_mio",
 "34": "cpu_a31",
+"107": "cpu_lock_n",
 "35": "cpu_blast_n",
 "37": "ld[27]",
 "39": "cpu_eads_n",

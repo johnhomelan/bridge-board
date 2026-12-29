@@ -6,6 +6,9 @@
 #include "Vboard___024root.h"
 #include "Vboard_board.h"
 #include "verilated.h"
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <unistd.h>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -98,16 +101,29 @@ static void isa_tick(){
   t->i_irq=1|((fdc.irq&&(fdc.dor&8))?0x40:0)|((ide.irq&&!(ide.ctl&2)&&!hdd.empty())?0x4000:0);
 }
 // ------------------------------------------------------------------ Amiga: queued Zorro II cycles at 7.09 MHz
-struct Z { u32 a; u16 d; int be; bool wr; std::function<void(u16)> done; }; static std::deque<Z> zq; static int zs=0; static double zt=0; static u16 zv; static int zcount;
+struct Z { u32 a; u16 d; int be; bool wr; std::function<void(u16)> done; bool tas=false; }; static std::deque<Z> zq; static int zs=0; static double zt=0; static u16 zv; static int zcount;
 static void amiga_tick(){                                                       // eight 70.5 ns half states per cycle
   static double next=0; if(now*20.0<next) return; next=(next?next:now*20.0)+70.5; if(zq.empty()&&zs==0) return; Z&z=zq.front();
   switch(zs){ case 0: t->z_a=z.a>>1; t->z_read=!z.wr; break; case 1: break;
     case 2: t->z_as_n=0; if(!z.wr){t->z_uds_n=!(z.be&2);t->z_lds_n=!(z.be&1);} break; case 3: if(z.wr) t->z_do=z.d; t->z_doe=1; break;
     case 4: if(z.wr){t->z_uds_n=!(z.be&2);t->z_lds_n=!(z.be&1);} break; case 5: break; case 6: break;
-    case 7: zv=t->z_di; CHECK(!t->z_slave_n,"no /SLAVE for %06x",z.a); t->z_as_n=t->z_uds_n=t->z_lds_n=1; break; case 8: t->z_doe=0; break; }
+    case 7: zv=t->z_di; CHECK(!t->z_slave_n,"no /SLAVE for %06x",z.a); if(z.tas){ t->z_uds_n=t->z_lds_n=1; break; } t->z_as_n=t->z_uds_n=t->z_lds_n=1; break; case 8: t->z_doe=0; break;
+    // the second half of a TAS, in the same /AS: a tenth and later half states
+    case 9: t->z_read=0; break; case 10: t->z_do=z.d; t->z_doe=1; break; case 11: t->z_uds_n=!(z.be&2); t->z_lds_n=!(z.be&1); break; case 12: case 13: break; case 14: t->z_as_n=t->z_uds_n=t->z_lds_n=1; break; case 15: t->z_doe=0; break; }
+  if(zs==7&&z.tas){ zcount++; auto f=z.done; u16 v=zv; zs=9; f(v); return; }        // the answer brings the byte to write
+  if(zs==15){ zs=8; }
   if(++zs==9){ zs=0; t->z_read=1; auto f=z.done; zcount++; u16 v=zv; zq.pop_front(); if(f) f(v); } }
 static const u32 BASE=0x200000;
 static void zw(u32 a,u16 d,int be=3){ zq.push_back({a,d,be,true,nullptr}); } static void zr(u32 a,int be,std::function<void(u16)> f){ zq.push_back({a,0,be,false,f}); }
+// ZSOCK=path: the Amiga is another program, an emulator that sends every access of its 68000 to the card (amiga/patch_vamiga.py) with the time
+// since the last one. This side goes on that long, does the cycle and answers with the data and /INT2, and the emulator waits.
+static int zsock=-1; static struct { u32 op,a,d,be; double dt; } zrq; static u64 zdue; static bool zhave=false,zend=false; static u64 z_acc;
+static void zanswer(u16 v){ u32 r[2]={v,(u32)t->z_int2}; if(write(zsock,r,8)!=8) zend=true; }
+static void zread(){ if(recv(zsock,&zrq,sizeof zrq,MSG_WAITALL)!=(ssize_t)sizeof zrq){ zend=true; zhave=false; return; } zhave=true; static int lg=getenv("ZLOG")?atoi(getenv("ZLOG")):0; if(lg&&(zrq.op!=2)){ lg--; printf("%.3f ms: op %u %06x %04x be %u, %.0f us after the last\n",now/5e4,zrq.op,zrq.a,zrq.d,zrq.be,zrq.dt/1000); }  double d=zrq.dt/20; double cap=t->c_reset?2500:150000; zdue=now+(u64)std::min(d,cap); z_acc++; }
+static void zserve(){ if(zsock<0||zend||!zhave||now<zdue||!zq.empty()||zs) return; zhave=false;
+  if(zrq.op==2){ zanswer(0); zread(); } else if(zrq.op==3) zq.push_back({zrq.a,0,(int)zrq.be,false,[](u16 v){ zanswer(v); zread(); CHECK(zend||(zrq.op==1&&zrq.a==zq.front().a),"TAS without its write"); zq.front().d=zrq.d; zq.front().tas=false; zhave=false; zq.front().done=[](u16){ zanswer(0); zread(); }; },true});
+  else zq.push_back({zrq.a,(u16)zrq.d,(int)zrq.be,zrq.op==1,[](u16 v){ zanswer(v); zread(); }}); }
+static void zlisten(const char*p){ unlink(p); int l=socket(AF_UNIX,SOCK_STREAM,0); sockaddr_un s{}; s.sun_family=AF_UNIX; strcpy(s.sun_path,p); bind(l,(sockaddr*)&s,sizeof s); listen(l,1); zsock=accept(l,0,0); zread(); }
 static void z_reg(int r,u8 v){ zw(BASE+0x60000+0x1E000+r,v,1); }                 // Janus registers: odd bytes of the I/O view
 // ------------------------------------------------------------------ the Pico 2, and a second opinion
 // The words are taken off the three wires as the Pico's PIO does and go into the firmware's own vga_core.c. Every
@@ -147,7 +163,7 @@ static void mirror(bool io,bool wr,u32 a,int n,u32 v){                          
   if(a>=0xA0000&&a<0xC0000) n_vmem++; if(a>=0xA0000&&a<0xC0000) for(int i=0;i<n;i++){ u8 b=v>>(8*i); bool x4=v_sr[4]&8; u32 o=(a+i)&0xffff; if(wr){ if(!x4) fresh[o]|=v_sr[2]&15; vga_mem_write(ref,a+i-0xA0000,b); } else { u8 x=vga_mem_read(ref,a+i-0xA0000); if(moved&&gfx&&!x4&&!(fresh[o]>>(v_gr[4]&3)&1)){ n_old++; continue; } v_cmp++; CHECK(x==b,"video memory %05x: card %02x, reference %02x",a+i,b,x); } } }
 // ------------------------------------------------------------------ one clock
 static void tick(){
-  isa_tick(); amiga_tick(); t->clk=0; t->eval(); t->clk=1; t->eval(); now++; pico_tick(); if(shot_at&&now>shot_at){ shot_at=0; vga_shot(shot_n); }
+  isa_tick(); zserve(); amiga_tick(); t->clk=0; t->eval(); t->clk=1; t->eval(); now++; pico_tick(); if(shot_at&&now>shot_at){ shot_at=0; vga_shot(shot_n); }
   static u8 fl=0; if(t->fights&~fl){ CHECK(false,"two drivers on one wire, group %02x",t->fights&~fl); fl|=t->fights; }
 }
 // ------------------------------------------------------------------ 486 pins and cache
@@ -162,7 +178,8 @@ static void edge(){ bool e=!t->c_eads_n&&!t->c_reset; u32 a=t->c_ia<<4; tick();
 static u64 c_boff,c_again; static void floated(){ c_boff++; t->c_float=1; t->c_ads_n=1; t->c_doe=0; t->c_blast_n=1; bool h; do{ h=!t->c_boff_n; edge(); if(t->c_reset) throw Reset(); }while(h); t->c_float=0; }
 static void idle(int n){ while(n-->0){ if(t->c_reset) throw Reset(); bool h=!t->c_boff_n; edge(); if(h) floated(); } }
 static bool filled; static u32 ln[4];
-static u32 bus(bool mio,bool dc_,bool wr,u32 a,int be,u32 d,bool lock=false,bool want=false){
+extern "C" { int bus_lock=0; }                                              // set by the 486 core during XCHG
+static u32 bus(bool mio,bool dc_,bool wr,u32 a,int be,u32 d,bool lock=false,bool want=false){ static bool nl=getenv("NOLOCK"); t->c_lock_n=nl||!(lock||bus_lock);
   again: if(t->c_reset) throw Reset(); bool h;
   t->c_a=a>>2; t->c_be_n=~be&15; t->c_mio=mio; t->c_dc=dc_; t->c_wr=wr; t->c_ads_n=0; t->c_blast_n=1; bool ken=!t->c_ken_n; h=!t->c_boff_n; edge(); if(h){ floated(); c_again++; goto again; }     // T1
   t->c_ads_n=1; if(wr){ t->c_do=d; t->c_doe=1; }
@@ -200,22 +217,23 @@ int main(int argc,char**argv){
   ide.C=hdd.size()/512/16/63; auto*r=t->rootp; CHECK(img.size()==262148,"image size %zu",img.size()); for(size_t i=0;i<img.size();i++) r->board->flash[i]=img[i];
   for(u32 i=0;i<2097152u*NBANKS;i++) r->board->ram[i]=0xA5A5A5A5u^i;
   t->c_ads_n=1; t->jp_vga_n=getenv("VGA")!=0; vga_on=t->jp_vga_n; if(getenv("PICOERR")) spoil=atoi(getenv("PICOERR")); if(getenv("SHOTS")) pngdir=getenv("SHOTS"); vga_reset(); ref=vga_init((char*)refram.data(),262144,reffb.data(),1024,768); t->z_as_n=t->z_uds_n=t->z_lds_n=1; t->z_read=1; t->z_cfgin_n=0; t->z_rst_n=0; t->i_iochrdy=1; t->i_iocs16_n=t->i_memcs16_n=1; t->i_irq=1;
-  t->jp_n=1; t->jp_io_n=1; t->c_blast_n=1; t->c_ferr_n=1; nosnoop=getenv("NOSNOOP"); nocache=getenv("NOCACHE"); t->clk=1; t->eval();
+  t->jp_n=1; t->jp_io_n=1; t->c_blast_n=1; t->c_ferr_n=1; t->c_lock_n=1; nosnoop=getenv("NOSNOOP"); nocache=getenv("NOCACHE"); t->clk=1; t->eval();
   if(getenv("FAST")) r->board->u_cpu__DOT__u_c__DOT__u_r__DOT__mem[0x3f]=1;   // Bochs BIOS: no boot menu pause
   for(int i=0;i<600;i++) tick(); t->z_rst_n=1;
   // the Amiga: autoconfig, colour display and keyboard on, buffer at D0000, then release the PC
+  if(getenv("ZSOCK")){ for(int i=0;i<140000;i++) tick(); zlisten(getenv("ZSOCK")); while(t->c_reset&&!zend){ tick(); } } else {
   zr(0xE80000,3,[](u16 v){ CHECK((v>>12)==0xC,"autoconfig type nibble %x",v>>12); }); zw(0xE8004A,(BASE>>16&15)<<12); zw(0xE80048,(BASE>>20)<<12);
   for(int i=0;i<4;i++) tick();
   while(!zq.empty()) tick(); CHECK(!t->z_cfgout_n,"not configured"); for(int i=0;i<140000;i++) tick();   // shared RAM clears itself
-  z_reg(0x1ff7,(vga_on?0:0x10)|0x40); z_reg(0x1ff9,0x00); z_reg(0x1ffd,0xff-1); zr(BASE+0x60000+0x1E000+0x1ff5,1,nullptr); while(!zq.empty()) tick();
+  z_reg(0x1ff7,(vga_on?0:0x10)|0x40); z_reg(0x1ff9,0x00); z_reg(0x1ffd,0xff-1); zr(BASE+0x60000+0x1E000+0x1ff5,1,nullptr); while(!zq.empty()) tick(); }
   CPU_CB*cb; cpu=cpui386_new(4,(char*)0x1000,1ll<<32,&cb); cb->io=0; cb->pic=0; cb->pic_read_irq=inta; cb->io_read8=ior8; cb->io_write8=iow8; cb->io_read16=ior16; cb->io_write16=iow16; cb->io_read32=ior32; cb->io_write32=iow32; cb->io_read_string=ios_r; cb->io_write_string=ios_w;
   u64 end=(u64)(ms*50000), next_shot=0; bool found=false; int resets=0; u64 insn=0,n_pg=0,n_v86=0; double release=0;
-  bool stop=false;
+  bool stop=false; if(zsock>=0) next_shot=~0ull;
   while(!stop&&now<end&&errors<40){
     t->c_ads_n=1; t->c_doe=0; t->c_float=0; for(auto&p:pfa) p=1;
-    u64 t0=now; while(t->c_reset){ tick(); if(now-t0>20000000){ printf("the 486 never came out of reset\n"); return 1; } }
+    u64 t0=now; while(t->c_reset){ tick(); if(zend) break; if(zsock<0&&now-t0>20000000){ printf("the 486 never came out of reset\n"); return 1; } }
     tick(); resets++; memset(&ca,0,sizeof ca); if(!release) release=now/50000.0; idle(20); cpui386_reset(cpu); hook_top(cpu); bool halted=false;
-    try { while(!stop&&now<end&&errors<40){
+    try { while(!stop&&now<end&&errors<40){ if(zend){ stop=true; break; }
       hook_intr(cpu,t->c_intr);
       if(hook_halted(cpu)&&!(t->c_intr&&hook_if(cpu))){ if(!halted){ bus(false,false,true,0,4,0); halted=true; } if(!hook_if(cpu)){ printf("halted for good at %04x:%04x\n",hook_cs(cpu),hook_ip(cpu)); stop=true; } idle(50); }
       else { halted=false; cpui386_step(cpu,1); insn++; if((insn&3)==0) idle(1); if(hook_paging(cpu)){ n_pg++; if(hook_v86(cpu)) n_v86++; } }
@@ -237,6 +255,7 @@ int main(int argc,char**argv){
   if(getenv("LAST")) vga_shot(99); print_shot(); if(then.empty()&&!want.empty()&&on_screen(want)) found=true; CHECK(t->fights==0,"fights %02x",t->fights); if(!wfd.empty()){ FILE*f=fopen(wfd.c_str(),"wb"); fwrite(fdd.data(),1,fdd.size(),f); fclose(f); }
   if(!whd.empty()){ FILE*f=fopen(whd.c_str(),"wb"); fwrite(hdd.data(),1,hdd.size(),f); fclose(f); }
   printf("%.1f ms simulated, 486 released at %.1f ms, %llu instructions\n",now/50000.0,release,(unsigned long long)insn);
+  if(zsock>=0) printf("%llu accesses by the emulated Amiga\n",(unsigned long long)z_acc);
   printf("cycles: %llu code, %llu memory read, %llu memory write, %llu I/O read, %llu I/O write, %llu interrupt acknowledge\n",(unsigned long long)cyc[4],(unsigned long long)cyc[6],(unsigned long long)cyc[7],(unsigned long long)cyc[2],(unsigned long long)cyc[3],(unsigned long long)cyc[0]);
   printf("cache: %llu hits, %llu lines filled, %llu EADS#, %llu lines dropped\n",(unsigned long long)c_hit,(unsigned long long)c_fill,(unsigned long long)c_eads,(unsigned long long)c_inv);
   if(n_pg) printf("paging: %llu instructions with it on, %llu of them in virtual 8086 mode; %llu page table walks\n",(unsigned long long)n_pg,(unsigned long long)n_v86,(unsigned long long)hook_walks);
