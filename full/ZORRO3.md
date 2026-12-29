@@ -6,21 +6,20 @@ Yes, in simulation. With `Z3=1` the test Amiga (Kickstart 3.2, 68030) sees the c
 Binddrivers, AutoLoad and DOSServ, unaltered, work there; DOS fills a hard disk kept by the Amiga and starts from it. Kickstart 2 or later and a 32-bit processor are needed.
 
 ## Would it be faster?
-Not much by itself. One Janus disk request of 17 sectors (8.5 KB, its largest), times in ms:
+By about half, now that the PC side is quick. One Janus disk request of 17 sectors (8.5 KB, its largest), times in ms:
 
-| | now, Zorro II | Zorro III only | faster PC side only | both |
-|---|---|---|---|---|
-| Amiga moves the data | 2.5 | 0.6 | 2.5 | 0.6 |
-| PC moves the data | 3.6 | 3.6 | 0.9 | 0.9 |
-| Amiga's software | 2.1 | 2.1 | 2.1 | 2.1 |
-| together | 8.1 | 6.3 | 5.4 | 3.6 |
-| MB/s | 1.1 | 1.4 | 1.6 | 2.4 |
+| | before | now, Zorro II | with Zorro III |
+|---|---|---|---|
+| Amiga moves the data | 2.5 | 2.5 | 0.6 |
+| PC moves the data | 3.6 | 0.8 | 0.8 |
+| Amiga's software | 2.1 | 2.1 | 2.1 |
+| together | 8.1 | 5.4 | 3.5 |
+| MB/s | 1.1 | 1.6 | 2.5 |
 
 - Amiga: 4 clocks of 7.09 MHz for a word on Zorro II; 13.5 MB/s for Zorro III, the figure usually given for the A3000's and A4000's Buster.
-- PC: measured, 825 ns for a word read through the wires between the two FPGAs. "Faster" supposes 200 ns, for example by reading ahead or by a second copy of the shared memory
-  in `fpga_cpu`, which has room for one (64 of its 108 memory blocks, 8 are in use). That is a change of logic, not of the board, and helps on every Amiga.
+- PC: measured in simulation. 825 ns for a word at 25 MHz before `fpga_cpu` got its copy of the shared memory; now 245, and 185 at 33 MHz, which the table has.
 - Software: measured in the emulator, whose disk needs no time. A real disk adds its own.
-- A request for a single sector takes about 2.5 ms, of which Zorro II is 0.14. There the bus hardly matters.
+- A request for a single sector takes about 2.3 ms, of which Zorro II is 0.14. There the bus hardly matters.
 
 ## What else Zorro III brings
 - /CINH: the card can say that it must not be cached. Zorro II has nothing like it.

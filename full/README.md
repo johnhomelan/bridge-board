@@ -37,6 +37,12 @@ PC time, the ISA bus and the Amiga side always run from the 50 MHz oscillator, s
 
 ## Bus and cache
 - SRAM: 3 clocks for a single read or write (T1 T2 T2), 9 for a cache line. At 40 MHz 4 and 13: the address comes too late there to be used at once.
+- **The Janus shared memory is there twice.** The real 128 KB are in `fpga_bridge`; `fpga_cpu` has a copy (64 of its memory blocks), from which the 486 reads without crossing
+  the link. At 25 MHz a word takes 245 ns to read (825 before) and 400 ns to write (784); at 33 MHz 185 and 300. The rules that keep the two the same:
+  - every write, by either side, is done in `fpga_bridge` first and then said over the link in that order; interrupts and answers wait until all writes before them have been said;
+  - the 486's writes do not wait for an answer (8 at most on their way), but it does not read the copy until its own have come back;
+  - the first 16 KB, where Janus has its locks and lists, the I/O page, and anything with LOCK# always go to `fpga_bridge`;
+  - after a reset of the Amiga, or when `fpga_cpu` wakes up, `fpga_bridge` says all of it (5 ms or so), and the copy is not used before that is done.
 - The 486's own cache holds SRAM only. Shared memory, the ISA bus and the BIOS copy are never cached (KEN#).
 - Write-through only. A chip that can do write-back is told not to (WB/WT#).
 - The card takes the bus with BOFF#, for DMA and for video memory. The 486 lets go at once, even in the middle of a cycle, and

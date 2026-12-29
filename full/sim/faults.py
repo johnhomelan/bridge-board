@@ -33,6 +33,15 @@ M=[(C,"BURST: if (at40 & ~bwait) bwait <= 1; else","BURST:",'no extra clock in a
 (B,"pwe <= ~(wlk & clob);","pwe <= 1;",'locked write over a lock given back'),
 (B,"pww & (~as_s[0] | (dph & am_a != pa))","pww",'486 writes in the middle of a TAS'),
 (C,"qlk ? 4'd9 :","0 ? 4'd9 :",'LOCK# not used'),
+(C,"if ((owr == 0) & (&oz)) begin","if (1) begin",'copy read before the own write is in it'),
+(C,"wire m_mda = jstat[3]","always @(posedge clk) if (~rst) cp_ok <= 1; wire m_mda = jstat[3]",'copy believed before it is complete'),
+(C,"& ~qwr & ~qlk & cp_ok;","& ~qwr & cp_ok;",'locked read from the copy'),
+(C,"cp_nx <= 1; st <= CAPT;","st <= CAPT;",'copy read a clock early in a burst'),
+(B,"else if (~e_idle) ;","else if (0) ;",'an answer overtakes a write'),
+(B,"if (am_we & copied(am_a)) begin eh_am <= 1;","if (am_we & copied(am_a) & ~eh_pc) begin eh_am <= 1;",'a write of the Amiga not said'),
+(B,"lka <= ra[16:1]; pps <= 0; end","lka <= ra[16:1]; end",'locked read counted as a write'),
+(B,"rsh[1] & ~rdirty & ~eh_am & ~eh_pc & ~(am_we && am_a == rfa)","rsh[1]",'refresh over a fresh write'),
+(B,"if (ready & ~rdy_l) begin all <= 1;","if (0) begin all <= 1;",'copy not said again after a reset'),
 (P,"win < low(isr)","1'b1",'interrupt priority'),
 (P,"casc ? v2 : v1","v1",'cascade vector'),
 (V,"if (qpop) qr <= qr + 1'b1;","if (qpop & (qr[4:0] != 31)) qr <= qr + 1'b1;",'write queue wraps wrongly'),
@@ -54,7 +63,7 @@ for f,a,b,n in M:
     open(D+'/'+f,'w').write(s.replace(a,b,1)); hit=None
     for bk,vg,sp,late in SET:
         subprocess.run(['iverilog','-g2012',f'-Ptb.BANKS={bk}',f'-Ptb.VGA={vg}',f'-Ptb.TC={late}','-o','t']+S,cwd=D,check=True,stderr=subprocess.DEVNULL)
-        q=subprocess.Popen(['timeout','90','vvp','t',f'+speed={sp}'],cwd=D,stdout=subprocess.PIPE,text=True); ok=False
+        q=subprocess.Popen(['timeout','200','vvp','t',f'+speed={sp}'],cwd=D,stdout=subprocess.PIPE,text=True); ok=False
         for l in q.stdout:
             if l.startswith('FAIL'): hit=l.strip()[:70]; break
             ok|=l.startswith('PASS')

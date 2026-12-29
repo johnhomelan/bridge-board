@@ -33,7 +33,8 @@ module z2_janus (
     output wire        buf_at_a0000, default_mda, speaker_on, drive_to_pc,
     output wire [1:0]  flipper,
     output wire        am_we,        // the Amiga writes shared memory in this clock
-    output wire [16:1] am_a          // the word its cycle is about
+    output wire [16:1] am_a,         // the word its cycle is about
+    output wire [1:0]  am_be, output wire [15:0] am_d       // and what it writes, as the RAM gets it
 );
     // ---- synchronisers ----
     reg [2:0] rst_s = 3'b111;
@@ -101,6 +102,7 @@ module z2_janus (
     wire        we_odd  = ram_w & (swap ? ~z_uds_n : ~z_lds_n) & ~(is_io & reg_hit);
     assign am_we = we_even | we_odd, am_a = ram_a;
     wire [15:0] ram_d = swap ? z_d_in : {z_d_in[7:0], z_d_in[15:8]};
+    assign am_be = {we_odd, we_even}, am_d = ram_d;
     wire [15:0] ram_q;
 
     // Clear the RAM after every reset, through the PC port.

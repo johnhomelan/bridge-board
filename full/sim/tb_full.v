@@ -104,6 +104,8 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         if (filled) begin ctag = adr[31:4]; cval = 1; v = ln[adr[3:2]]; end
         ncyc = ncyc + 1; mark = $time;
     end endtask
+    reg [31:0] v0; task two(input [31:0] ad); begin align; a <= #TX 30'bx; a <= #TA ad[31:2]; be_n <= #TA 0; ads_n <= #TX 1'bx; ads_n <= #TA 0; wr <= #TA 0; dc <= #TA 1; mio <= #TA 1; blast_n <= #TA 1; edge1; ads_n <= #TX 1'bx; ads_n <= #TA 1;
+        waits = 0; edge1; while (rdy_n) begin edge1; waits = waits + 1; end v0 = din; a <= #TX 30'bx; a <= #TA ad[31:2] ^ 1; blast_n <= #TX 1'bx; blast_n <= #TA 0; edge1; while (rdy_n) edge1; v = din; ncyc = ncyc + 1; mark = $time; end endtask
     task bus(input m, input d, input w, input [31:0] ad, input [3:0] be, input [31:0] wd); cyc(0, m, d, w, ad, be, wd); endtask
     task fill(input [31:0] ad); cyc(1, 1, 1, 0, ad, 15, 0); endtask
     task mw32(input [31:0] ad, input [31:0] d); bus(1, 1, 1, ad, 15, d); endtask
@@ -128,6 +130,16 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
     integer owner = 0, both = 0, wins1 = 0, wins2 = 0; reg g1, g2;
     task zreg(input [12:0] r, input [7:0] d); zcyc(Z + 24'h7E000 + r, 0, 0, 1, {8'h00, d}); endtask
 
+    task zc(input [23:0] ad, input r, input u, input l, input [15:0] d); fork zcyc(ad, r, u, l, d); pass(650); join endtask    // a cycle of the Amiga's, the 486 idle but answering BOFF#
+    reg [23:0] lkad; reg zfin; integer n3 = 0, n3l; always @(posedge b.u_cpu.irq3_stb) n3 = n3 + 1;
+    integer k1, k2, nstale, nold, pcseen = 0, amseen = 0; reg [7:0] pe [0:15], ze [0:15];
+    // the whole copy against the real memory, once all is quiet
+    task copies(input [255:0] what); begin pass(1500); same(what); check(b.u_cpu.owr == 0, "no write of the 486's unaccounted for"); end endtask
+    integer ngood = 0; always @(posedge b.u_cpu.cp_ok) begin ngood = ngood + 1; #1 same("the copy is complete before it is used"); end
+    task same(input [319:0] what); integer w, n; reg [15:0] m, c; begin n = 0;
+        for (w = 16'h2000; w < 16'hF000; w = w + 1) begin m = {b.u_br.u_j.u_ram.lane[1].u.mem[w], b.u_br.u_j.u_ram.lane[0].u.mem[w]}; c = w[0] ? {b.u_cpu.u_cp.lane[3].m[w >> 1], b.u_cpu.u_cp.lane[2].m[w >> 1]} : {b.u_cpu.u_cp.lane[1].m[w >> 1], b.u_cpu.u_cp.lane[0].m[w >> 1]};
+            if (m !== c) begin n = n + 1; if (n < 4) $display("   word %h: %h, the copy has %h", w[15:0], m, c); end end
+        check(n == 0, what); end endtask
     integer i, j; reg [31:0] x; reg ok; reg [15:0] s; integer w1, w2; reg [7:0] c1;
     reg [7:0] pat;
     // A30 and A31 are only pulled down when the 486 lets go: the card must give them time before EADS#
@@ -170,7 +182,7 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         // ---- A20
         mw32(32'h00000500, 32'h1); mw32(32'h00100500, 32'h2); mr32(32'h500); check(v == 1, "A20 open"); iob(16'h64, 8'hDD); #200 check(~a20m_n, "A20M# to the 486"); mr32(32'h00100500); check(v == 1, "A20 closed wraps"); iob(16'h92, 8'h02); mr32(32'h00100500); check(v == 2, "port 92 opens it"); iob(16'h64, 8'hDF); iob(16'h92, 0); #200 check(a20m_n, "A20M# off");
         // ---- shared memory, both ways
-        mw32(32'hB8000, 32'h07420741); check(waits > 0, "shared memory waits"); zcyc(Z + 24'h10000, 1, 1, 1, 0); check(zv == 16'h4107, "Amiga sees colour text"); zcyc(Z + 24'h10002, 1, 1, 1, 0); check(zv == 16'h4207, "second character");
+        mw32(32'hB8000, 32'h07420741); check(waits > 0, "shared memory waits"); pass(700); zcyc(Z + 24'h10000, 1, 1, 1, 0); check(zv == 16'h4107, "Amiga sees colour text"); zcyc(Z + 24'h10002, 1, 1, 1, 0); check(zv == 16'h4207, "second character");
         zcyc(Z + 24'h00010, 0, 1, 1, 16'h1234); mr32(32'hD0010); check(v[15:0] == 16'h3412, "PC sees the Amiga's buffer"); bus(1, 1, 1, 32'hD0010, 4'b0100, 32'h00990000); mr32(32'hD0010); check(v == 32'h00993412, "byte write to the buffer");
         zcyc(Z + 24'h7FFF1, 1, 0, 1, 0); check(zv[1], "colour memory event"); check(~zv[0], "no mono event");
         iob(16'h3D4, 8'h0E); iob(16'h3D5, 8'h77); zcyc(Z + 24'h7E2C1 + 28, 1, 0, 1, 0); check(zv[7:0] == 8'h77, "CRTC register 14 for the Amiga"); zcyc(Z + 24'h7FFF1, 1, 0, 1, 0); check(zv[3], "colour CRTC event"); iib(16'h3D5); check(q == 8'h77, "CRTC register reads back");
@@ -215,10 +227,44 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         iob(16'h0C, 0); iob(16'h0B, 8'h69); iob(16'h02, 8'h09); iob(16'h02, 8'h01); iob(16'h83, 8'h07); iob(16'h03, 8'd7); iob(16'h03, 0); iob(16'h0A, 8'h01); arm(1, 8, 0); i = 0; gap = 0; igap = 20; while (dleft > 0 && i < 3000) begin inta; i = i + 1; end igap = 4; repeat (300) state(0);
         check(ngot == 8 && tcs == 1, "8 bytes to the card, counting down"); for (i = 0; i < 8; i = i + 1) check(got[i][7:0] == 9 - i, "DMA counting down"); check(~gap, "BOFF# not between two INTAs"); iob(16'h0A, 8'h05);
         // ---- both processors take one lock, 300 times each, at every distance between their cycles
-        zcyc(Z + 24'h00300, 0, 1, 0, 0);
-        fork for (i = 0; i < 300; i = i + 1) begin ztas(Z + 24'h00300, g1); if (g1) begin if (owner != 0) both = both + 1; owner = owner | 1; wins1 = wins1 + 1; #(50 + 13 * (i % 37)); owner = owner & 2; zcyc(Z + 24'h00300, 0, 1, 0, 0); end #(7 * (i % 53)); end
-             for (j = 0; j < 300; j = j + 1) begin xchg(32'hD0300, g2); if (g2) begin if (owner != 0) both = both + 1; owner = owner | 2; wins2 = wins2 + 1; pass(60 + 11 * (j % 29)); owner = owner & 1; bus(1, 1, 1, 32'hD0300, 1, 0); end pass(1 + 9 * (j % 31)); end join
-        check(both == 0, "one owner at a time"); check(wins1 > 9 && wins2 > 9, "and both get their turn"); mr32(32'hD0300); check(v[7:0] == 0, "a lock given back is free"); if (both != 0 || wins1 < 10 || wins2 < 10 || v[7:0] != 0) $display("  lock: Amiga %0d, 486 %0d times, both at once %0d times", wins1, wins2, both);
+        for (k1 = 0; k1 < 2; k1 = k1 + 1) begin lkad = k1 ? 24'h05300 : 24'h00300; owner = 0; both = 0; wins1 = 0; wins2 = 0;                  // where Janus has its locks, and in the area that is copied
+        zc(Z + lkad, 0, 1, 0, 0);
+        zfin = 0; fork begin for (i = 0; i < 300; i = i + 1) begin ztas(Z + lkad, g1); if (g1) begin if (owner != 0) both = both + 1; owner = owner | 1; wins1 = wins1 + 1; #(50 + 13 * (i % 37)); owner = owner & 2; zcyc(Z + lkad, 0, 1, 0, 0); end #(7 * (i % 53)); end zfin = 1; end
+             begin             for (j = 0; j < 300; j = j + 1) begin xchg((32'hD0000 + lkad), g2); if (g2) begin if (owner != 0) both = both + 1; owner = owner | 2; wins2 = wins2 + 1; pass(60 + 11 * (j % 29)); owner = owner & 1; bus(1, 1, 1, (32'hD0000 + lkad), 1, 0); end pass(1 + 9 * (j % 31)); end while (~zfin) pass(50); end join
+        check(both == 0, "one owner at a time"); check(wins1 > 9 && wins2 > 9, "and both get their turn"); mr32((32'hD0000 + lkad)); check(v[7:0] == 0, "a lock given back is free"); if (both != 0 || wins1 < 10 || wins2 < 10 || v[7:0] != 0) $display("  lock: Amiga %0d, 486 %0d times, both at once %0d times", wins1, wins2, both);
+        end
+        // ---- the CPU FPGA's copy of the shared memory: quick, and never older than what the PC may already know
+        check(b.u_cpu.cp_ok, "the copy is in use"); copies("the copy is complete");
+        zc(Z + 24'h05000, 0, 1, 1, 16'h1234); pass(400); mr32(32'hD5000); check(v[15:0] == 16'h3412 && waits < 8, "read from the copy, quickly");
+        ok = 1; for (i = 1; i < 16; i = i + 1) begin mw32(32'hD5010, 32'h11223344); bus(1, 1, 1, 32'hD5010, i, 32'hAABBCCDD); mr32(32'hD5010); x = 32'h11223344; for (j = 0; j < 4; j = j + 1) if (i[j]) x[8*j +: 8] = 32'hAABBCCDD >> (8*j); if (v !== x) ok = 0; end check(ok, "own writes read back at once, byte lanes");
+        w1 = $time; for (i = 0; i < 100; i = i + 1) bus(1, 1, 1, 32'hD8000 + 2*i, i[0] ? 12 : 3, {2{16'h4000 + i[15:0]}}); w1 = ($time - w1) / 100; w2 = $time; ok = 1; for (i = 0; i < 100; i = i + 1) begin bus(1, 1, 0, 32'hD8000 + 2*i, i[0] ? 12 : 3, 0); if (v[16*(i & 1) +: 16] !== 16'h4000 + i[15:0]) ok = 0; end w2 = ($time - w2) / 100; check(ok, "100 words"); $display("  shared memory, a word: %0d ns to write, %0d ns to read", w1, w2);
+        if (VGA != 1) begin for (i = 0; i < 4; i = i + 1) mw32(32'hD5020 + 4*i, 32'h71000000 + i); pass(3000); ok = 1; for (i = 0; i < 4; i = i + 1) begin two(32'hD5020 + 4*i); if (v0 !== 32'h71000000 + i || v !== 32'h71000000 + (i ^ 1)) ok = 0; end check(ok, "two words in one cycle");
+            mw32(32'hD0340, 32'h72000001); mw32(32'hD0344, 32'h72000002); two(32'hD0340); check(v0 === 32'h72000001 && v === 32'h72000002, "and from the area that is not copied"); end
+        // XCHG in the copied area: the answer must not come before the word it has left behind
+        ok = 1; for (i = 0; i < 24; i = i + 1) begin mw32(32'hD5300, 32'h01010101 * i); mw32(32'hD5304, i); if (i[0]) pass(20 * i); lk_ <= #TX 1'bx; lk_ <= #TA 0; bus(1, 1, 0, 32'hD5300, 1, 0); if (v[7:0] !== i[7:0]) ok = 0;
+            lk_ <= #TX 1'bx; lk_ <= #TA 1; bus(1, 1, 0, 32'hD5300, 1, 0); if (v[7:0] !== 8'hFF) ok = 0; lk_ <= #TX 1'bx; lk_ <= #TA 0; bus(1, 1, 1, 32'hD5300, 1, 32'h40 + i); lk_ <= #TX 1'bx; lk_ <= #TA 1; bus(1, 1, 0, 32'hD5300, 1, 0); if (v[7:0] !== 8'h40 + i) ok = 0; end check(ok, "a locked pair in the copied area");
+        // a byte lane each, both at once, all over the same 16 words
+        for (i = 0; i < 8; i = i + 1) mw32(32'hD5100 + 4*i, 0); pass(2000);
+        zfin = 0; fork begin for (i = 0; i < 300; i = i + 1) begin ze[i % 16] = i * 7; zcyc(Z + 24'h05100 + 2*(i % 16), 0, 0, 1, {8'h00, ze[i % 16]}); #(3 * (i % 41)); end zfin = 1; end
+             begin nstale = 0; for (j = 0; j < 900; j = j + 1) begin pe[j % 16] = j * 5; bus(1, 1, 1, 32'hD5100 + 2*(j % 16), j[0] ? 4 : 1, {4{pe[j % 16]}}); if (j % 5 == 0) begin bus(1, 1, 0, 32'hD5100 + 2*(j % 16), 15, 0); if (v[16*(j & 1) +: 8] !== pe[j % 16]) nstale = nstale + 1; end pass(j % 23); end while (~zfin) pass(50); end join
+        check(nstale == 0, "the 486 always sees its own last write"); pass(3000); ok = 1; for (i = 0; i < 16; i = i + 1) begin zc(Z + 24'h05100 + 2*i, 1, 1, 1, 0); bus(1, 1, 0, 32'hD5100 + 2*i, 15, 0); if (zv !== {v[16*(i & 1) +: 8], v[16*(i & 1) + 8 +: 8]} || zv !== {pe[i], ze[i]}) ok = 0; end check(ok, "both sides agree on what both wrote");
+        // the same words from both sides: whoever comes last, both must see the same
+        zfin = 0; fork begin for (i = 0; i < 300; i = i + 1) begin zcyc(Z + 24'h05200 + 2*(i % 5), 0, i % 3 != 1, i % 3 != 2, 16'hA000 + i); #(5 * (i % 29)); end zfin = 1; end begin for (j = 0; j < 1200; j = j + 1) begin bus(1, 1, 1, 32'hD5200 + 2*(j % 5), (j % 5) & 1 ? 12 : 3, {2{16'h5000 + j[15:0]}}); pass(j % 17); end while (~zfin) pass(50); end join
+        pass(3000); copies("one order of writes for both");
+        // data, then a flag: in the copy, in the area that is not copied, and as an interrupt
+        nstale = 0; n3l = n3; fork for (i = 1; i <= 100; i = i + 1) begin for (k1 = 0; k1 < 4; k1 = k1 + 1) zcyc(Z + 24'h06000 + 2*k1, 0, 1, 1, 16'h0101 * i[7:0] + k1); zcyc(i[0] ? Z + 24'h06100 : Z + 24'h00320, 0, 1, 0, {i[7:0], 8'h00}); if (i % 3 == 0) zreg(13'h1FFB, 8'hF9); while (pcseen != i) #20; end
+             for (j = 1; j <= 100; j = j + 1) begin if (j % 3 == 0) begin while (n3 == n3l) state(0); n3l = n3; end v = 0; while (v[7:0] !== j[7:0]) bus(1, 1, 0, j[0] ? 32'hD6100 : 32'hD0320, 1, 0); bus(1, 1, 0, 32'hD6004, 15, 0); if (v !== {j[7:0] + 8'd3, j[7:0], j[7:0] + 8'd2, j[7:0]}) nstale = nstale + 1; pcseen = j; end join
+        check(nstale == 0, "data are there before the flag, to the PC");
+        nstale = 0; fork for (j = 1; j <= 60; j = j + 1) begin for (k2 = 0; k2 < 4; k2 = k2 + 1) mw32(32'hD6200 + 4*k2, 32'h01010101 * j + k2); bus(1, 1, 1, j[0] ? 32'hD6300 : 32'hD0330, 1, j); while (amseen != j) pass(50); end
+             for (i = 1; i <= 60; i = i + 1) begin zv = 0; while (zv[15:8] !== i[7:0]) zcyc(i[0] ? Z + 24'h06300 : Z + 24'h00330, 1, 1, 0, 0); zcyc(Z + 24'h0620C, 1, 1, 1, 0); if (zv !== {i[7:0] + 8'd3, i[7:0]}) nstale = nstale + 1; amseen = i; end join
+        check(nstale == 0, "data are there before the flag, to the Amiga");
+        // "after you": each says that it wants in, then looks at the other. That both see nothing must never happen
+        nstale = 0; nold = 0; for (i = 0; i < 400; i = i + 1) begin mw32(32'hD6400, 0); mw32(32'hD6480, 0); pass(1500); zfin = 0;
+            fork begin zcyc(Z + 24'h06400, 0, 1, 0, 16'h0100); zcyc(Z + 24'h06480, 1, 1, 0, 0); g1 = zv[8]; zfin = 1; end begin pass(1 + 7 * (i % 163)); bus(1, 1, 1, 32'hD6480, 1, 1); bus(1, 1, 0, 32'hD6400, 1, 0); g2 = v[0]; while (~zfin) pass(50); end join
+            if (~g1 & ~g2) nstale = nstale + 1; if (g1 ^ g2) nold = nold + 1; end check(nstale == 0, "never both first"); check(nold > 50, "though often one"); 
+        // said all over again while the Amiga writes just where that is going on
+        for (i = 0; i < 32768; i = i + 1) b.u_cpu.u_cp.lane[0].m[i] = 8'hEE; for (i = 0; i < 32768; i = i + 1) b.u_cpu.u_cp.lane[3].m[i] = 8'hEE; b.u_cpu.hello = 1; pass(2000); check(b.u_br.all, "the bridge says it all again");
+        zfin = 0; fork begin i = 0; while (b.u_br.all) begin zcyc(Z + {7'd0, b.u_br.rfa + 16'd2 + i[2:0], 1'b0}, 0, 1, 1, 16'hB000 + i); #(i % 61); i = i + 1; end zfin = 1; end while (~zfin) pass(100); join pass(3000); check(i > 500, "many times"); copies("and gets it right"); zc(Z + 24'h10000, 0, 1, 1, 16'h4107);
         // ---- a Zorro write whose strobes come with /AS
         fork for (i = 0; i < 4; i = i + 1) begin zfast(Z + 24'h11000 + 2*i, 16'h5AC3 + 16'h1111 * i); #100; zcyc(Z + 24'h11000 + 2*i, 1, 1, 1, 0); check(zv == 16'h5AC3 + 16'h1111 * i, "Zorro write with early strobes"); end pass(10000); join
         // ---- IOCHRDY stretches a cycle; the Amiga reads shared memory at the same time
@@ -256,10 +302,14 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         mr32(32'h700); check(v == 32'h52455345, "RAM survives it"); iib(16'h21); check(q == 8'hFD, "chipset keeps its settings");
         // ---- the Amiga resets the PC: everything starts again
         fork zreg(13'h1FFD, 8'hFA); pass(30000); join check(rst, "Amiga resets the PC"); zcyc(Z + 24'h7FFF5, 1, 0, 1, 0); while (rst) edge1; repeat (5) state(0); bus(1, 0, 0, 32'hFFFFFFF0, 15, 0); check(v == {b.flash[4+1011], b.flash[4+1010], b.flash[4+1009], b.flash[4+1008]}, "starts again"); iib(16'h21); check(q == 8'hFF, "chipset reset");   // the 486 answers BOFF# meanwhile
+        copies("the copy is right to the end");
+        // ---- the Amiga itself is reset: its memory is cleared, and so must the copy be
+        zc(Z + 24'h05400, 0, 1, 1, 16'hBEEF); i = ngood; fork begin #500 zr = 0; #20000 zr = 1; end pass(60000); join check(~b.u_cpu.cp_ok, "the copy is not used after a reset of the Amiga"); check(rst, "nor does the PC run");
+        zc(24'hE8004A, 0, 1, 1, 16'h0000); zc(24'hE80048, 0, 1, 1, 16'h2000); while (~b.u_cpu.cp_ok && $realtime < 55000000) pass(10000); check(ngood == i + 1, "until it has been said again"); zc(Z + 24'h05400, 1, 1, 1, 0); check(zv === 0, "shared memory cleared"); copies("the copy too");
         check(fights == 0, "never two drivers on one wire"); if (fights != 0) $display("fights %b", fights);
         if (bad == 0) $display("PASS at %0s MHz: %0d checks (%0d 486 cycles, %0d ISA cycles, %0d DMA transfers)", speed == 0 ? "25" : speed == 2 ? "40" : "33", checks, ncyc, isacyc, dmacyc); else $display("FAILED: %0d of %0d", bad, checks);
         $finish;
     end
-    initial begin #16000000 $display("FAIL: ran out of time"); $finish; end
+    initial begin #60000000 $display("FAIL: ran out of time"); $finish; end
 endmodule
 `default_nettype wire

@@ -81,6 +81,23 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
             default: ;
         endcase
     end
+
+    // ---- a copy of the Janus shared memory ----
+    // The real one is in the bridge FPGA, which says every write there, whoever makes it, in the order in which it happens. So the 486 can read here in a few clocks
+    // instead of asking across the link. Its own writes go over there and come back like the Amiga's; until all of them have, it does not read here (owr). Interrupts and
+    // answers never overtake a write. The first 16 KB, with the locks, and the I/O page are not here. cp_ok: everything has been said since the last reset.
+    reg cp_ok, cw_we, cw_pc; reg [1:0] cw_be; reg [15:0] cw_d; reg [16:1] cw_a, ea; reg [1:0] ebe; reg pinc; reg [3:0] owr; reg [1:0] oz; reg [16:2] cr_a; wire [31:0] cq;
+    always @(posedge clk) begin
+        cw_we <= 0; cw_pc <= 0; oz <= {oz[0], (owr == 0) & ~cw_pc & ~pinc};
+        if (rst) begin cp_ok <= 0; ea <= 0; ebe <= 3; owr <= 0; cw_be <= 0; cw_d <= 0; cw_a <= 0; end
+        else begin
+            owr <= owr + pinc - cw_pc;
+            if (rx_v & (rx[22:20] == 7)) begin if (rx[16]) cp_ok <= 1; else begin ea <= rx[15:0]; ebe <= rx[19:18]; end end
+            if (rx_v & (rx[22:20] == 0)) begin cw_we <= 1; cw_pc <= rx[16]; cw_a <= ea; cw_be <= ebe; cw_d <= rx[15:0]; ea <= ea + 1'b1; ebe <= 3; end
+            if (rx_v & (rx[22:20] == 5) & ~rx[9]) cp_ok <= 0;
+        end
+    end
+    janus_copy u_cp (.clk(clk), .we(cw_we), .be(cw_be), .wa(cw_a), .wd(cw_d), .ra(cr_a), .q(cq));
     wire m_mda = jstat[3], m_cga = jstat[4], buf_a0 = jstat[7];
 
     // ---- chipset ----
@@ -188,6 +205,10 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
     wire vf = v_fast & qmio & (qdc | ~qwr) & ~q31 & (qa[24:16] == 9'h00A) & ~buf_a0;            // 256 colours: straight to the SRAM
     assign v_frd = (st == RDY) & vrd;                       // its data are on the bus now, for the 486 and the latches
     reg vr_ok; reg [24:2] vr_a;                              // a video read is done; the 486 will ask for it again
+    // the copy of the Janus memory: is this cycle for it, and where
+    wire c_buf = (qa[23:16] == (buf_a0 ? 8'h0A : 8'h0D)), c_mono = m_mda & (qa[23:13] == 11'b00001011000), c_col = m_cga & (qa[23:15] == 9'b000010111);
+    always @* cr_a = c_buf ? {1'b0, qa[15:2]} : c_mono ? {4'b1110, qa[12:2]} : {2'b10, qa[14:2]};
+    reg cp_hit, cp_nx; always @(posedge clk) cp_hit <= qmio & ~q31 & ~qa[24] & (c_buf | c_mono | c_col) & (cr_a[16:14] != 0) & ~(&cr_a[16:13]) & ~qwr & ~qlk & cp_ok;
     // the 24-bit address of the current step
     // It is worked out over two clocks (state PRE) and then stands still while the step runs.
     wire        h_c  = (pend[1:0] == 0);
@@ -233,9 +254,9 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
         else if (p == 16'h0062)          begin aioc = 12'h03F; aevc = qwr ? 4'd8 : 4'd0; end
         else aio_hitc = 0;
     end
-    reg [11:0] aio; reg [3:0] aev; reg aio_hit, is_shm, retr, both, isloc; reg [16:0] sh_a;
+    reg [11:0] aio; reg [3:0] aev; reg aio_hit, is_shm, retr, both, isloc, sh_cp; reg [16:0] sh_a;
     always @(posedge clk) begin
-        aio <= aioc; aev <= aevc; aio_hit <= aio_hitc; is_shm <= is_shmc; sh_a <= sh_ac; retr <= retrc;
+        aio <= aioc; aev <= aevc; aio_hit <= aio_hitc; is_shm <= is_shmc; sh_a <= sh_ac; retr <= retrc; sh_cp <= (sh_ac[16:14] != 0) & ~(&sh_ac[16:13]);
         both <= &hb & ~(is_io & (byte0_loc | byte1_loc)); isloc <= is_io & ~aio_hitc & (((hb[0] ? byte0_loc : byte1_loc) & (p[15:8] == 0)) | (v_on & v_room & (p[15:4] == 12'h03C || p[15:4] == (v_col ? 12'h03D : 12'h03B)) & (p != 16'h03C3)));
     end
     wire retrc = is_io & ((mono_p & (p[3:0] == 10)) | (col_p & (p[3:0] == 10)));    // 3BA/3DA: made up here, as WinUAE does
@@ -262,6 +283,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
     wire m_ok = is_ld | m_low | m_ext;
     wire room = (st == IDLE) & ~cpu_reset & (bs == B_CPU) & cpu_boff_n & boff_q & ~want;    // a cycle may begin now; one that begins as BOFF# goes low comes again
     wire want_rst = ~loaded | ~alive | ~jr_ready | jr_reset;
+    reg hello;                                              // tell the bridge once that this FPGA is awake
     reg swr, shut, ilock; wire want = ((m_req & ~m_ack) | v_req) & ~ilock;   // ilock: between the two halves of an interrupt acknowledge
 
     always @(posedge clk)
@@ -270,9 +292,9 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
             sr_oe_n <= 1; own <= 1; oa <= 0; obe <= 0; od <= 0; od_oe <= 0; we_p <= 0; lk_v <= 0; lk_d <= 0; lk_busy <= 0; lk_cpu <= 0;
             io_a <= 0; io_rd <= 0; io_wr <= 0; io_d <= 0; inta <= 0; bs <= B_OFF; boff_q <= 1; ilock <= 0; v_start <= 0; v_gnt <= 0; v_txa <= 0; v_fwr <= 0; vrd <= 0; vr_ok <= 0; vr_a <= 0; is_ld <= 0; m_done <= 0; m_ack <= 0; m_rd <= 0; i_ack <= 0;
             rcnt <= 0; cold <= 1; swr <= 0; shut <= 0; pend <= 0; qd <= 0; n <= 0; idx3b <= 0; idx3d <= 0; fcr80 <= 0; step16 <= 0; stepodd <= 0;
-            qa <= 0; q31 <= 0; qwr <= 0; qdc <= 0; qmio <= 0; qlk <= 0; dack_l <= 0; ka <= 0; bwait <= 0; ads_q <= 1; room_q <= 0;
+            qa <= 0; q31 <= 0; qwr <= 0; qdc <= 0; qmio <= 0; qlk <= 0; dack_l <= 0; ka <= 0; bwait <= 0; ads_q <= 1; room_q <= 0; pinc <= 0; cp_nx <= 0; hello <= 1;
         end else begin
-            if (key_ack) ka <= 1;
+            if (key_ack) ka <= 1; pinc <= 0;
             cpu_eads_n <= 1; cpu_a20m_n <= a20 | vecph; io_rd <= 0; io_wr <= 0; inta <= 0; m_done <= 0; m_ack <= 0; i_ack <= 0; shut <= 0;
             boff_q <= cpu_boff_n; ads_q <= cpu_ads_n; room_q <= room & ~late; v_start <= 0; v_txa <= 0; v_fwr <= 0; if (lk_v & lk_rdy) lk_v <= 0;
 
@@ -299,8 +321,12 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
                 else st <= fast ? BURST : NEXT;
             end
             BURST: if (at40 & ~bwait) bwait <= 1; else begin cpu_brdy_n <= 0; st <= RDY; end      // 50 ns is too little for the next word at 40 MHz: 75
-            NEXT: if (at40 & ~bwait) bwait <= 1; else begin qa[3:2] <= la[3:2]; pend <= ~lbe_n; n <= 0; st <= CAPT; end    // more of a burst that is not from SRAM
+            NEXT: if (at40 & ~bwait) bwait <= 1; else begin qa[3:2] <= la[3:2]; pend <= ~lbe_n; n <= 0; cp_nx <= 1; st <= CAPT; end    // more of a burst that is not from SRAM
             CAPT: begin
+                cp_nx <= 0;
+                if (cp_hit & ~cp_nx) begin                   // from the copy, once the 486's own writes are all in it
+                    if ((owr == 0) & (&oz)) begin qd <= cq; st <= DONE; end
+                end else begin
                 n <= n + 1'b1;                               // write data is good at the first of these; two clocks for the reset vector
                 if ((n == 0) & vgam & qwr & v_ready) begin qd <= ld; v_start <= 1; cpu_brdy_n <= 0; st <= RDY; end   // into the VGA's queue
                 else if (n == 1) begin
@@ -310,6 +336,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
                     else if (qmio & (q31 | qa[24])) begin if (~qwr & q31 & (&qa[23:18])) qd <= rvq; st <= DONE; end   // no ISA above 16 MB
                     else if (vgam) st <= qwr ? VW : VR;
                     else st <= PRE;
+                end
                 end
             end
             VW: if (v_ready) begin v_start <= 1; st <= DONE; end                      // the 486 goes on; the write waits in the queue
@@ -325,6 +352,12 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
                     if (retr) begin for (k = 0; k < 4; k = k + 1) if (k == {h, ~hb[0]}) qd[8*k +: 8] <= qwr ? hbyte : {4'h0, vbl, 2'b00, vbl | hbl}; pend[{h, ~hb[0]}] <= 0; st <= PRE; end
                     else if (isloc) begin
                         io_a <= p; io_d <= hbyte; st <= CHIP;
+                    end else if (is_shm & sh_cp & qwr & ~qlk) begin           // sent off, not waited for
+                        if (~lk_busy & ~lk_v & ~(i_req & ~i_ack) & (owr < 8) & ~pinc) begin
+                            lk_v <= 1; pinc <= 1; lk_d <= {4'd8, 7'd0, sh_a[16:1], 1'b0, hb, both ? hd : {2{hbyte}}, s_mono ? 4'd1 : s_col ? 4'd2 : 4'd0, 3'd0};
+                            if (both) begin if (h) pend[3:2] <= 0; else pend[1:0] <= 0; end else pend[{h, ~hb[0]}] <= 0;
+                            st <= PRE;
+                        end
                     end else if (~lk_busy & ~lk_v & ~(i_req & ~i_ack)) begin
                         lk_busy <= 1; lk_cpu <= 1; lk_v <= 1; st <= LINK;
                         if (is_shm)       lk_d <= {4'd5 - {3'd0, ~qwr}, 7'd0, sh_a[16:1], 1'b0, hb, both ? hd : {2{hbyte}}, qlk ? 4'd9 : (qwr & s_mono) ? 4'd1 : (qwr & s_col) ? 4'd2 : 4'd0, 3'd0};   // 9: half of a locked pair
@@ -365,6 +398,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
             else if (ka & ~lk_busy & ~lk_v & (st != STEP)) begin        // tell the Amiga its key was read
                 ka <= 0; lk_v <= 1; lk_d <= {4'd9, 42'd0, 4'd5, 3'd0};     // no answer comes back; lk_v holds the next one off
             end
+            else if (hello & ~lk_v & (st != STEP)) begin hello <= 0; lk_v <= 1; lk_d <= {4'd11, 49'd0}; end
             else if (v_txv & ~v_txa & ~lk_v & (st != STEP)) begin v_txa <= 1; lk_v <= 1; lk_d <= {4'd10, v_txd[31:8], 10'd0, v_txd[7:0], 7'd0}; end
             if (resp & ~lk_cpu) begin lk_busy <= 0; i_ack <= 1; end
 
@@ -420,5 +454,14 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
         end
     assign rtc_sda = 1'bz;
 
+endmodule
+
+// 128 KB as 32K x 32: written a word at a time, read a whole 486 word at once
+module janus_copy (input wire clk, we, input wire [1:0] be, input wire [16:1] wa, input wire [15:0] wd, input wire [16:2] ra, output wire [31:0] q);
+    genvar g;
+    generate for (g = 0; g < 4; g = g + 1) begin : lane
+        (* ram_style = "block", no_rw_check *) reg [7:0] m [0:32767]; reg [7:0] o; assign q[8*g +: 8] = o;
+        always @(posedge clk) begin if (we & be[g & 1] & (wa[1] == g[1])) m[wa[16:2]] <= wd[8*(g & 1) +: 8]; o <= m[ra]; end
+    end endgenerate
 endmodule
 `default_nettype wire
