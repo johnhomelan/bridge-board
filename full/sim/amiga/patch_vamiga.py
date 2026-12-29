@@ -13,6 +13,7 @@ ed('Zorro/DiagBoard.h',[
  ('return 0x0539;','return 0x0201;'),('serialNumber() const override    { return 16180;','serialNumber() const override    { return 0;'),('return 0x40; }\n    virtual string vendor','return 0; }\n    virtual string vendor'),
  ('public:\n    \n    // Pauses','public:\n    void bridge_sync(); i64 bridge_clock(); void bridge_irq();\n    // Pauses')])
 ed('Zorro/DiagBoard.cpp',[
+ ('#include "Amiga.h"\n','#include "Amiga.h"\n#include "FloppyDrive.h"\n#include "FloppyDiskImage.h"\n'),
  ('#include <algorithm>','#include <algorithm>\n#include <sys/socket.h>\n#include <sys/un.h>\n#include <unistd.h>\nbool bridge_tas=false;'),
  ('namespace vamiga {','''namespace vamiga {
 static bool bridge_hold=false;
@@ -31,7 +32,7 @@ void DiagBoard::bridge_sync(){ if(!bridge_hold&&pluggedIn()&&state==BoardState::
  ('auto result = spypeek8(addr);','bool k=bridge_tas; bridge_tas=false; u16 w=bridge_rw(this,k?3:0,addr,0,(addr&1)?1:2); u8 result=(addr&1)?u8(w):u8(w>>8);'),
  ('auto result = spypeek16(addr);','u16 result = bridge_rw(this,0,addr,0,3);'),
  ('return offset < rom.size ? rom[offset] : 0;','(void)offset; return 0;'),('return offset < rom.size ? HI_LO(rom[offset], rom[offset + 1]) : 0;','(void)offset; return 0;'),
- ('    logmsg(LOG_ZOR, "poke8(%06x,%02x)\\n", addr, value);','    if(addr-baseAddr>=0x60000&&addr-baseAddr<0x70000){ if(value==4) exit(0); putchar(value); fflush(stdout); return; }\n    bridge_rw(this,1,addr,HI_LO(value,value),(addr&1)?1:2);'),
+ ('    logmsg(LOG_ZOR, "poke8(%06x,%02x)\\n", addr, value);','    if(addr-baseAddr>=0x60000&&addr-baseAddr<0x70000){ if(value==5){ for(int i=0;i<2;i++) if(df[i]->hasDisk()){ auto x=df[i]->exportDisk(ImageFormat::ADF); x->saveAs("df"+std::to_string(i)+".out.adf"); } if(hd[0]->hasDisk()) hd[0]->writeToFile("hd0.out.hdf"); return; } if(value==4) exit(0); putchar(value); fflush(stdout); return; }\n    bridge_rw(this,1,addr,HI_LO(value,value),(addr&1)?1:2);'),
  ('    logmsg(LOG_ZOR, "poke16(%06x,%04x)\\n", addr, value);','    bridge_rw(this,1,addr,value,3); return;')])
 ed('Zorro/ZorroBoard.cpp',[
  ('#include "ZorroBoard.h"','#include "ZorroBoard.h"\n#include "DiagBoard.h"'),
@@ -44,3 +45,4 @@ if 'bridge_tas' not in s:
     k=s.index('    FINALIZE',j); s=s[:k]+'    bridge_tas = false;\n'+s[k:]; open(R+'CPU/Moira/MoiraExec_cpp.h','w').write(s)
 p=R+'CPU/Moira/Moira.h'; s=open(p).read()
 if 'bridge_tas' not in s: open(p,'w').write(s.replace('#pragma once','#pragma once\nextern bool bridge_tas;',1))
+p=sys.argv[1]+'/Headless.cpp'; s=open(p).read(); open(p,'w').write(s.replace('seconds(500.0)','seconds(36000.0)'))      # scripts may take hours

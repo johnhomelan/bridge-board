@@ -50,7 +50,17 @@ try:    mov es, ax
         mov si, m3
         call puts
         jmp .yes
-.go:    mov si, m2
+; The library's own process sets up the list of services a little later: entry 14 of the parameter table at [20]. pc.boot looks for it only once, says
+; nothing if it is not there and jumps into nowhere when the first service is announced. Ten seconds are enough.
+.go:    mov ecx, [fs:0x46C]
+.serv:  mov si, [es:0x20]
+        cmp word [es:si+28], 0xFFFF
+        jne .ok
+        mov eax, [fs:0x46C]
+        sub eax, ecx
+        cmp eax, 10*18
+        jb .serv
+.ok:    mov si, m2
         call puts
 .yes:   xor ax, ax
         ret

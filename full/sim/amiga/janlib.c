@@ -29,7 +29,23 @@ static int done(void) { u32 n; for (n = 0; n < 3000000; n++) if (SH(0x14) == SH(
 /* lvo(base, offset, d0, d1, a0, a1) */
 u32 lvo(void *b, int off, u32 d0_, u32 d1_, u32 a0_, u32 a1_);
 __asm__("lvo: movem.l %a2/%a6,-(%sp)\n move.l 12(%sp),%a6\n move.l %a6,%a2\n add.l 16(%sp),%a2\n move.l 20(%sp),%d0\n move.l 24(%sp),%d1\n move.l 28(%sp),%a0\n move.l 32(%sp),%a1\n jsr (%a2)\n movem.l (%sp)+,%a2/%a6\n rts\n");
-/* a Janus interrupt handler: called with the interrupt's number in D0 */
+#ifdef COPY
+/* Then DOSServ is started and the PC's AREAD and AWRITE copy files; what arrives is looked at here. See janus.sh. dosc(base, offset, d1, d2, d3) */
+u32 dosc(void *b, int off, u32 d1_, u32 d2_, u32 d3_);
+__asm__("dosc: movem.l %d2-%d3/%a2/%a6,-(%sp)\n move.l 20(%sp),%a6\n move.l %a6,%a2\n add.l 24(%sp),%a2\n move.l 28(%sp),%d1\n move.l 32(%sp),%d2\n move.l 36(%sp),%d3\n jsr (%a2)\n movem.l (%sp)+,%d2-%d3/%a2/%a6\n rts\n");
+static u8 b1[6000], b2[6000];
+static int load(void *dos, const char *n, u8 *b) { u32 f = dosc(dos, -30, (u32)n, 1005, 0); int l = -1; if (f) { l = dosc(dos, -42, f, (u32)b, 6000); dosc(dos, -36, f, 0, 0); } return l; }
+static void copies(void *exec) {
+    void *dos = lib(exec, "dos.library"); int i, a, b, g; if (!dos) return;                  /* the library's AutoLoad starts DOSServ when the PC first asks for it */
+    for (i = 0; i < 3000 && load(dos, "sys:done.txt", b1) <= 0; i++) dosc(dos, -198, 50, 0, 0); ok("the PC's last file came", i < 3000, i);
+#ifdef DISK
+    dosc(dos, -198, 300, 0, 0); return;                         /* what the PC did to its hard disk is looked at from outside */
+#endif
+    a = load(dos, "sys:data.bin", b1); b = load(dos, "sys:data2.bin", b2); for (g = a == b && a > 0, i = 0; g && i < a; i++) if (b1[i] != b2[i]) g = 0; ok("a binary file went to the PC and came back the same", g, b);
+    b = load(dos, "sys:pc.txt", b2); ps("pc.txt: "); for (i = 0; i < b && i < 200; i++) if (b2[i] == 13) ps("<CR>"); else ch(b2[i]); for (g = b > 0, i = 0; i < b; i++) if (b2[i] == 13) g = 0; ok("a text file from the PC, line ends converted", g, b);
+    dosc(dos, -198, 100, 0, 0);
+}
+#endif
 int main_(void *x) {
     void *exec = V(void *, 4), *ex = lib(exec, "expansion.library"); u8 *cd = ex ? finddev(ex, 513, 0x67) : 0, *jb; u32 i; int g; if (!cd) return 20;
     base = V(u32, cd + 32); ps("\nThe Amiga's program runs, after Binddrivers.\n"); ok("mode register", 1, REG(0x1FF7)); ok("first bytes of the shared memory", 1, V(u32, base));
@@ -38,4 +54,8 @@ int main_(void *x) {
     ok("pc.boot at D4000", V(u16, base + 0x4000) == 0x55AA, V(u32, base + 0x4000)); ps("table:"); for (i = 0; i < 0x40; i += 2) { ch(' '); hx(SH(i), 4); } ch('\n');
     if (jb) { u32 p[4]; for (g = 1, i = 0; i < 4; i++) { p[i] = lvo(jb, -60, 100 + i, 1, 0, 0); if (p[i] < base || p[i] >= base + 0x80000) g = 0; } ok("AllocJanusMem gives shared memory", g && p[0] != p[1] && p[1] != p[2], p[0]);
         g = (int)lvo(jb, -84, p[0], 0, 0, 0); ok("JanusMemToOffset", g == (int)((p[0] - base) & 0x1FFFF) || g == (int)((p[0] - base) & 0x3FFF), g); for (i = 0; i < 4; i++) lvo(jb, -66, 100 + i, 0, 0, p[i]); i = lvo(jb, -60, 100, 1, 0, 0); ok("FreeJanusMem gives it back", i == p[0], i); lvo(jb, -66, 100, 0, 0, i); }
+#ifdef COPY
+    copies(exec);
+#endif
+    ch(5);                                                       /* the emulator saves the floppies */
     ps(bad ? "JANUS LIBRARY TESTS FAILED\n" : "JANUS LIBRARY TESTS PASSED\n"); ch(4); return 0; }

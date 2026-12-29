@@ -24,7 +24,18 @@ Commodore's bridgeboards start Janus from their BIOS. `full/bios/janusrom.asm` i
 1. janus.library fills the first two bytes of the shared memory with FF, lets the PC go and waits until the first byte is 00. The ROM writes it.
 2. The library writes its table, loads `sys:pc/system/pc.boot.2386sx` at D4000 and, last of all, writes 7F, an open lock, into the first byte. The ROM waits for that.
 3. The BIOS goes on looking for ROMs and finds pc.boot, which is an ordinary option ROM. It announces its version, sets the lock free and leaves the mark BT at offset 30.
+   Before that the ROM also waits, up to ten seconds, for the library's list of services (parameter 14): pc.boot started without it later jumps into nowhere.
 
 Tested with janus.library 36.83 and handler 36.85 under AROS, started by Commodore's own Binddrivers. The library's preferences file must have the Janus colour and
 mono screens off when the card's own VGA is used, as PCPrefs does it. Its locks turn out to be three flag bytes in the table and not TAS; LOCK# is there for programs that use XCHG.
-Not tested yet: a real Kickstart, PCWindow, the Janus disk drives, and the PC programs AREAD, AWRITE and JDISK.
+
+The PC side asks for the Amiga's DOSServ as soon as DOS looks for a hard disk, and waits for ever if nobody answers. So the Amiga needs `AutoLoad`, `DOSServ` and
+`DOSServ.info` in `sys:pc/services`, and a `run` command, as on Commodore's disk. `copy` tests that: FreeDOS on the 486, AREAD and AWRITE, a text and a binary file each way.
+
+`disk` tests the PC's hard disk as a file on the Amiga's: `sys:pc/system/aboot.ctrl` holds the file's name, and `full/sim/janusdisk.py` writes the file as MakeAB does, 512 bytes
+of header and then the sectors. DOS makes it bootable and fills it; then the PC starts from it without a floppy. What it wrote is compared outside both machines.
+
+Two things about AROS, not the card. Its shell refuses `run >NIL: x >NIL:`, which janus.library and AutoLoad use, so the test blanks the second pair in its own copies of them.
+And with the PC's disk on an emulated Amiga *floppy*, sectors written there went missing in runs that begin at the start of a floppy track; on an emulated hard disk all is well.
+
+Not tested yet: a real Kickstart, PCWindow, DJMount and JDISK.

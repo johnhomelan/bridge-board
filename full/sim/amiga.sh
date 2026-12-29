@@ -3,6 +3,8 @@
 # (amiga/test.c, amiga/pc.asm). Every access of the 68000 to the card is a Zorro II cycle on the Verilog. Run run.sh first, or better simulation/setup.sh all.
 # Needs git, cmake, gcc-m68k-linux-gnu and nasm. vAmiga (MPL) and its AROS ROMs are fetched, not included here; the first build takes half an hour.
 # KICK=file and KICKEXT=file: another Kickstart and extension. ADF=file: another floppy, for example a Workbench. IMG=file: another flash image for the card.
+# CARD="-fd file -wfd file": more for the card's simulation, such as a PC floppy.
+# SLOWRAM=1536: KB of memory besides the 512 KB of chip RAM.
 # SECONDS_=n Amiga seconds before a screenshot (build/full/amiga). NOLOCK=1 cuts LOCK#: the last test then fails.
 set -e
 S=$(cd "$(dirname "$0")" && pwd); O=$S/../../build/full; mkdir -p "$O/amiga"; O=$(cd "$O" && pwd); cd "$O/amiga"; X=m68k-linux-gnu
@@ -13,8 +15,9 @@ nasm -f bin -o pc.bin "$S/amiga/pc.asm"; python3 "$S/mkimage.py" pc.img F0000=pc
 $X-as -m68000 -o b.o "$S/amiga/boot.s"; $X-objcopy -O binary b.o b.bin
 $X-gcc -m68000 -mpcrel -Os -ffreestanding -fno-builtin -fno-toplevel-reorder -nostdlib -fomit-frame-pointer -Wl,-Ttext=0,--entry=_start -o t.elf "$S/amiga/test.c"
 $X-objcopy -O binary -j .text -j .rodata -j .data t.elf t.bin; python3 "$S/amiga/mkadf.py" b.bin t.bin test.adf
-printf 'regression setup A500_ECS_1MB %s %s\ndf0 insert %s\namiga power on\nwait %s\nscreenshot save shot\nshutdown\n' "$KICK" "$KICKEXT" "${ADF:-$PWD/test.adf}" "${SECONDS_:-90}" > run.ini
-export ZSOCK=$PWD/z.sock; rm -f "$ZSOCK"; VGA=1 NOISARAM=1 "$O/sim/obj/cosim" "${IMG:-pc.img}" -ms 600000 > card.log 2>&1 & C=$!
+printf 'regression setup A500_ECS_1MB %s %s\nmem set SLOW_RAM %s\ndf0 insert %s\n%samiga power on\nwait %s\nscreenshot save shot\nshutdown\n' "$KICK" "$KICKEXT" "${SLOWRAM:-512}" "${ADF:-$PWD/test.adf}" "${HDF:+hd0 attach $HDF
+}" "${SECONDS_:-90}" > run.ini
+export ZSOCK=$PWD/z.sock; rm -f "$ZSOCK"; VGA=1 NOISARAM=1 "$O/sim/obj/cosim" "${IMG:-pc.img}" -ms 600000 $CARD > card.log 2>&1 & C=$!
 n=0; while [ ! -S "$ZSOCK" ] && [ $n -lt 200 ]; do sleep .3; n=$((n+1)); done
 "$VA" run.ini | tee amiga.log || true
 wait $C || { tail -5 card.log; exit 1; }
