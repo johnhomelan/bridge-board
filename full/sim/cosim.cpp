@@ -235,7 +235,7 @@ int main(int argc,char**argv){
     tick(); resets++; memset(&ca,0,sizeof ca); if(!release) release=now/50000.0; idle(20); cpui386_reset(cpu); hook_top(cpu); bool halted=false;
     try { while(!stop&&now<end&&errors<40){ if(zend){ stop=true; break; }
       hook_intr(cpu,t->c_intr);
-      if(hook_halted(cpu)&&!(t->c_intr&&hook_if(cpu))){ if(!halted){ bus(false,false,true,0,4,0); halted=true; } if(!hook_if(cpu)){ printf("halted for good at %04x:%04x\n",hook_cs(cpu),hook_ip(cpu)); stop=true; } idle(50); }
+      if(hook_halted(cpu)&&!(t->c_intr&&hook_if(cpu))){ if(!halted){ bus(false,false,true,0,4,0); halted=true; } if(!hook_if(cpu)&&zsock<0){ printf("halted for good at %04x:%04x\n",hook_cs(cpu),hook_ip(cpu)); stop=true; } idle(50); }
       else { halted=false; cpui386_step(cpu,1); insn++; if((insn&3)==0) idle(1); if(hook_paging(cpu)){ n_pg++; if(hook_v86(cpu)) n_v86++; } }
       // SHOTEVERY=ms: while a graphics mode is on, stop the 486 now and then until the Pico has caught up, and compare the pictures
       static const double every=getenv("SHOTEVERY")?atof(getenv("SHOTEVERY")):0; static u64 nx=0,sec=0; static int k=0;

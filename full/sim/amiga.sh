@@ -1,12 +1,12 @@
 #!/bin/sh
 # Two real processors on the card: vAmiga's 68000 with a Kickstart (AROS, or your own) and tiny386 as the 486, each running half of a test
-# (amiga/test.c, amiga/pc.asm). Every access of the 68000 to the card is a Zorro II cycle on the Verilog. Run run.sh first.
+# (amiga/test.c, amiga/pc.asm). Every access of the 68000 to the card is a Zorro II cycle on the Verilog. Run run.sh first, or better simulation/setup.sh all.
 # Needs git, cmake, gcc-m68k-linux-gnu and nasm. vAmiga (MPL) and its AROS ROMs are fetched, not included here; the first build takes half an hour.
 # KICK=file and KICKEXT=file: another Kickstart and extension. ADF=file: another floppy, for example a Workbench. IMG=file: another flash image for the card.
 # SECONDS_=n Amiga seconds before a screenshot (build/full/amiga). NOLOCK=1 cuts LOCK#: the last test then fails.
 set -e
 S=$(cd "$(dirname "$0")" && pwd); O=$S/../../build/full; mkdir -p "$O/amiga"; O=$(cd "$O" && pwd); cd "$O/amiga"; X=m68k-linux-gnu
-[ -d vAmiga ] || { git clone -q --depth 1 https://github.com/dirkwhoffmann/vAmiga.git; python3 "$S/amiga/patch_vamiga.py" vAmiga/Core; }
+[ -n "$VAMIGA" ] || [ -d vAmiga ] || { git clone -q --depth 1 https://github.com/dirkwhoffmann/vAmiga.git; python3 "$S/amiga/patch_vamiga.py" vAmiga/Core; }
 VA=${VAMIGA:-$PWD/vb/VAHeadless}; [ -x "$VA" ] || { mkdir -p vb; (cd vb; cmake -DCMAKE_BUILD_TYPE=Release ../vAmiga/Core; make -j2) > vb.log 2>&1; }
 [ -n "$KICK" ] || { [ -d roms ] || git clone -q --depth 1 https://github.com/vAmigaWeb/vAmigaWeb.git roms; KICK=$PWD/roms/roms/aros-rom-20260820.bin; KICKEXT=$PWD/roms/roms/aros-ext-20260820.bin; }
 nasm -f bin -o pc.bin "$S/amiga/pc.asm"; python3 "$S/mkimage.py" pc.img F0000=pc.bin

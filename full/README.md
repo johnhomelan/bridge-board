@@ -207,11 +207,8 @@ Without it both can own a lock, or it stays taken for ever; the bench shows both
 - `sim/amiga.sh`: two processors at once. vAmiga's 68000 boots a Kickstart (the free AROS one; `KICK=` takes your own) and every one of its accesses to the card is a
   Zorro II cycle on this Verilog, while the 486 runs a small ROM. Kickstart finds and places the card; then bytes, words, longs, MOVEM and TAS in the shared memory,
   16 KB passed over and back, 200 interrupts one way and 100 the other, a key, and one counter that both raise 1000 times behind a TAS/XCHG lock.
-  **Commodore's janus.library has not been run**: `ADF=` and `IMG=` are there for it. By Commodore's reference manual and users' accounts it starts the PC and then waits for the
-  PC's BIOS to set up the shared memory. An ordinary PC BIOS does not do that, so a Janus extension to the BIOS is still to be written or found.
-- `sim/timing.sh`: the same bench with real delays: the 486's data sheet, buffers, SRAM, tracks as ngspice has them and the pins of the finished FPGA images.
-  Every signal is unknown from its first possible change until it has settled. All three speeds, slow and fast FPGAs with slow and fast chips round them, VGA off and
-  on: 24 runs, all pass. `LEAD=9.8` shows what the old images would have done.
+- `sim/janus.sh`: Commodore's own Binddrivers and janus.library 36.83 on that Amiga, its pc.boot on the 486. They find each other through the card with the add-on ROM
+  `bios/janusrom.asm` in the flash at C8000: see `simulation/README.md`, which also says how to set all of this up and run it.
 - `tools/pcb_full.py` places the 347 parts on a 294 x 106 mm board and discards any routing: no overlaps, no clearance errors.
   `tools/pins_full.py` then exchanges FPGA pins and buffer channels so that fewer wires cross, and `tools/gen_full.py` draws the
   schematic to match.

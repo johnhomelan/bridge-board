@@ -6,6 +6,8 @@ It has not run on hardware yet.
 The next step, the same card with the ISA slots added, is in `isa/`.
 The full card, with a 486 (DX2-66 to DX4-120), up to 32 MB and DMA, is in `full/`, with VGA to HDMI through a Raspberry Pi Pico 2: schematic drawn and a 6-layer PCB laid out, nothing built; the logic boots FreeDOS in simulation.
 
+Simulation: `simulation/setup.sh`, then `simulation/test.sh`; see `simulation/README.md`.
+
 ## Files
 - `rtl/z2_janus.v`      Zorro II slave, address windows, read path
 - `rtl/z2_autoconfig.v` manufacturer 513, product 0x67, 512 kB
