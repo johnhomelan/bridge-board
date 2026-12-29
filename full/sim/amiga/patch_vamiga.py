@@ -44,6 +44,29 @@ ed('Motherboard/SuperDMAC/SuperDMAC.cpp',[
  ('#include "SuperDMAC.h"','#include "SuperDMAC.h"\n#include "DiagBoard.h"   // bridge_rw'),
  ('    // DMA reaches RAM only\n','    if (!(addr >> 24) && mem.cpuMemSrc[addr >> 16] == MemSrc::ZOR2 && addr - diagBoard.getBaseAddr() < 0x80000) { diagBoard.poke8(addr, value); return; }\n'),
  ('    auto word = mem.spypeek16 <Accessor::CPU> (addr & ~1);','    if (!(addr >> 24) && mem.cpuMemSrc[addr >> 16] == MemSrc::ZOR2 && addr - diagBoard.getBaseAddr() < 0x80000) return diagBoard.peek8(addr);\n    auto word = mem.spypeek16 <Accessor::CPU> (addr & ~1);')])
+# Z2CACHE=1: a 68030 accelerator that caches Zorro II memory space, 200000-9FFFFF, as real ones do unless the MMU says no; vAmiga itself never caches a card
+ed('Memory/Memory.cpp',[
+ ('    auto src = (addr >> 24) ? getHiMemSrc(addr) : cpuMemSrc[addr >> 16];\n\n    switch (src) {\n\n        case MemSrc::SLOW:','    auto src = (addr >> 24) ? getHiMemSrc(addr) : cpuMemSrc[addr >> 16];\n    static bool z2 = getenv("Z2CACHE") != nullptr; /* bridge_rw */ if (z2 && src == MemSrc::ZOR2 && addr < 0xA00000) return false;\n\n    switch (src) {\n\n        case MemSrc::SLOW:')])
+# Z3=1: the card shows up as a Zorro III board, anywhere in 32-bit space; the simulated one is told 200000 behind the scenes. A test of the software, not of a Zorro III bus
+def z3(p,l):
+    s=open(R+p).read()
+    if l[0][1] in s: return
+    for a,b in l: assert s.count(a)>=1,(p,a); s=s.replace(a,b,1)
+    open(R+p,'w').write(s)
+z3('Zorro/DiagBoard.h',[
+ ('extern bool bridge_tas;','extern bool bridge_tas; inline bool bridge_z3(){ static bool z=getenv("Z3")!=nullptr; return z; }'),
+ ('return ERT_ZORROII;','return bridge_z3() ? ERT_ZORROIII : ERT_ZORROII;')])
+z3('Zorro/DiagBoard.cpp',[
+ ('    i64 now=b->bridge_clock(); q=','    if(bridge_z3()&&op!=2&&a-b->getBaseAddr()<0x80000&&b->getBaseAddr()) a=0x200000+(a-b->getBaseAddr());\n    i64 now=b->bridge_clock(); q='),
+ ('    if (baseAddr == 0) return;\n','    if (baseAddr == 0) return;\n    if (bridge_z3()) { static bool told=false; if(!told){ told=true; printf("[Zorro III card at %08x]\\n",baseAddr); u32 k=baseAddr; baseAddr=0; bridge_rw(this,1,0xE8004A,0,2); bridge_rw(this,1,0xE80048,0x2020,2); baseAddr=k; } return; }\n')])
+z3('Zorro/ZorroBoard.cpp',[
+ ('if(auto*b=dynamic_cast<const DiagBoard*>(this)) return','if(auto*b=dynamic_cast<const DiagBoard*>(this); b&&!bridge_z3()) return'),
+ ('if(auto*b=dynamic_cast<DiagBoard*>(this)) bridge_rw','if(auto*b=dynamic_cast<DiagBoard*>(this); b&&!bridge_z3()) bridge_rw')])
+z3('Motherboard/SuperDMAC/SuperDMAC.cpp',[
+ ('    if (!(addr >> 24) && mem.cpuMemSrc','    if (bridge_z3() && diagBoard.getBaseAddr() && addr - diagBoard.getBaseAddr() < 0x80000) { diagBoard.poke8(addr, value); return; }\n    if (!(addr >> 24) && mem.cpuMemSrc'),
+ ('    if (!(addr >> 24) && mem.cpuMemSrc[addr >> 16] == MemSrc::ZOR2 && addr - diagBoard.getBaseAddr() < 0x80000) return','    if (bridge_z3() && diagBoard.getBaseAddr() && addr - diagBoard.getBaseAddr() < 0x80000) return diagBoard.peek8(addr);\n    if (!(addr >> 24) && mem.cpuMemSrc[addr >> 16] == MemSrc::ZOR2 && addr - diagBoard.getBaseAddr() < 0x80000) return')])
+# ZLOG=file: every access with the Amiga's own time (28 MHz clocks), for seeing where the time goes
+z3('Zorro/DiagBoard.cpp',[('    if(write(fd,&q,sizeof q)','    { static FILE*lg=getenv("ZLOG")?fopen(getenv("ZLOG"),"wb"):nullptr; /* bridge_z3 log */ if(lg&&op!=2){ struct { i64 t; u32 op,a; } e={now,(u32)op,a}; fwrite(&e,16,1,lg); } }\n    if(write(fd,&q,sizeof q)')])
 s=open(R+'CPU/Moira/MoiraExec_cpp.h').read()
 if 'bridge_tas' not in s:
     i=s.index('Moira::execTasEa(u16 opcode)'); a='        try { readOp<C, M, Byte, tas>'; j=s.index(a,i); s=s[:j]+'        bridge_tas = true;\n'+s[j:]

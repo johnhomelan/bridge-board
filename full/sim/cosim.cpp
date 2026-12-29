@@ -178,12 +178,15 @@ static void edge(){ bool e=!t->c_eads_n&&!t->c_reset; u32 a=t->c_ia<<4; tick();
 static u64 c_boff,c_again; static void floated(){ c_boff++; t->c_float=1; t->c_ads_n=1; t->c_doe=0; t->c_blast_n=1; bool h; do{ h=!t->c_boff_n; edge(); if(t->c_reset) throw Reset(); }while(h); t->c_float=0; }
 static void idle(int n){ while(n-->0){ if(t->c_reset) throw Reset(); bool h=!t->c_boff_n; edge(); if(h) floated(); } }
 static bool filled; static u32 ln[4];
+static u64 jw_n[4],jw_t[4];                                                // the 486 in the Janus window: how long its cycles take
 extern "C" { int bus_lock=0; }                                              // set by the 486 core during XCHG
 static u32 bus(bool mio,bool dc_,bool wr,u32 a,int be,u32 d,bool lock=false,bool want=false){ static bool nl=getenv("NOLOCK"); t->c_lock_n=nl||!(lock||bus_lock);
   again: if(t->c_reset) throw Reset(); bool h;
+  static u64 t0; t0=now;
   t->c_a=a>>2; t->c_be_n=~be&15; t->c_mio=mio; t->c_dc=dc_; t->c_wr=wr; t->c_ads_n=0; t->c_blast_n=1; bool ken=!t->c_ken_n; h=!t->c_boff_n; edge(); if(h){ floated(); c_again++; goto again; }     // T1
   t->c_ads_n=1; if(wr){ t->c_do=d; t->c_doe=1; }
   u32 v; int w=0; filled=false; for(;;){ t->c_blast_n=!(want&&ken)?0:1; t->eval(); bool r=!t->c_brdy_n; v=t->c_di; bool k2=!t->c_ken_n; h=!t->c_boff_n; if(h){ edge(); floated(); c_again++; goto again; } if(r){ filled=want&&ken; ln[a>>2&3]=v; edge(); break; } ken=k2; edge(); if(++w>40000){ CHECK(false,"no BRDY#: a=%08x mio=%d dc=%d wr=%d",a,mio,dc_,wr); exit(1);} if(t->c_reset) throw Reset(); }
+  if(mio&&a>=0xD0000&&a<0xE0000){ int k=(wr?2:0)|(be==15); jw_n[k]++; jw_t[k]+=now-t0; }
   if(filled) for(int k=1;k<4;k++){ int i=(a>>2&3)^k; t->c_a=(a>>4<<2)|i; t->c_blast_n=k!=3; w=0; for(;;){ t->eval(); bool r=!t->c_brdy_n; ln[i]=t->c_di; edge(); if(r) break; if(++w>9){ CHECK(false,"burst stopped"); exit(1);} } }
   t->c_blast_n=1; if(wr) t->c_doe=0;
   cyc[(mio<<2)|(dc_<<1)|wr]++;
@@ -217,7 +220,7 @@ int main(int argc,char**argv){
   ide.C=hdd.size()/512/16/63; auto*r=t->rootp; CHECK(img.size()==262148,"image size %zu",img.size()); for(size_t i=0;i<img.size();i++) r->board->flash[i]=img[i];
   for(u32 i=0;i<2097152u*NBANKS;i++) r->board->ram[i]=0xA5A5A5A5u^i;
   t->c_ads_n=1; t->jp_vga_n=getenv("VGA")!=0; vga_on=t->jp_vga_n; if(getenv("PICOERR")) spoil=atoi(getenv("PICOERR")); if(getenv("SHOTS")) pngdir=getenv("SHOTS"); vga_reset(); ref=vga_init((char*)refram.data(),262144,reffb.data(),1024,768); t->z_as_n=t->z_uds_n=t->z_lds_n=1; t->z_read=1; t->z_cfgin_n=0; t->z_rst_n=0; t->i_iochrdy=1; t->i_iocs16_n=t->i_memcs16_n=1; t->i_irq=1;
-  t->jp_n=1; t->jp_io_n=1; t->c_blast_n=1; t->c_ferr_n=1; t->c_lock_n=1; nosnoop=getenv("NOSNOOP"); nocache=getenv("NOCACHE"); t->clk=1; t->eval();
+  t->jp_n=1; t->jp_io_n=!getenv("JP2"); t->c_blast_n=1; t->c_ferr_n=1; t->c_lock_n=1; nosnoop=getenv("NOSNOOP"); nocache=getenv("NOCACHE"); t->clk=1; t->eval();
   if(getenv("FAST")) r->board->u_cpu__DOT__u_c__DOT__u_r__DOT__mem[0x3f]=1;   // Bochs BIOS: no boot menu pause
   for(int i=0;i<600;i++) tick(); t->z_rst_n=1;
   // the Amiga: autoconfig, colour display and keyboard on, buffer at D0000, then release the PC
@@ -232,7 +235,7 @@ int main(int argc,char**argv){
   while(!stop&&now<end&&errors<40){
     t->c_ads_n=1; t->c_doe=0; t->c_float=0; for(auto&p:pfa) p=1;
     u64 t0=now; while(t->c_reset){ tick(); if(zend) break; if(zsock<0&&now-t0>20000000){ printf("the 486 never came out of reset\n"); return 1; } }
-    tick(); resets++; memset(&ca,0,sizeof ca); if(!release) release=now/50000.0; idle(20); cpui386_reset(cpu); hook_top(cpu); bool halted=false;
+    tick(); resets++; memset(&ca,0,sizeof ca); if(!release) release=now/50000.0; try{ idle(20); }catch(Reset&){ continue; } cpui386_reset(cpu); hook_top(cpu); bool halted=false;
     try { while(!stop&&now<end&&errors<40){ if(zend){ stop=true; break; }
       hook_intr(cpu,t->c_intr);
       if(hook_halted(cpu)&&!(t->c_intr&&hook_if(cpu))){ if(!halted){ bus(false,false,true,0,4,0); halted=true; } if(!hook_if(cpu)&&zsock<0){ printf("halted for good at %04x:%04x\n",hook_cs(cpu),hook_ip(cpu)); stop=true; } idle(50); }
@@ -258,6 +261,7 @@ int main(int argc,char**argv){
   zq.clear(); if(zs){ while(zs) { zq.push_back({BASE,0,3,false,nullptr}); while(!zq.empty()) amiga_tick(),tick(); } }
   take_shot([]{}); while(shot_busy) tick(); if(getenv("DUMP")){ u32 d=strtoul(getenv("DUMP"),0,16)>>2; for(int i=0;i<64;i++) printf("%s%08x",i%8?" ":"\n  ",r->board->ram[d+i*(i<32?1:1)+(i<32?0:96)]); puts(""); printf("ide st %02x err %02x left %d pos %d\n",ide.st,ide.err,ide.left,ide.pos); }
   if(vga_on&&spoil){ spoil=0; shots_bad=0; try{ idle(60000000); }catch(Reset&){} puts("1.2 s after the last spoiled word:"); vga_shot(98); }
+  for(int k=0;k<4;k++) if(jw_n[k]>100) printf("Janus window, 486 %s %s: %llu cycles, %.0f ns each\n",k&2?"writes":"reads",k&1?"longs":"bytes and words",(unsigned long long)jw_n[k],jw_t[k]*20.0/jw_n[k]);
   if(getenv("LAST")) vga_shot(99); print_shot(); if(then.empty()&&!want.empty()&&on_screen(want)) found=true; CHECK(t->fights==0,"fights %02x",t->fights); if(!wfd.empty()){ FILE*f=fopen(wfd.c_str(),"wb"); fwrite(fdd.data(),1,fdd.size(),f); fclose(f); }
   if(!whd.empty()){ FILE*f=fopen(whd.c_str(),"wb"); fwrite(hdd.data(),1,hdd.size(),f); fclose(f); }
   printf("%.1f ms simulated, 486 released at %.1f ms, %llu instructions\n",now/50000.0,release,(unsigned long long)insn);

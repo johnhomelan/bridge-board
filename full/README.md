@@ -65,9 +65,11 @@ three addresses (byte, word and graphics views). Commodore's bridgeboards have t
 Zorro II memory space (200000-9FFFFF), which accelerators normally cache.
 
 - 68030 and 68040: run `mmu.library` or Enforcer, which mark the card as not cached, or switch the data cache off.
-- JP2 fitted: the card asks for I/O space instead, so Kickstart may put it at A00000-B7FFFF, which accelerators normally do
-  not cache. Leave JP2 off to look exactly like an A2386SX. **Whether Kickstart and janus.library accept the card there is
-  not known.** The logic is simulated, that is all.
+- JP2 fitted: the card asks for I/O space instead, in the hope of A00000-B7FFFF, which accelerators normally do not cache. **Kickstart 3.2 takes no
+  notice**: it sees the flag and still puts the card at 200000. Janus works there. So JP2 is no cure for a cache.
+- Tested with an emulated 68030 that is made to cache the card (`Z2CACHE=1`): plain reads of what the PC has changed go wrong at once; with the data cache off, or the card
+  marked as not cached, all is well. Janus itself passed its library and file copy tests even with the card cached, but by luck: a 68030's cache is only 256 bytes.
+  Zorro II has no signal by which a card could ask not to be cached. Zorro III has one, /CINH; see `ZORRO3.md`.
 - Vampire V2 (68080): no report was found of one with any bridgeboard, for or against, nor how it caches Zorro II space. Start
   with JP2 off and the data cache off, get Janus working, then try the cache and JP2 one at a time.
 - The card's Zorro side was designed for 7.09 MHz 68000 bus timing, which the Vampire has to keep to for any Zorro card.

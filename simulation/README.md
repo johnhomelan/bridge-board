@@ -47,6 +47,9 @@ its hard disk and starts from it. The ROM's `run` is used. Only `icon.library` i
   a real one moves words or longs, at its own pace.
 - A 68020 or 68030 does TAS as two bus cycles, and Zorro II has no wire that ties them together, so a program that takes locks in the shared memory with TAS is only safe with
   a 68000. No card can help that. janus.library does not use TAS. The `amiga` test leaves its lock contest out on these processors.
-- vAmiga never lets the 68030 cache an expansion card, so the advice about caches in `full/README.md` is still untested.
+- vAmiga never lets the 68030 cache an expansion card. `Z2CACHE=1` changes that, `DCACHE=0x100` switches the data cache on in the `amiga` test (which then fails, as it should)
+  and in the Janus tests, `DCACHE=0` off. `JP2=1` fits that jumper.
+- `Z3=1` makes the card a Zorro III board for the Amiga's software: Kickstart puts it at 40000000 and Janus works there. The bus itself is not simulated, see `full/ZORRO3.md`.
+- `ZLOG=file` writes down every access with the Amiga's own time.
 
 Not tested yet: a Kickstart on a 68000 (2.04 or an A500/A2000 3.x), PCWindow, DJMount and JDISK.

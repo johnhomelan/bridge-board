@@ -16,6 +16,8 @@ static u8 *finddev(void *x, int m, int p) { register void *a6 __asm__("a6") = x;
     __asm__ volatile("jsr -72(%%a6)" : "+d"(d0), "+d"(d1), "+a"(a0) : "a"(a6) : "a1", "memory", "cc"); return (u8 *)d0; }
 static void addint(void *x, int n, void *i) { register void *a6 __asm__("a6") = x; register void *a1 __asm__("a1") = i; register long d0 __asm__("d0") = n;
     __asm__ volatile("jsr -168(%%a6)" : "+d"(d0), "+a"(a1) : "a"(a6) : "d1", "a0", "memory", "cc"); }
+static __attribute__((noinline, unused)) u32 caches(void *x, u32 bits, u32 mask) { register void *a6 __asm__("a6") = x; register u32 d0 __asm__("d0") = bits; register u32 d1 __asm__("d1") = mask;
+    __asm__ volatile("jsr -648(%%a6)" : "+d"(d0), "+d"(d1) : "a"(a6) : "a0", "a1", "memory", "cc"); return d0; }
 /* INT2 server: reading the status register clears it. A1 is the data pointer; Z must be clear if the interrupt was ours. */
 void srv(void);
 __asm__("srv: move.l 32(%a1),%a0\n add.l #0x7FFF1,%a0\n move.b (%a0),%d0\n beq 9f\n btst #7,%d0\n beq 1f\n addq.l #1,(%a1)\n move.l 32(%a1),%a0\n add.l #0x2001C,%a0\n move.w 2(%a1),(%a0)\n"
@@ -28,7 +30,10 @@ static int done(void) { u32 n; for (n = 0; n < 3000000; n++) if (SH(0x14) == SH(
 int main_(void *exec) {
     static struct st s; static struct { u32 succ, pred; u8 type, pri; const char *name; void *data; void (*code)(void); } is;
     void *ex = lib(exec, "expansion.library"); u8 *cd = ex ? finddev(ex, 513, 0x67) : 0; u32 i, k, v; int g; if (!cd) { V(u16, 0xDFF180) = 0xF00; return 1; }
-    base = V(u32, cd + 32); ps("\nThe Amiga's program runs.\n"); ok("card found by Kickstart at", (base & 0xFFFF) == 0, base); ok("its size", V(u32, cd + 36) == 0x80000, V(u32, cd + 36));
+    base = V(u32, cd + 32); ps("\nThe Amiga's program runs.\n"); ok("card found by Kickstart at", (base & 0xFFFF) == 0, base); ps("      JP2 (I/O space, please) is "); ps(V(u8, cd + 18) & 0x80 ? "off\n" : "fitted\n"); ok("its size", V(u32, cd + 36) == 0x80000 || (V(u8, cd + 16) & 0xC0) == 0x80, V(u32, cd + 36));
+#ifdef DCACHE
+    { u32 was = caches(exec, DCACHE, 0x100); ps("      CacheControl: the caches were "); hx(was, 8); ps(DCACHE ? ", data cache on\n" : ", data cache off\n"); }
+#endif
     for (i = 0; i < 200000 && V(u16, base + 0xFFFE); i++) ;
     /* every kind of access, three views */
     for (i = 0; i < 64; i++) V(u32, base + 0x100 + 4 * i) = 0x01020304 * (i + 1); for (g = 1, i = 0; i < 256; i++) if (V(u8, base + 0x100 + i) != (u8)((0x01020304 * (i / 4 + 1)) >> (24 - 8 * (i & 3)))) g = 0; ok("longs written, bytes read", g, 0);

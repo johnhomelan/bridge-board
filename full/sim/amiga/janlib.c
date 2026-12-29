@@ -51,7 +51,7 @@ static void copies(void *exec) {
 #endif
 int main_(void *x) {
     void *exec = V(void *, 4), *ex = lib(exec, "expansion.library"); u8 *cd = ex ? finddev(ex, 513, 0x67) : 0, *jb; u32 i; int g; if (!cd) return 20;
-    base = V(u32, cd + 32); ps("\nThe Amiga's program runs, after Binddrivers.\n"); ok("mode register", 1, REG(0x1FF7)); ok("first bytes of the shared memory", 1, V(u32, base));
+    base = V(u32, cd + 32); ps("\nThe Amiga's program runs, after Binddrivers.\n"); if (V(u8, (u32)exec + 297) & 2) { ps("      CacheControl: "); hx(lvo(exec, -648, 0, 0, 0, 0), 8); ps("\n"); } ok("mode register", 1, REG(0x1FF7)); ok("first bytes of the shared memory", 1, V(u32, base));
     jb = lib(exec, "janus.library"); ok("janus.library opens", jb != 0, (u32)jb); if (jb) { ok("its version, 36.83", V(u16, jb + 20) == 36 && V(u16, jb + 22) == 83, V(u32, jb + 20)); }
     for (i = 0; i < 300000 && SH(0x30) != 0x5442; i++) ; ok("the PC half has started: BT", SH(0x30) == 0x5442, SH(0x30)); ok("lock free, 8088Go cleared", V(u16, base) == 0x7F00, V(u16, base)); ok("handler 36.85, library 36.83", SH(0x2E) == 36 && SH(0x2C) == 85 && SH(0x2A) == 36 && SH(0x28) == 83, (u32)SH(0x2C) << 16 | SH(0x28));
     ok("pc.boot at D4000", V(u16, base + 0x4000) == 0x55AA, V(u32, base + 0x4000)); ps("table:"); for (i = 0; i < 0x40; i += 2) { ch(' '); hx(SH(i), 4); } ch('\n');

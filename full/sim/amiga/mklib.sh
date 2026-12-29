@@ -9,5 +9,5 @@ a,b=open('lib0.bin','rb').read(),open('lib0x100000.bin','rb').read(); a+=bytes(-
 while i<len(a)-3:
     if w(b,i)-w(a,i)==0x100000: r.append(i); i+=4
     else: assert a[i:i+2]==b[i:i+2],hex(i); i+=2
-n=len(a)//4; L=[0x3F3,0,1,0,0,n,0x3E9,n]; open(sys.argv[1],'wb').write(struct.pack('>8I',*L)+a+struct.pack('>%dI'%(len(r)+6),0x3EC,len(r),0,*r,0,0x3F2,0)[:4*(len(r)+5)]); print(len(a),'bytes,',len(r),'relocations')
+n=len(a)//4; L=[0x3F3,0,1,0,0,n,0x3E9,n]; open(sys.argv[1],'wb').write(struct.pack('>8I',*L)+a+(struct.pack('>%dI'%(len(r)+4),0x3EC,len(r),0,*r,0) if r else b'')+struct.pack('>I',0x3F2)); print(len(a),'bytes,',len(r),'relocations')
 P

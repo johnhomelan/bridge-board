@@ -18,6 +18,7 @@ for n,o,k in (('Janus.library',b'services/autoload',b' >NIL: <NIL:'),('AutoLoad'
 rm -f jtest.adf; xdftool jtest.adf create + format JanusTest + boot install boot1x + makedir c + makedir s + makedir pc + makedir pc/system + makedir expansion + makedir libs + makedir devs + makedir l
 xdftool jtest.adf write j/Binddrivers c/Binddrivers + write j/janlib c/janlib + write j/startup-sequence s/startup-sequence + write j/Janus.library expansion/janus.library + write j/Janus.library.info expansion/janus.library.info \
   + write j/pc.boot pc/system/pc.boot + write j/pc.boot.2386sx pc/system/pc.boot.2386sx + write j/2500prefs pc/system/2500prefs
+[ -z "$DCACHE" ] || { sh "$S/amiga/mklib.sh" "$S/amiga/dcache.c" j/dcache; printf 'c:dcache\nc:Binddrivers\nc:janlib\n' > j/ss2; xdftool jtest.adf write j/dcache c/dcache + delete s/startup-sequence + write j/ss2 s/startup-sequence; }     # the 68030's data cache on
 [ -n "$AROS" ] || { sh "$S/amiga/mklib.sh" "$S/amiga/icon.c" j/icon.library; xdftool jtest.adf write j/icon.library libs/icon.library; }
 [ -z "$COPY" ] || {
   printf 'Hello from the Amiga.\nThis is line two.\n' > j/hello.txt; python3 -c "import sys;x=1;b=bytearray()

@@ -5,6 +5,7 @@
 # KICK=file and KICKEXT=file: another Kickstart and extension. ADF=file: another floppy, for example a Workbench. IMG=file: another flash image for the card.
 # CARD="-fd file -wfd file": more for the card's simulation, such as a PC floppy.
 # MODEL=A3000: another Amiga that vAmiga knows (68030, AmigaOS 3.x ROMs for it); the default is an A500 with 1 MB, which to the card is the same as an A2000.
+# Z2CACHE=1: the 68030 may cache the card, as accelerators do. DCACHE=0x100 or 0: the test switches the data cache on or off first. JP2=1: that jumper is fitted.
 # SLOWRAM=1536: KB of memory besides the 512 KB of chip RAM.
 # SECONDS_=n Amiga seconds before a screenshot (build/full/amiga). NOLOCK=1 cuts LOCK#: the last test then fails.
 set -e
@@ -14,7 +15,7 @@ VA=${VAMIGA:-$PWD/vb/VAHeadless}; [ -x "$VA" ] || { mkdir -p vb; (cd vb; cmake -
 [ -n "$KICK" ] || { [ -d roms ] || git clone -q --depth 1 https://github.com/vAmigaWeb/vAmigaWeb.git roms; KICK=$PWD/roms/roms/aros-rom-20260820.bin; KICKEXT=$PWD/roms/roms/aros-ext-20260820.bin; }
 nasm -f bin -o pc.bin "$S/amiga/pc.asm"; python3 "$S/mkimage.py" pc.img F0000=pc.bin
 $X-as -m68000 -o b.o "$S/amiga/boot.s"; $X-objcopy -O binary b.o b.bin
-$X-gcc -m68000 -mpcrel -Os -ffreestanding -fno-builtin -fno-toplevel-reorder -nostdlib -fomit-frame-pointer -Wl,-Ttext=0,--entry=_start -o t.elf "$S/amiga/test.c"
+$X-gcc -m68000 -mpcrel -Os -ffreestanding -fno-builtin -fno-toplevel-reorder -nostdlib -fomit-frame-pointer -Wl,-Ttext=0,--entry=_start ${DCACHE:+-DDCACHE=$DCACHE} -o t.elf "$S/amiga/test.c"
 $X-objcopy -O binary -j .text -j .rodata -j .data t.elf t.bin; python3 "$S/amiga/mkadf.py" b.bin t.bin test.adf
 M=; SR=${SLOWRAM:-512}     # MODEL=A3000: another machine that vAmiga knows; choosing it forgets the ROM, and its memory is the 32-bit kind
 [ -z "$MODEL" ] || { SR=0; M=$(printf 'amiga init %s\nmem set MOBO_RAM 4096\nmem load rom %s\n%s' "$MODEL" "$KICK" "${KICKEXT:+mem load ext $KICKEXT
