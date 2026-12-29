@@ -4,6 +4,7 @@
 # Needs git, cmake, gcc-m68k-linux-gnu and nasm. vAmiga (MPL) and its AROS ROMs are fetched, not included here; the first build takes half an hour.
 # KICK=file and KICKEXT=file: another Kickstart and extension. ADF=file: another floppy, for example a Workbench. IMG=file: another flash image for the card.
 # CARD="-fd file -wfd file": more for the card's simulation, such as a PC floppy.
+# MODEL=A3000: another Amiga that vAmiga knows (68030, AmigaOS 3.x ROMs for it); the default is an A500 with 1 MB, which to the card is the same as an A2000.
 # SLOWRAM=1536: KB of memory besides the 512 KB of chip RAM.
 # SECONDS_=n Amiga seconds before a screenshot (build/full/amiga). NOLOCK=1 cuts LOCK#: the last test then fails.
 set -e
@@ -15,7 +16,12 @@ nasm -f bin -o pc.bin "$S/amiga/pc.asm"; python3 "$S/mkimage.py" pc.img F0000=pc
 $X-as -m68000 -o b.o "$S/amiga/boot.s"; $X-objcopy -O binary b.o b.bin
 $X-gcc -m68000 -mpcrel -Os -ffreestanding -fno-builtin -fno-toplevel-reorder -nostdlib -fomit-frame-pointer -Wl,-Ttext=0,--entry=_start -o t.elf "$S/amiga/test.c"
 $X-objcopy -O binary -j .text -j .rodata -j .data t.elf t.bin; python3 "$S/amiga/mkadf.py" b.bin t.bin test.adf
-printf 'regression setup A500_ECS_1MB %s %s\nmem set SLOW_RAM %s\ndf0 insert %s\n%samiga power on\nwait %s\nscreenshot save shot\nshutdown\n' "$KICK" "$KICKEXT" "${SLOWRAM:-512}" "${ADF:-$PWD/test.adf}" "${HDF:+hd0 attach $HDF
+M=; SR=${SLOWRAM:-512}     # MODEL=A3000: another machine that vAmiga knows; choosing it forgets the ROM, and its memory is the 32-bit kind
+[ -z "$MODEL" ] || { SR=0; M=$(printf 'amiga init %s\nmem set MOBO_RAM 4096\nmem load rom %s\n%s' "$MODEL" "$KICK" "${KICKEXT:+mem load ext $KICKEXT
+}")
+M="$M
+"; }
+printf 'regression setup A500_ECS_1MB %s %s\nmem set SLOW_RAM %s\n%sdf0 insert %s\n%samiga power on\nwait %s\nscreenshot save shot\nshutdown\n' "$KICK" "$KICKEXT" "$SR" "$M" "${ADF:-$PWD/test.adf}" "${HDF:+hd0 attach $HDF
 }" "${SECONDS_:-90}" > run.ini
 export ZSOCK=$PWD/z.sock; rm -f "$ZSOCK"; VGA=1 NOISARAM=1 "$O/sim/obj/cosim" "${IMG:-pc.img}" -ms 600000 $CARD > card.log 2>&1 & C=$!
 n=0; while [ ! -S "$ZSOCK" ] && [ $n -lt 200 ]; do sleep .3; n=$((n+1)); done

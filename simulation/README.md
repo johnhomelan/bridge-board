@@ -38,4 +38,15 @@ of header and then the sectors. DOS makes it bootable and fills it; then the PC 
 Two things about AROS, not the card. Its shell refuses `run >NIL: x >NIL:`, which janus.library and AutoLoad use, so the test blanks the second pair in its own copies of them.
 And with the PC's disk on an emulated Amiga *floppy*, sectors written there went missing in runs that begin at the start of a floppy track; on an emulated hard disk all is well.
 
-Not tested yet: a real Kickstart, PCWindow, DJMount and JDISK.
+## A real Kickstart
+Put it into `files/` as `kick.rom`. An A3000 one needs the machine it was made for: `MODEL=A3000 simulation/test.sh amiga copy disk` gives vAmiga's 68030, 32-bit memory and SCSI
+chip. Tested with Kickstart 3.2 (47.96, A3000): Commodore's janus.library, Binddrivers, AutoLoad and DOSServ work as they are, nothing blanked, and DOS copies files, fills
+its hard disk and starts from it. The ROM's `run` is used. Only `icon.library` is a small one of ours (`full/sim/amiga/icon.c`), as 3.2 keeps it on the Workbench disk.
+
+- The A3000's SCSI chip moves sectors by DMA straight into the card's memory. vAmiga ignores that for expansion cards, so the patch turns it into byte accesses to the card;
+  a real one moves words or longs, at its own pace.
+- A 68020 or 68030 does TAS as two bus cycles, and Zorro II has no wire that ties them together, so a program that takes locks in the shared memory with TAS is only safe with
+  a 68000. No card can help that. janus.library does not use TAS. The `amiga` test leaves its lock contest out on these processors.
+- vAmiga never lets the 68030 cache an expansion card, so the advice about caches in `full/README.md` is still untested.
+
+Not tested yet: a Kickstart on a 68000 (2.04 or an A500/A2000 3.x), PCWindow, DJMount and JDISK.

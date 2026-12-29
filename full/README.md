@@ -178,6 +178,7 @@ has to wait for them. The next word of a burst, the tightest step, then needs 52
 Janus shares lock bytes that either processor takes by reading and writing them in one go: TAS on the Amiga, XCHG on the 486. The 486 marks its pair of
 cycles with LOCK# (U5 N15, through a spare channel of U6 to pin 107 of U1). The Amiga cannot be made to wait, so the 486 gives way: see `fpga_bridge.v`.
 Without it both can own a lock, or it stays taken for ever; the bench shows both within a few hundred tries.
+With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be protected; see `simulation/README.md`. Janus itself uses flags, not TAS.
 
 ## Checks
 - `sim/vga.sh`: the VGA BIOS sets 11 modes or variants and a test floppy draws in each, with thousands of random register and memory
@@ -208,7 +209,7 @@ Without it both can own a lock, or it stays taken for ever; the bench shows both
   Zorro II cycle on this Verilog, while the 486 runs a small ROM. Kickstart finds and places the card; then bytes, words, longs, MOVEM and TAS in the shared memory,
   16 KB passed over and back, 200 interrupts one way and 100 the other, a key, and one counter that both raise 1000 times behind a TAS/XCHG lock.
 - `sim/janus.sh`: Commodore's own Binddrivers and janus.library 36.83 on that Amiga, its pc.boot on the 486. They find each other through the card with the add-on ROM
-  `bios/janusrom.asm` in the flash at C8000: see `simulation/README.md`, which also says how to set all of this up and run it. With `COPY` DOS copies files to and from the Amiga, with `DISK` its hard disk is a file there.
+  `bios/janusrom.asm` in the flash at C8000: see `simulation/README.md`, which also says how to set all of this up and run it. With `COPY` DOS copies files to and from the Amiga, with `DISK` its hard disk is a file there. Passes under AROS on a 68000 and Kickstart 3.2 on a 68030.
 - `tools/pcb_full.py` places the 347 parts on a 294 x 106 mm board and discards any routing: no overlaps, no clearance errors.
   `tools/pins_full.py` then exchanges FPGA pins and buffer channels so that fewer wires cross, and `tools/gen_full.py` draws the
   schematic to match.

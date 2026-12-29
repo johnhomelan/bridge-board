@@ -37,6 +37,9 @@ static u8 b1[6000], b2[6000];
 static int load(void *dos, const char *n, u8 *b) { u32 f = dosc(dos, -30, (u32)n, 1005, 0); int l = -1; if (f) { l = dosc(dos, -42, f, (u32)b, 6000); dosc(dos, -36, f, 0, 0); } return l; }
 static void copies(void *exec) {
     void *dos = lib(exec, "dos.library"); int i, a, b, g; if (!dos) return;                  /* the library's AutoLoad starts DOSServ when the PC first asks for it */
+#ifdef DISK
+    b = load(dos, "PCDrive:drivec", b1); ok("the file that is the PC's hard disk", b == 6000 && b1[0] == 'A' && b1[1] == 'B', b);
+#endif
     for (i = 0; i < 3000 && load(dos, "sys:done.txt", b1) <= 0; i++) dosc(dos, -198, 50, 0, 0); ok("the PC's last file came", i < 3000, i);
 #ifdef DISK
     dosc(dos, -198, 300, 0, 0); return;                         /* what the PC did to its hard disk is looked at from outside */

@@ -39,6 +39,11 @@ ed('Zorro/ZorroBoard.cpp',[
  ('    u8 result = 0xFF;\n    u8 offset = addr & 0xFF;','    u8 result = 0xFF;\n    u8 offset = addr & 0xFF;\n    if(auto*b=dynamic_cast<const DiagBoard*>(this)) return u8(bridge_rw(const_cast<DiagBoard*>(b),0,0xE80000|(addr&0xFFFF),0,(addr&1)?1:2)>>((addr&1)?0:8));'),
  ('    if (zorro3()) {\n\n        if ((addr','    if(auto*b=dynamic_cast<DiagBoard*>(this)) bridge_rw(b,1,0xE80000|(addr&0xFFFF),HI_LO(value,value),(addr&1)?1:2);\n    if (zorro3()) {\n\n        if ((addr')])
 ed('Agnus/AgnusEvents.cpp',[('            paula.raiseIrq(IrqSource::VERTB);','            paula.raiseIrq(IrqSource::VERTB); diagBoard.bridge_sync(); /* bridge_rw */')])
+# The A3000's SCSI chip moves data by DMA, straight into the card's memory too; vAmiga leaves expansion cards out of that
+ed('Motherboard/SuperDMAC/SuperDMAC.cpp',[
+ ('#include "SuperDMAC.h"','#include "SuperDMAC.h"\n#include "DiagBoard.h"   // bridge_rw'),
+ ('    // DMA reaches RAM only\n','    if (!(addr >> 24) && mem.cpuMemSrc[addr >> 16] == MemSrc::ZOR2 && addr - diagBoard.getBaseAddr() < 0x80000) { diagBoard.poke8(addr, value); return; }\n'),
+ ('    auto word = mem.spypeek16 <Accessor::CPU> (addr & ~1);','    if (!(addr >> 24) && mem.cpuMemSrc[addr >> 16] == MemSrc::ZOR2 && addr - diagBoard.getBaseAddr() < 0x80000) return diagBoard.peek8(addr);\n    auto word = mem.spypeek16 <Accessor::CPU> (addr & ~1);')])
 s=open(R+'CPU/Moira/MoiraExec_cpp.h').read()
 if 'bridge_tas' not in s:
     i=s.index('Moira::execTasEa(u16 opcode)'); a='        try { readOp<C, M, Byte, tas>'; j=s.index(a,i); s=s[:j]+'        bridge_tas = true;\n'+s[j:]
