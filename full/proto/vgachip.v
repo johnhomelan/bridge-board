@@ -2,8 +2,8 @@
 // Host side on hclk (the 486's bus clock); everything else on mclk (50 MHz), one SRAM access a clock.
 // All that the 486 does here, port and memory writes alike, goes through one queue, so it keeps its order by itself.
 `default_nettype none
-module vgachip (
-    input  wire        hclk, mclk, rst,
+module vgachip #(parameter QB = 9) (                         // 2^QB: how many operations of the 486 can wait
+    input  wire        hclk, mclk, cclk, rst,                  // cclk: mclk a quarter later, takes in what the SRAM says
     input  wire        h_sel, h_io, h_wr,                      // from the CPU FPGA: this cycle is for video, one clock; address and data stand
     input  wire [16:0] h_a, input wire [3:0] h_be, input wire [31:0] h_d, output reg [31:0] h_q,
     output wire        h_room, output reg h_done,              // room for a write; read data stand
@@ -12,12 +12,12 @@ module vgachip (
     output reg         pl_we, output reg [7:0] pl_n, output reg [17:0] pl_d             // palette changes, sent in the same stream
 );
     // ---- queue from the 486 ----
-    reg [53:0] hm [0:15]; reg [4:0] hw = 0, hg = 0, hr = 0, hrg = 0, hg1 = 0, hg2 = 0, rg1 = 0, rg2 = 0; wire [4:0] hwn = hw + 1'b1, hrn = hr + 1'b1;
-    function [4:0] unG(input [4:0] g); unG = {g[4], ^g[4:3], ^g[4:2], ^g[4:1], ^g[4:0]}; endfunction
-    reg [4:0] used; assign h_room = (used < 12);
-    always @(posedge hclk) begin {rg2, rg1} <= {rg1, hrg}; used <= hw - unG(rg2); if (h_sel) begin hm[hw[3:0]] <= {h_io, h_wr, h_a[16:2], h_be, h_d, 1'b0}; hw <= hwn; hg <= hwn ^ (hwn >> 1); end end
-    wire hv = (hrg != hg2); wire hpop; wire [53:0] ho = hm[hr[3:0]];
-    always @(posedge mclk) begin {hg2, hg1} <= {hg1, hg}; if (hpop) begin hr <= hrn; hrg <= hrn ^ (hrn >> 1); end end
+    (* syn_ramstyle = "no_rw_check" *) reg [53:0] hm [0:(1<<QB)-1]; reg [QB:0] hw = 0, hg = 0, hr = 0, hrg = 0, hg1 = 0, hg2 = 0, rg1 = 0, rg2 = 0; wire [QB:0] hwn = hw + 1'b1, hrn = hr + 1'b1;
+    function [QB:0] unG(input [QB:0] g); integer k; begin unG[QB] = g[QB]; for (k = QB - 1; k >= 0; k = k - 1) unG[k] = unG[k+1] ^ g[k]; end endfunction
+    reg [QB:0] used = 0; assign h_room = (used < (1 << QB) - 4);
+    always @(posedge hclk) begin {rg2, rg1} <= {rg1, hrg}; used <= hw - unG(rg2); if (h_sel) begin hm[hw[QB-1:0]] <= {h_io, h_wr, h_a[16:2], h_be, h_d, 1'b0}; hw <= hwn; hg <= hwn ^ (hwn >> 1); end end
+    reg hv = 0; wire hpop; reg [53:0] ho; wire hne = (hrg != hg2), hld = hne & (~hv | hpop);                 // block RAM, its output register holds the next one
+    always @(posedge mclk) begin {hg2, hg1} <= {hg1, hg}; if (hld) begin ho <= hm[hr[QB-1:0]]; hr <= hrn; hrg <= hrn ^ (hrn >> 1); end hv <= hld | (hv & ~hpop); end
     wire o_io = ho[53], o_wr = ho[52]; wire [16:2] o_a = ho[51:37]; wire [3:0] o_be = ho[36:33]; wire [31:0] o_d = ho[32:1];
     // ---- registers, a byte a clock ----
     reg [7:0] cr [0:31]; reg [7:0] sr [0:7]; reg [7:0] gr [0:15]; reg [5:0] ar [0:31]; reg [7:0] misc, pmask; reg [2:0] si; reg [3:0] gi; reg [4:0] ci, ai; reg aff, pas; reg [7:0] dr, dw; reg [1:0] dc; reg [11:0] dacc;
@@ -69,7 +69,7 @@ module vgachip (
             alu[8*j +: 8] = (gr[5][1:0] == 1) ? lat[8*j +: 8] : (fun(gr[3][4:3], hb, lat[8*j +: 8]) & m) | (lat[8*j +: 8] & ~m); end
         if (ch4) alu = host; end
     // ---- the SRAM: the screen first, then what the 486 reads, then its writes. A plane word is two accesses, planes 0-1 and 2-3 ----
-    reg [15:0] sdr; always @(posedge mclk) sdr <= s_di;      // input registers in the pads
+    reg [15:0] sdr; always @(posedge cclk) sdr <= s_di;      // input registers in the pads
     reg [2:0] own1, own2; reg [15:0] lo; reg [1:0] half1; localparam N = 0, WR = 1, RDL = 2, RDH = 3, SL = 4, SH = 5;
     reg wh; reg rh, rbusy; wire scr_req; wire [15:0] scr_o; wire [1:0] scr_need; reg sh; wire scr_ack; reg [15:0] r_off; reg r_go; wire r_now; wire [15:0] r_offn;
     wire do_s = scr_req, do_r = ~do_s & (r_go | r_now), do_w = ~do_s & ~do_r & (wn != 0);
