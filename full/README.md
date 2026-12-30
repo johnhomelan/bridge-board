@@ -3,6 +3,10 @@
 **Status: Verilog simulated and fitted to the chips. In simulation it boots FreeDOS from floppy and
 hard disk. Schematic drawn, PCB laid out on 6 layers. Nothing built.**
 
+**The Verilog is now ahead of the schematic and the board.** It has two more FPGAs, one for video (`VIDEO.md`) and one for the Amiga's bus, Zorro II or III (`ZORRO3.md`).
+`kicad/`, the factory files and the sections below on video, pins and layout still describe the card with two. The last Verilog for that board is commit `2550314`;
+`sim/timing.sh` and `sim/gate.sh`, which need a board's real delays, work only there until the new one is laid out.
+
 Two LFE5U-45F-6TG144, joined by 12 wires (`rtl/link.v`):
 
 | FPGA | Does | Pins of 98 |
@@ -81,6 +85,8 @@ Zorro II memory space (200000-9FFFFF), which accelerators normally cache.
 - The card's Zorro side was designed for 7.09 MHz 68000 bus timing, which the Vampire has to keep to for any Zorro card.
 
 ## Video: VGA in the PC, HDMI out
+*This is the board as laid out. For what comes next see `VIDEO.md`.*
+
 On the card, with a jumper to turn it off. All the BIOS's modes to 640 x 480 in 16 colours and 320 x 200 in 256, and mode X; no SVGA.
 
 - `rtl/vga.v`, in `fpga_cpu`: a VGA's registers and planar memory logic. The 256 kB of video memory are hidden parts of the

@@ -1,16 +1,9 @@
-// Bridge FPGA: the Amiga side (Janus board on Zorro II) and the ISA bus, serving the CPU FPGA.
-//
-// A15-A1 and D15-D0 of the Zorro bus share pins. The address buffer is on between cycles; once /AS
-// has been seen twice the address is held here, the buffer goes off and a clock later the data
-// buffer may go on. A23-A16 have their own pins, so /SLAVE does not wait for any of this.
+// Bridge FPGA: the memory and registers that the Amiga and the PC share, and the ISA bus, serving the CPU FPGA. The Amiga's bus has an FPGA of its own
+// (fpga_zorro.v), on the same 50 MHz clock; janus_port.v is its counterpart here.
 `default_nettype none
 module fpga_bridge #(parameter RESET_CLKS = 50000) (
     input  wire        clk50,
-    input  wire        z_rst_n, z_as_n, z_uds_n, z_lds_n, z_read, z_doe, z_cfgin_n,
-    input  wire [23:16] z_ah,
-    inout  wire [15:0] z_ad,
-    output wire        z_abuf_oe_n, z_dbuf_oe_n, z_dbuf_dir, z_slave_n, z_cfgout_n, int2_drive,
-    output wire        led_configured,
+    input  wire        zs, zrst, zbusy, input wire [5:0] zc, inout wire [15:0] zx, output wire int2_drive,        // the Zorro FPGA
     inout  wire [15:0] isa_ad,
     output wire        isa_le_hi, isa_le_lo, isa_dbuf_oe_n, isa_dbuf_dir,
     output wire        isa_bclk, isa_bale, isa_memr_n, isa_memw_n, isa_smemr_n, isa_smemw_n, isa_ior_n, isa_iow_n,
@@ -18,42 +11,22 @@ module fpga_bridge #(parameter RESET_CLKS = 50000) (
     input  wire        isa_iochrdy, isa_memcs16_n, isa_iocs16_n,
     output wire        sh_ld_n, sh_clk, input wire sh_d,
     input  wire [5:0]  lk_in, output wire [5:0] lk_out,
-    output wire        v_clk, output wire [1:0] v_d          // picture data for the Pico 2, see vga.v
+    output reg         speaker,                              // also SCL of the clock chip, which ignores it while SDA rests high
+    inout  wire        rtc_sda                               // battery-backed clock chip: wired, not used by this logic yet
 );
     wire clk = clk50;
     reg [7:0] por = 0; always @(posedge clk) if (~&por) por <= por + 1'b1;
     wire rst = ~&por;
 
-    // ---- Zorro pins ----
-    reg [1:0] as_s = 0; reg aoff = 0, dph = 0; reg [15:1] aq = 0;
-    always @(posedge clk) begin
-        as_s <= {as_s[0], ~z_as_n};
-        aoff <= as_s[1];                                    // address buffer off
-        dph  <= aoff & as_s[1];                             // data phase, one clock later
-        if (~as_s[1]) aq <= z_ad[15:1];
-    end
-    wire [15:0] zd_out; wire zd_oe, sel;
-    wire dgo = dph & ~z_as_n;
-    wire drive = zd_oe & dgo;
-    assign z_ad = drive ? zd_out : 16'hzzzz;
-    assign z_abuf_oe_n = aoff | dph;
-    assign z_dbuf_dir  = drive;
-    assign z_dbuf_oe_n = ~(dgo & sel & (~z_read | drive));
-    (* keep *) wire sel_k = sel;
-    assign z_slave_n = ~(sel_k & ~z_as_n);
-    wire wait_w = ~z_read & ~dph;                           // a write starts only once its data can be seen
-
     // ---- shared memory ----
     wire [1:0] pc_we; reg [16:1] pa; reg [15:0] pd; wire [15:0] pq; reg [7:0] evt; reg [1:0] pbe; reg pwe;
-    wire ready, pc_reset, i3, i7, kstb, buf_a0; wire [7:0] kd, mode; wire u0, u1, u2; wire [1:0] u3; wire sl_u;
+    wire ready, pc_reset, i3, i7, kstb, buf_a0; wire [7:0] kd, mode; wire u0, u1, u2; wire [1:0] u3;
     wire am_we; wire [16:1] am_a; wire [1:0] am_be; wire [15:0] am_d;
     assign pc_we = pwe ? pbe : 2'b00;
-    z2_janus u_j (.clk(clk), .z_rst_n(z_rst_n), .z_as_n(z_as_n), .z_uds_n(z_uds_n | wait_w), .z_lds_n(z_lds_n | wait_w),
-        .z_read(z_read), .z_doe(z_doe), .z_cfgin_n(z_cfgin_n), .z_a({z_ah, aq}), .z_d_in(z_ad), .z_d_out(zd_out), .z_d_oe(zd_oe),
-        .z_slave_n(sl_u), .z_cfgout_n(z_cfgout_n), .z_sel(sel), .z_int2(int2_drive), .io_space(io_s), .pc_we(pc_we), .pc_addr(pa), .pc_d(pd), .pc_q(pq),
+    wire am_busy, am_known; wire [16:2] am_at;
+    janus_port u_j (.clk(clk), .zs(zs), .zrst(zrst), .zbusy(zbusy), .zc(zc), .zx(zx), .z_int2(int2_drive), .pc_we(pc_we), .pc_addr(pa), .pc_d(pd), .pc_q(pq),
         .pc_evt(evt), .pc_ready(ready), .pc_reset(pc_reset), .irq3_req(i3), .irq7_req(i7), .kbd_stb(kstb), .kbd_data(kd), .mode(mode),
-        .buf_at_a0000(buf_a0), .default_mda(u0), .speaker_on(u1), .drive_to_pc(u2), .flipper(u3), .am_we(am_we), .am_a(am_a), .am_be(am_be), .am_d(am_d));
-    assign led_configured = ~z_cfgout_n;
+        .buf_at_a0000(buf_a0), .default_mda(u0), .speaker_on(u1), .drive_to_pc(u2), .flipper(u3), .am_we(am_we), .am_a(am_a), .am_be(am_be), .am_d(am_d), .am_busy(am_busy), .am_known(am_known), .am_at(am_at));
 
     // ---- requests from the CPU FPGA, done one at a time and in order. Writes to the shared memory may queue up (op 8, at most 8 of them) ----
     wire rx_v; wire [52:0] rx_d; reg [52:0] rq [0:15]; reg [4:0] rqw = 0, rqr = 0; wire [52:0] rd = rq[rqr[3:0]]; wire rv; reg tv; reg [22:0] td; wire trdy;
@@ -65,8 +38,8 @@ module fpga_bridge #(parameter RESET_CLKS = 50000) (
     reg [2:0] sh; reg [1:0] lkr; reg pww, wlk, clob; reg p_resp, p_wait; reg [15:0] r_q; reg restart;
     wire [7:0] drq_r; wire v_on = drq_r[4]; wire [7:0] drq = drq_r & 8'hEF; wire drq_new; wire [15:0] irq; reg [7:0] drq_l; reg [15:0] irq_l; reg p_drq, p_irq, p_key, p_am3, p_am7, p_st; reg [7:0] key; reg [15:0] tick; reg [9:0] st_l;
     // The jumpers sit on inputs of the shift registers that no ISA line needs: IRQ1 and IRQ2 are speed
-    // jumpers A and B, IRQ8 asks the Amiga for I/O space (not cached), DRQ4 turns the VGA off. Low when fitted.
-    wire seen; wire [1:0] jp_s = seen ? ~irq[2:1] : 2'b00; wire io_s = seen & ~irq[8];
+    // jumpers A and B, DRQ4 turns the VGA off. Low when fitted.
+    wire seen; wire [1:0] jp_s = seen ? ~irq[2:1] : 2'b00;
     wire [9:0] st_now = {ready, pc_reset, buf_a0, mode[6:0]};
 
     // ---- the CPU FPGA's copy of the shared memory ----
@@ -100,11 +73,11 @@ module fpga_bridge #(parameter RESET_CLKS = 50000) (
                 4: if (re == 9) begin lkr <= 2'b01; pbe <= rb; pa <= ra[16:1]; lka <= ra[16:1]; pps <= 0; end else begin pa <= ra[16:1]; sh[0] <= 1; end
                 5, 8: begin pd <= rw; pbe <= rb; pww <= 1; pps <= op[3]; wlk <= (re == 9) & (lka == ra[16:1]); pa <= ra[16:1]; if (re != 0 && re != 9) evt[re - 1] <= 1; end   // 8: no answer, but the copy
                 6, 7: begin req <= 1; m_dma <= 1; m_we <= op[0]; m_io <= 0; m_be <= 2'b11; m_ch <= ra[2:0]; m_d <= rw; m_tc <= rd[6]; end
-                9: if (re != 0) evt[re - 1] <= 1;                // 10 is a word for the Pico, below
+                9: if (re != 0) evt[re - 1] <= 1;                // 10 is the speaker, below
                 11: begin all <= 1; e_new <= 1; rfa <= 16'h2000; end           // the CPU FPGA has woken up
                 default: ;
             endcase
-            // Locks. Janus shares bytes that either side takes by a read and a write nobody may come between: TAS on the Amiga, one /AS for both;
+            // Locks. Janus shares bytes that either side takes by a read and a write nobody may come between: TAS on the Amiga, one /AS for both, or /LOCK on Zorro III;
             // XCHG on the 486, two cycles with LOCK#. The Amiga cannot be held up, so the 486 gives way:
             // - its locked read waits for the end of a cycle of the Amiga's, then leaves FF ("taken") behind until its write comes;
             // - its locked write is dropped if the Amiga has written there meanwhile (a lock given back must stay free);
@@ -112,8 +85,8 @@ module fpga_bridge #(parameter RESET_CLKS = 50000) (
             // An Amiga cycle that begins now reaches the memory at least a clock after this.
             if (am_we && am_a == lka) clob <= 1;
             if (lkr[0]) lkr <= 2'b10;                        // the memory reads
-            if (lkr[1] & ~as_s[0]) begin lkr <= 0; pwe <= 1; pd <= 16'hFFFF; r_q <= pq; p_resp <= 1; clob <= 0; end
-            if (pww & (~as_s[0] | (dph & am_a != pa))) begin pww <= 0; pwe <= ~(wlk & clob); wlk <= 0; p_resp <= ~pps; end
+            if (lkr[1] & ~am_busy) begin lkr <= 0; pwe <= 1; pd <= 16'hFFFF; r_q <= pq; p_resp <= 1; clob <= 0; end
+            if (pww & (~am_busy | (am_known & (am_at != pa[16:2])))) begin pww <= 0; pwe <= ~(wlk & clob); wlk <= 0; p_resp <= ~pps; end
             if (sh[1]) begin r_q <= pq; p_resp <= 1; end
             // telling it all: a word whenever there is nothing else to do; again if the Amiga writes there just now
             rdy_l <= ready; if (ready & ~rdy_l) begin all <= 1; rfa <= 16'h2000; end
@@ -154,7 +127,8 @@ module fpga_bridge #(parameter RESET_CLKS = 50000) (
             end
         end
 
-    vga_tx u_vt (.clk(clk), .rst(rst), .we(rx_v & (rx_d[52:49] == 10)), .d({rx_d[48:25], rx_d[14:7]}), .v_clk(v_clk), .v_d(v_d));
+    always @(posedge clk) if (rst) speaker <= 0; else if (rx_v & (rx_d[52:49] == 10)) speaker <= rx_d[0];
+    assign rtc_sda = 1'bz;
 
     // ---- ISA bus ----
     wire [15:0] ado; wire adoe, w16u, bru;

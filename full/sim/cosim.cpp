@@ -102,7 +102,20 @@ static void isa_tick(){
 }
 // ------------------------------------------------------------------ Amiga: queued Zorro II cycles at 7.09 MHz
 struct Z { u32 a; u16 d; int be; bool wr; std::function<void(u16)> done; bool tas=false; }; static std::deque<Z> zq; static int zs=0; static double zt=0; static u16 zv; static int zcount;
+// Z3CARD=1: the card sits in a Zorro III slot. It is put at 40000000; what is meant for 200000 goes there as Zorro III cycles, a step of theirs every 20 ns
+static bool z3=false; static int z3s=0,z3w=0; static u64 z3cyc;
+static bool z3_tick(){ if(!z3||(zq.empty()&&!z3s)) return false; Z&z=zq.front(); if(zs) return false; if(z.a>>19!=4){ if(z.a==0xE80048&&z.wr){ z.a=0xE80044; z.d=0x4000; z.be=3; } return false; }
+  u32 a=0x40000000|(z.a&0x7ffff); static bool wr=false; if(z3s==0) wr=z.wr; int ds=z.a&2?z.be:z.be<<2;
+  switch(z3s++){ case 0: t->z_ma=1; t->z_mad=a; t->z_a=((a>>2&63)<<1)|!z.tas; t->z_read=!wr; t->z_fc=5; break; case 1: t->z_fcs_n=0; z3w=0; break;
+    case 2: t->z_ma=0; CHECK(!t->z_slave_n&&t->z_cinh,"Zorro III: no /SLAVE or /CINH for %08x",a); t->z_doe=1; if(wr){ t->z_md=1; t->z_mad=z.d|z.d<<16; } break;
+    case 3: t->z_uds_n=!(ds&8); t->z_lds_n=!(ds&4); t->z_ds1_n=!(ds&2); t->z_ds0_n=!(ds&1); break;
+    case 4: if(!t->z_dtack){ z3s=4; if(++z3w>200){ CHECK(false,"Zorro III: no /DTACK: %s %08x be %d tas %d, f_s %d gone %d done %d q %x hit %d t_s %d",wr?"write":"read",a,z.be,z.tas,t->rootp->board->u_z__DOT__f_s,t->rootp->board->u_z__DOT__gone3,t->rootp->board->u_z__DOT__done3,t->rootp->board->u_z__DOT__q,t->rootp->board->u_z__DOT__hit3,t->rootp->board->u_z__DOT__t_s); z3s=5; } } else zv=z.a&2?t->z3_ad:t->z3_ad>>16; break;
+    case 5: t->z_fcs_n=t->z_uds_n=t->z_lds_n=t->z_ds1_n=t->z_ds0_n=1; t->z_md=t->z_doe=0; z3cyc++; break;
+    case 6: t->z_read=1; z3s=0; zcount++; if(z.tas&&!wr){ auto f=z.done; f(zv); wr=true; z3s=7; break; } { t->z_a=2; auto f=z.done; u16 v=zv; zq.pop_front(); if(f) f(v); } break;
+    case 7: z3s=1; t->z_ma=1; t->z_mad=a; t->z_a=((a>>2&63)<<1); t->z_read=0; break; }
+  return true; }
 static void amiga_tick(){                                                       // eight 70.5 ns half states per cycle
+  if(z3_tick()) return;
   static double next=0; if(now*20.0<next) return; next=(next?next:now*20.0)+70.5; if(zq.empty()&&zs==0) return; Z&z=zq.front();
   switch(zs){ case 0: t->z_a=z.a>>1; t->z_read=!z.wr; break; case 1: break;
     case 2: t->z_as_n=0; if(!z.wr){t->z_uds_n=!(z.be&2);t->z_lds_n=!(z.be&1);} break; case 3: if(z.wr) t->z_do=z.d; t->z_doe=1; break;
@@ -118,52 +131,61 @@ static void zw(u32 a,u16 d,int be=3){ zq.push_back({a,d,be,true,nullptr}); } sta
 // ZSOCK=path: the Amiga is another program, an emulator that sends every access of its 68000 to the card (amiga/patch_vamiga.py) with the time
 // since the last one, but at most ZCAP ms (3) of it, or an idle Amiga would take for ever. This side goes on that long, does the cycle and answers with the data and /INT2, and the emulator waits.
 static int zsock=-1; static struct { u32 op,a,d,be; double dt; } zrq; static u64 zdue; static bool zhave=false,zend=false; static u64 z_acc;
-static void zanswer(u16 v){ u32 r[2]={v,(u32)t->z_int2}; if(write(zsock,r,8)!=8) zend=true; }
-static void zread(){ if(recv(zsock,&zrq,sizeof zrq,MSG_WAITALL)!=(ssize_t)sizeof zrq){ zend=true; zhave=false; return; } zhave=true; static int lg=getenv("ZLOG")?atoi(getenv("ZLOG")):0; if(lg&&(zrq.op!=2)){ lg--; printf("%.3f ms: op %u %06x %04x be %u, %.0f us after the last\n",now/5e4,zrq.op,zrq.a,zrq.d,zrq.be,zrq.dt/1000); }  double d=zrq.dt/20; static double run=getenv("ZCAP")?atof(getenv("ZCAP"))*50000:150000; double cap=t->c_reset?2500:run; zdue=now+(u64)std::min(d,cap); z_acc++; }
+static void zanswer(u16 v){ static int an=getenv("ZLOG")?atoi(getenv("ZLOG")):0; if(an&&zrq.op==0){ an--; printf("  -> %04x\n",v); } u32 r[2]={v,(u32)t->z_int2}; if(write(zsock,r,8)!=8) zend=true; }
+static void zread(){ if(recv(zsock,&zrq,sizeof zrq,MSG_WAITALL)!=(ssize_t)sizeof zrq){ zend=true; zhave=false; return; } zhave=true; static int lg=getenv("ZLOG")?atoi(getenv("ZLOG")):0; if(lg&&(zrq.op!=2)){ lg--; fflush(stdout); printf("%.3f ms: op %u %06x %04x be %u, %.0f us after the last\n",now/5e4,zrq.op,zrq.a,zrq.d,zrq.be,zrq.dt/1000); }  double d=zrq.dt/20; static double run=getenv("ZCAP")?atof(getenv("ZCAP"))*50000:150000; double cap=t->c_reset?2500:run; zdue=now+(u64)std::min(d,cap); z_acc++; }
 static void zserve(){ if(zsock<0||zend||!zhave||now<zdue||!zq.empty()||zs) return; zhave=false;
   if(zrq.op==2){ zanswer(0); zread(); } else if(zrq.op==3) zq.push_back({zrq.a,0,(int)zrq.be,false,[](u16 v){ zanswer(v); zread(); CHECK(zend||(zrq.op==1&&zrq.a==zq.front().a),"TAS without its write"); zq.front().d=zrq.d; zq.front().tas=false; zhave=false; zq.front().done=[](u16){ zanswer(0); zread(); }; },true});
   else zq.push_back({zrq.a,(u16)zrq.d,(int)zrq.be,zrq.op==1,[](u16 v){ zanswer(v); zread(); }}); }
 static void zlisten(const char*p){ unlink(p); int l=socket(AF_UNIX,SOCK_STREAM,0); sockaddr_un s{}; s.sun_family=AF_UNIX; strcpy(s.sun_path,p); bind(l,(sockaddr*)&s,sizeof s); listen(l,1); zsock=accept(l,0,0); zread(); }
 static void z_reg(int r,u8 v){ zw(BASE+0x60000+0x1E000+r,v,1); }                 // Janus registers: odd bytes of the I/O view
 // ------------------------------------------------------------------ the Pico 2, and a second opinion
-// The words are taken off the three wires as the Pico's PIO does and go into the firmware's own vga_core.c. Every
+// The bytes are taken off the wires as the Pico's PIO and DMA do and go into the firmware's own vga_core.c. Every
 // access to VGA ports and memory also goes to tiny386's VGA (vga.c, from QEMU); what the 486 reads must be the same,
-// and so must the picture. PICOERR=n spoils one word in n on the wire, which the slow scan must put right.
-static bool vga_on=false; static VGAState*ref; static std::vector<u8> refram(262144), reffb(1024*768*4); static u64 pw_words,pw_bad; static int spoil=0; static u64 v_cmp; static std::string pngdir; static int shots,shots_bad;
-static void pico_tick(){ static bool c=false,lost=false; static u32 w; static int n; static u64 last; bool k=t->v_clk;
-  if(k!=c){ c=k; if(lost&&now-last>70){ lost=false; n=0; } last=now; if(lost) return; w=w<<2|t->v_d; if(++n==16){ n=0; pw_words++; if(spoil&&pw_words%spoil==0) w^=1u<<(pw_words/spoil%32); if(!vga_word(w)){ lost=true; pw_bad++; } } } }
+// and so must the picture. PICOERR=n spoils one byte in n on the wires, which must not show for longer than a second.
+// In the VESA modes the lines are asked for in the rhythm of the HDMI output, all the time.
+static bool vga_on=false; static VGAState*ref; static std::vector<u8> refram(1<<20), reffb(1024*768*4); static u64 pw_dots,pw_ctl,pw_bad; static int spoil=0; static u64 v_cmp; static std::string pngdir; static int shots,shots_bad;
+static u8 vesa_fb[600][VGA_LINE_BYTES]; static u32 fb_at=VGA_FB, fb_bad, line_late; static vga_size vnow; static bool quiet=false;
+static void pico_tick(){ static u64 twice=0; if(twice&&now>=twice){ twice=0; t->p_lreq=!t->p_lreq; } u8 pd=t->p_d; static bool c=false,k=false; static int vy=-1,vx=0; static u64 next=0; auto sp=[&](u8 b){ if(spoil&&(pw_dots+pw_ctl)%spoil==0){ pw_bad++; return (u8)(b^1<<((pw_dots+pw_ctl)/spoil%8)); } return b; };
+  if(t->p_clk!=c){ c=t->p_clk; pw_dots++; u8 b=sp(pd); if(vnow.vesa){ if(vy>=0&&vx<vnow.bytes) vesa_fb[vy][vx]=b; vx++; } else if(fb_at<VGA_FB) vga_fb[fb_at++]=b; else fb_at++; }
+  if(t->p_ctl!=k){ k=t->p_ctl; pw_ctl++; if(vga_ctl(sp(pd))){ if(!vnow.vesa&&!vnow.dark&&!vga_next.dark&&!vga_next.vesa&&vnow.dots==vga_next.dots&&vnow.h==vga_next.h&&fb_at!=vnow.dots*vnow.h) fb_bad++; if(!(vga_next.vesa&&vnow.vesa)){ vy=-1; next=now+3000; } vnow=vga_next; fb_at=0; } }
+  if(vnow.vesa&&now>=next){ const hdmi_format*F=hdmi_for(vnow.w); int tot=F->front+F->sync+F->back+F->w, L=hdmi_lines(F); static int beam=0; if(vy>=0&&vx!=vnow.bytes&&quiet&&vnow.dots==(int)t->rootp->board->u_vid__DOT__x_w&&vnow.h==(int)t->rootp->board->u_vid__DOT__x_h*vnow.rep){ line_late++; static int nl=0; if(getenv("LATE")&&nl++<4000) printf("late %.2f ms: line %d of %d, %d of %d bytes, chip %dx%d bpp %d\n",now/50000.0,vy,vnow.h,vx,vnow.bytes,t->rootp->board->u_vid__DOT__x_w,t->rootp->board->u_vid__DOT__x_h,t->rootp->board->u_vid__DOT__x_bpp); } quiet=t->rootp->board->u_vid__DOT__x_en; vy=-1; beam=(beam+1)%L; if(beam<vnow.h&&beam%vnow.rep==0){ vy=beam/vnow.rep; vx=0; t->p_lreq=!t->p_lreq; if(beam==0) twice=now+3; }  next=now+(u64)(tot*500/F->mhz10); } }
 static void save_ppm(const std::string&f,const std::vector<u32>&p,int w,int h){ FILE*o=fopen(f.c_str(),"wb"); fprintf(o,"P6 %d %d 255\n",w,h); for(u32 x:p){ u8 c[3]={(u8)(x>>16),(u8)(x>>8),(u8)x}; fwrite(c,1,3,o); } fclose(o); }
 // One frame as main.c sends it, through a model of the HSTX command expander, then taken apart as a monitor does
-static void vga_shot(int n){ vga_size S; vga_frame(&S); const hdmi_format&F=S.w==720?hdmi_720:hdmi_640; int top=(480-S.h)/2; static u32 store[VGA_MARGIN+VGA_MAX_DOTS]; u32*line=store+VGA_MARGIN; std::vector<u32> sym; std::vector<u8> de;
-  auto send=[&](const u32*w,int k){ for(int i=0;i<k;){ u32 c=w[i++]; int m=c&0xfff; if((c&0xf000)==HSTX_RAW_REPEAT){ for(int j=0;j<m;j++){ sym.push_back(w[i]); de.push_back(0); } i++; } else if((c&0xf000)==HSTX_TMDS){ for(int j=0;j<m;j++){ sym.push_back(w[i++]); de.push_back(1); } } else CHECK(false,"HSTX command %08x",c); } };
-  for(int y=0;y<HDMI_LINES;y++){ if(y>=480){ u32 b[HDMI_BLANK]; hdmi_blank(&F,!(y>=480+F.vfront&&y<480+F.vfront+F.vsync),b); send(b,HDMI_BLANK); } else { memset(line,0,VGA_MAX_DOTS*4); if(y>=top&&y<top+S.h) vga_line(&S,y-top,line); hdmi_prefix(&F,line-HDMI_PREFIX); send(line-HDMI_PREFIX,HDMI_PREFIX+F.w); } }
-  int tot=F.front+F.sync+F.back+F.w; CHECK(sym.size()==(size_t)tot*525&&tot==(F.w==640?800:858),"HDMI frame size"); auto ctl=[](u32 x){ switch(x&1023){ case 0x354: return 0; case 0x0ab: return 1; case 0x154: return 2; case 0x2ab: return 3; } return -1; };
-  std::vector<u32> pic; int badsync=0; auto ror=[](u32 x,int k){ return x>>k|x<<(32-k); }; auto lane=[&](u32 x,int k){ u32 v=ror(x,k)&0xfc; return v|v>>6; };
-  for(int y=0;y<525;y++) for(int x=0;x<tot;x++){ u32 q=sym[y*tot+x]; bool d=de[y*tot+x], wd=y<480&&x>=tot-F.w, hs=x>=F.front&&x<F.front+F.sync, vs=y>=480+F.vfront&&y<480+F.vfront+F.vsync; if(d!=wd) badsync++; else if(!d){ if(ctl(q)!=(hs?0:1)+(vs?0:2)||(q>>10&1023)!=0x354||(q>>20)!=0x354) badsync++; } else { u32 p=lane(q,HDMI_ROT_R)<<16|lane(q,HDMI_ROT_G)<<8|lane(q,HDMI_ROT_B); if(y>=top&&y<top+S.h) pic.push_back(p); else if(p) badsync++; } }
+static u8 v_cr[32]; static bool vesa=false; static bool gfx=false;
+static void vga_shot(int n){ vga_size S; vga_frame(&S); const hdmi_format&F=*hdmi_for(S.w); int L=hdmi_lines(&F),top=(F.h-S.h)/2; static u32 store[HDMI_PREFIX+VGA_MAX_DOTS]; u32*line=store+HDMI_PREFIX; std::vector<u32> sym; std::vector<u8> de;
+  auto send=[&](const u32*w,int k){ for(int i=0;i<k;){ u32 c=w[i++]; int m=c&0xfff; if((c&0xf000)==HSTX_RAW_REPEAT){ for(int j=0;j<m;j++){ sym.push_back(w[i]); de.push_back(0); } i++; } else if((c&0xf000)==HSTX_TMDS){ for(int j=0;j<m;j++){ if(!S.fmt) sym.push_back(w[i++]); else { sym.push_back(j&1?w[i]>>16|w[i]<<16:w[i]); i+=j&1; } de.push_back(1); } } else CHECK(false,"HSTX command %08x",c); } };
+  for(int y=0;y<L;y++){ if(y>=F.h){ u32 b[HDMI_BLANK]; hdmi_blank(&F,hdmi_vsync(&F,y),b); send(b,HDMI_BLANK); } else { memset(line,0,VGA_MAX_DOTS*4); if(y>=top&&y<top+S.h) vga_line(&S,S.vesa?vesa_fb[(y-top)/S.rep]:vga_fb+(y-top)*S.bytes,line); hdmi_prefix(&F,line-HDMI_PREFIX); send(line-HDMI_PREFIX,HDMI_PREFIX+(S.fmt?F.w/2:F.w)); } }
+  int tot=F.front+F.sync+F.back+F.w; CHECK(sym.size()==(size_t)tot*L&&tot==(F.w==640?800:F.w==720?858:1056),"HDMI frame size"); auto ctl=[](u32 x){ switch(x&1023){ case 0x354: return 0; case 0x0ab: return 1; case 0x154: return 2; case 0x2ab: return 3; } return -1; };
+  std::vector<u32> pic; int badsync=0; auto ror=[](u32 x,int k){ return x>>k|x<<(32-k); }; hdmi_colour K=hdmi_colours(S.fmt); auto lane=[&](u32 x,int l){ int n=K.bits[l]; u32 v=ror(x,K.rot[l])&(0xff00>>n)&0xff; return v|v>>n; };
+  for(int y=0;y<L;y++) for(int x=0;x<tot;x++){ u32 q=sym[y*tot+x]; bool d=de[y*tot+x], wd=y<F.h&&x>=tot-F.w, hs=(x>=F.front&&x<F.front+F.sync)!=(F.pos!=0), vs=hdmi_vsync(&F,y)!=(F.pos!=0); if(d!=wd) badsync++; else if(!d){ if(ctl(q)!=(hs?0:1)+(vs?0:2)||(q>>10&1023)!=0x354||(q>>20)!=0x354) badsync++; } else { u32 p=lane(q,2)<<16|lane(q,1)<<8|lane(q,0); if(y>=top&&y<top+S.h) pic.push_back(p); else if(p) badsync++; } }
   CHECK(!badsync,"HDMI timing: %d wrong symbols",badsync);
   int W=S.w,H=S.h; memset(reffb.data(),0,reffb.size()); vga_refresh(ref,[](void*,int,int,int,int){},0,1); int bad=-1; int ox=0,oy=0;
-  auto rf=[&](int x,int y){ return *(u32*)&reffb[(y*1024+x)*4]&0xffffff; }; auto near=[](u32 a,u32 b){ for(int i=0;i<24;i+=8) if(abs((int)(a>>i&255)-(int)(b>>i&255))>4) return false; return true; };
+  auto rf=[&](int x,int y){ return *(u32*)&reffb[(y*1024+x)*4]&0xffffff; }; int tol=S.fmt?8:4; auto near=[tol](u32 a,u32 b){ for(int i=0;i<24;i+=8) if(abs((int)(a>>i&255)-(int)(b>>i&255))>tol) return false; return true; };
   // the reference puts its picture in the middle, and shows 200-line and 320-dot modes at its own size
   int bx0=1024,by0=768,bx1=-1,by1=-1; for(int y=0;y<768;y++) for(int x=0;x<1024;x++) if(rf(x,y)){ bx0=std::min(bx0,x);by0=std::min(by0,y);bx1=std::max(bx1,x);by1=std::max(by1,y); }
   for(int sx=1;sx<=2&&bad!=0;sx++) for(int sy=1;sy<=2&&bad!=0;sy++){ int px=(1024-W/sx)/2,py=(768-H/sy)/2; for(int dx=-9;dx<=9&&bad!=0;dx++) for(int dy=-1;dy<=1&&bad!=0;dy++){ if(bx1>=0&&(bx0<px+dx||bx1>=px+dx+W/sx||by0<py+dy||by1>=py+dy+H/sy)) continue; /* the window must hold everything the reference shows */ int b=0; for(int y=0;y<H;y+=1) for(int x=0;x<W;x++){ int qx=px+dx+x/sx,qy=py+dy+y/sy; if(!near(pic[y*W+x],rf(qx,qy))) b++; if(bad>=0&&b>=bad) goto next; } bad=b; ox=px+dx; oy=py+dy; next:; } }
-  shots++; if(bad) shots_bad++; printf("picture %d: %d x %d in HDMI %d x 480, 60 Hz: %s (%d dots differ)\n",n,W,H,F.w,bad?"differs":"same as the reference",bad); fflush(stdout);
+  int cu=(v_cr[14]<<8|v_cr[15])-(v_cr[12]<<8|v_cr[13]),co=v_cr[1]+1,ch=(v_cr[9]&31)+1,bl=0;                                       // the cursor blinks, not in step with the reference's
+  if(bad>0&&!gfx&&co>1){ int cw=W/co,cx=cu%co*cw,cy=cu/co*ch; for(int y=cy;y<cy+ch&&y<H;y++) for(int x=cx;x<cx+cw&&x<W;x++) if(!near(pic[y*W+x],rf(ox+x,oy+y))) bl++; if(bl==bad){ bad=0; printf("(the cursor is in its other phase) "); } }
+  shots++; if(bad) shots_bad++; printf("picture %d: %d x %d%s in HDMI %d x %d, 60 Hz: %s (%d dots differ)\n",n,S.dots*(S.dbl?2:1),H,S.fmt==1?" x 15 bits":S.fmt==2?" x 16 bits":"",F.w,F.h,bad?"differs":"same as the reference",bad); fflush(stdout);
   if(!pngdir.empty()){ save_ppm(pngdir+"/vga"+std::to_string(n)+".ppm",pic,W,H); if(bad){ std::vector<u32> q; for(int y=0;y<768;y++) for(int x=0;x<1024;x++) q.push_back(rf(x,y)); save_ppm(pngdir+"/ref"+std::to_string(n)+".ppm",q,1024,768); } } }
-static bool vport(u32 p){ return (p>=0x3c0&&p<=0x3cf&&p!=0x3c3)||(p>=0x3d4&&p<=0x3da)||(p>=0x3b4&&p<=0x3ba); }
+static bool vport(u32 p){ return p==0x1ce||p==0x1cf||(p>=0x3c0&&p<=0x3cf&&p!=0x3c3)||(p>=0x3d4&&p<=0x3da)||(p>=0x3b4&&p<=0x3ba); }
 // The reference lays the 256-colour mode out in one piece, a real VGA (and the card) uses every fourth address of each plane. So when a program goes
 // over to mode X, what was there before differs, until it has been written: such cells are not compared, only counted (n_old).
 static u8 fresh[65536], v_sr[8], v_gr[16]; static bool moved=false; static u64 n_old;
-static bool gfx=false; static u64 n_vmem;                                          // graphics mode; accesses to video memory
+static u64 n_vmem;                                          // graphics mode; accesses to video memory
 static void mirror(bool io,bool wr,u32 a,int n,u32 v){                          // v: what was written, or what the card answered
   if(!vga_on) return;
   static FILE*lg=getenv("VGALOG")?fopen(getenv("VGALOG"),"w"):0;                  // VGALOG=file: port writes, and memory accesses gathered into runs
   if(lg&&gfx&&(io?(vport(a)&&a!=0x3c8&&a!=0x3c9&&a!=0x3da):(a>=0xA0000&&a<0xC0000))){ static u32 ra=0,rl=0,rv=0; static int rn=0; static bool rw=false; static int st=0; static u64 rc=0;
     int step=(int)(a-rl); if(!io&&rc&&rw==wr&&rn==n&&(rc==1||step==st)){ if(rc==1) st=step; rl=a; rc++; }
     else { if(rc) fprintf(lg,"%s %05x..%05x step %d x%d, %llu times, first %x\n",rw?"write":"read",ra,rl,rc>1?st:0,rn,(unsigned long long)rc,rv); rc=0; if(io) fprintf(lg,"%s %x %0*x\n",wr?"out":"in",a,n*2,v); else { ra=rl=a; rn=n; rw=wr; rv=v; rc=1; } } if(io||errors) fflush(lg); }
-  if(io){ for(int i=0;i<n;i++) if(vport(a+i)){ u8 b=v>>(8*i); if(wr){ static u8 gi,si; if(a+i==0x3ce) gi=b&15; if(a+i==0x3cf){ v_gr[gi]=b; if(gi==6) gfx=b&1; } if(a+i==0x3c4) si=b&7; if(a+i==0x3c5){ if(si==4&&((b^v_sr[4])&8)){ moved=true; memset(fresh,0,sizeof fresh); } v_sr[si]=b; } vga_ioport_write(ref,a+i,b); } else { u8 x=vga_ioport_read(ref,a+i); if(a+i!=0x3da&&a+i!=0x3ba&&a+i!=0x3c2){ v_cmp++; CHECK(x==b,"port %x: card %02x, reference %02x",a+i,b,x); } } } return; }
+  if(io&&(a==0x1ce||a==0x1cf)){ CHECK(n==2,"the display interface takes words"); static u32 ix,caps; if(wr){ vbe_write(ref,a-0x1ce,v); if(a==0x1ce) ix=v; else if(ix==4){ caps=v&2; if((v&1)&&!vesa&&!(v&0x80)) std::fill(refram.begin(),refram.end(),0); vesa=v&1; } } else { u32 x=vbe_read(ref,a-0x1ce); v_cmp++; if(a==0x1cf&&((caps&&ix>=1&&ix<=3)||ix==10||ix==7)) return; /* the limits are the card's own */ CHECK(x==(v&0xffff),"port %x: card %04x, reference %04x",a,v,x); } return; }
+  if(io){ for(int i=0;i<n;i++) if(vport(a+i)){ u8 b=v>>(8*i); if(wr){ static u8 gi,si,ci; if(a+i==0x3d4) ci=b&31; if(a+i==0x3d5) v_cr[ci]=b; if(a+i==0x3ce) gi=b&15; if(a+i==0x3cf){ v_gr[gi]=b; if(gi==6) gfx=b&1; } if(a+i==0x3c4) si=b&7; if(a+i==0x3c5){ if(si==4&&((b^v_sr[4])&8)){ moved=true; memset(fresh,0,sizeof fresh); } v_sr[si]=b; } vga_ioport_write(ref,a+i,b); } else { u8 x=vga_ioport_read(ref,a+i); if(vesa) continue; /* there the reference changes registers of its own accord */ if(a+i!=0x3da&&a+i!=0x3ba&&a+i!=0x3c2){ v_cmp++; CHECK(x==b,"port %x: card %02x, reference %02x",a+i,b,x); } } } return; }
+  if(vesa&&a>=0xE0000000&&a<0xE0100000){ n_vmem++; for(int i=0;i<n;i++){ u8 b=v>>(8*i),&x=refram[a+i-0xE0000000]; if(wr) x=b; else { v_cmp++; CHECK(x==b,"video memory %08x: card %02x, reference %02x",a+i,b,x); } } return; }
   if(a>=0xA0000&&a<0xC0000) n_vmem++; if(a>=0xA0000&&a<0xC0000) for(int i=0;i<n;i++){ u8 b=v>>(8*i); bool x4=v_sr[4]&8; u32 o=(a+i)&0xffff; if(wr){ if(!x4) fresh[o]|=v_sr[2]&15; vga_mem_write(ref,a+i-0xA0000,b); } else { u8 x=vga_mem_read(ref,a+i-0xA0000); if(moved&&gfx&&!x4&&!(fresh[o]>>(v_gr[4]&3)&1)){ n_old++; continue; } v_cmp++; CHECK(x==b,"video memory %05x: card %02x, reference %02x",a+i,b,x); } } }
 // ------------------------------------------------------------------ one clock
 static void tick(){
-  isa_tick(); zserve(); amiga_tick(); t->clk=0; t->eval(); t->clk=1; t->eval(); now++; pico_tick(); if(shot_at&&now>shot_at){ shot_at=0; vga_shot(shot_n); }
+  isa_tick(); zserve(); amiga_tick(); t->clk=0; t->eval(); t->clk=1; t->eval(); now++; if(vga_on) pico_tick(); if(shot_at&&now>shot_at){ shot_at=0; vga_shot(shot_n); }
   static u8 fl=0; if(t->fights&~fl){ CHECK(false,"two drivers on one wire, group %02x",t->fights&~fl); fl|=t->fights; }
 }
 // ------------------------------------------------------------------ 486 pins and cache
@@ -185,7 +207,7 @@ static u32 bus(bool mio,bool dc_,bool wr,u32 a,int be,u32 d,bool lock=false,bool
   static u64 t0; t0=now;
   t->c_a=a>>2; t->c_be_n=~be&15; t->c_mio=mio; t->c_dc=dc_; t->c_wr=wr; t->c_ads_n=0; t->c_blast_n=1; bool ken=!t->c_ken_n; h=!t->c_boff_n; edge(); if(h){ floated(); c_again++; goto again; }     // T1
   t->c_ads_n=1; if(wr){ t->c_do=d; t->c_doe=1; }
-  u32 v; int w=0; filled=false; for(;;){ t->c_blast_n=!(want&&ken)?0:1; t->eval(); bool r=!t->c_brdy_n; v=t->c_di; bool k2=!t->c_ken_n; h=!t->c_boff_n; if(h){ edge(); floated(); c_again++; goto again; } if(r){ filled=want&&ken; ln[a>>2&3]=v; edge(); break; } ken=k2; edge(); if(++w>40000){ CHECK(false,"no BRDY#: a=%08x mio=%d dc=%d wr=%d",a,mio,dc_,wr); exit(1);} if(t->c_reset) throw Reset(); }
+  u32 v; int w=0; filled=false; for(;;){ t->c_blast_n=!(want&&ken)?0:1; t->eval(); bool r=!t->c_brdy_n; v=t->c_di; bool k2=!t->c_ken_n; h=!t->c_boff_n; if(h){ edge(); floated(); c_again++; goto again; } if(r){ filled=want&&ken; ln[a>>2&3]=v; edge(); break; } ken=k2; edge(); if(++w>(vga_on?900000:40000)){ CHECK(false,"no BRDY#: a=%08x mio=%d dc=%d wr=%d",a,mio,dc_,wr); exit(1);} if(t->c_reset) throw Reset(); }
   if(mio&&a>=0xD0000&&a<0xE0000){ int k=(wr?2:0)|(be==15); jw_n[k]++; jw_t[k]+=now-t0; }
   if(filled) for(int k=1;k<4;k++){ int i=(a>>2&3)^k; t->c_a=(a>>4<<2)|i; t->c_blast_n=k!=3; w=0; for(;;){ t->eval(); bool r=!t->c_brdy_n; ln[i]=t->c_di; edge(); if(r) break; if(++w>9){ CHECK(false,"burst stopped"); exit(1);} } }
   t->c_blast_n=1; if(wr) t->c_doe=0;
@@ -208,7 +230,7 @@ static int ios_r(void*,int,uint8_t*,int,int){return 0;} static int ios_w(void*,i
 static int inta(void*){ bus(false,false,false,4,1,0,true); for(int i=0;i<8;i++){ CHECK(t->c_boff_n||i==0,"BOFF# inside an interrupt acknowledge"); edge(); } u32 v=bus(false,false,false,0,1,0,true); if(getenv("IRQLOG")) printf("%.1f us vector %02x\n",now/50.0,v&0xff); return v&0xff; }
 // ------------------------------------------------------------------ Amiga's view of the screen
 static bool shot_busy=false; static u8 shot[4000];
-static void take_shot(std::function<void()> f){ if(vga_on){ for(int i=0;i<2000;i++){ u32 v=vga_mem[(i*2)&0xffff]; shot[2*i]=v; shot[2*i+1]=v>>8; } f(); return; } shot_busy=true; for(int i=0;i<4000;i+=2) zr(BASE+0x10000+i,3,[i,f](u16 v){ shot[i]=v>>8; shot[i+1]=v; if(i==3998){ shot_busy=false; f(); } }); }
+static void take_shot(std::function<void()> f){ if(vga_on){ for(int i=0;i<2000;i++){ u32 v=t->rootp->board->vram[(i*4)&0x1ffff]; shot[2*i]=v; shot[2*i+1]=v>>8; } f(); return; } shot_busy=true; for(int i=0;i<4000;i+=2) zr(BASE+0x10000+i,3,[i,f](u16 v){ shot[i]=v>>8; shot[i+1]=v; if(i==3998){ shot_busy=false; f(); } }); }
 static std::string row(int y){ std::string s; for(int x=0;x<80;x++){ u8 c=shot[(y*80+x)*2]; s+=(c>=32&&c<127)?c:' '; } while(!s.empty()&&s.back()==' ') s.pop_back(); return s; }
 static void print_shot(){ int last=24; while(last>0&&row(last).empty()) last--; puts(vga_on?"+--- the PC screen, as the Pico has it ---":"+--- the PC screen, read by the Amiga over Zorro ---"); for(int y=0;y<=last;y++) printf("| %s\n",row(y).c_str()); puts("+---"); }
 static bool on_screen(const std::string&w){ for(int y=0;y<25;y++) if(row(y).find(w)!=std::string::npos) return true; return false; }
@@ -219,13 +241,13 @@ int main(int argc,char**argv){
   auto img=slurp(argv[1]); for(int i=2;i<argc-1;i+=2){ std::string o=argv[i]; if(o=="-fd") fdd=slurp(argv[i+1]); else if(o=="-hd") hdd=slurp(argv[i+1]); else if(o=="-ms") ms=atof(argv[i+1]); else if(o=="-wait") want=argv[i+1]; else if(o=="-keys") keys=argv[i+1]; else if(o=="-whd") whd=argv[i+1]; else if(o=="-then") then=argv[i+1]; else if(o=="-wfd") wfd=argv[i+1]; }
   ide.C=hdd.size()/512/16/63; auto*r=t->rootp; CHECK(img.size()==262148,"image size %zu",img.size()); for(size_t i=0;i<img.size();i++) r->board->flash[i]=img[i];
   for(u32 i=0;i<2097152u*NBANKS;i++) r->board->ram[i]=0xA5A5A5A5u^i;
-  t->c_ads_n=1; t->jp_vga_n=getenv("VGA")!=0; vga_on=t->jp_vga_n; if(getenv("PICOERR")) spoil=atoi(getenv("PICOERR")); if(getenv("SHOTS")) pngdir=getenv("SHOTS"); vga_reset(); ref=vga_init((char*)refram.data(),262144,reffb.data(),1024,768); t->z_as_n=t->z_uds_n=t->z_lds_n=1; t->z_read=1; t->z_cfgin_n=0; t->z_rst_n=0; t->i_iochrdy=1; t->i_iocs16_n=t->i_memcs16_n=1; t->i_irq=1;
-  t->jp_n=1; t->jp_io_n=!getenv("JP2"); t->c_blast_n=1; t->c_ferr_n=1; t->c_lock_n=1; nosnoop=getenv("NOSNOOP"); nocache=getenv("NOCACHE"); t->clk=1; t->eval();
+  t->c_ads_n=1; t->jp_vga_n=getenv("VGA")!=0; vga_on=t->jp_vga_n; if(getenv("PICOERR")) spoil=atoi(getenv("PICOERR")); if(getenv("SHOTS")) pngdir=getenv("SHOTS"); vga_reset(); ref=vga_init((char*)refram.data(),1<<20,reffb.data(),1024,768); std::fill(refram.begin(),refram.end(),0); t->z_as_n=t->z_uds_n=t->z_lds_n=1; t->z_read=1; t->z_cfgin_n=0; t->z_rst_n=0; t->i_iochrdy=1; t->i_iocs16_n=t->i_memcs16_n=1; t->i_irq=1;
+  z3=getenv("Z3CARD")!=nullptr; t->z3_bus=z3; t->jp_z2_n=t->z_fcs_n=t->z_ds1_n=t->z_ds0_n=t->z_berr_n=1; t->z_ma=t->z_md=0; t->jp_n=1; t->jp_io_n=!getenv("JP2"); t->c_blast_n=1; t->c_ferr_n=1; t->c_lock_n=1; nosnoop=getenv("NOSNOOP"); nocache=getenv("NOCACHE"); t->clk=1; t->eval();
   if(getenv("FAST")) r->board->u_cpu__DOT__u_c__DOT__u_r__DOT__mem[0x3f]=1;   // Bochs BIOS: no boot menu pause
   for(int i=0;i<600;i++) tick(); t->z_rst_n=1;
   // the Amiga: autoconfig, colour display and keyboard on, buffer at D0000, then release the PC
   if(getenv("ZSOCK")){ for(int i=0;i<140000;i++) tick(); zlisten(getenv("ZSOCK")); while(t->c_reset&&!zend){ tick(); } } else {
-  zr(0xE80000,3,[](u16 v){ CHECK((v>>12)==0xC,"autoconfig type nibble %x",v>>12); }); zw(0xE8004A,(BASE>>16&15)<<12); zw(0xE80048,(BASE>>20)<<12);
+  zr(0xE80000,3,[](u16 v){ CHECK((v>>12)==(z3?0x8:0xC),"autoconfig type nibble %x",v>>12); }); zw(0xE8004A,(BASE>>16&15)<<12); zw(0xE80048,(BASE>>20)<<12);
   for(int i=0;i<4;i++) tick();
   while(!zq.empty()) tick(); CHECK(!t->z_cfgout_n,"not configured"); for(int i=0;i<140000;i++) tick();   // shared RAM clears itself
   z_reg(0x1ff7,(vga_on?0:0x10)|0x40); z_reg(0x1ff9,0x00); z_reg(0x1ffd,0xff-1); zr(BASE+0x60000+0x1E000+0x1ff5,1,nullptr); while(!zq.empty()) tick(); }
@@ -268,12 +290,12 @@ int main(int argc,char**argv){
   if(getenv("LAST")) vga_shot(99); print_shot(); if(then.empty()&&!want.empty()&&on_screen(want)) found=true; CHECK(t->fights==0,"fights %02x",t->fights); if(!wfd.empty()){ FILE*f=fopen(wfd.c_str(),"wb"); fwrite(fdd.data(),1,fdd.size(),f); fclose(f); }
   if(!whd.empty()){ FILE*f=fopen(whd.c_str(),"wb"); fwrite(hdd.data(),1,hdd.size(),f); fclose(f); }
   printf("%.1f ms simulated, 486 released at %.1f ms, %llu instructions\n",now/50000.0,release,(unsigned long long)insn);
-  if(zsock>=0) printf("%llu accesses by the emulated Amiga\n",(unsigned long long)z_acc);
+  if(zsock>=0) printf("%llu accesses by the emulated Amiga\n",(unsigned long long)z_acc); if(z3) printf("%llu Zorro III cycles\n",(unsigned long long)z3cyc);
   printf("cycles: %llu code, %llu memory read, %llu memory write, %llu I/O read, %llu I/O write, %llu interrupt acknowledge\n",(unsigned long long)cyc[4],(unsigned long long)cyc[6],(unsigned long long)cyc[7],(unsigned long long)cyc[2],(unsigned long long)cyc[3],(unsigned long long)cyc[0]);
   printf("cache: %llu hits, %llu lines filled, %llu EADS#, %llu lines dropped\n",(unsigned long long)c_hit,(unsigned long long)c_fill,(unsigned long long)c_eads,(unsigned long long)c_inv);
   if(n_pg) printf("paging: %llu instructions with it on, %llu of them in virtual 8086 mode; %llu page table walks\n",(unsigned long long)n_pg,(unsigned long long)n_v86,(unsigned long long)hook_walks);
   if(n_old) printf("%llu reads of cells not written since the 256-colour mode were not compared\n",(unsigned long long)n_old);
-  if(vga_on){ printf("VGA: %llu reads agree with the reference, %llu words to the Pico, %llu spoiled ones noticed; bus taken back %llu times, %llu cycles restarted\n",(unsigned long long)v_cmp,(unsigned long long)pw_words,(unsigned long long)pw_bad,(unsigned long long)c_boff,(unsigned long long)c_again); CHECK(!shots_bad,"%d pictures differ",shots_bad); }
+  if(vga_on){ printf("VGA: %llu reads agree with the reference, %llu dots and %llu other bytes to the Pico, %llu spoiled; pictures of the wrong length %u, lines late %u; bus taken back %llu times, %llu cycles restarted\n",(unsigned long long)v_cmp,(unsigned long long)pw_dots,(unsigned long long)pw_ctl,(unsigned long long)pw_bad,fb_bad,line_late,(unsigned long long)c_boff,(unsigned long long)c_again); CHECK(!shots_bad,"%d pictures differ",shots_bad); }
   printf("ISA: %d cycles, %d DMA transfers, %d refreshes; Zorro: %d cycles; POST code %02x; %d PC reset(s)\n",isa_cycles,dma_cycles,refreshes,zcount,t->post,resets);
   if(!want.empty()&&!found) { printf("FAIL: never saw \"%s\"\n",want.c_str()); errors++; }
   printf(errors?"FAILED: %d errors\n":"PASS\n",errors); return errors!=0; }

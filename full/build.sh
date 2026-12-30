@@ -3,8 +3,8 @@
 set -e
 cd "$(dirname "$0")/.."; mkdir -p build/full
 PNR=$(command -v nextpnr-ecp5 || command -v yowasp-nextpnr-ecp5)
-CPU="full/rtl/fpga_cpu.v full/rtl/vga.v full/rtl/clocks.v full/rtl/chipset.v full/rtl/link.v full/rtl/pit8254.v full/rtl/pic8259.v full/rtl/dma8237.v full/rtl/rtc_cmos.v full/rtl/kbc8042.v"
-BR="full/rtl/fpga_bridge.v full/rtl/vga.v full/rtl/link.v full/rtl/isa_scan.v isa/rtl/isa_master.v rtl/z2_janus.v rtl/z2_autoconfig.v rtl/janus_regs.v rtl/janus_ram.v"
+CPU="full/rtl/fpga_cpu.v full/rtl/vga_host.v full/rtl/clocks.v full/rtl/chipset.v full/rtl/link.v full/rtl/pit8254.v full/rtl/pic8259.v full/rtl/dma8237.v full/rtl/rtc_cmos.v full/rtl/kbc8042.v"
+BR="full/rtl/fpga_bridge.v full/rtl/janus_port.v full/rtl/link.v full/rtl/isa_scan.v isa/rtl/isa_master.v rtl/janus_regs.v rtl/janus_ram.v"
 for t in ${1:-cpu bridge}; do
   [ $t = cpu ] && S=$CPU || S=$BR
   # The CPU FPGA's clock buffer goes next to its PLL, and what ends the SRAM's write pulse next to that pin (121).

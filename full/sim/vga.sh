@@ -7,4 +7,5 @@ BIOS=${BIOS:-BIOS-bochs-legacy}; VGABIOS=${VGABIOS:-VGABIOS-lgpl-latest.bin}; U=
 [ -f "$BIOS" ] || curl -sSfL -o "$BIOS" $U/BIOS-bochs-legacy
 [ -f "$VGABIOS" ] || curl -sSfL -o "$VGABIOS" $U/VGABIOS-lgpl/VGABIOS-lgpl-latest.bin
 nasm -f bin -o vgatest.img "$S/vgatest.asm"; python3 "$S/mkimage.py" vga.img C0000="$VGABIOS" F0000="$BIOS"
+[ "$1" = vesa ] && { shift; nasm -f bin -o vesatest.img "$S/vesatest.asm"; VGA=1 FAST=1 SHOTS=shots exec obj/cosim vga.img -fd vesatest.img -ms ${MS:-6000} -wait "VESA TESTS DONE" "$@"; }
 VGA=1 FAST=1 SHOTS=shots obj/cosim vga.img -fd vgatest.img -ms ${MS:-6000} -wait "VGA TESTS DONE" "$@"

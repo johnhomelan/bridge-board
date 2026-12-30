@@ -10,11 +10,13 @@ module board #(parameter ROM_BYTES = 262144, parameter BANKS = 1, parameter TC =
     // Zorro
     input  wire        z_rst_n, z_as_n, z_uds_n, z_lds_n, z_read, z_doe, z_cfgin_n, input wire [23:1] z_a, input wire [15:0] z_do, input wire z_oe,
     output wire [15:0] z_di, output wire z_slave_n, z_cfgout_n, z_int2,
+    // what else a Zorro III bus has: its lines as the slot sees them, driven by whoever does. z3_bus: there is one
+    input  wire        z3_bus, jp_z2_n, z_fcs_n, z_ds1_n, z_ds0_n, z_berr_n, input wire [2:0] z_fc, input wire z_ma, z_md, input wire [31:0] z_mad, output wire [31:0] z3_ad, output wire z_dtack, z_cinh,
     // ISA
     output reg  [23:0] i_a, output reg i_sbhe_n, output wire [15:0] i_dw, input wire [15:0] i_dr, output wire i_bclk, i_bale, i_memr_n, i_memw_n, i_smemr_n, i_smemw_n,
     output wire        i_ior_n, i_iow_n, i_refresh_n, i_reset, i_aen, i_tc, output wire [7:0] i_dack_n,
     input  wire        i_iochrdy, i_memcs16_n, i_iocs16_n, input wire [7:0] i_drq, input wire [15:0] i_irq,
-    output wire        v_clk, output wire [1:0] v_d,         // to the Pico 2
+    output wire [7:0]  p_d, output wire p_ctl, p_clk, input wire p_lreq,       // to and from the Pico 2
     output wire        speaker, output wire [7:0] post, output wire [7:0] fights
 );
     wire [24:2] la; wire [3:0] lbe_n; wire [31:0] ld; wire atc, db, dtc, soe, swe, fcs, fsck, fsi; wire ab = c_reset | atc; reg fso; wire [5:0] l1x, l2x; 
@@ -81,7 +83,7 @@ module board #(parameter ROM_BYTES = 262144, parameter BANKS = 1, parameter TC =
     fpga_cpu #(.ROM_BYTES(ROM_BYTES)) u_cpu (.clk50(clk & cup), .cpu_clk(ck2), .cpu_reset(`PIN(p_cr, c_reset)), .cpu_boff_n(`PIN(p_bof, c_boff_n)), .cpu_brdy_n(`PIN(p_brd, c_brdy_n)), .cpu_ken_n(`PIN(p_ken, c_ken_n)), .cpu_eads_n(`PIN(p_ead, c_eads_n)), .cpu_a20m_n(`PIN(p_a20, c_a20m_n)), .cpu_intr(`PIN(p_int, c_intr)), .cpu_nmi(`PIN(p_nmi, c_nmi)),
         .cpu_ads_n(`PIN(co[5], c_ads_n)), .cpu_wr(`PIN(co[4], c_wr)), .cpu_dc(`PIN(co[3], c_dc)), .cpu_mio(`PIN(co[2], c_mio)), .cpu_a31(`PIN(co[1], c_a[31])), .cpu_blast_n(`PIN(co[0], c_blast_n)), .cpu_lock_n(`PIN(clk_n, c_lock_n)), .la(la), .lbe_n(lbe_n), .ld(ld),
         .abuf_to_cpu(`PIN(p_atc, atc)), .dbuf_oe_n(`PIN(p_db, db)), .dbuf_to_cpu(`PIN(p_dtc, dtc)), .sr_oe_n(`PIN(p_soe, soe)), .sr_we_n(`PIN(p_swe, swe)),
-        .fl_cs_n(fcs), .fl_sck(fsck), .fl_si(fsi), .fl_so(fso), .lk_out(l1x), .lk_in(l2), .speaker(speaker));
+        .fl_cs_n(fcs), .fl_sck(fsck), .fl_si(fsi), .fl_so(fso), .lk_out(l1x), .lk_in(l2), .v_sel(`PIN(p_vsel, vsel)), .v_ok(`PIN(vokp, vok)));
     assign post = u_cpu.post;
 
     // ---- SRAM, BANKS x 8 MB, written as WE# goes high ----
@@ -99,6 +101,18 @@ module board #(parameter ROM_BYTES = 262144, parameter BANKS = 1, parameter TC =
     end
 `endif
 
+    // ---- video FPGA and its SRAM, 512K x 16 ----
+    wire vsel, vok; reg [15:0] vram [0:524287] /*verilator public*/; wire [18:0] va; wire [15:0] vd; wire vwe, voe; wire [1:0] vbe;
+`ifdef DELAYS
+    `include "video_delays.vh"
+`else
+    wire cclk = clk;                                        // without delays: what the SRAM answers is taken just before the next address goes out
+    fpga_video u_vid (.clk50(clk), .cclk(cclk), .hclk(ck2), .v_sel(vsel), .h_wr(c_wr), .h_mio(c_mio), .v_ok(vok), .la(la[19:2]), .lbe_n(lbe_n), .ld(ld),
+        .s_a(va), .s_d(vd), .s_we_n(vwe), .s_oe_n(voe), .s_be_n(vbe), .p_d(p_d), .p_ctl(p_ctl), .p_clk(p_clk), .p_lreq(p_lreq));
+    assign vd = ~voe ? vram[va] : 16'bz;
+    always @(negedge clk) if (u_vid.s_we) begin if (~vbe[0]) vram[va][7:0] <= vd[7:0]; if (~vbe[1]) vram[va][15:8] <= vd[15:8]; end
+`endif
+
     // ---- BIOS flash: read command only, from 200000 ----
     reg [7:0] flash [0:262147] /*verilator public*/; reg [5:0] fc; reg [31:0] fcmd; reg [21:0] fb;
     wire [18:0] fa = fb[21:3]; initial begin fc = 0; fb = 0; fso = 0; end
@@ -106,18 +120,30 @@ module board #(parameter ROM_BYTES = 262144, parameter BANKS = 1, parameter TC =
     always @(negedge fsck or posedge fcs) if (fcs) begin fb <= 0; end else if (fc >= 32) begin fso <= flash[fa][7 - fb[2:0]]; fb <= fb + 1'b1; end
 
     // ---- bridge FPGA ----
-    wire [15:0] zad, iad; wire zab, zdb, zdd, lh, ll, idb, idd, shl, shc, led; wire [2:0] dk;
+    wire [15:0] iad; wire lh, ll, idb, idd, shl, shc; wire [2:0] dk;
+    // ---- Zorro FPGA. z_a, z_do, z_di: the Zorro II bus as the bench has it. On a Zorro III bus A23-A8 and D15-D0 are the 32 lines of z_mad / z3_ad ----
+    wire [23:8] za_c; wire [15:0] zd_c, zx; wire amo, amd, dio, did, zs, zbusy, zrst; wire [5:0] zcc; wire zcfgo;
+    wire [23:8] za_b = z3_bus & (z_ma | z_md) ? {z_mad[z_md ? 15 : 23 -: 8], z_mad[z_md ? 7 : 15 -: 8]} : z3_bus & ~z_as_n | ~z3_bus ? z_a[23:8] : 16'bz;
+    wire [15:0] zd_b = z3_bus & (z_ma | z_md) ? {z_mad[31:24], z_mad[23:16]} : (z_doe & ~z_read & ~z_as_n) | ~z_read ? z_do : 16'bz;
 `ifdef DELAYS
-    // Zorro: buffers and tracks both ways, the FPGA's pads and routing. The strobes are not in step with the clock: they come late, but as a clean edge.
-    wire zab_p, zdb_p, zdd_p, zsl_p, idb_p, idd_p, lh_p, ll_p;
-    wire [7:0] za_b, zah; wire [6:0] zc_b, zc; dly #(8, 0, 1.5, 6.0, 1.0, 3.0) z0 (z_a[23:16], za_b); dly #(8, 1, `I_ZAH) z1 (za_b, zah);
-    dly #(7, 0, 6.0, 6.0, 1.5, 1.5) z2 ({z_rst_n, z_as_n, z_uds_n, z_lds_n, z_read, z_doe, z_cfgin_n}, zc_b); dly #(1, 1, `I_ZAS) z3 (zc_b[5], zc[5]); dly #(6, 1, `I_ZC) z4 ({zc_b[6], zc_b[4:0]}, {zc[6], zc[4:0]});
-    wire zab_q, zdb_q, zdd_q, zsl_q; dly #(1, 1, `D_ZAB) z5 (zab_p, zab_q); dly #(1, 1, `D_ZDB) z6 (zdb_p, zdb_q); dly #(1, 1, `D_ZDD) z7 (zdd_p, zdd_q); dly #(1, 1, `D_ZSL) z8 (zsl_p, zsl_q);
-    dly #(1, 0, 0.3, 0.8, 0.3, 0.6) z9 (zab_q, zab); dly #(1, 0, 0.3, 0.8, 0.3, 0.6) za1 (zdb_q, zdb); dly #(1, 0, 0.3, 0.8, 0.3, 0.6) za2 (zdd_q, zdd); dly #(1, 0, 2.0, 8.5, 1.0, 4.0) za3 (zsl_q, z_slave_n);
-    wire [15:0] zf_r = u_br.drive ? u_br.zd_out : 16'bz; wire [15:0] zf, zw, zw1, zw2, zw3, zin, zo1;
-    swt #(16, 5.5, 6.6, 2.0, 1.5) zb1 ({z_a[15:1], 1'b0}, ~zab, zw1); swt #(16, 5.5, 6.6, 2.0, 1.5) zb2 (z_do, ~zdb & ~zdd, zw2); dly #(16, 1, `D_ZAD) zb3 (zf_r, zf); dly #(16, 0, 0.3, 1.5, 0.3, 1.0) zb4 (zf, zw3);
-    assign zw = zw1, zw = zw2; dly #(16, 0, 1.5, 6.0, 1.0, 3.0) zb5 (zw, zin); wire [15:0] zin2; dly #(16, 1, `I_ZAD) zb6 (zin, zin2); assign zad = u_br.drive ? 16'bz : zin2;
-    dly #(16, 0, 1.5, 6.0, 1.0, 3.0) zb7 (zw3, zo1); wire [15:0] zo2; swt #(16, 5.5, 6.6, 2.0, 1.5) zb8 (zo1, ~zdb & zdd, zo2); assign z_di = zo2;
+    // buffers and tracks both ways, the FPGA's pads and routing: figures of the video FPGA's kind of chip (full/video.sh), 9 ns through at the most
+    `include "zorro_delays.vh"
+`else
+`ifdef VERILATOR
+    // it cannot follow a bus through two switches in a row: the same, one way at a time
+    assign za_c = (~amo & ~amd) ? za_b : 16'bz, zd_c = (~dio & ~did) ? zd_b : 16'bz; assign z_di = (~dio & did & u_z.dv) ? u_z.rq[31:16] : 16'hFFFF;
+    assign z3_ad = {(~dio & did & u_z.dv) ? u_z.rq[31:16] : 16'hFFFF, (~amo & amd & u_z.av) ? u_z.rq[15:0] : 16'hFFFF};
+`else
+    wire [23:8] za_l; wire [15:0] zd_l;                       // the bus at the slot
+    assign za_l = za_b, zd_l = zd_b; assign za_l = (~amo & amd) ? za_c : 16'bz, zd_l = (~dio & did) ? zd_c : 16'bz;
+    assign za_c = (~amo & ~amd) ? za_l : 16'bz, zd_c = (~dio & ~did) ? zd_l : 16'bz;
+    assign z_di = (~dio & did) ? zd_c : 16'hFFFF, z3_ad = {zd_l, za_l};
+`endif
+    fpga_zorro u_z (.clk50(clk), .z_rst_n(z_rst_n), .z_as_n(z_as_n), .z_uds_n(z_uds_n), .z_lds_n(z_lds_n), .z_read(z_read), .z_doe(z_doe), .z_cfgin_n(z_cfgin_n), .z_fcs_n(z_fcs_n | ~z3_bus), .z_ds1_n(z_ds1_n | ~z3_bus), .z_ds0_n(z_ds0_n | ~z3_bus), .z_berr_n(z_berr_n),
+        .z_sense3(z3_bus), .z_fc(z_fc), .z_al(z_a[7:1]), .z_am(za_c), .z_d(zd_c), .z_slave_n(z_slave_n), .z_cfgout_n(z_cfgout_n), .z_dtack(z_dtack), .z_cinh(z_cinh), .am_oe_n(amo), .am_out(amd), .d_oe_n(dio), .d_out(did), .jp_z2_n(jp_z2_n), .jp_io_n(jp_io_n),
+        .zs(zs), .busy(zbusy), .zrst(zrst), .zc(zcc), .zx(zx));
+`endif
+`ifdef DELAYS
     // ISA
     wire [15:0] if_r = u_br.adoe ? u_br.ado : 16'bz; wire [15:0] ifq, iw_, ir1, ir2, ir3, il_; dly #(16, 1, `D_IAD) x0 (if_r, ifq); dly #(16, 0, 0.3, 1.5, 0.3, 1.0) x1 (ifq, iw_);
     dly #(16, 0, 1.5, 6.0, 1.0, 3.0) x2 (iw_, il_); swt #(16, 5.5, 6.6, 2.0, 1.5) x3 (il_, ~idb & idd, i_dw);
@@ -127,34 +153,31 @@ module board #(parameter ROM_BYTES = 262144, parameter BANKS = 1, parameter TC =
     reg [24:0] lt; always @* begin if (lh) begin lt[23:16] = iw_[7:0]; lt[24] = iw_[8]; end if (ll) lt[15:0] = iw_; end
     always @* begin i_a = lt[23:0]; i_sbhe_n = lt[24]; end
 `else
-    assign zad = ~zab ? {z_a[15:1], 1'b0} : 16'bz;
-    assign zad = (~zdb & ~zdd) ? z_do : 16'bz;
-    assign z_di = (~zdb & zdd) ? zad : 16'hFFFF;
     assign i_dw = (~idb & idd) ? iad : 16'hFFFF;
     assign iad  = (~idb & ~idd) ? i_dr : 16'bz;
     always @(posedge clk) begin if (lh) begin i_a[23:16] <= iad[7:0]; i_sbhe_n <= iad[8]; end if (ll) i_a[15:0] <= iad; end
 `endif
-    fpga_bridge #(.RESET_CLKS(2000)) u_br (.clk50(clk & bup), .z_rst_n(`PIN(zc[6], z_rst_n)), .z_as_n(`PIN(zc[5], z_as_n)), .z_uds_n(`PIN(zc[4], z_uds_n)), .z_lds_n(`PIN(zc[3], z_lds_n)), .z_read(`PIN(zc[2], z_read)), .z_doe(`PIN(zc[1], z_doe)),
-        .z_cfgin_n(`PIN(zc[0], z_cfgin_n)), .z_ah(`PIN(zah, z_a[23:16])), .z_ad(zad), .z_abuf_oe_n(`PIN(zab_p, zab)), .z_dbuf_oe_n(`PIN(zdb_p, zdb)), .z_dbuf_dir(`PIN(zdd_p, zdd)), .z_slave_n(`PIN(zsl_p, z_slave_n)), .z_cfgout_n(z_cfgout_n),
-        .int2_drive(z_int2), .led_configured(led), .isa_ad(iad), .isa_le_hi(`PIN(lh_p, lh)), .isa_le_lo(`PIN(ll_p, ll)), .isa_dbuf_oe_n(`PIN(idb_p, idb)), .isa_dbuf_dir(`PIN(idd_p, idd)), .isa_bclk(i_bclk), .isa_bale(i_bale),
+    fpga_bridge #(.RESET_CLKS(2000)) u_br (.clk50(clk & bup), .zs(zs), .zrst(zrst), .zbusy(zbusy), .zc(zcc), .zx(zx),
+        .int2_drive(z_int2), .isa_ad(iad), .isa_le_hi(`PIN(lh_p, lh)), .isa_le_lo(`PIN(ll_p, ll)), .isa_dbuf_oe_n(`PIN(idb_p, idb)), .isa_dbuf_dir(`PIN(idd_p, idd)), .isa_bclk(i_bclk), .isa_bale(i_bale),
         .isa_memr_n(i_memr_n), .isa_memw_n(i_memw_n), .isa_smemr_n(i_smemr_n), .isa_smemw_n(i_smemw_n), .isa_ior_n(i_ior_n), .isa_iow_n(i_iow_n), .isa_refresh_n(i_refresh_n),
         .isa_resetdrv(i_reset), .isa_aen(i_aen), .isa_tc(i_tc), .isa_dack(dk), .isa_iochrdy(i_iochrdy), .isa_memcs16_n(i_memcs16_n), .isa_iocs16_n(i_iocs16_n),
-        .sh_ld_n(shl), .sh_clk(shc), .sh_d(sr[23]), .lk_in(l1), .lk_out(l2x), .v_clk(v_clk), .v_d(v_d));
+        .sh_ld_n(shl), .sh_clk(shc), .sh_d(sr[23]), .lk_in(l1), .lk_out(l2x), .speaker(speaker));
     assign i_dack_n = ~(8'd1 << dk) | 8'h10;                  // 74AHCT138; output 4 is not connected
-    reg [23:0] sr; reg shc_d; always @(posedge clk) begin shc_d <= shc; if (~shl) sr <= {i_drq[7:5], jp_vga_n, i_drq[3:0], i_irq[15:14], c_ferr_n, i_irq[12:9], jp_io_n, i_irq[7:3], jp_n, i_irq[0]}; else if (shc & ~shc_d) sr <= {sr[22:0], 1'b0}; end
+    reg [23:0] sr; reg shc_d; always @(posedge clk) begin shc_d <= shc; if (~shl) sr <= {i_drq[7:5], jp_vga_n, i_drq[3:0], i_irq[15:14], c_ferr_n, i_irq[12:9], 1'b1, i_irq[7:3], jp_n, i_irq[0]}; else if (shc & ~shc_d) sr <= {sr[22:0], 1'b0}; end
 
     // ---- two drivers on one wire would be a short circuit on the board: count them ----
     wire f1 = ~ab & u_cpu.own;                                 // address: buffer and FPGA
     wire f2 = u_cpu.od_oe & ((fitted & ~`PIN(p_soe, soe)) | (~`PIN(p_db, db) & ~`PIN(p_dtc, dtc))); // data: FPGA and SRAM or 486 buffer
+    wire vdrv = u_vid.drv; wire f9 = vdrv & (u_cpu.od_oe | (fitted & ~`PIN(p_soe, soe)) | (~`PIN(p_db, db) & ~`PIN(p_dtc, dtc)));                 // data: the video chip and any other
     wire f3 = (fitted & ~`PIN(p_soe, soe)) & (~`PIN(p_db, db) & ~`PIN(p_dtc, dtc));                 // data: SRAM and 486 buffer
     wire f4 = c_doe & ~db & dtc;                               // 486 data pins and buffer
-    reg zab_d; always @(posedge clk) zab_d <= `PIN(zab_p, zab);            // one clock of nobody driving in between
-    wire f5 = (~`PIN(zdb_p, zdb) & ~(`PIN(zab_p, zab) & zab_d)) | (u_br.drive & (~`PIN(zab_p, zab) | (~`PIN(zdb_p, zdb) & ~`PIN(zdd_p, zdd))));
+    wire f5 = (~dio & ~did & u_z.live & u_z.dv) | (~amo & ~amd & u_z.on3 & u_z.av) | (u_z.xoe & u_br.u_j.xoe)      // buffer or bridge against the Zorro FPGA
+        | (~amo & amd & (z_ma | ~z3_bus | ~z_as_n)) | (~dio & did & (z_ma | (z_doe & ~z_read)));                    // the card against the Amiga
     wire f6 = u_br.adoe & ~`PIN(idb_p, idb) & ~`PIN(idd_p, idd);
     wire f7 = ~c_reset & atc & ~c_float;                       // address: buffer and 486
     wire f8 = ~c_reset & ~atc & c_float & ~c_ads_n;
     reg [7:0] fa8 = 0, fb8 = 0; assign fights = fa8 | fb8;
-    always @(posedge u_cpu.clk) fa8 <= fa8 | {f8 === 1'b1, f7 === 1'b1, 1'b0, 1'b0, f4 === 1'b1, f3 === 1'b1, f2 === 1'b1, f1 === 1'b1};
+    always @(posedge u_cpu.clk) fa8 <= fa8 | {f8 === 1'b1, f7 === 1'b1, f9 === 1'b1, 1'b0, f4 === 1'b1, f3 === 1'b1, f2 === 1'b1, f1 === 1'b1};
     always @(posedge clk)       fb8 <= fb8 | {2'b00, f6 === 1'b1, f5 === 1'b1, 4'b0000};
 endmodule
 `default_nettype wire

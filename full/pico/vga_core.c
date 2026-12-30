@@ -1,191 +1,60 @@
 #include "vga_core.h"
 #include <string.h>
 
-uint32_t vga_mem[65536];
+uint8_t __attribute__((aligned(4))) vga_fb[VGA_FB];
 uint32_t vga_errors;
-static uint8_t sr[8], gr[16], cr[32], ar[32], misc, mask, pas, on;
-static uint32_t pal[256];                         // red in the low bits
-static uint32_t *at, sum; static int left; static bool one;   // the packet under way
+vga_size vga_next;
+static uint32_t pal[256], c256[256];              // red in the low bits
+static uint8_t in[4]; static int want, got; static uint8_t kind;
 
-void vga_reset(void) { memset(sr, 0, sizeof sr); memset(gr, 0, sizeof gr); memset(cr, 0, sizeof cr); memset(ar, 0, sizeof ar); mask = 0xff; misc = pas = on = 0; left = 0; }
+void vga_reset(void) { memset(&vga_next, 0, sizeof vga_next); vga_next.w = vga_next.dots = 640; vga_next.h = 480; vga_next.bytes = 640; vga_next.dark = true; vga_next.rep = 1; want = got = 0; }
 
-static inline uint32_t fold(uint32_t x) { x ^= x >> 16; x ^= x >> 8; x ^= x >> 4; return (x ^ x >> 2) & 3; }
-
-static void setreg(uint32_t r, uint32_t d) {
-    if (r & 0x100) pal[r & 255] = ((d >> 12) & 63) | (d & 0xfc0) | ((d & 63) << 12);
-    else if (r < 0x008) sr[r] = d;
-    else if (r == 0x008) misc = d;
-    else if (r == 0x009) mask = d;
-    else if (r >= 0x010 && r < 0x020) gr[r & 15] = d;
-    else if (r >= 0x020 && r < 0x040) cr[r & 31] = d;
-    else if (r == 0x055) pas = d;
-    else if (r == 0x060) on = d;
-    else if (r >= 0x040 && r < 0x060) ar[r & 31] = d;
-}
-
-bool RAMFUNC(vga_word)(uint32_t w) {
-    if (left) {                                   // much the commonest: a word of video memory
-        if (--left || one) {
-            if (one && (fold(sum) ^ fold(w)) != 1) { vga_errors++; return false; }
-            *at = w; at += 4; sum ^= w; return true;
-        }
-        if (w == sum) return true;                // the check at the end. What was wrong comes again within half a second
-        vga_errors++; return false;
+// A lost byte shows as a wrong first byte. All colours and the size come again and again, so nothing stays wrong.
+bool RAMFUNC(vga_ctl)(uint8_t b) {
+    if (!want) {
+        if (b == 0xA2) want = 3; else if (b == 0xA3) want = 4; else vga_errors++;
+        kind = b; got = 0; return false;
     }
-    switch (w >> 30) {
-    case 2: {
-        uint32_t n = (w >> 16) & 255, a = w & 0xffff;
-        if ((w & 0x0f000000) != 0x0f000000 || n > 15 || a + 4 * n > 0xffff) break;
-        one = n == 0; if (!one && fold(w) != 1) break;
-        at = &vga_mem[a]; sum = one ? w : 0; left = one ? 1 : n + 2; return true;
-    }
-    case 3: if (fold(w) != 1 || (w & 0x08000000)) break;
-        setreg((w >> 18) & 511, w & 0x3ffff); return true;
-    }
-    vga_errors++; return false;
+    in[got++] = b; if (got < want) return false;
+    want = 0;
+    if (kind == 0xA3) { if ((in[1] | in[2] | in[3]) & 0xc0) vga_errors++; else pal[in[0]] = in[1] | in[2] << 6 | in[3] << 12; return false; }
+    vga_size n; int k = in[2];
+    n.dots = in[0] * 4 & ~7; n.h = in[1] | (k & 3) << 8; n.fmt = k >> 2 & 3; n.dark = k & 0x10; n.dbl = k & 0x20; n.vesa = k & 0x40;
+    n.rep = 1; if (n.vesa && n.dots <= 400 && n.h <= 300) { n.dbl = true; n.rep = 2; n.h *= 2; }
+    n.bytes = n.fmt ? n.dots * 2 : n.dots; n.w = n.dbl ? n.dots * 2 : n.dots;
+    n.w = n.w > 720 ? 800 : n.w > 640 ? 720 : 640;
+    if (n.dots == 0 || n.dots * (n.dbl ? 2 : 1) > VGA_MAX_DOTS || n.h < 100 || n.h > (n.vesa ? 600 : 480) || (!n.vesa && n.dots * n.h > VGA_FB) || (k & 0x80)) { n = vga_next; n.dark = true; }   // no mode set yet, or nothing that can be shown
+    vga_next = n; return true;
 }
 
-// ---- drawing ----
-static struct {
-    uint32_t start, hpel; int left, hde, cw, rep, kind; bool dbl; int rows, step, cur0, cur1, split; uint32_t cursor; uint8_t mode17, ar10, preset; bool word, dword, blank, blink_on, cur_on;
-    uint32_t c16[16], fonta, fontb;
-} f;
-typedef struct { uint32_t d[2]; } two; typedef struct { uint32_t d[4]; } four;
-static uint32_t c256[256]; static two pair[256];
-static four cell[256][16];                        // four dots of text: by attribute, then by half a byte of the glyph
-static uint32_t frames;
-static uint32_t ma, scan; static bool half; static int last_y = -2;
-enum { TEXT, PLANAR, CGA4, C256 };
-static uint32_t spread[256];                      // bit 7 of a byte to nibble 0, ... bit 0 to nibble 7
-
-static uint32_t attr(int i) {
-    uint32_t c = ar[i & 15];
-    c = (ar[16] & 0x80) ? (c & 15) | ((ar[20] & 15) << 4) : (c & 63) | ((ar[20] & 12) << 4);
-    return pal[c & mask];
-}
-
-void vga_frame(vga_size *t) {
-    if (!spread[1]) for (int i = 0; i < 256; i++) for (int b = 0; b < 8; b++) if (i & (0x80 >> b)) spread[i] |= 1u << (4 * b);
-    frames++;
-    f.rep = (sr[1] & 8) ? 2 : 1; f.cw = (sr[1] & 1) ? 8 : 9;
-    f.kind = !(gr[6] & 1) ? TEXT : (gr[5] & 0x40) ? C256 : (gr[5] & 0x20) ? CGA4 : PLANAR;
-    if (f.kind != TEXT) f.cw = 8;
-    f.blank = !on || !pas || (sr[1] & 0x20);
-    // only the size of the picture counts; HDMI has its own timing. Narrower ones go in the middle.
-    f.hde = (cr[1] + 1) * f.cw * f.rep; t->h = (cr[18] | (cr[7] & 2) << 7 | (cr[7] & 0x40) << 3) + 1;
-    if (f.hde > 720 || t->h < 100) { f.hde = 640; t->h = 480; f.blank = true; }      // no mode set yet, or nothing that can be shown
-    if (t->h > 480) t->h = 480;
-    t->w = f.hde > 640 ? 720 : 640; f.left = (t->w - f.hde) / 2;
-    f.start = cr[12] << 8 | cr[13]; f.hpel = ar[19] & 15; f.preset = cr[8] & 31; f.mode17 = cr[23]; f.ar10 = ar[16];
-    f.dbl = cr[9] & 0x80; f.rows = cr[9] & 31; f.step = cr[19] * 2; f.split = cr[24] | (cr[7] & 0x10) << 4 | (cr[9] & 0x40) << 3;
-    f.dword = cr[20] & 0x40; f.word = !(cr[23] & 0x40);
-    f.cursor = cr[14] << 8 | cr[15]; f.cur0 = cr[10] & 31; f.cur1 = cr[11] & 31; f.cur_on = !(cr[10] & 0x20) && (frames & 8); f.blink_on = frames & 16;
-    f.fonta = ((sr[3] & 0x20) << 8) | ((sr[3] & 0x0c) << 12); f.fontb = ((sr[3] & 0x10) << 9) | ((sr[3] & 3) << 14);
-    for (int i = 0; i < 16; i++) f.c16[i] = attr(i & ar[18]);
-    for (int i = 0; i < 256; i++) c256[i] = pal[i & mask];
-    // two dots at a time: index is the left dot's colour, then the right one's, as they come out of spread
-    for (int i = 0; i < 256; i++) { pair[i].d[0] = f.c16[i & 15]; pair[i].d[1] = f.c16[i >> 4]; }
-    if (f.kind == TEXT) for (int a = 0; a < 256; a++) {
-        int b = a >> 4, h = a & 15; if (f.ar10 & 8) { b &= 7; if ((a & 0x80) && f.blink_on) h = b; }
-        uint32_t bg = f.c16[b], x = bg ^ f.c16[h]; uint32_t *q = cell[a][0].d;
-        for (int n = 0; n < 16; n++) { *q++ = bg ^ (x & -(n >> 3 & 1)); *q++ = bg ^ (x & -(n >> 2 & 1)); *q++ = bg ^ (x & -(n >> 1 & 1)); *q++ = bg ^ (x & -(n & 1)); }
-    }
-}
-
-static inline uint32_t where(uint32_t c) {       // the CRTC's counter to a video memory address
-    uint32_t a = f.dword ? c << 2 : f.word ? (c << 1) | ((c >> ((f.mode17 & 0x20) ? 15 : 13)) & 1) : c;
-    if (!(f.mode17 & 1)) a = (a & ~0x2000u) | ((scan & 1) << 13);
-    if (!(f.mode17 & 2)) a = (a & ~0x4000u) | ((scan & 2) << 13);
-    return a & 0xffff;
-}
+void vga_frame(vga_size *t) { *t = vga_next; for (int i = 0; i < 256; i++) c256[i] = pal[i]; }
 
 #ifdef __ARM_ARCH_8M_MAIN__
-// The two loops that decide whether a line is ready in time, for the Pico's Cortex-M33; about 46 and 51
-// clocks for each character. The C below does the same work, and check_timing.py compares the two.
-#define TEXT_LOOP(NAME, NINTH) \
-__attribute__((naked, noinline)) static void NAME(uint32_t *o, const uint32_t *v, const uint32_t *end, uint32_t box, const four (*cells)[16], const uint8_t *fa, const uint8_t *fb) { \
-    __asm volatile("push {r4-r11,lr}\n ldrd r4, r5, [sp, #36]\n ldr r6, [sp, #44]\n" \
-        ".balign 8\n 1: ldr r7, [r1], #8\n uxtb r8, r7\n tst r7, #0x800\n ite ne\n addne r9, r5, r8, lsl #7\n addeq r9, r6, r8, lsl #7\n ldrb r9, [r9]\n" \
-        " and r7, r7, #0xff00\n add r7, r4\n and r10, r9, #0xf0\n add r10, r7\n ldm r10, {r10, r11, r12, lr}\n stm r0!, {r10, r11, r12, lr}\n" \
-        " and r9, r9, #15\n add r9, r7, r9, lsl #4\n ldm r9, {r10, r11, r12, lr}\n stm r0!, {r10, r11, r12, lr}\n" \
-        NINTH "  cmp r1, r2\n bne 1b\n pop {r4-r11,pc}\n"); \
+// Eight dots in about 38 clocks, for the Pico's Cortex-M33. The C below does the same work, and check_timing.py compares the two.
+__attribute__((naked, noinline)) static void dots8(uint32_t *o, const uint8_t *s, const uint8_t *end, const uint32_t *pal) {
+    __asm volatile("push {r4-r11,lr}\n .balign 8\n 1: ldmia r1!, {r4, r5}\n"
+        " uxtb r6, r4\n ldr r6, [r3, r6, lsl #2]\n ubfx r7, r4, #8, #8\n ldr r7, [r3, r7, lsl #2]\n ubfx r8, r4, #16, #8\n ldr r8, [r3, r8, lsl #2]\n lsrs r4, r4, #24\n ldr r9, [r3, r4, lsl #2]\n"
+        " uxtb r10, r5\n ldr r10, [r3, r10, lsl #2]\n ubfx r11, r5, #8, #8\n ldr r11, [r3, r11, lsl #2]\n ubfx r12, r5, #16, #8\n ldr r12, [r3, r12, lsl #2]\n lsrs r5, r5, #24\n ldr lr, [r3, r5, lsl #2]\n"
+        " stmia r0!, {r6-r12, lr}\n cmp r1, r2\n bne 1b\n pop {r4-r11,pc}\n");
 }
-TEXT_LOOP(text_fast, " ldr r7, [r7]\n cmp r3, r8, lsr #5\n it eq\n moveq r7, lr\n str r7, [r0], #4\n")                       // nine dots a letter
-TEXT_LOOP(text_fast8, "")                      // eight
-__attribute__((naked, noinline)) static void planar_fast(uint32_t *o, const uint32_t *v, const uint32_t *end, const uint32_t *spr, const two *prs) {
-    __asm volatile("push {r4-r11,lr}\n ldr r4, [sp, #36]\n"
-        ".balign 8\n 1: ldr r5, [r1], #4\n uxtb r6, r5\n ldr r6, [r3, r6, lsl #2]\n ubfx r7, r5, #8, #8\n ldr r7, [r3, r7, lsl #2]\n ubfx r8, r5, #16, #8\n ldr r8, [r3, r8, lsl #2]\n"
-        " lsrs r5, r5, #24\n ldr r5, [r3, r5, lsl #2]\n orr r6, r6, r7, lsl #1\n orr r6, r6, r8, lsl #2\n orr r6, r6, r5, lsl #3\n"
-        " uxtb r7, r6\n add r7, r4, r7, lsl #3\n ldrd r8, r9, [r7]\n ubfx r7, r6, #8, #8\n add r7, r4, r7, lsl #3\n ldrd r10, r11, [r7]\n stm r0!, {r8-r11}\n"
-        " ubfx r7, r6, #16, #8\n add r7, r4, r7, lsl #3\n ldrd r8, r9, [r7]\n lsr r7, r6, #24\n add r7, r4, r7, lsl #3\n ldrd r10, r11, [r7]\n stm r0!, {r8-r11}\n"
-        " cmp r1, r2\n bne 1b\n pop {r4-r11,pc}\n");
-}
-#define FAST 1
 #else
-#define FAST 0
-static void text_fast(uint32_t *o, const uint32_t *v, const uint32_t *end, uint32_t box, const four (*cells)[16], const uint8_t *fa, const uint8_t *fb) {}
-static void planar_fast(uint32_t *o, const uint32_t *v, const uint32_t *end, const uint32_t *spr, const two *prs) {}
-#define text_fast8 text_fast
+static void dots8(uint32_t *o, const uint8_t *s, const uint8_t *end, const uint32_t *pal) { while (s < end) *o++ = pal[*s++]; }
 #endif
 
-static void RAMFUNC(text_line)(uint32_t *o, int n) {
-    bool usual = f.word && !f.dword && (f.mode17 & 0x23) == 0x23, nine = f.cw == 9; uint32_t box = (f.ar10 & 4) ? 6 : 99;
-    const uint8_t *fa = (uint8_t *)&vga_mem[f.fonta + scan] + 2, *fb = (uint8_t *)&vga_mem[f.fontb + scan] + 2; uint32_t c = ma, *start = o; int cells = n;
-    if (FAST && f.rep == 1 && usual && c + n < 0x7fff) (nine ? text_fast : text_fast8)(o, &vga_mem[c * 2], &vga_mem[(c + n) * 2], box, cell, fa, fb);
-    else if (f.rep == 1 && usual) for (; n > 0; n--) {
-        uint32_t v = vga_mem[((c << 1) | (c >> 15)) & 0xffff], ch = v & 255, g = ((v & 0x800) ? fa : fb)[ch * 128];
-        const four *t = cell[(v >> 8) & 255], *q = &t[g & 15];
-        *(four *)o = t[g >> 4]; *(four *)(o + 4) = *q; o += 8;
-        if (nine) *o++ = (ch >> 5 == box) ? q->d[3] : t[0].d[0];
-        c = (c + 1) & 0xffff;
-    } else for (; n > 0; n--) {
-        uint32_t v = vga_mem[where(c)], ch = v & 255, g = ((v & 0x800) ? fa : fb)[ch * 128]; const four *t = cell[(v >> 8) & 255];
-        for (int i = 0; i < f.cw; i++) { uint32_t x = i == 8 ? ((ch >> 5 == box) ? t[g & 15].d[3] : t[0].d[0]) : t[i < 4 ? g >> 4 : g & 15].d[i & 3]; for (int k = 0; k < f.rep; k++) *o++ = x; }
-        c = (c + 1) & 0xffff;
+void RAMFUNC(vga_line)(const vga_size *t, const uint8_t *s, uint32_t *out) {
+    int n = t->dots, shown = t->dbl ? n * 2 : n, left = (t->w - shown) / 2;
+    if (t->fmt) {                                 // the encoder takes these as they are
+        if (t->dark) { memset(out, 0, t->w * 2); return; }
+        memset(out, 0, left * 2); memset(out + (left + shown) / 2, 0, (t->w - shown - left) * 2); out += left / 2;
+        if (!t->dbl) { memcpy(out, s, n * 2); return; }
+        for (const uint32_t *p = (const uint32_t *)s; n > 0; n -= 2) { uint32_t v = *p++; out[0] = (v & 0xffff) | v << 16; out[1] = (v & 0xffff0000) | v >> 16; out += 2; }
+        return;
     }
-    uint32_t at = (f.cursor - ma) & 0xffff;
-    if (f.cur_on && scan >= (uint32_t)f.cur0 && scan <= (uint32_t)f.cur1 && at < (uint32_t)cells) {
-        uint32_t fg = cell[(vga_mem[where(f.cursor)] >> 8) & 255][15].d[0]; int dot = f.cw * f.rep;
-        for (int i = 0; i < dot; i++) start[at * dot + i] = fg;
-    }
-}
-
-static void RAMFUNC(planar_line)(uint32_t *o, int n) {
-    uint32_t c = ma; bool plain = !f.dword && !f.word && (f.mode17 & 3) == 3; int rep = f.rep, cga = f.kind == CGA4;
-    if (FAST && plain && rep == 1 && !cga && c + n < 0x10000) { planar_fast(o, &vga_mem[c], &vga_mem[c + n], spread, pair); return; }
-    while (n-- > 0) {
-        uint32_t v = vga_mem[plain ? c : where(c)], x;
-        c = (c + 1) & 0xffff;
-        if (!cga) x = spread[v & 255] | spread[(v >> 8) & 255] << 1 | spread[(v >> 16) & 255] << 2 | spread[v >> 24] << 3;
-        else { x = 0; for (int i = 0; i < 4; i++) { x |= (((v >> (6 - 2 * i)) & 3) | ((v >> (22 - 2 * i)) & 3) << 2) << (4 * i); x |= (((v >> (14 - 2 * i)) & 3) | ((v >> (30 - 2 * i)) & 3) << 2) << (4 * i + 16); } }
-        if (rep == 1) {
-            two *w = (two *)o; w[0] = pair[x & 255]; w[1] = pair[(x >> 8) & 255]; w[2] = pair[(x >> 16) & 255]; w[3] = pair[x >> 24]; o += 8;
-        } else for (int i = 0; i < 8; i++) { uint32_t q = f.c16[x & 15]; x >>= 4; *o++ = q; *o++ = q; }
-    }
-}
-
-static void RAMFUNC(c256_line)(uint32_t *o, int n) {
-    uint32_t c = ma; bool sound = (f.mode17 & 3) == 3, dw = sound && f.dword, plain = sound && !f.dword && !f.word;
-    while (n-- > 0) {
-        uint32_t v = vga_mem[dw ? (c << 2) & 0xffff : plain ? c : where(c)], q; c = (c + 1) & 0xffff;
-        q = c256[v & 255]; o[0] = q; o[1] = q; q = c256[(v >> 8) & 255]; o[2] = q; o[3] = q;
-        q = c256[(v >> 16) & 255]; o[4] = q; o[5] = q; q = c256[v >> 24]; o[6] = q; o[7] = q; o += 8;
-    }
-}
-
-void RAMFUNC(vga_line)(const vga_size *t, int y, uint32_t *out) {
-    if (y == 0) { ma = f.start; scan = f.preset; half = false; }
-    else if (y != last_y) {
-        if (y == f.split + 1) { ma = 0; scan = 0; half = false; if (f.ar10 & 0x20) f.hpel = 0; }
-        else if (f.dbl && !half) half = true;
-        else { half = false; if (scan == (uint32_t)f.rows) { scan = 0; ma = (ma + f.step) & 0xffff; } else scan = (scan + 1) & 31; }
-    }
-    last_y = y;
-    if (!out) return;
-    if (f.blank) { memset(out, 0, t->w * 4); return; }
-    int dot = f.cw * f.rep, n = f.hde / dot, pan;
-    if (f.kind == C256) pan = f.hpel & 6; else if (f.cw == 9) pan = f.hpel >= 8 ? 0 : f.hpel + 1; else pan = (f.hpel & 7) * f.rep;
-    uint32_t *d = out + f.left - pan; if (pan) n++;                   // what is left of the edge goes into the margin
-    if (f.kind == TEXT) text_line(d, n); else if (f.kind == C256) c256_line(d, n); else planar_line(d, n);
-    if (f.left) { memset(out, 0, f.left * 4); memset(out + f.left + f.hde, 0, (t->w - f.hde - f.left) * 4); }
+    if (t->dark) { memset(out, 0, t->w * 4); return; }
+    if (left) { memset(out, 0, left * 4); memset(out + left + shown, 0, (t->w - shown - left) * 4); out += left; }
+    if (t->dbl) for (; n > 0; n -= 4) {
+        uint32_t v = *(const uint32_t *)s, q; s += 4;
+        q = c256[v & 255]; out[0] = q; out[1] = q; q = c256[v >> 8 & 255]; out[2] = q; out[3] = q;
+        q = c256[v >> 16 & 255]; out[4] = q; out[5] = q; q = c256[v >> 24]; out[6] = q; out[7] = q; out += 8;
+    } else dots8(out, s, s + n, c256);
 }

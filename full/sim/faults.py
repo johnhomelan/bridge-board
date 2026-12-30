@@ -2,7 +2,7 @@
 # Does the bench notice? Plants one fault at a time in the Verilog and runs tb_full.v until something fails. Needs Icarus Verilog.
 import subprocess,os,shutil,sys,time
 R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); D=R+'/build/full/fault'
-C,B,D8,V,P='full/rtl/fpga_cpu.v','full/rtl/fpga_bridge.v','full/rtl/dma8237.v','full/rtl/vga.v','full/rtl/pic8259.v'
+C,B,D8,V,P,H,Z,J='full/rtl/fpga_cpu.v','full/rtl/fpga_bridge.v','full/rtl/dma8237.v','full/rtl/fpga_video.v','full/rtl/pic8259.v','full/rtl/vga_host.v','full/rtl/fpga_zorro.v','full/rtl/janus_port.v'
 M=[(C,"BURST: if (at40 & ~bwait) bwait <= 1; else","BURST:",'no extra clock in a burst at 40 MHz'),
 (C,"cpu_eads_n <= cpu_reset;","cpu_eads_n <= 1;",'cache not told of DMA writes'),
 (C,"if (hw == 13) bs <= B_OFF;","if (hw == 3) bs <= B_OFF;",'EADS# too early after BOFF#'),
@@ -16,8 +16,6 @@ M=[(C,"BURST: if (at40 & ~bwait) bwait <= 1; else","BURST:",'no extra clock in a
 (C,"cold <= want_rst;","cold <= 0;",'chipset not reset with the 486'),
 (C,"assign lbe_n = own ? ~obe : 4'bz;","assign lbe_n = own ? 4'b0000 : 4'bz;",'DMA writes whole words'),
 (C,"else qd[15:0] <= resp_d; end","else qd[15:0] <= {resp_d[7:0], resp_d[15:8]}; end",'bytes swapped from ISA'),
-(C,"wire v_room = (shadow[11:8] == 0);","wire v_room = 1;",'VGA on over a BIOS at E0000'),
-(C,"if (~cpu_blast_n) vrd <= 0;","",'video read flag stuck'),
 (C,"ps[0] && m_rd != pat","0 && m_rd != pat",'empty memory bank believed'),
 (D8,"i_tc <= last","i_tc <= 0",'no TC'),
 (D8,"cc[c] <= ccc - 1'b1","cc[c] <= ccc",'count stuck'),
@@ -26,12 +24,10 @@ M=[(C,"BURST: if (at40 & ~bwait) bwait <= 1; else","BURST:",'no extra clock in a
 (D8,"{cp[7:1], cca, 1'b0}","{cp, cca}",'word channel address'),
 (D8,"cm[3] ? cca - 1'b1 : cca + 1'b1","cca + 1'b1",'no counting down'),
 (B,"if (m_dma) begin restart <= 1; p_wait <= 1; end","if (0) begin end",'stale DRQ'),
-(B,"wire wait_w = ~z_read & ~dph;","wire wait_w = 0;",'Zorro write before its data'),
-(B,"dph  <= aoff & as_s[1];","dph  <= as_s[1];",'Zorro buffers overlap'),
 (B,"if (tick == 16'h4000) begin p_irq <= 1; p_drq <= 1; end","",'interrupt lines not repeated'),
-(B,"lkr[1] & ~as_s[0]","lkr[1]",'locked read in the middle of a TAS'),
+(B,"lkr[1] & ~am_busy","lkr[1]",'locked read in the middle of a TAS'),
 (B,"pwe <= ~(wlk & clob);","pwe <= 1;",'locked write over a lock given back'),
-(B,"pww & (~as_s[0] | (dph & am_a != pa))","pww",'486 writes in the middle of a TAS'),
+(B,"pww & (~am_busy | (am_known & (am_at != pa[16:2])))","pww",'486 writes in the middle of a TAS'),
 (C,"qlk ? 4'd9 :","0 ? 4'd9 :",'LOCK# not used'),
 (C,"if ((owr == 0) & (&oz)) begin","if (1) begin",'copy read before the own write is in it'),
 (C,"wire m_mda = jstat[3]","always @(posedge clk) if (~rst) cp_ok <= 1; wire m_mda = jstat[3]",'copy believed before it is complete'),
@@ -44,15 +40,31 @@ M=[(C,"BURST: if (at40 & ~bwait) bwait <= 1; else","BURST:",'no extra clock in a
 (B,"if (ready & ~rdy_l) begin all <= 1;","if (0) begin all <= 1;",'copy not said again after a reset'),
 (P,"win < low(isr)","1'b1",'interrupt priority'),
 (P,"casc ? v2 : v1","v1",'cascade vector'),
-(V,"if (qpop) qr <= qr + 1'b1;","if (qpop & (qr[4:0] != 31)) qr <= qr + 1'b1;",'write queue wraps wrongly'),
-(V,"wbe <= sr[2][3:0]; end","wbe <= 4'hF; end",'plane mask ignored'),
-(V,"if (rh) rf[rh_r] <= rh_d;","",'registers not sent again to the Pico'),
-(V,"(qn != 0) ? E_SET : work;","work;",'a read overtakes queued writes'),
+(V,"wbe <= sr[2][3:0]; end\n            p2_v","wbe <= 4'hF; end\n            p2_v",'plane mask ignored'),
+(V,"assign r_now = memr & ~clr & (wn == 0) & ~p1_v & ~p2_v & ~rs;","assign r_now = memr & ~clr & ~rs;",'a read overtakes queued writes'),
+(V,"room <= (used < (1 << QB) - 8);","room <= 1;",'video queue overflows'),
+(V,"if (~rhold & ~v_sel) dr_ <= 3'b111; end","dr_ <= 3'b111; end",'a held answer goes onto the bus all the same'),
+(V,"if (lw == 0) begin lw <= 9; l1st <= 0; end else l1st <= 1;","if (lw == 0) begin lw <= 9; l1st <= 0; end",'first line not told apart'),
+(V,"if (mm[0]) macc","if (0) macc",'pitch multiplier') if 0 else (V,"x_lfb ? oa[19:16] : x_bank","x_bank",'linear window ignores its upper address'),
+(Z,"(z_d[15:8] == base[31:24])","1'b1",'Zorro III address half decoded'),
+(Z,"(quick | (t_s[2] & t_s[1]))","1'b1",'Zorro III write before its strobes'),
+(Z,"wire quick = rd3 & (a3[18:17] != 3);","wire quick = 0;",'(harmless: slower reads)') if 0 else (Z,"dt3 <= rd3 ? up3 : done3;","dt3 <= f_s[1];",'/DTACK before the data'),
+(Z,"lk3 <= match3 & ~z_al[1];","lk3 <= 0;",'/LOCK ignored'),
+(Z,"if (~z_lds_n | s48) pcfg <= 1;","pcfg <= 0;",'Zorro III address never taken'),
+(Z,"on3 & rd3 & up3 & z_doe & z_berr_n","hit3 & rd3 & up3 & z_doe & z_berr_n",'(same)') if 0 else (Z,"assign am_oe_n = ~(r3 | (~am_out & ~av & ~turn));","assign am_oe_n = 0;",'address buffers stay on while they turn'),
+(J,"am_at = off[16:2]","am_at = 0",'the PC told of the wrong word'),
+(J,"be2 <= c1[3:2];","be2 <= 2'b11;",'bytes of the second word'),
+(H,"((lanes == 4'hF) | th) ? lanes : 4'h0)","lanes)",'a byte makes a whole word valid in the copy'),
+(H,"wire same = (tag == {1'b1, bk});","wire same = tag[3];",'banks mixed up in the copy'),
+(H,"(t & tmem & twr & ~flat)","1'b0",'planar write leaves the copy as it was'),
+(H,"tb & (pk ? 4'hF : mask)","tb",'plane mask ignored in the copy'),
+(H,"td <= dn;","td <= d;",'copy looks at the data too late'),
+(C,"if (st == VWAIT) begin v_sel <= 1; vp <= 1; end","if (st == VWAIT) begin vp <= 1; end",'video chip not told that the bus is taken'),
 ('full/rtl/link.v',"n <= N - 1; end end","n <= N - 2; end end",'link length'),
 ('isa/rtl/isa_master.v',"aen <= dma;","aen <= 0;",'no AEN'),
 ('full/rtl/chipset.v',"am3 & ~taken[3]","1'b0",'Amiga interrupt too short')]
-S=['full/sim/tb_full.v','full/sim/board.v']+['full/rtl/'+f for f in sorted(os.listdir(R+'/full/rtl'))]+['isa/rtl/isa_master.v']+['rtl/'+f for f in('z2_janus.v','z2_autoconfig.v','janus_regs.v','janus_ram.v')]
-SET=[(4,1,2,0),(1,0,1,0),(1,1,2,1300000),(1,2,1,0)]     # banks, VGA, speed, CPU FPGA late by
+S=['full/sim/tb_full.v','full/sim/board.v']+['full/rtl/'+f for f in sorted(os.listdir(R+'/full/rtl'))]+['isa/rtl/isa_master.v']+['rtl/'+f for f in('janus_regs.v','janus_ram.v')]
+SET=[(4,1,2,0,0),(1,0,1,0,1),(1,0,1,0,0),(1,1,1,0,0),(1,1,2,1300000,0)]     # banks, VGA, speed, CPU FPGA late by, Zorro III
 missed=0; pick=sys.argv[1:]
 for f,a,b,n in M:
     if pick and not any(p in n for p in pick): continue
@@ -61,9 +73,9 @@ for f,a,b,n in M:
     s=open(D+'/'+f).read()
     if a not in s: print('NOT PLANTED',n); missed+=1; continue
     open(D+'/'+f,'w').write(s.replace(a,b,1)); hit=None
-    for bk,vg,sp,late in SET:
-        subprocess.run(['iverilog','-g2012',f'-Ptb.BANKS={bk}',f'-Ptb.VGA={vg}',f'-Ptb.TC={late}','-o','t']+S,cwd=D,check=True,stderr=subprocess.DEVNULL)
-        q=subprocess.Popen(['timeout','200','vvp','t',f'+speed={sp}'],cwd=D,stdout=subprocess.PIPE,text=True); ok=False
+    for bk,vg,sp,late,z3 in SET:
+        subprocess.run(['iverilog','-g2012',f'-Ptb.BANKS={bk}',f'-Ptb.VGA={vg}',f'-Ptb.TC={late}',f'-Ptb.Z3={z3}','-o','t']+S,cwd=D,check=True,stderr=subprocess.DEVNULL)
+        q=subprocess.Popen(['timeout','400','vvp','t',f'+speed={sp}'],cwd=D,stdout=subprocess.PIPE,text=True); ok=False
         for l in q.stdout:
             if l.startswith('FAIL'): hit=l.strip()[:70]; break
             ok|=l.startswith('PASS')

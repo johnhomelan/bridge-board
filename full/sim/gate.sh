@@ -2,6 +2,7 @@
 # The bench again, on what Yosys made of the Verilog: the cells that go into the FPGAs. Needs Yosys and Icarus Verilog. An hour a run with the VGA (VGA=1, the default),
 # twenty minutes without (VGA=0).
 # Two lengths are cut for the simulation, as in tb.sh: the BIOS image (1 KB) and the ISA reset pulse.
+echo "This one still knows only the card with two FPGAs (commit 2550314): it needs the pins and tracks of the new board."; exit 1
 set -e
 cd "$(dirname "$0")/../.."; mkdir -p build/full/gate
 Y=$(command -v yosys || command -v yowasp-yosys); G=build/full/gate

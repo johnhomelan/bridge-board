@@ -1,5 +1,28 @@
-# Zorro II and Zorro III on one card: what it would take
-Not built. The present board is Zorro II only; it works in an A3000 or A4000 as such. Bus facts are from Dave Haynie's Zorro III specification.
+# Zorro II and Zorro III on one card
+**The logic is written and simulated with the whole card; the schematic and the board in `kicad/` do not have it yet** and are Zorro II only. Bus facts are from Dave Haynie's
+Zorro III specification and its addendum.
+
+## How it works
+- `rtl/fpga_zorro.v`, a MachXO2-1200 in TQFP-144 (-6 grade), is the card's end of the bus. It needs no flash chip and starts at once. The shared memory stays in `fpga_bridge` (`rtl/janus_port.v`).
+- **It finds out by itself**: pin 91 is ground in a Zorro II slot and floats in a Zorro III one. A jumper holds it to Zorro II.
+- Both are configured at E80000 with Zorro II cycles. Kickstart 3.2 writes register 48 and then a word to 44; the card is on after the second.
+- On Zorro III it is a 512 KB board that takes 8 to 32 bits at once, asserts /CINH, and holds the PC off for as long as /LOCK joins two cycles. No burst cycles.
+- Reads of the shared memory start before the byte strobes. Registers wait for them, as reading some has an effect.
+
+## Checked
+- The whole bench (`sim/tb.sh`) runs on either bus. On Zorro III the bus master goes as fast as the specification allows: 3000 random cycles of any width with the PC reading the
+  same words, /SLAVE within 25 ns, off the bus 15 ns after /FCS, cycles for other cards left alone. A 32-bit read every 260 ns, a write every 220.
+- Kickstart 3.2 on an emulated A3000 finds the card and passes `sim/amiga.sh`, every access a Zorro III cycle on this Verilog (`Z3=1 Z3CARD=1`).
+- Commodore's janus.library, AutoLoad and DOSServ, unaltered, work over it: DOS fills a hard disk kept on the Amiga and then starts from it (`sim/janus.sh` with `DISK=1`).
+## Still open
+- **Letting go of the bus**: the specification gives 15 ns after /FCS. The chip and a buffer behind it need up to 23. The buffers' enable needs a fast gate of its own
+  (74LVC, from /FCS), on the board.
+- /SLAVE comes after about 19 ns of the 25 allowed, buffers on both sides and the chip's pads (estimated) included.
+- Never on a real Zorro III bus. Buster chips differ from each other.
+
+Size: 235 of 1280 logic cells, about 85 of 107 pins; 98 MHz or more where 50 is needed (`zorro.sh`). `fpga_bridge` then uses 82 pins of 98.
+
+Below is the study made before.
 
 ## Would the software take it?
 Yes, in simulation. With `Z3=1` the test Amiga (Kickstart 3.2, 68030) sees the card as a Zorro III board of 512 KB. Kickstart puts it at 40000000. Commodore's own janus.library,

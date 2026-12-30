@@ -1,12 +1,22 @@
-; The Pico 2's end of the three wires from the card.
+; The Pico 2's end of the wires from the video FPGA (full/rtl/fpga_video.v): eight bits that change every 20 ns at most, and
+; a strobe for each kind of byte, which turns over together with it.
+; WAIT sees an edge one or two system clocks (7 ns) after it reaches the synchronisers and IN looks one clock later,
+; near the middle of the 20 ns.
 
-.program link_rx
-; GP20 clock, GP21 and GP22 data. The FPGA puts two bits out at every edge of the clock, together with it,
-; every 20 ns; a word is 16 edges. WAIT sees an edge one or two system clocks (7 ns) after it reaches the
-; synchronisers and IN looks one clock later, near the middle of the 20 ns.
+.program link_dots
+; GP0-7 data, GP8 turns over for each byte of the picture. Four bytes to a word, the first in the low bits.
 .wrap_target
-    wait 1 gpio 20
-    in pins, 2
-    wait 0 gpio 20
-    in pins, 2
+    wait 1 gpio 8
+    in pins, 8
+    wait 0 gpio 8
+    in pins, 8
+.wrap
+
+.program link_ctl
+; GP9 turns over for each control byte.
+.wrap_target
+    wait 1 gpio 9
+    in pins, 8
+    wait 0 gpio 9
+    in pins, 8
 .wrap

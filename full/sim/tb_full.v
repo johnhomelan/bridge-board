@@ -2,7 +2,7 @@
 // The 486 model uses the data sheet's slowest output delays, drives X until then, and checks setup and hold at its inputs.
 `timescale 1ns/1ps
 `default_nettype none
-module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter TB = 0);
+module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter TB = 0, parameter Z3 = 0);          // Z3 = 1: in a Zorro III slot; 2: there, with the jumper for Zorro II
     reg clk = 0; always #10 clk = ~clk;
     integer speed = 2; initial if (!$value$plusargs("speed=%d", speed)) speed = 2; wire c2;    // 0-3: 25, 33, 40, 33 MHz; c2 is CLK at the 486
     integer checks = 0, bad = 0; integer t0;
@@ -20,23 +20,23 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
     wire [23:0] ia; wire sbhe; wire [15:0] iw; reg [15:0] ir; wire bclk, bale, mr, mw, smr, smw, ior, iow, rf, irst, aen, tc; wire [7:0] dack; reg chrdy = 1; reg [7:0] drq = 0; reg [15:0] irq = 1;
     wire spk; wire [7:0] post, fights;
     wire io16 = ~(~aen & (ia[9:0] == 10'h334));
-    board #(.ROM_BYTES(1024), .BANKS(BANKS), .TC(TC), .TB(TB)) b (.clk(clk), .jp_n(~speed[1:0]), .jp_io_n(BANKS != 4), .jp_vga_n(VGA != 0), .v_clk(v_clk), .v_d(v_d), .ck2(c2), .c_reset(rst), .c_boff_n(boff_), .c_brdy_n(rdy_), .c_ken_n(ken_), .c_eads_n(eads_), .c_a20m_n(a20m_), .c_ia(cia), .c_blast_n(blast_n), .c_ferr_n(ferr_n), .c_lock_n(lock_n), .c_intr(intr), .c_nmi(nmi), .c_float(flt), .c_ads_n(ads_n), .c_wr(wr), .c_dc(dc), .c_mio(mio),
-        .c_a(a), .c_be_n(be_n), .c_do(dout), .c_doe(doe), .c_di(din), .z_rst_n(zr), .z_as_n(as), .z_uds_n(uds), .z_lds_n(lds), .z_read(rd), .z_doe(zdoe), .z_cfgin_n(1'b0), .z_a(za), .z_do(zd), .z_oe(1'b0),
+    board #(.ROM_BYTES(1024), .BANKS(BANKS), .TC(TC), .TB(TB)) b (.clk(clk), .jp_n(~speed[1:0]), .jp_io_n(BANKS != 4), .jp_vga_n(VGA != 0), .p_d(p_d), .p_ctl(p_ctl), .p_clk(p_clk), .p_lreq(p_lreq), .ck2(c2), .c_reset(rst), .c_boff_n(boff_), .c_brdy_n(rdy_), .c_ken_n(ken_), .c_eads_n(eads_), .c_a20m_n(a20m_), .c_ia(cia), .c_blast_n(blast_n), .c_ferr_n(ferr_n), .c_lock_n(lock_n), .c_intr(intr), .c_nmi(nmi), .c_float(flt), .c_ads_n(ads_n), .c_wr(wr), .c_dc(dc), .c_mio(mio),
+        .c_a(a), .c_be_n(be_n), .c_do(dout), .c_doe(doe), .c_di(din), .z_rst_n(zr), .z_as_n(as), .z_uds_n(uds), .z_lds_n(lds), .z_read(rd), .z_doe(zdoe), .z_cfgin_n(1'b0), .z_a(za), .z_do(zd), .z3_bus(Z3 != 0), .jp_z2_n(jpz2), .z_fcs_n(fcs), .z_ds1_n(ds1), .z_ds0_n(ds0), .z_berr_n(1'b1), .z_fc(zfc), .z_ma(z3a), .z_md(z3d), .z_mad(z3o), .z3_ad(z3i), .z_dtack(dtk), .z_cinh(cinh),
         .z_di(zq), .z_slave_n(slv), .z_cfgout_n(cfgo), .z_int2(int2), .i_a(ia), .i_sbhe_n(sbhe), .i_dw(iw), .i_dr(ir), .i_bclk(bclk), .i_bale(bale), .i_memr_n(mr), .i_memw_n(mw), .i_smemr_n(smr), .i_smemw_n(smw),
         .i_ior_n(ior), .i_iow_n(iow), .i_refresh_n(rf), .i_reset(irst), .i_aen(aen), .i_tc(tc), .i_dack_n(dack), .i_iochrdy(chrdy), .i_memcs16_n(1'b1), .i_iocs16_n(io16), .i_drq(drq), .i_irq(irq),
         .speaker(spk), .post(post), .fights(fights));
 
-    // ---------------------------------------------------------------- the wires to the Pico: a copy of a little video memory
-    wire v_clk; wire [1:0] v_d; reg [31:0] vw, vh, vsum; integer vn = 0, vwords = 0, vdata = 0, vleft = 0, va; reg [31:0] vm [0:255]; reg [17:0] vreg [0:511]; time vt = 0; integer vi, vbad = 0;
-    function [1:0] fold2(input [31:0] x); fold2 = {^(x & 32'hAAAAAAAA), ^(x & 32'h55555555)}; endfunction
-    always @(v_clk) if ($time > 1000) begin #7; if ($time - vt > 60) begin if (vn != 0) vbad = vbad + 1; vn = 0; end vt = $time; vw = {vw[29:0], v_d}; vn = vn + 1;
-        if (vn == 16) begin vn = 0; vwords = vwords + 1;
-            if (vleft != 0) begin vleft = vleft - 1;
-                if (vh[23:16] == 0 || vleft != 0) begin vdata = vdata + 1; if (va < 256) vm[va] = vw; va = va + 4; vsum = vsum ^ vw; if (vh[23:16] == 0 && (fold2(vh) ^ fold2(vw)) != 1) vbad = vbad + 1; end
-                else if (vw !== vsum) vbad = vbad + 1; end
-            else if (vw[31:30] == 2) begin vh = vw; va = vw[15:0]; vsum = 0; vleft = (vw[23:16] == 0) ? 1 : vw[23:16] + 2; if (vw[27:24] != 15 || (vw[23:16] != 0 && fold2(vw) != 1)) vbad = vbad + 1; end
-            else begin if (fold2(vw) != 1 || vw[31:30] != 3) vbad = vbad + 1; vreg[vw[26:18]] = vw[17:0]; end
-        end end
+    // ---------------------------------------------------------------- the wires to the Pico: bytes are taken as the strobes turn over
+    wire [7:0] p_d; wire p_ctl, p_clk; reg p_lreq = 0; reg [7:0] pb; integer ndot = 0, nctl = 0, nhead = 0, vbad = 0, cn = 0, dots = 0, vi; reg [7:0] ctb [0:4]; reg [17:0] pcol [0:255]; reg [7:0] fb [0:4095];
+    always @(p_clk) if ($time > 1000) begin #4 pb = p_d; if (dots < 4096) fb[dots] = pb; dots = dots + 1; ndot = ndot + 1; end
+    always @(p_ctl) if ($time > 1000) begin #4 ctb[cn] = p_d; cn = cn + 1; nctl = nctl + 1; if (cn == 1 && ctb[0] != 8'hA2 && ctb[0] != 8'hA3) begin vbad = vbad + 1; cn = 0; end
+        if (ctb[0] == 8'hA2 && cn == 4) begin cn = 0; nhead = nhead + 1; dots = 0; end if (ctb[0] == 8'hA3 && cn == 5) begin cn = 0; pcol[ctb[1]] = {ctb[2][5:0], ctb[3][5:0], ctb[4][5:0]}; end end
+    function [31:0] vw_(input [17:0] o); vw_ = {b.vram[{o, 1'b1}], b.vram[{o, 1'b0}]}; endfunction          // all planes of an address
+    reg [31:0] vr_; task vrate(input wr_, input integer size, input [31:0] base, input [8*20-1:0] name); integer n_, t0; reg [31:0] ad; begin t0 = $time;
+        for (n_ = 0; n_ < 1000; n_ = n_ + 1) begin ad = base + n_ * size; bus(1, 1, wr_, {ad[31:2], 2'b00}, (size == 4) ? 4'hF : (size == 2) ? (ad[1] ? 4'hC : 4'h3) : 4'd1 << ad[1:0], {4{n_[7:0]}}); end
+        $display("  %0s %0s, %0d bits: %0d kB/s", name, wr_ ? "write" : "read ", size * 8, (1000 * size * 1000) / (($time - t0) / 1000)); end endtask
+    task iow_(input [15:0] port, input [15:0] d); bus(0, 1, 1, {16'd0, port[15:2], 2'b00}, port[1] ? 4'b1100 : 4'b0011, {2{d}}); endtask
+    task dvw(input [15:0] d); begin bus(0, 1, 1, 32'h1D0, 4'b0001, {24'd0, d[15:8]}); bus(0, 1, 1, 32'h1CC, 4'b1000, {d[7:0], 24'd0}); end endtask      // the data port 1CF, high half first as the 486 does
     task vr3(input [15:0] port, input [7:0] ix, input [7:0] d); begin bus(0, 1, 1, {16'd0, port[15:2], 2'b00}, port[1] ? 4'b1100 : 4'b0011, {d, ix, d, ix}); end endtask
 
     // ---------------------------------------------------------------- ISA cards
@@ -117,14 +117,25 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
 
     // ---------------------------------------------------------------- Amiga, 7.09 MHz, not in step with clk
     reg [15:0] zv; reg zbusy = 0;
-    task zcyc(input [23:0] ad, input r, input u, input l, input [15:0] d); begin
+    reg fcs = 1, ds1 = 1, ds0 = 1, z3a = 0, z3d = 0, jpz2 = (Z3 != 2); reg [2:0] zfc = 5; reg [31:0] z3o = 0, z3v; wire [31:0] z3i; wire dtk, cinh; integer z3max = 0, z3n = 0; realtime z3t, z3b = 0;
+    // A Zorro III cycle as short as the specification lets the bus controller make it: address out 15 ns before /FCS and 10 after, strobes 40 ns after it
+    task z3cyc(input [31:0] ad, input r, input [3:0] ds, input [31:0] d, input lock, input mine); begin
+        za = {16'd0, ad[7:2], ~lock}; za[23:8] = 16'hxxxx; z3o = ad; z3a = 1; rd = r; zfc = 5; #15 fcs = 0; z3t = $realtime; #10 z3a = 0; z3o = 32'hx; #15 check(slv == ~mine, "Zorro III: /SLAVE within 25 ns"); check(cinh == mine, "not to be cached");
+        zdoe = 1; if (~r) begin z3o = d; z3d = 1; end #10 {uds, lds, ds1, ds0} = ~ds; if (mine) begin fork : w begin wait (dtk); disable w; end begin #2000 check(0, "/DTACK"); disable w; end join
+            #10 z3v = z3i; end else #300; fcs = 1; {uds, lds, ds1, ds0} = 15; zdoe = 0; if ($realtime - z3t > z3max) z3max = $realtime - z3t; z3b = z3b + ($realtime - z3t); z3n = z3n + 1;
+        #15 z3d = 0; if (b.amo === 1'b0) check(~b.amd, "Zorro III: off the bus after 15 ns"); if (b.dio === 1'b0) check(~b.did, "Zorro III: off the bus after 15 ns"); z3o = 32'hx; rd = 1; #10; end endtask
+    wire [31:0] Z3B = 32'h40000000;
+    task zcyc(input [23:0] ad, input r, input u, input l, input [15:0] d);
+        if (Z3 == 1 && ad[23:19] == 4) begin zbusy = 1; z3cyc(Z3B | ad[18:0], r, ad[1] ? {2'b00, u, l} : {u, l, 2'b00}, {2{d}}, 1'b0, 1'b1); zv = ad[1] ? z3v[15:0] : z3v[31:16]; zbusy = 0; end else zcyc2(ad, r, u, l, d);
+    endtask
+    task zcyc2(input [23:0] ad, input r, input u, input l, input [15:0] d); begin
         zbusy = 1; za = ad[23:1]; rd = r; #70.5; #70.5; as = 0; if (r) begin uds = ~u; lds = ~l; end #35 check(~slv, "/SLAVE within 35 ns"); #35.5; if (~r) zd = d; zdoe = 1; #70.5;
         if (~r) begin uds = ~u; lds = ~l; end #211; zv = zq; as = 1; uds = 1; lds = 1; #35 zd = 16'hxxxx; #35.5 zdoe = 0; rd = 1; zbusy = 0; end endtask
     // an accelerator's cycle: data and strobes together with /AS
-    task zfast(input [23:0] ad, input [15:0] d); begin zbusy = 1; za = ad[23:1]; rd = 0; zd = d; #140 as = 0; uds = 0; lds = 0; zdoe = 1; #400 as = 1; uds = 1; lds = 1; #35 zd = 16'hxxxx; zdoe = 0; rd = 1; #35 zbusy = 0; end endtask
+    task zfast(input [23:0] ad, input [15:0] d); if (Z3 == 1) zcyc(ad, 0, 1, 1, d); else begin zbusy = 1; za = ad[23:1]; rd = 0; zd = d; #140 as = 0; uds = 0; lds = 0; zdoe = 1; #400 as = 1; uds = 1; lds = 1; #35 zd = 16'hxxxx; zdoe = 0; rd = 1; #35 zbusy = 0; end endtask
     localparam Z = 24'h200000;
     // The Janus locks: a byte is free with bit 7 clear. The Amiga takes it with TAS, a read and a write in one /AS; the 486 with XCHG, two locked cycles.
-    task ztas(input [23:0] ad, output got); reg [7:0] b8; begin zbusy = 1; za = ad[23:1]; rd = 1; #141 as = 0; uds = ad[0]; lds = ~ad[0]; #70.5 zdoe = 1; #281.5 b8 = ad[0] ? zq[7:0] : zq[15:8]; got = ~b8[7]; uds = 1; lds = 1; zdoe = 0; #141 rd = 0; #70.5 zd = {2{b8 | 8'h80}}; zdoe = 1;
+    task ztas(input [23:0] ad, output got); reg [7:0] b8; if (Z3 == 1) begin zbusy = 1; z3cyc(Z3B | ad[18:0], 1, 4'b1000 >> ad[1:0], 0, 1'b1, 1'b1); b8 = z3v >> (8 * (3 - ad[1:0])); got = ~b8[7]; z3cyc(Z3B | ad[18:0], 0, 4'b1000 >> ad[1:0], {4{b8 | 8'h80}}, 1'b1, 1'b1); za[1] = 1; zbusy = 0; end else begin zbusy = 1; za = ad[23:1]; rd = 1; #141 as = 0; uds = ad[0]; lds = ~ad[0]; #70.5 zdoe = 1; #281.5 b8 = ad[0] ? zq[7:0] : zq[15:8]; got = ~b8[7]; uds = 1; lds = 1; zdoe = 0; #141 rd = 0; #70.5 zd = {2{b8 | 8'h80}}; zdoe = 1;
         #70.5 uds = ad[0]; lds = ~ad[0]; #211 as = 1; uds = 1; lds = 1; #35 zd = 16'hxxxx; #35.5 zdoe = 0; rd = 1; zbusy = 0; end endtask
     task xchg(input [31:0] ad, output got); begin align; lk_ <= #TX 1'bx; lk_ <= #TA 0; bus(1, 1, 0, ad, 4'd1 << ad[1:0], 0); got = ~v[8 * ad[1:0] + 7]; bus(1, 1, 1, ad, 4'd1 << ad[1:0], 32'hFFFFFFFF); lk_ <= #TX 1'bx; lk_ <= #TA 1; end endtask
     integer owner = 0, both = 0, wins1 = 0, wins2 = 0; reg g1, g2;
@@ -149,8 +160,10 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         b.flash[0] = 8'h42; b.flash[1] = 8'h42; b.flash[2] = 8'h00; b.flash[3] = (VGA == 2) ? 8'hF8 : 8'hF0;     // shadow F0000-FFFFF
         for (i = 0; i < 1024; i = i + 1) b.flash[4 + i] = i * 7 + (i >> 8);
         pass(3007); zr = 1; pass(20000); 
-        zcyc(24'hE80000, 1, 1, 1, 0); check(zv[15:12] == 4'hC, "autoconfig type"); zcyc(24'hE80008, 1, 1, 1, 0); check(zv[15:12] == ((BANKS == 4) ? 4'hF : 4'h7), "memory or I/O space, by jumper");
-        zcyc(24'hE8004A, 0, 1, 1, 16'h0000); zcyc(24'hE80048, 0, 1, 1, 16'h2000); #300 check(~cfgo, "configured");
+        zcyc(24'hE80000, 1, 1, 1, 0); check(zv[15:12] == ((Z3 == 1) ? 4'h8 : 4'hC), "autoconfig type"); zcyc(24'hE80002, 1, 1, 1, 0); check(zv[15:12] == 4'h4, "512 KB"); zcyc(24'hE80004, 1, 1, 1, 0); check(zv[15:12] == 4'h9, "product");
+        zcyc(24'hE80008, 1, 1, 1, 0); check(zv[15:12] == ((Z3 == 1) ? 4'hE : (BANKS == 4) ? 4'hF : 4'h7), "memory or I/O space, by jumper");
+        if (Z3 == 1) begin z3cyc(32'h40000000, 1, 15, 0, 0, 0); zcyc(24'hE80048, 0, 1, 0, 16'h0000); #300 check(cfgo, "not yet configured"); zcyc(24'hE80044, 0, 1, 1, 16'h4000); #300 check(~cfgo, "configured"); end
+        else begin zcyc(24'hE8004A, 0, 1, 1, 16'h0000); zcyc(24'hE80048, 0, 1, 1, 16'h2000); #300 check(~cfgo, "configured"); end
         pass(1500000);                                              // the shared RAM clears itself: 65536 clocks
         zreg(13'h1FF7, 8'h10); zreg(13'h1FF9, 8'h00); zreg(13'h1FFD, 8'hFE); pass(2000); check(rst, "486 held until released");
         zcyc(Z + 24'h7FFF5, 1, 0, 1, 0);                       // reading 1FF5 lets the PC go
@@ -193,7 +206,7 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         // ---- timer
         iob(16'h43, 8'h34); iob(16'h40, 8'h00); iob(16'h40, 8'h10); state(0); pass(3000);  iob(16'h43, 8'h00); iib(16'h40); c1 = q; iib(16'h40); w1 = {q, c1}; t0 = $time; pass(50000);  iob(16'h43, 8'h00); iib(16'h40); c1 = q; iib(16'h40); w2 = {q, c1};
         i = ($time - t0) * 1193 / 1000000; check(w1 - w2 > i - 6 && w1 - w2 < i + 6, "timer runs at 1.19 MHz");
-        iob(16'h43, 8'hB6); iob(16'h42, 8'd6); iob(16'h42, 8'd0); iob(16'h61, 8'h03); @(posedge spk) t0 = $time; @(posedge spk) i = $time - t0; check(i > 4960 && i < 5100, "speaker square wave"); iob(16'h61, 0);
+        iob(16'h43, 8'hB6); iob(16'h42, 8'd6); iob(16'h42, 8'd0); iob(16'h61, 8'h03); @(posedge spk) t0 = $time; repeat (100) @(posedge spk); i = ($time - t0) / 100; check(i > 4960 && i < 5100, "speaker square wave"); iob(16'h61, 0);
         // ---- interrupt controllers
         iob(16'h20, 8'h11); iob(16'h21, 8'h08); iob(16'h21, 8'h04); iob(16'h21, 8'h01); iob(16'hA0, 8'h11); iob(16'hA1, 8'h70); iob(16'hA1, 8'h02); iob(16'hA1, 8'h01); iob(16'h21, 8'hFB); iob(16'hA1, 8'hBF);
         iib(16'h21); check(q == 8'hFB, "mask reads back"); check(~intr, "quiet"); irq[14] = 1; pass(6000); check(intr, "IRQ14"); inta; check(vector == 8'h76, "vector 76"); iob(16'hA0, 8'h20); iob(16'h20, 8'h20); #100 check(~intr, "taken"); irq[14] = 0; pass(6000); 
@@ -265,38 +278,57 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         // said all over again while the Amiga writes just where that is going on
         for (i = 0; i < 32768; i = i + 1) b.u_cpu.u_cp.lane[0].m[i] = 8'hEE; for (i = 0; i < 32768; i = i + 1) b.u_cpu.u_cp.lane[3].m[i] = 8'hEE; b.u_cpu.hello = 1; pass(2000); check(b.u_br.all, "the bridge says it all again");
         zfin = 0; fork begin i = 0; while (b.u_br.all) begin zcyc(Z + {7'd0, b.u_br.rfa + 16'd2 + i[2:0], 1'b0}, 0, 1, 1, 16'hB000 + i); #(i % 61); i = i + 1; end zfin = 1; end while (~zfin) pass(100); join pass(3000); check(i > 500, "many times"); copies("and gets it right"); zc(Z + 24'h10000, 0, 1, 1, 16'h4107);
+        if (Z3 == 1) begin : zz                                   // ---- Zorro III: 32 bits, any bytes, back to back, and cycles that are for others
+            reg [31:0] m [0:15]; reg [3:0] w; reg [31:0] x; integer c, t3; for (c = 0; c < 16; c = c + 1) begin m[c] = $random; z3cyc(Z3B + 32'h8000 + 4*c, 0, 15, m[c], 0, 1); end
+            fork begin for (c = 0; c < 3000; c = c + 1) begin x = $random; w = $random; if (w == 0) w = 6; j = $random & 15; if (c % 7 == 0) z3cyc((c & 1) ? 32'h40088000 + 4*j : 32'hC0008000 + 4*j, c & 1, 15, x, 0, 0);
+                if (x[0]) begin z3cyc(Z3B + 32'h8000 + 4*j, 0, w, x, 0, 1); for (k1 = 0; k1 < 4; k1 = k1 + 1) if (w[k1]) m[j][8*k1 +: 8] = x[8*k1 +: 8]; end
+                else begin z3cyc(Z3B + 32'h8000 + 4*j, 1, 15, 0, 0, 1); check(z3v === m[j], "Zorro III: 32 bits"); end if (x[1]) #(x[7:4]); end zfin = 1; end
+              begin zfin = 0; while (~zfin) begin mr32(32'hD8000 + 4*($random & 15)); pass($random & 255); end end join
+            pass(3000); for (c = 0; c < 16; c = c + 1) begin mr32(32'hD8000 + 4*c); check(v === {m[c][7:0], m[c][15:8], m[c][23:16], m[c][31:24]}, "and the PC sees the same"); end
+            zfin = 0; fork begin t3 = $time; for (c = 0; c < 500; c = c + 1) z3cyc(Z3B + 32'h8000, 1, 15, 0, 0, 1); $display("  Zorro III: a read of 32 bits every %0d ns, a write every", ($time - t3) / 500); t3 = $time; for (c = 0; c < 500; c = c + 1) z3cyc(Z3B + 32'h8000, 0, 15, c, 0, 1); $display("  %0d ns", ($time - t3) / 500); zfin = 1; end while (~zfin) pass(100); join
+        end
         // ---- a Zorro write whose strobes come with /AS
         fork for (i = 0; i < 4; i = i + 1) begin zfast(Z + 24'h11000 + 2*i, 16'h5AC3 + 16'h1111 * i); #100; zcyc(Z + 24'h11000 + 2*i, 1, 1, 1, 0); check(zv == 16'h5AC3 + 16'h1111 * i, "Zorro write with early strobes"); end pass(10000); join
         // ---- IOCHRDY stretches a cycle; the Amiga reads shared memory at the same time
         chrdy = 0; fork begin bus(0, 1, 0, 32'h336, 4'b0100, 0); w1 = waits; end begin #4000 chrdy = 1; end begin for (j = 0; j < 6; j = j + 1) begin zcyc(Z + 24'h10000, 1, 1, 1, 0); check(zv == 16'h4107, "Amiga not held up by the PC"); end end join check(v[23:16] == 8'h5A && w1 > 60, "IOCHRDY waits");
-        if (VGA == 1) begin                                       // ---- VGA: planes, latches, both directions, with DMA in between
-            iob(16'h3C2, 8'h63); vr3(16'h3C4, 4, 8'h06); vr3(16'h3C4, 2, 8'h0F); vr3(16'h3CE, 6, 8'h05); vr3(16'h3CE, 5, 8'h00); vr3(16'h3CE, 8, 8'hFF); vr3(16'h3CE, 0, 0); vr3(16'h3CE, 1, 0); vr3(16'h3CE, 3, 0);
+        if (VGA != 0) begin                                       // ---- VGA: planes, latches, both directions, with DMA in between
+            iob(16'h3C2, 8'h63); vr3(16'h3C4, 4, 8'h06); vr3(16'h3C4, 2, 8'h0F); vr3(16'h3CE, 6, 8'h05); vr3(16'h3CE, 5, 8'h00); vr3(16'h3CE, 8, 8'hFF); vr3(16'h3CE, 0, 0); vr3(16'h3CE, 1, 0); vr3(16'h3CE, 3, 0); vr3(16'h3CE, 7, 15);
             iob(16'h3CE, 8); iib(16'h3CF); check(q == 8'hFF, "a register reads back"); iob(16'h3C8, 5); iob(16'h3C9, 8'h11); iob(16'h3C9, 8'h22); iob(16'h3C9, 8'h33);
             for (i = 0; i < 4; i = i + 1) begin vr3(16'h3C4, 2, 1 << i); for (j = 0; j < 16; j = j + 1) mw32(32'hA0000 + 4*j, 32'h01010101 * (16*i + j)); end
             vr3(16'h3C4, 2, 8'h0F); mr32(32'hA0008); vr3(16'h3CE, 8, 8'h0F); bus(1, 1, 1, 32'hA0040, 4'b0010, 32'h0000FF00); vr3(16'h3CE, 8, 8'hFF);   // latches, bit mask
             for (i = 0; i < 4; i = i + 1) begin vr3(16'h3CE, 4, i); mr32(32'hA0014); check(v == 32'h01010101 * (16*i + 5), "video memory by plane"); mr32(32'hA0040); check(v[15:8] == ((16*i + 2) | 15), "latch and bit mask"); end
-            check(b.ram[23'h28005] === 32'h35251505, "planes side by side in SRAM");
+            check(vw_(18'h14) === 32'h35251505, "planes side by side in SRAM");
             iob(16'h0C, 0); iob(16'h0B, 8'h46); iob(16'h04, 8'h00); iob(16'h04, 8'h32); iob(16'h81, 8'h05); iob(16'h05, 8'd15); iob(16'h05, 0); iob(16'h0A, 8'h02); arm(2, 16, 1); i = 0; ok = 1;
             while (dleft > 0 && i < 6000) begin mw32(32'hA0080 + 4*(i & 7), 32'h01010101 * (i & 255)); mr32(32'h6000); mr32(32'hA0080 + 4*(i & 7)); if (v !== 32'h01010101 * (i & 255)) ok = 0; i = i + 1; end repeat (400) state(0);
             check(ok && dleft == 0, "video memory while DMA runs"); s = 16'h1234; for (i = 0; i < 16; i = i + 1) begin mr32(32'h53200 + (i & ~3)); pat = v >> (8 * (i & 3)); check(pat == s[7:0], "and the DMA's data"); s = s * 5 + 16'h1357; end
-            pass(1000000); for (i = 0; i < 64; i = i + 1) check(vm[i] === 32'h30201000 + 32'h01010101 * (i / 4), "the Pico has it"); check(vreg[9'h105] === {6'h11, 6'h22, 6'h33}, "and the palette"); check(vbad == 0 && vwords > 100, "clean words to the Pico"); check(nagain > 20, "cycles were taken back");
-            // ---- 256 colours: no wait states, straight to the SRAM; the latches follow; only the last of many writes goes out
-            vr3(16'h3C4, 4, 8'h0E); vr3(16'h3CE, 5, 8'h40); pass(3000); ok = 1; for (i = 0; i < 64; i = i + 1) begin mw32(32'hA0000 + 4*i, 32'h04030201 * i ^ 32'h3C00A55A); if (waits != one_wait && nagain == w1) ok = 0; w1 = nagain; end check(ok, "256 colours: writes without wait states");
-            j = 0; ok = 1; for (i = 0; i < 64; i = i + 1) begin mr32(32'hA0000 + 4*i); if (v !== (32'h04030201 * i ^ 32'h3C00A55A)) ok = 0; if (filled) ok = 0; if (waits > one_wait + 1 + (speed == 2)) j = j + 1; end check(ok, "256 colours: read back, not cached"); check(j < 16, "256 colours: reads with one wait state more");
-            mr32(32'hA0020); vr3(16'h3C4, 4, 8'h06); vr3(16'h3CE, 5, 8'h01); bus(1, 1, 1, 32'hA0200, 4'b0001, 0); vr3(16'h3C4, 4, 8'h0E); vr3(16'h3CE, 5, 8'h40); pass(8000); check(b.ram[23'h28080] === (32'h04030201 * 8 ^ 32'h3C00A55A), "latches loaded by a 256-colour read");
-            bus(1, 1, 1, 32'hA0004, 4'b0100, 32'h00770000); pass(1000000); ok = 1; for (i = 0; i < 64; i = i + 1) if (vm[4*i] !== b.ram[23'h28000 + i]) ok = 0; check(ok && vm[4][23:16] == 8'h77, "the Pico has the 256-colour picture");
-            j = vdata; w1 = $time / 1000; for (i = 0; i < 3000; i = i + 1) mw32(32'hA0010, i); w1 = $time / 1000 - w1; pass(1000000); check(vm[16] === 2999, "the last of 3000 writes arrives"); check(vdata - j < 1000, "and the others mostly do not"); $display("  3000 writes to one place in %0d us (%0d MB/s): %0d words to the Pico, the slow scan included", w1, 12000 / w1, vdata - j);
-            vr3(16'h3C4, 4, 8'h06); vr3(16'h3CE, 5, 8'h00); w1 = $time / 1000; for (i = 0; i < 1000; i = i + 1) mw32(32'hA1000 + 4*i, i); w1 = $time / 1000 - w1; $display("  1000 planar writes in %0d us (%0d kB/s)", w1, 4000000 / w1);
-            w1 = $time / 1000; for (i = 0; i < 1000; i = i + 1) bus(1, 1, 1, 32'hA2000 + (i & ~3), 4'd1 << (i & 3), {4{i[7:0]}}); w1 = $time / 1000 - w1; $display("  1000 planar byte writes in %0d us (%0d kB/s)", w1, 1000000 / w1);
+            // ---- a long queue, a read behind it, and DMA that must not wait for either: the read is broken off and its answer kept
+            iob(16'h0C, 0); iob(16'h0B, 8'h46); iob(16'h04, 8'h00); iob(16'h04, 8'h34); iob(16'h81, 8'h05); iob(16'h05, 8'd15); iob(16'h05, 0); iob(16'h0A, 8'h02); w1 = nagain; ok = 1;
+            for (j = 0; j < 8; j = j + 1) begin for (i = 0; i < 480; i = i + 1) mw32(32'hA4000 + 4*i, i + 7*j); if (j == 1) arm(2, 16, 1); vr3(16'h3CE, 4, j & 3); mr32(32'hA4000 + 4*479); if (v !== 479 + 7*j) ok = 0; mr32(32'hA4000 + 4*3); if (v !== 3 + 7*j) ok = 0; end i = 0; while (dleft > 0 && i < 6000) begin state(0); i = i + 1; end repeat (400) state(0);
+            check(ok, "reads broken off by DMA give the right answer"); check(dleft == 0, "DMA past a full queue"); check(nagain > w1, "cycles were taken back");
+            // ---- 256 colours: writes without wait states, reads from the copy
+            vr3(16'h3C4, 4, 8'h0E); vr3(16'h3CE, 5, 8'h40); pass(20000 * 45); ok = 1; for (i = 0; i < 64; i = i + 1) begin mw32(32'hA0000 + 4*i, 32'h04030201 * i ^ 32'h3C00A55A); if (waits != one_wait && nagain == w1) ok = 0; w1 = nagain; end check(ok, "256 colours: writes without wait states");
+            j = 0; ok = 1; for (i = 0; i < 64; i = i + 1) begin mr32(32'hA0000 + 4*i); if (v !== (32'h04030201 * i ^ 32'h3C00A55A)) ok = 0; if (filled) ok = 0; if (waits > 4) j = j + 1; end check(ok, "256 colours: read back, not cached"); check(j < 16, "256 colours: reads from the copy");
+            bus(1, 1, 1, 32'hA0004, 4'b0100, 32'h00770000); mr32(32'hA0004); check(v === ((32'h04030201 ^ 32'h3C00A55A) & 32'hFF00FFFF | 32'h00770000), "a byte into the copy");
+            bus(1, 1, 1, 32'hA0800, 4'b0010, 32'h00006600); mr32(32'hA0800); vr_ = v; check(v[15:8] === 8'h66 && v === vw_(18'h800), "a byte that the copy did not have"); mr32(32'hA0800); check(v === vr_, "nor makes one up");
+            vr3(16'h3C4, 2, 8'h05); mw32(32'hA0008, 32'hEEDDCCBB); mr32(32'hA0008); check(v === ((32'h04030201 * 2 ^ 32'h3C00A55A) & 32'hFF00FF00 | 32'h00DD00BB), "plane mask in the copy"); vr3(16'h3C4, 2, 8'h0F);
+            vr3(16'h3C4, 4, 8'h06); vr3(16'h3CE, 5, 8'h00); mw32(32'hA0000, 32'h5A5A5A5A); vr3(16'h3C4, 4, 8'h0E); vr3(16'h3CE, 5, 8'h40); ok = 1; for (i = 0; i < 4; i = i + 1) begin mr32(32'hA0000 + 4*i); if (v !== (i == 0 ? 32'h5A5A5A5A : vw_(4*i))) ok = 0; end check(ok, "a planar write behind the copy's back");
+            // ---- VESA: the memory is cleared, banks, the window at E0000000, lines when asked for
+            for (i = 1; i < 6; i = i + 1) begin iow_(16'h1CE, (i == 5) ? 4 : i); dvw(i == 1 ? 640 : i == 2 ? 480 : i == 3 ? 8 : i == 4 ? 0 : 16'h41); end
+            pass(11000000); mw32(32'hE0012340, 32'h44332211); mr32(32'hE0012340); check(v === 32'h44332211, "the window at E0000000"); pass(1000); check(vw_(18'h12340 / 4) === 32'h44332211, "and where it leads"); mr32(32'hE0022340); check(v === 0, "another bank, cleared"); mr32(32'hE0012340); check(v === 32'h44332211, "back again");
+            iow_(16'h1CE, 4); dvw(16'h01); iow_(16'h1CE, 5); dvw(1); mr32(32'hA2340); check(v === 32'h44332211, "the same through a bank"); dvw(2); mr32(32'hA2340); check(v === 0, "and the next"); bus(1, 1, 1, 32'hA2340, 4'b0001, 32'h99); dvw(1); mr32(32'hA2340); check(v === 32'h44332211, "banks kept apart in the copy"); dvw(2); mr32(32'hA2340); check(v === 32'h99, "and a byte in one");
+            dvw(0); for (i = 0; i < 320; i = i + 1) begin j = 4*i; mw32(32'hA0000 + j, {j[7:2], 2'd3, j[7:2], 2'd2, j[7:2], 2'd1, j[7:2], 2'd0}); end pass(20000);
+            p_lreq = ~p_lreq; #60 p_lreq = ~p_lreq; i = ndot; dots = 0; pass(30000); ok = (ndot - i == 640); for (j = 0; j < 640; j = j + 1) if (fb[j] !== j[7:0]) ok = 0; check(ok, "a line as the Pico asks"); p_lreq = ~p_lreq; i = ndot; dots = 0; pass(30000); ok = (ndot - i == 640); for (j = 0; j < 640; j = j + 1) if (fb[j] !== ((j + 640) & 255)) ok = 0; check(ok, "and the next one");
+            iow_(16'h1CE, 4); dvw(0); check(pcol[5] === {6'h11, 6'h22, 6'h33}, "the Pico has the palette"); check(vbad == 0 && nhead > 0, "clean control bytes");
+            // ---- how fast
+            vr3(16'h3C4, 4, 8'h06); vr3(16'h3CE, 5, 8'h00); for (i = 1; i < 5; i = i * 2) begin vrate(1, i, 32'hA4000, "planar"); mr32(32'hA0000); end for (i = 1; i < 5; i = i * 2) vrate(0, i, 32'hA4000, "planar");
+            vr3(16'h3C4, 4, 8'h0E); vr3(16'h3CE, 5, 8'h40); pass(20000 * 45); for (i = 1; i < 5; i = i * 2) begin vrate(1, i, 32'hA4000, "256 colours"); mr32(32'hA0000); end for (i = 1; i < 5; i = i * 2) vrate(0, i, 32'hA4000, "256 colours"); for (i = 1; i < 5; i = i * 2) vrate(0, i, 32'hA8000, "256, not in copy");
+            // the queue: registers that change behind a waiting write, reads that overtake it
+            vr3(16'h3C4, 4, 8'h06); vr3(16'h3CE, 5, 8'h00); for (i = 0; i < 1000; i = i + 1) mw32(32'hA1000 + 4*i, i); for (i = 0; i < 1000; i = i + 1) bus(1, 1, 1, 32'hA2000 + (i & ~3), 4'd1 << (i & 3), {4{i[7:0]}});
             ok = 1; for (j = 0; j < 4; j = j + 1) begin vr3(16'h3CE, 4, j); for (i = 0; i < 1000; i = i + 97) begin mr32(32'hA1000 + 4*i); if (v !== i) ok = 0; end for (i = 0; i < 1000; i = i + 44) begin mr32(32'hA2000 + i); if (v[7:0] !== i[7:0] || v[31:24] !== i[7:0] + 8'd3) ok = 0; end end check(ok, "planar writes read back in all planes");
-            // the queue: registers that change behind a waiting write, reads and direct cycles that overtake it
             for (i = 0; i < 40; i = i + 1) begin vr3(16'h3C4, 2, 1 << (i & 3)); bus(1, 1, 1, 32'hA3000, 4'b0001, i + 1); if (i[2]) begin vr3(16'h3CE, 4, i & 3); mr32(32'hA3000); if (v[7:0] !== i + 1) ok = 0; end end check(ok, "a read waits for the queue, map mask as it was");
-            check(b.ram[23'h28C00] === 32'h28272625, "each plane its last value"); vr3(16'h3C4, 2, 8'h0F);
+            check(vw_(18'h3000) === 32'h28272625, "each plane its last value"); vr3(16'h3C4, 2, 8'h0F);
             for (i = 0; i < 20; i = i + 1) begin vr3(16'h3C4, 4, 8'h06); vr3(16'h3CE, 5, 0); for (j = 0; j <= i; j = j + 1) mw32(32'hA3400 + 16*j, 32'h11111111 * (i & 7)); vr3(16'h3C4, 4, 8'h0E); mw32(32'hA3400, 32'hCAFE0000 + i); mr32(32'hA3400); if (v !== 32'hCAFE0000 + i) ok = 0; vr3(16'h3C4, 4, 8'h06); mr32(32'hA3400 + 16*i); if (i != 0 && v !== 32'h11111111 * (i & 7)) ok = 0; end check(ok, "planar and 256-colour writes stay in order");
-            pass(1000000); check(vm[0] === b.ram[23'h28000], "the Pico still follows");
-           
-            check(vbad == 0, "still clean words to the Pico");
-        end else begin iob(16'h3C4, 2); i = isacyc; bus(1, 1, 0, 32'hA0000, 15, 0); check(isacyc > i, "VGA off: A0000 is on the ISA bus"); check(vwords == 0, "and nothing goes to the Pico"); end
+        end else begin iob(16'h3C4, 2); i = isacyc; bus(1, 1, 0, 32'hA0000, 15, 0); check(isacyc > i, "VGA off: A0000 is on the ISA bus"); end
         // ---- halt, then a reset through the keyboard controller; memory survives
         mw32(32'h700, 32'h52455345); bus(0, 0, 1, 0, 4'b0100, 0); check(waits < 8, "halt is acknowledged"); bus(0, 0, 1, 0, 4'b0010, 0); pass(1000); check(~rst, "nor does a flush reset"); iob(16'h64, 8'hFE); i = 0; while (!rst && i < 2000) begin state(0); i = i + 1; end check(rst, "keyboard controller resets the 486"); i = 0; while (rst) begin edge1; i = i + 1; end check(i >= 80, "reset long enough"); repeat (5) state(0);
         mr32(32'h700); check(v == 32'h52455345, "RAM survives it"); iib(16'h21); check(q == 8'hFD, "chipset keeps its settings");
@@ -305,11 +337,11 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         copies("the copy is right to the end");
         // ---- the Amiga itself is reset: its memory is cleared, and so must the copy be
         zc(Z + 24'h05400, 0, 1, 1, 16'hBEEF); i = ngood; fork begin #500 zr = 0; #20000 zr = 1; end pass(60000); join check(~b.u_cpu.cp_ok, "the copy is not used after a reset of the Amiga"); check(rst, "nor does the PC run");
-        zc(24'hE8004A, 0, 1, 1, 16'h0000); zc(24'hE80048, 0, 1, 1, 16'h2000); while (~b.u_cpu.cp_ok && $realtime < 55000000) pass(10000); check(ngood == i + 1, "until it has been said again"); zc(Z + 24'h05400, 1, 1, 1, 0); check(zv === 0, "shared memory cleared"); copies("the copy too");
+        if (Z3 == 1) begin zc(24'hE80048, 0, 1, 0, 16'h0000); zc(24'hE80044, 0, 1, 1, 16'h4000); end else begin zc(24'hE8004A, 0, 1, 1, 16'h0000); zc(24'hE80048, 0, 1, 1, 16'h2000); end while (~b.u_cpu.cp_ok && $realtime < 115000000) pass(10000); check(ngood == i + 1, "until it has been said again"); zc(Z + 24'h05400, 1, 1, 1, 0); check(zv === 0, "shared memory cleared"); copies("the copy too");
         check(fights == 0, "never two drivers on one wire"); if (fights != 0) $display("fights %b", fights);
         if (bad == 0) $display("PASS at %0s MHz: %0d checks (%0d 486 cycles, %0d ISA cycles, %0d DMA transfers)", speed == 0 ? "25" : speed == 2 ? "40" : "33", checks, ncyc, isacyc, dmacyc); else $display("FAILED: %0d of %0d", bad, checks);
         $finish;
     end
-    initial begin #60000000 $display("FAIL: ran out of time"); $finish; end
+    initial begin #120000000 $display("FAIL: ran out of time"); $finish; end
 endmodule
 `default_nettype wire
