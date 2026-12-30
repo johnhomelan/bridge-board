@@ -218,7 +218,7 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
 - `sim/tb.sh`: 560 to 2050 checks on the whole card at each bus speed, with 8, 16, 24 and 32 MB, with VGA off and on, and with the two FPGAs waking in either order. The 486 pin model uses the slowest data sheet
   delays, drives X until then and checks setup and hold; the Amiga runs at 7.09 MHz; ISA cards cover memory, I/O and DMA. It also checks that
   two drivers are never on one wire. `sim/faults.py` plants faults one
-  at a time. The 21 that concern the video and Zorro chips, the read copy and the Amiga's locks are all caught; the others were last run with the older card.
+  at a time. The 22 that concern the video and Zorro chips, the read copy and the Amiga's locks are all caught; the others were last run with the older card.
 - `sim/amiga.sh`: two processors at once. vAmiga's 68000 boots a Kickstart (the free AROS one; `KICK=` takes your own) and every one of its accesses to the card is a
   Zorro II cycle on this Verilog, while the 486 runs a small ROM. Kickstart finds and places the card; then bytes, words, longs, MOVEM and TAS in the shared memory,
   16 KB passed over and back, 200 interrupts one way and 100 the other, a key, and one counter that both raise 1000 times behind a TAS/XCHG lock.
