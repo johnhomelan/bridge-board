@@ -5,7 +5,8 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; MB=int(sys.ar
 N={'LFE5U-45F-6TG144C':('Lattice','LFE5U-45F-6TG144C'),'50 MHz 3.3V':('Abracon','ASV-50.000MHZ-EJ-T'),'14.31818 MHz 3.3V':('Abracon','ASV-14.31818MHZ-E-T'),
 'W25Q128JVS':('Winbond','W25Q128JVSIQ'),'74LVC245A':('Texas Instruments','SN74LVC245ADWR'),'10029449-111RLF':('Amphenol','10029449-111RLF'),'0.2A PTC':('Bourns','MF-NSMF020-2'),
 'SS14':('onsemi','SS14'),'TLV62569DBV':('Texas Instruments','TLV62569DBVR'),'2.2u Isat 3A+':('Bourns','SRN4018-2R2M'),'AO3401A':('Alpha & Omega','AO3401A'),'BSS138':('onsemi','BSS138'),
-'74LVCH16245A':('Nexperia','74LVCH16245ADGG,11'),'74LVC16245A':('Nexperia','74LVC16245ADGG,118'),'74LVC16373A':('Nexperia','74LVC16373ADGG,118'),'IS61WV204816BLL-10TLI':('ISSI','IS61WV204816BLL-10TLI'),
+'74LVCH16245A':('Nexperia','74LVCH16245ADGG,11'),'74LVC16245A':('Nexperia','74LVC16245ADGG,118'),'74LVC16373A':('Nexperia','74LVC16373ADGG,118'),'IS61WV204816BLL-10TLI':('ISSI','IS61WV204816BLL-10TLI'),'IS61WV51216BLL-10TLI':('ISSI','IS61WV51216BLL-10TLI'),
+'LCMXO2-1200HC-6TG144C':('Lattice','LCMXO2-1200HC-6TG144C'),'LCMXO2-4000HC-6TG144C':('Lattice','LCMXO2-4000HC-6TG144C'),'SN74LVC1G0832DBV':('Texas Instruments','SN74LVC1G0832DBVR'),
 '74LVC139A':('Texas Instruments','SN74LVC139ADR'),'74LVC125A':('Texas Instruments','SN74LVC125ADR'),'74AHCT138':('Texas Instruments','SN74AHCT138DR'),'74LVC165A':('Nexperia','74LVC165AD,118'),
 'MCP7940N-I/SN':('Microchip','MCP7940N-I/SN'),'CR2032':('Keystone','3002'),'AP2112K-2.5':('Diodes Inc','AP2112K-2.5TRG1'),'120R @100MHz':('Murata','BLM21PG121SN1D'),'47u 10V':('Murata','GRM32ER71A476KE15L')}
 CAP={'100n':'0.1 uF 50 V X7R 10%','10u 10V':'10 uF 10 V or more, X5R or X7R','10u':'10 uF 10 V or more, X5R or X7R','1u':'1 uF 16 V or more, X7R','10p C0G':'10 pF 50 V C0G 5%','22u 6.3V':'22 uF 6.3 V or more, X5R'}
@@ -16,7 +17,7 @@ for r in csv.DictReader(open(R+'full/kicad/bom.csv')):
     if 'Edge' in f or 'edge' in v: continue
     smd=not any(x in f for x in('PinHeader','SIP9','PGA168','Pico','Bracket','Crystal'))
     late=v.startswith('IS61') and '(' in v and int(v.split('for ')[1].split()[0])>MB
-    if v.startswith('IS61'): v='IS61WV204816BLL-10TLI'
+    if v.startswith('IS61WV2048'): v='IS61WV204816BLL-10TLI'
     if v in N: m=N[v]; d=v
     elif 'SW_SPST' in f: m=('Omron','B3S-1000'); d='Push switch, surface mount'
     elif f.startswith('LED'): d='LED 0805, green, any maker'; v='LED green'

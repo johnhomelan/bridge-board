@@ -1,6 +1,5 @@
 # The video chip
-A VGA in an FPGA of its own, with its own memory. **The logic is written and simulated with the whole card; the schematic and the board in `kicad/` do not have it yet.**
-They still show the older VGA inside `fpga_cpu`.
+A VGA in an FPGA of its own, with its own memory. The logic is simulated with the whole card, and it is on the board: U41, its SRAM U42 and the Pico U39.
 
 - `rtl/fpga_video.v`: MachXO2-4000 in TQFP-144 (-6 grade) and a 512K x 16, 10 ns SRAM in TSOP-44 (IS61WV51216BLL-10TLI), both solderable with an iron.
 - `rtl/vga_host.v`, in `fpga_cpu`: which cycles are for it, and the read copy.
@@ -42,7 +41,7 @@ What stands in the way of more, with 1 MB on the chip:
 
 ## Size
 - Video chip: about 3700 of 4320 logic cells, 5 of 10 memory blocks, 110 pins. The part has 114, and the four for JTAG are among them, so none is left.
-- Clock 50-56 MHz by placement, where 50 is needed. The free tools do not know the MachXO2-4000, so these figures are for the MachXO3LF-4300; **Lattice's Diamond has to confirm them.**
+- Clock 43-53 MHz by placement on the board's pins (two of four seeds pass), where 50 is needed. The free tools do not know the MachXO2-4000, so these figures are for the MachXO3LF-4300; **Lattice's Diamond has to confirm them.**
 - `fpga_cpu`: 62 MHz where 40 is needed, 96 of 108 memory blocks. The speaker and the clock chip's data line moved to `fpga_bridge` to free its two pins.
 - Pico 2: 11 pins for this and 8 for HDMI of 26. Free: GP11, 20-22, 26-28.
 
@@ -52,7 +51,9 @@ What stands in the way of more, with 1 MB on the chip:
 - FreeDOS, EMM386 and the boot test with it on the card.
 - `pico/check_timing.py`: the wires are read correctly with data up to 6.5 ns early or late, and drawing takes at most 77% of a line's time.
 
-Not checked: real delays of the longer local bus, with one more load on every line; a real Pico, MachXO2 or SRAM; Doom with this chip.
+- With real delays of chips and tracks (`sim/timing.sh`): the local bus with this chip on it, and its own SRAM, whose address, write pulse and data keep the data sheet's times.
+
+Not checked: a real Pico, MachXO2 or SRAM; Doom with this chip.
 
 ## Known differences from a real VGA
 - A 256-colour read answered from the copy does not load the latches.

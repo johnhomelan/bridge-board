@@ -13,7 +13,7 @@ Assembly
   Turnkey, both sides, surface mount parts only. Parts: bridgeboard486-parts.csv. Placement: bridgeboard486-placement.csv
   Millimetres, origin at the drawing's corner, Y upwards; bottom parts as seen from the top.
   Lines with quantity 0 are not to be fitted: through-hole parts, and the memory above 8 MB.
-  To fit the FPGAs or the memory yourself, take the lines for U1 U2 or U12 U13 out of both lists.
-  Ask for a photo of the first board before the rest are soldered: check pin 1 of U1, U2, U12, U13 and U8-U11.
+  To fit the FPGAs or the memory yourself, take the lines for U1 U2 U40 U41 or U12 U13 out of both lists.
+  Ask for a photo of the first board before the rest are soldered: check pin 1 of U1, U2, U40, U41, U42, U12, U13 and U8-U11.
 
 Not in the order: 486 socket, Pico 2, SIP resistor packs, headers, crystal Y1, bracket (Keystone 9202), CR2032.

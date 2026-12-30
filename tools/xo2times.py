@@ -20,7 +20,7 @@ print('Zorro FPGA')
 for n,p in dict(DZ_X=r'zx\[\d+\]|zc\[\d\]|zs|busy|zrst',DZ_BUS=r'z_am\[\d+\]|z_d\[\d+\]').items(): put(n,both(z,p,'clk'))
 for n,p in dict(DZ_SL='z_slave_n|z_cfgout_n|z_cinh_n|z_dtack_n',DZ_OE='am_oe_n|d_oe_n|am_out|d_out').items(): x=both(z,p,'pad'); put(n,(x[1]+IN[1],x[1]+IN[1]))
 for n,p in dict(IZ_X=r'zx\[\d+\]',IZ_BUS=r'z_(am|d|al)\[\d+\]|z_fc\[\d\]|z_read',IZ_CTL=r'z_(rst|as|uds|lds|ds1|ds0)_n').items(): x=z.inp(p); put(n,(x[1],x[1]) if n=='IZ_CTL' else x)       # strobes come at any moment: one clean edge
-o+=['`define V_TREE 3.60, 3.60, 1.80, 1.80','`define Z_TREE 3.60, 3.60, 1.80, 1.80','`define Z_SKEW 0.80, 0.80, 0.40, 0.40','`define DZ_PAD 3.00, 3.00, 1.50, 1.50']
+o+=['`define V_TREE 2.60, 2.60, 1.00, 1.00','`define Z_TREE 3.60, 3.60, 1.80, 1.80','`define Z_SKEW 0.80, 0.80, 0.40, 0.40','`define DZ_PAD 3.00, 3.00, 1.50, 1.50']
 def late(pin,src): return z.arr('z_slave_n$tr_io/I').get(src,(0,0))[1]
 hit=max((z.walk(k+'/CLK','z_slave_n$tr_io/I') or (0,0))[1] for k in z.kind if k.startswith('hit3'))
 f3=5+3.6+hit+OUT[1]+5; as2=5+IN[1]+late('I','pad z_as_n')+OUT[1]+5; print(f'/SLAVE after /FCS {f3:.1f} ns (Zorro III allows 25), after /AS {as2:.1f} ns (Zorro II allows 35)')

@@ -42,7 +42,7 @@ module board #(parameter ROM_BYTES = 262144, parameter BANKS = 1, parameter TC =
     dly #(1, 1, `D_ATC) d1 (p_atc, r_atc);  dly #(1, 0, 1.3, 1.3, 0.8, 0.8) e1 (r_atc, atc);
     dly #(1, 1, `D_DB)  d2 (p_db, r_db);    dly #(1, 0, 1.3, 1.3, 0.8, 0.8) e2 (r_db, db);
     dly #(1, 1, `D_DTC) d3 (p_dtc, r_dtc);  dly #(1, 0, 1.3, 1.3, 0.8, 0.8) e3 (r_dtc, dtc);
-    dly #(1, 1, `D_SOE) d4 (p_soe, soe);    dly #(1, 0, 7.9, 7.9, 3.7, 3.7) e4 (soe, soe_s);
+    dly #(1, 1, `D_SOE) d4 (p_soe, soe);    dly #(1, 0, 8.3, 8.3, 4.7, 4.7) e4 (soe, soe_s);
     pin2 #(`D_WUP, `D_WDN) d5 (p_swe, swe);    dly #(1, 0, 7.9, 7.9, 3.7, 3.7) e5 (swe, swe_s);
     wire [6:0] cq; dly #(7, 1, `D_CTL) d6 ({p_bof, p_brd, p_ken, p_ead, p_a20, p_int, p_nmi}, cq);
     dly #(7, 0, 0.7, 1.3, 0.6, 0.8) e6 (cq, {c_boff_n, c_brdy_n, c_ken_n, c_eads_n, c_a20m_n, c_intr, c_nmi});
@@ -54,21 +54,21 @@ module board #(parameter ROM_BYTES = 262144, parameter BANKS = 1, parameter TC =
     wire [22:0] ao_r = u_cpu.own ? u_cpu.oa[24:2] : 23'bz; wire [22:0] ab_o, ao, as1, as2, sa_, af, afp; wire [3:0] bo_r = u_cpu.own ? ~u_cpu.obe : 4'bz; wire [3:0] bb_o, bo, bs1, bs2, sb_, bf, bfp;
     swt #(27, 5.5, 6.6, 2.0, 1.5) g0 ({c_a[24:2], c_be_n}, ~ab, {ab_o, bb_o});
     dly #(23, 1, `D_LA) d8 (ao_r, ao); dly #(4, 1, `D_LBE) d9 (bo_r, bo);
-    dly #(21, 0, 2.5, 12.6, 1.5, 11.7) h0 (ab_o[20:0], as1[20:0]); dly #(2, 0, 4.0, 20.8, 2.5, 18.0) h1 (ab_o[22:21], as1[22:21]); dly #(4, 0, 2.5, 8.0, 1.5, 4.5) h2 (bb_o, bs1);
-    dly #(21, 0, 0.5, 8.1, 0.5, 9.7) h3 (ao[20:0], as2[20:0]);     dly #(2, 0, 2.0, 16.3, 1.5, 15.0) h4 (ao[22:21], as2[22:21]);   dly #(4, 0, 0.5, 3.5, 0.5, 2.5) h5 (bo, bs2);
+    dly #(21, 0, 2.5, 11.6, 1.5, 12.8) h0 (ab_o[20:0], as1[20:0]); dly #(2, 0, 4.0, 15.0, 2.5, 13.0) h1 (ab_o[22:21], as1[22:21]); dly #(4, 0, 2.5, 9.1, 1.5, 5.9) h2 (bb_o, bs1);
+    dly #(21, 0, 0.5, 8.1, 0.5, 10.8) h3 (ao[20:0], as2[20:0]);     dly #(2, 0, 2.0, 16.3, 1.5, 15.0) h4 (ao[22:21], as2[22:21]);   dly #(4, 0, 0.5, 4.6, 0.5, 3.9) h5 (bo, bs2);
     assign sa_ = as1, sa_ = as2, sb_ = bs1, sb_ = bs2;
-    dly #(23, 0, 2.0, 12.6, 1.2, 10.5) h6 (ab_o, af); dly #(23, 1, `I_LA) h7 (af, afp); dly #(4, 0, 2.0, 7.1, 1.2, 3.9) h8 (bb_o, bf); dly #(4, 1, `I_LBE) h9 (bf, bfp);
+    dly #(23, 0, 2.0, 13.5, 1.2, 11.1) h6 (ab_o, af); dly #(23, 1, `I_LA) h7 (af, afp); dly #(4, 0, 2.0, 8.1, 1.2, 4.4) h8 (bb_o, bf); dly #(4, 1, `I_LBE) h9 (bf, bfp);
     assign la = u_cpu.own ? 23'bz : afp; assign lbe_n = u_cpu.own ? 4'bz : bfp;
     // data
     wire [31:0] do_r = u_cpu.od_oe ? u_cpu.od : 32'bz; wire [31:0] dw, dof, dsr, ds_, df_, db_, s1, s2, q1, q2, w1, w2, dfp, dbo;
     swt #(32, 5.5, 6.6, 2.0, 1.5) g1 (c_do, ~db & ~dtc, dw); dly #(32, 1, `D_LD) da (do_r, dof);
-    dly #(32, 0, 2.5, 8.2, 1.5, 4.5) k0 (dw, s1);  dly #(32, 0, 0.5, 3.7, 0.5, 2.5) k1 (dof, s2); assign ds_ = s1, ds_ = s2, ds_ = dsr;     // at the SRAM
-    dly #(32, 0, 2.0, 7.3, 1.2, 4.1) k2 (dw, q1);  dly #(32, 0, 0.5, 5.5, 0.5, 7.1) k3 (dsr, q2); assign df_ = q1, df_ = q2;                // at the FPGA
-    dly #(32, 0, 0.5, 5.5, 0.5, 5.7) k4 (dsr, w1); dly #(32, 0, 0.5, 5.5, 0.5, 5.7) k5 (dof, w2); assign db_ = w1, db_ = w2;                // at the 486's buffers
+    dly #(32, 0, 2.5, 9.5, 1.5, 5.8) k0 (dw, s1);  dly #(32, 0, 0.5, 5.0, 0.5, 3.8) k1 (dof, s2); assign ds_ = s1, ds_ = s2, ds_ = dsr;     // at the SRAM
+    dly #(32, 0, 2.0, 8.5, 1.2, 4.6) k2 (dw, q1);  dly #(32, 0, 0.5, 6.4, 0.5, 7.1) k3 (dsr, q2); assign df_ = q1, df_ = q2;                // at the FPGA
+    dly #(32, 0, 0.5, 6.7, 0.5, 6.5) k4 (dsr, w1); dly #(32, 0, 0.5, 7.2, 0.5, 6.5) k5 (dof, w2); assign db_ = w1, db_ = w2;                // at the 486's buffers
     pullup pd [31:0] (df_); pullup pb [31:0] (db_);
     dly #(32, 1, `I_LD) k6 (df_, dfp); assign ld = u_cpu.od_oe ? 32'bz : dfp;
     dly #(32, 0, 1.5, 4.5, 1.0, 2.0) k7 (db_, dbo); swt #(32, 5.5, 6.6, 2.0, 1.5) g2 (dbo, ~db & dtc, c_di);
-    wire [22:0] aia; dly #(23, 0, 2.0, 12.6, 1.5, 11.7) h10 (ao, aia); assign c_ia = (~c_reset & atc) ? {7'd0, aia[22:2]} : 28'h5555555;    // back to the 486, for EADS#
+    wire [22:0] aia; dly #(23, 0, 2.0, 13.5, 1.5, 12.8) h10 (ao, aia); assign c_ia = (~c_reset & atc) ? {7'd0, aia[22:2]} : 28'h5555555;    // back to the 486, for EADS#
     wire sw_; wire [22:0] swa; wire [31:0] swd; wire [3:0] swb;
     sram_t #(BANKS) u_s (.a(sa_), .be_n(sb_), .oe_n(soe_s), .we_n(swe_s), .di(ds_), .do_(dsr), .mem(ram[sa_]), .wr(sw_), .wa(swa), .wd(swd), .wbe(swb));
     `define PIN(x, y) x

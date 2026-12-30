@@ -6,7 +6,7 @@ from shapely.strtree import STRtree
 PATH=sys.argv[1]; b=P.LoadBoard(PATH); mm=P.ToMM; V=lambda x,y:P.VECTOR2I(P.FromMM(x),P.FromMM(y))
 bb=lambda q,m=0:box(mm(q.GetX())-m,mm(q.GetY())-m,mm(q.GetRight())+m,mm(q.GetBottom())+m)
 OLD=('5V 486 ONLY','5V 486','5V CPU','CLOCK X2','JTAG BRIDGE FPGA','JP3 FITTED = 5V 486 ONLY')
-WORDS={'JP4':'JP4 = CLOCK X2','J5':'JTAG CPU FPGA','J6':'J6 = JTAG BRIDGE','J7':'SPEAKER','SW1':'RELOAD CPU FPGA','SW2':'RELOAD BRIDGE','D1':'486 RUNS','D2':'3.3V','D3':'CONFIGURED','D4':'486 AT 5V'}
+WORDS={'JP4':'JP4 = CLOCK X2','J5':'JTAG CPU FPGA','J6':'J6 = JTAG BRIDGE','J9':'J9 = JTAG ZORRO VIDEO','JP6':'JP6 = ZORRO II','J7':'SPEAKER','SW1':'RELOAD CPU FPGA','SW2':'RELOAD BRIDGE','D1':'486 RUNS','D2':'3.3V','D3':'CONFIGURED','D4':'486 AT 5V'}
 F=[f for f in b.GetFootprints()]; edge=box(50.27+.3,29.3,344.53-.3,124.4)
 for back in(False,True):
     lay=P.B_SilkS if back else P.F_SilkS; cu=P.B_Cu if back else P.F_Cu
@@ -77,5 +77,5 @@ for back in(False,True):
             if not o: print('no room for',w); continue
             t=P.PCB_TEXT(b); t.SetText(w); t.SetLayer(lay); t.SetTextSize(V(o[4],o[4])); t.SetTextThickness(P.FromMM(.15*o[4])); t.SetPosition(V(o[1],o[2])); t.SetTextAngleDegrees(o[3]); b.Add(t); free.append(o[5])
     print('back' if back else 'front',len(placed),'labels; sizes',dict(collections.Counter(v[1][3] for v in placed.values())),'; still in trouble:',hid)
-t=P.PCB_TEXT(b); t.SetText('JP3 FITTED = 5V 486 ONLY'); t.SetLayer(P.F_SilkS); t.SetTextSize(V(1,1)); t.SetTextThickness(P.FromMM(.15)); t.SetPosition(V(264,80)); b.Add(t)   # no room beside JP3
+t=P.PCB_TEXT(b); t.SetText('JP3 FITTED = 5V 486 ONLY'); t.SetLayer(P.F_SilkS); t.SetTextSize(V(1,1)); t.SetTextThickness(P.FromMM(.15)); t.SetPosition(V(308,114)); b.Add(t)   # no room beside JP3
 P.SaveBoard(PATH,b)

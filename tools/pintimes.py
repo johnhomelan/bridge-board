@@ -3,7 +3,7 @@
 #   pintimes.py --check cpu.sdf: is there enough time on the 486's side? full/build.sh asks after each placement
 # nextpnr checks register to register only, so nothing else looks at these. Pads and clock tree are not in its file: pads from Project Trellis
 # (LVCMOS33, speed grade 6: in 0.99-1.14, out 1.99-2.67, enable 2.20-3.02 ns), the tree from the data sheet's clock-to-output, 6.8 ns less pads and register.
-import re,sys,collections
+import re,sys,collections,json
 sys.setrecursionlimit(100000)
 IN,OUT,EN,TREE,FAST=(.99,1.14),(1.99,2.67),(2.20,3.02),(1.3,1.8),.5     # FAST: the quickest chip against nextpnr's slow figures, an assumption
 class T:
@@ -55,17 +55,18 @@ def lead(c):
     fb=[c.walk(f'u_clk.{u}/CLKOP',f'u_clk.{u}/CLKFB') or (0,0) for u in('u_a','u_b')]
     for i,(o,n,div) in enumerate((('CLKOS','25',32),('CLKOS2','33',24),('CLKOS3','40',20))):
         a=c.walk(f'u_clk.u_a/{o}','u_clk.u_d/CLKI'); b=c.walk(f'u_clk.u_b/{o}','cpu_clk$tr_io/I'); d=(ph[1][i]-ph[0][i])%div; d=(d-div if d>div/2 else d)*1.25
-        slow=a[1]-fb[0][1]+TREE[1]-(b[1]-fb[1][1]+OUT[1]+1.5)-d; fast=FAST*(a[0]-fb[0][0]+TREE[0]-(b[0]-fb[1][0]+OUT[0]))-1.2-d; r[n]=(fast,slow)
+        slow=a[1]-fb[0][1]+TREE[1]-(b[1]-fb[1][1]+OUT[1]+2.0)-d; fast=FAST*(a[0]-fb[0][0]+TREE[0]-(b[0]-fb[1][0]+OUT[0]))-1.2-d; r[n]=(fast,slow)
     return r
 def check(c):
-    """The limits the bench with delays was passed with (full/sim/timing.sh), worst case, ns: 486 outputs 14, buffer and track 6 (address 12.6), 486 input setup 5."""
+    """The limits the bench with delays was passed with (full/sim/timing.sh), worst case, ns: 486 outputs 14, buffer and track 6 (address 4.5 and what the ringing takes), 486 input setup 5."""
     L=lead(c); bad=[]; lo={k:min(v) for k,v in L.items()}; hi={k:max(v) for k,v in L.items()}; p=lambda n,w=None: c.inp(n,w)[1]
+    la=json.load(open(__file__.replace('pintimes.py','si/la_u1.json'))); adr=max(14+4.5+t+p(rf'la\[{n[2:]}\]') for n,t in la.items())       # 486, buffer, the line as it settles at the FPGA (si.py ring), pin to register: line by line
     rise=max((c.walk(k+'/CLK','sr_we_n$tr_io/I') or (0,0))[1] for k in c.kind if k.startswith('we_n_TRELLIS_FF'))+OUT[1]
     def need(what,have): print(f'  {what:44} {have:5.1f} ns over'); bad.append(what) if have<1 else None      # 1 ns to spare: the clock tree is an estimate
     for k,T_ in(('33',30),('40',25)):
         l=L[k][1]                                             # the slow chip's own lead
-        if k=='33': need('33 MHz: ADS# at the end of T1',T_+l-20-p('cpu_ads_n')); need('33 MHz: address at the end of T1',T_+l-26.6-p(r'la\[\d+\]'))
-        else: need('40 MHz: ADS# at the end of T1',T_+l-20-p('cpu_ads_n','^ads_q')); need('40 MHz: address a clock later',2*T_+l-26.6-p(r'la\[\d+\]'))
+        if k=='33': need('33 MHz: ADS# at the end of T1',T_+l-20-p('cpu_ads_n')); need('33 MHz: address at the end of T1',T_+l-adr)
+        else: need('40 MHz: ADS# at the end of T1',T_+l-20-p('cpu_ads_n','^ads_q')); need('40 MHz: address a clock later',2*T_+l-adr)
         need(k+' MHz: BLAST# after a burst word',(T_ if k=='33' else 2*T_)+l-20-p('cpu_blast_n')); need(k+' MHz: write ends before the address moves',T_/2+5.5-l-rise-7.9)
         need(k+' MHz: BRDY#, KEN#, BOFF# at the 486',T_-l-c.out('cpu_(boff_n|brdy_n|ken_n|eads_n)')[1]-1.3-5)
     for k in L: need(k+' MHz: the 486 keeps its signals long enough',3+2+c.inp('cpu_(ads_n|blast_n|lock_n|wr|dc|mio|a31)')[0]*FAST-hi[k]); need(k+' MHz: and so does the FPGA',lo[k]+c.out('cpu_(boff_n|brdy_n|ken_n|eads_n)')[0]*FAST+.6-3)

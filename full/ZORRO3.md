@@ -1,10 +1,10 @@
 # Zorro II and Zorro III on one card
-**The logic is written and simulated with the whole card; the schematic and the board in `kicad/` do not have it yet** and are Zorro II only. Bus facts are from Dave Haynie's
+The logic is simulated with the whole card, and it is on the board: U40, with U16-U18 and U44 between it and the slot. Bus facts are from Dave Haynie's
 Zorro III specification and its addendum.
 
 ## How it works
 - `rtl/fpga_zorro.v`, a MachXO2-1200 in TQFP-144 (-6 grade), is the card's end of the bus. It needs no flash chip and starts at once. The shared memory stays in `fpga_bridge` (`rtl/janus_port.v`).
-- **It finds out by itself**: pin 91 is ground in a Zorro II slot and floats in a Zorro III one. A jumper holds it to Zorro II.
+- **It finds out by itself**: pin 91 is ground in a Zorro II slot and floats in a Zorro III one. JP6 holds it to Zorro II.
 - Both are configured at E80000 with Zorro II cycles. Kickstart 3.2 writes register 48 and then a word to 44; the card is on after the second.
 - On Zorro III it is a 512 KB board that takes 8 to 32 bits at once, asserts /CINH, and holds the PC off for as long as /LOCK joins two cycles. No burst cycles.
 - Reads of the shared memory start before the byte strobes. Registers wait for them, as reading some has an effect.
@@ -14,13 +14,17 @@ Zorro III specification and its addendum.
   same words, /SLAVE within 25 ns, off the bus 15 ns after /FCS, cycles for other cards left alone. A 32-bit read every 260 ns, a write every 220.
 - Kickstart 3.2 on an emulated A3000 finds the card and passes `sim/amiga.sh`, every access a Zorro III cycle on this Verilog (`Z3=1 Z3CARD=1`).
 - Commodore's janus.library, AutoLoad and DOSServ, unaltered, work over it: DOS fills a hard disk kept on the Amiga and then starts from it (`sim/janus.sh` with `DISK=1`).
+- With the delays of chips and tracks (`sim/timing.sh`) on both buses. This found a fault that would have kept the card from ever being found in a Zorro III slot: the gate at /SLAVE held
+  it off whenever /FCS was high, as it is while Kickstart sets the card up. It now acts only once the card has its address.
+
+## Letting go of the bus
+The specification gives 15 ns after /FCS. The chip and a buffer behind it need up to 23, so five gates (U45-U49, 74LVC1G0832) switch the buffers, /SLAVE, /DTACK and /CINH off straight from /FCS.
+/SLAVE comes 21 ns after /FCS at the latest, of 25 allowed (`tools/xo2times.py`; the chip's pads are estimated).
+
 ## Still open
-- **Letting go of the bus**: the specification gives 15 ns after /FCS. The chip and a buffer behind it need up to 23. The buffers' enable needs a fast gate of its own
-  (74LVC, from /FCS), on the board.
-- /SLAVE comes after about 19 ns of the 25 allowed, buffers on both sides and the chip's pads (estimated) included.
 - Never on a real Zorro III bus. Buster chips differ from each other.
 
-Size: 235 of 1280 logic cells, about 85 of 107 pins; 98 MHz or more where 50 is needed (`zorro.sh`). `fpga_bridge` then uses 82 pins of 98.
+Size: 235 of 1280 logic cells, 92 of 107 pins; 110 MHz or more where 50 is needed (`zorro.sh`). `fpga_bridge` then uses 82 pins of 98.
 
 Below is the study made before.
 

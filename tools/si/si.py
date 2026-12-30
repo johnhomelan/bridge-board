@@ -176,10 +176,10 @@ def cross(B,vic,held,st='normal',limit=14):
                 w=near(v,('a',l,(x0,y0),(x1,y1)))
                 if w and w[0]<1.2: m=interp(k,w[0]); tot[n]+=w[1]*(m[1]/F[l][1] if m else 0)
     ag=[n for n,x in tot.most_common(limit) if x>1.0]; o=[]; seg=[]; pins,N=circuit(B,vic,'v',None,o,seg); us=lambda n:[f'{r}.{q}' for r,q,_,_ in B.pad[n] if r[0]=='U']
-    order={'SR':('U1',),'P_':('U5',),'LA':('U8','U9'),'LB':('U9','U8'),'LD':('U12','U13')}
+    order={'SR':('U1',),'P_':('U5',),'LA':('U8','U9'),'LB':('U9','U8'),'LD':('U12','U13'),'ZS':('U16',)}
     def drv(n):
         c=[u for u in us(n) if u.split('.')[0] in order.get(n[:2],())]; src=[u for u in us(n) if u.split('.')[0] in('U1','U2')]; return (c or src or us(n) or [f'{B.pad[n][0][0]}.{B.pad[n][0][1]}'])[0]
-    d=drv(vic) if vic!='P_CLK' else 'R35.2'; pulse(o,'vd',N(pins[d]),40 if vic!='P_CLK' else 73,1e-9,hold=3.3 if held else 0)
+    RS={'P_CLK':'R35.2','H_CLK':'R118.2','CLK50_Z':'R116.2','CLK50_V':'R117.2'}; d=RS.get(vic) or drv(vic); pulse(o,'vd',N(pins[d]),73 if vic in RS else 40,1e-9,hold=3.3 if held else 0)
     for i,n in enumerate(ag): p,M=circuit(B,n,f'a{i}',None,o,seg); dd=drv(n); R,tr=STR[kind(dd.split('.')[0])][st]; pulse(o,f'ad{i}',M(p[dd]),R,tr,inv=False)
     kn=0
     for i in range(len(seg)):
@@ -203,7 +203,7 @@ if __name__=='__main__':
         with Pool(2) as p: res=p.map(one,jobs(B,ex,fx),chunksize=4)
         print(len(res),'runs'); table(res); json.dump(res,open(os.environ.get('SAVE','/tmp/si.json'),'w'))
     if sys.argv[1]=='cross':
-        for v in ('SR_WE_n','SR_OE_n','P_CLK','CLK50_C','CLK50_B','PI_CLK','LK_CB0','CPU_BRDY_n','P_ADS_n','Z_AS_n','ISA_IOW_n','ISA_MEMW_n'):
+        for v in ('SR_WE_n','SR_OE_n','P_CLK','H_CLK','CLK50_Z','CLK50_V','VR_WE_n','VR_OE_n','ZS_FCS_n','V_SEL','V_OK','CLK50_C','CLK50_B','PI_CLK','LK_CB0','CPU_BRDY_n','P_ADS_n','ZS_AS_n','ISA_IOW_n','ISA_MEMW_n'):
             if v not in B.tr: continue
             for st in('normal','strong'):
                 r=[cross(B,v,h,st) for h in(0,1)]; print(f'{v:11} {st:7} pushed up {max(r[0][3].values())/1000:.2f} V, pulled down {max(r[1][3].values())/1000:.2f} V   neighbours: '+' '.join(r[0][2][:7]),flush=True)

@@ -3,16 +3,16 @@
 **Status: Verilog simulated and fitted to the chips. In simulation it boots FreeDOS from floppy and
 hard disk. Schematic drawn, PCB laid out on 6 layers. Nothing built.**
 
-**The Verilog is now ahead of the schematic and the board.** It has two more FPGAs, one for video (`VIDEO.md`) and one for the Amiga's bus, Zorro II or III (`ZORRO3.md`).
-`kicad/`, the factory files and the sections below on video, pins and layout still describe the card with two. The last Verilog for that board is commit `2550314`;
-`sim/timing.sh` and `sim/gate.sh`, which need a board's real delays, work only there until the new one is laid out.
+Four FPGAs, all in packages that can be soldered with an iron:
 
-Two LFE5U-45F-6TG144, joined by 12 wires (`rtl/link.v`):
-
-| FPGA | Does | Pins of 98 |
+| FPGA | Does | Pins used |
 |---|---|---|
-| `fpga_cpu` | 486 bus, SRAM, DMA (2x 8237), interrupts (2x 8259), 8254, CMOS clock, keyboard, VGA registers and memory, BIOS loader | 98 |
-| `fpga_bridge` | Zorro II, Janus registers and 128 kB shared RAM, ISA bus, DRQ and IRQ inputs, wires to the Pico | 95, and 3 for its flash |
+| U1 `fpga_cpu`, LFE5U-45F-6TG144 | 486 bus, SRAM, DMA (2x 8237), interrupts (2x 8259), 8254, CMOS clock, keyboard, BIOS loader | 98 of 98 |
+| U2 `fpga_bridge`, LFE5U-45F-6TG144 | Janus registers and 128 kB shared RAM, ISA bus, DRQ and IRQ inputs, speaker | 82, and 3 for its flash, of 98 |
+| U40 `fpga_zorro`, LCMXO2-1200HC-6TG144 | the Amiga's bus, Zorro II or III by itself (`ZORRO3.md`) | 92 |
+| U41 `fpga_video`, LCMXO2-4000HC-6TG144 | VGA with its own 1 MB SRAM, wires to the Pico (`VIDEO.md`) | 110, all it has but JTAG |
+
+U1 and U2 are joined by 12 wires (`rtl/link.v`), U2 and U40 by 25; U41 sits on the 486's local bus. An older card with two FPGAs is in the history, commit `2550314`.
 
 It replaces the Zorro + ISA card; it is not an add-on for it.
 
@@ -85,51 +85,20 @@ Zorro II memory space (200000-9FFFFF), which accelerators normally cache.
 - The card's Zorro side was designed for 7.09 MHz 68000 bus timing, which the Vampire has to keep to for any Zorro card.
 
 ## Video: VGA in the PC, HDMI out
-*This is the board as laid out. For what comes next see `VIDEO.md`.*
+A VGA with VESA modes in an FPGA of its own, U41, and a Raspberry Pi Pico 2 (U39) that makes the HDMI picture. Modes, speeds and limits: `VIDEO.md`.
 
-On the card, with a jumper to turn it off. All the BIOS's modes to 640 x 480 in 16 colours and 320 x 200 in 256, and mode X; no SVGA.
-
-- `rtl/vga.v`, in `fpga_cpu`: a VGA's registers and planar memory logic. The 256 kB of video memory are hidden parts of the
-  SRAM, so they cost nothing.
-- **256 colours at local-bus speed.** In the BIOS's 320 x 200 mode the 486 reads and writes video memory directly, 32 bits wide,
-  as fast as any other uncached memory: three clocks a write, 43 MB/s at 33 MHz and 52 at 40 on the test bench.
-- The card notes which words have changed and sends those, as they are by then, to `fpga_bridge` and on over three wires (25 MHz
-  clock, two data) to a **Raspberry Pi Pico 2** (U39). Anything overwritten before its turn is never sent. The Pico keeps
-  its own copy and makes the HDMI signal with its HSTX pins, in the full 18-bit colour of a VGA. Firmware in `pico/`.
-- The HDMI side is always 60 Hz: 640 x 480, or 720 x 480 while the PC shows 720 dots, as in 80-column text. Modes of 400 or 350
-  lines have black bars above and below. Going from one width to the other makes the monitor blink, like any change of mode.
-- It is a DVI signal on an HDMI socket: picture only, and the monitor is not asked what it can show.
-- The three wires only go one way. The card also sends the whole picture again about twice a second, so an error or a late
-  start puts itself right.
-- **JP5 fitted: video off.** A0000-BFFFF, 3B0-3DF and C0000-C7FFF then belong to a VGA card in an ISA slot. The Pico can be
-  left out.
+- It is a DVI signal on an HDMI socket: picture only, and the monitor is not asked what it can show. For a VGA monitor use an HDMI-to-VGA adapter.
+- **JP5 fitted: video off.** A0000-BFFFF, 3B0-3DF and C0000-C7FFF then belong to a VGA card in an ISA slot. The Pico can be left out.
 - The Janus colour and mono screens and the A0000 buffer come first where the Amiga has them switched on.
 - The flash needs a VGA BIOS at C0000, for example the LGPL one from the Bochs project (`sim/vga.sh` shows how).
-- Part of the video memory lies under E0000-EFFFF, so the VGA is off if the flash holds a BIOS there. The usual 64 kB ones do not.
-
-Limits:
-- The Pico's frames are not in step with the retrace bit in port 3DA, nor at the PC's 70 Hz, so fast animation may tear.
-- The wires carry 5 MB/s or so: a whole 320 x 200 picture in about 13 ms, a whole 640 x 480 one in about 30.
-- After a read in 256 colours the latches hold only the bytes that were read, where a real VGA loads all four.
-- Palette and scroll changes are taken once a frame. Effects that change them in the middle of a frame do not show.
-- The border colour is black.
-- 16-colour modes and mode X go through the planar logic and a queue of 32 SRAM words, so that the bus changes hands once for many
-  writes. At 40 MHz: 5.1 MB/s in single bytes, 7.4 in double words; at 33 MHz 4.2 and 5.9. Reads in these modes are slow.
 - Some televisions expect 720 x 480 in the narrower video range and will lose the darkest and brightest shades.
 - J8 has 0.5 mm pins: it can be soldered with an iron, but needs flux and care.
 
 Pico firmware: `PICO_SDK_PATH=... cmake -S full/pico -B build/pico && cmake --build build/pico`, then copy `bridge_hdmi.uf2` to
-the Pico with its button held down. **It has never run on a real Pico.** What has been checked:
-- `pico/vga_core.c`, which decodes the words and draws the lines, is the same code in the simulation, and so is `pico/hdmi.h`,
-  which makes the HDMI commands. The simulation expands them and checks every sync symbol and dot of the frame.
-- `pico/check_timing.py`: the wires are read correctly with data up to 6 ns early or late, and drawing a line takes at most
-  92% of the time there is, by emulating the compiled code with the Cortex-M4's timing table. That is tight. If a line is
-  late an old one is shown in its place; the monitor stays in step.
-- `pico/main.c` (DMA, clocks, HSTX set-up, the two cores) has only been compiled. Its HSTX set-up follows Raspberry Pi's
-  `dvi_out_hstx_encoder` example.
+the Pico with its button held down. **It has never run on a real Pico.** `pico/check_timing.py` emulates the compiled code; `pico/main.c` (DMA, clocks, HSTX set-up, the two cores) has only been compiled.
 
 ## Schematic
-`kicad/`, 13 sheets, drawn by `tools/gen_full.py`, which also writes `cpu.lpf`, `bridge.lpf` and the parts list.
+`kicad/`, 15 sheets, drawn by `tools/gen_full.py`, which also writes the four `.lpf` files and the parts list.
 `tools/check_full.py` compares KiCad's netlist with the intended one and follows the 486, memory, Zorro and ISA lines from
 end to end. KiCad ERC: 0 errors, 6 expected warnings (486 outputs into the two-way pins of U6).
 
@@ -164,25 +133,27 @@ estimated from their data sheets, not maker's models, so take the numbers as a g
 
 | Settled at the listener after | weak | normal | strong |
 |---|---|---|---|
-| Address, at the SRAMs | 8.1 ns | 5.5 ns | 9.7 ns |
-| Data read, at the buffers | 5.5 ns | 5.5 ns | 5.7 ns |
-| WE#, OE# | 7.9 ns | 6.0 ns | 3.7 ns |
+| Address, at the SRAMs | 7.0 ns | 6.4 ns | 10.8 ns |
+| Address, at `fpga_cpu` | 8.6 ns | 9.0 ns | 9.1 ns |
+| Data read, at the buffers | 6.7 ns or less | 6.7 ns or less | 6.5 ns |
+| WE#, OE# | 8.3 ns | 5.7 ns | 4.7 ns |
 
-**The address lines ring** (1.2 V below ground with normal chips, 1.7 V with strong ones; the SRAM allows 2 V for 2 ns), so the card
-has to wait for them. The next word of a burst, the tightest step, then needs 52 ns at worst:
+**The address lines ring** (1.0 V below ground with normal chips, 1.4 V with strong ones, 2.0 V on the first chip select; the SRAM allows 2 V for 2 ns), so the card
+has to wait for them. With the video chip on them the lines are longer than on the card before, and data settle about a nanosecond later. Verdict, from the bench with all delays:
 
-| Bus | Have | Verdict |
-|---|---|---|
-| 25 MHz | 80 ns | safe |
-| 33 MHz | 60 ns | safe, 8 ns over |
-| 40 MHz | 75 ns, one clock more a word than the others | safe; the 50 ns of two clocks would not be with slow chips |
+| Bus | Verdict |
+|---|---|
+| 25 MHz | safe |
+| 33 MHz | safe; the tightest path, the address into `fpga_cpu`, has 1.4 ns over |
+| 40 MHz | safe, with its one clock more a word; the tightest path has 2.0 ns over |
 
-- With all neighbours switching at once WE# and OE# move by at most 0.44 V and the 486's clock by 0.24 V, against 0.8 V allowed.
+- With all neighbours switching at once WE# and OE# move by at most 0.34 V, the video SRAM's WE# by 0.48 V, the 486's clock by 0.10 V and the video chip's copy of it by 0.22 V, against 0.8 V allowed. ISA_IOW# reaches 0.84 V, but only if lines that stand still during a write all switch at once.
+- The 486's clock goes from one pin through R35 to the 486 and through R118 to the video chip, which sees each edge about 1 ns earlier. Neither end rings (`tools/si/clk.py`).
 - 74LVCH162245A in place of U8-U11 (same pins, 30 ohm built in) would damp the ringing but settle too late: 12 ns on the address lines before they were laid again.
 - `tools/memroute.py` lays every memory line chip after chip along the two rows; Freerouting had joined them like a tree. That
-  took the worst dip below ground from 2.15 to 1.72 V and cleaned up WE# and OE#, but did not shorten the settling.
+  took the worst dip below ground on the older card from 2.15 to 1.72 V and cleaned up WE# and OE#, but did not shorten the settling.
 - The 486 must see each clock edge a little before the FPGA does. How much depends on the routes inside the FPGA, which nextpnr reports but does not
-  check. `tools/pintimes.py` adds them up from its delay file: 4 ns, and at least 1.2 ns to spare on every path of the 486 and the SRAM in the images
+  check. `tools/pintimes.py` adds them up from its delay file: 3 to 4 ns, and at least 1.4 ns to spare on every path of the 486 and the SRAM in the images
   that `build.sh` makes now. It refuses a placement with less than 1 ns. **Until this was looked at the images had a lead of 10 ns instead of the 2.5 meant,
   and would have failed at any speed**: the 486 moved its address while the SRAM was still being written.
 - Pad delays are Project Trellis's, the clock tree is worked out from Lattice's data sheet and the fastest chip is taken as twice as fast as the slowest.
@@ -224,7 +195,7 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
   16 KB passed over and back, 200 interrupts one way and 100 the other, a key, and one counter that both raise 1000 times behind a TAS/XCHG lock.
 - `sim/janus.sh`: Commodore's own Binddrivers and janus.library 36.83 on that Amiga, its pc.boot on the 486. They find each other through the card with the add-on ROM
   `bios/janusrom.asm` in the flash at C8000: see `simulation/README.md`, which also says how to set all of this up and run it. With `COPY` DOS copies files to and from the Amiga, with `DISK` its hard disk is a file there. Passes under AROS on a 68000 and Kickstart 3.2 on a 68030.
-- `tools/pcb_full.py` places the 347 parts on a 294 x 106 mm board and discards any routing: no overlaps, no clearance errors.
+- `tools/pcb_full.py` places the 413 parts, 166 of them on the back, on a 294 x 106 mm board and discards any routing: no overlaps, no clearance errors.
   `tools/pins_full.py` then exchanges FPGA pins and buffer channels so that fewer wires cross, and `tools/gen_full.py` draws the
   schematic to match.
 - The rear edge is 25.4 mm past ISA pin A1, as on PC cards, with two holes (H1, H2) for a standard ISA bracket, Keystone 9202. Two
@@ -232,16 +203,18 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
   an opening for the HDMI plug. Not tried in a real A2000.
 - **Layout: 6 layers** (signals, GND, signals, signals, supplies, signals), 0.16 mm tracks, 0.15 mm gaps, 0.5 mm vias with 0.2 mm holes, which leaves the
   0.15 mm of copper round a hole that PCBWay asks for (`tools/fabfix.py`).
-  A 4-layer attempt stayed at about 190 connections to sort out in each pass after twelve passes. `tools/route_full.py` prepares the supplies, Freerouting 1.9.0 did
-  the bulk, `tools/finish_full.py` closed the last 14 connections, `tools/edge5v.py` strengthened the +5 V contacts, `tools/memroute.py`
-  laid the memory lines again and `tools/labels.py` placed the part numbers.
-- `tools/audit_full.py` and KiCad's rule check: all 2494 pins as in the schematic, nothing open, no shorts, no gaps too small. What
-  is left: harmless track ends, three labels that touch another line, and about 210 notes that the solder mask is open between the contacts, which is meant. Height 106.0 mm, 98.2 mm above the edge connector.
-- `tools/review.py` looks for what the rule check does not judge. Voltage lost in the supply layers: 26 mV at most. One hole
-  (U26 pin 16) still sits in a solder pad and seven touch one: use a little more solder there.
+  A 4-layer attempt with the older card did not converge. `tools/route_full.py` prepares the supplies, Freerouting 1.9.0 did
+  the bulk, `tools/memroute.py` laid the memory lines again chip after chip and closed the last seven connections, `tools/edge5v.py` strengthened the
+  +5 V contacts and `tools/labels.py` placed the part numbers.
+- `tools/audit_full.py` and KiCad's rule check: all 3006 pins as in the schematic, nothing open, no shorts, no gaps too small. What
+  is left: 12 harmless track ends, two labels that touch another line, and about 200 notes that the solder mask is open between the contacts, which is meant. Height 106.0 mm, 98.2 mm above the edge connector.
+- `tools/review.py` looks for what the rule check does not judge. Voltage lost in the supply layers: 24 mV at most. One hole
+  (C148 pin 1) still sits in a solder pad and fourteen touch one: use a little more solder there.
 - **5 V chips:** an early DX2-66 may draw 1.9 A, and Q3 then loses up to 0.11 V. Measure 5 V at the slot first; the chip wants 4.75 V.
   A 3.45 V chip is the better choice.
-- `sim/gate.sh`: the same bench on the cells Yosys made of the Verilog, before placement. The BIOS image and the ISA reset pulse are shortened.
+- `sim/timing.sh`: the bench with the real delays of chips, tracks and the four placed FPGAs. Ten combinations of slow and fast chips over the three bus speeds and both Zorro slots passed with the older card's
+  track figures; the ones that matter most were run again with this board's.
+- `sim/gate.sh` runs the bench on the cells Yosys made of the Verilog. **It has not been brought up to four FPGAs yet**; it last passed with the older card.
 - `tools/powerup.py`: the supplies in ngspice, 5 V rising in 0.2 to 20 ms. No overshoot, no dips, 3.7 A at most with a 3.45 V chip and 6.8 A for a
   moment with a 5 V one if 5 V appears in 0.2 ms. Lattice wants the flash's 3.3 V up before the 1.1 V: typically 0.23 ms in hand. With every tolerance the wrong
   way it is 0.2 ms late; the FPGA then still spends its own start-up time (up to 33 ms) before it reads. If an FPGA fails to load when cold but loads with SW1 or
@@ -249,11 +222,11 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
 - FPGA pins: all 144 agree with Lattice's table FPGA-SC-02034, the 98 signal pins with Project Trellis as well. The Zorro edge agrees with LIV2's RIPPLE IDE
   card in position, side and signal of all 100 contacts, the ISA edge with KiCad's, the 486 socket's orientation with ST's top view.
 - `tools/fab.sh` makes the files for PCBWay in `fab/` and `tools/gerbcheck.py` reads them back with gerbonara, rebuilds the connections from copper and holes
-  alone and compares: 2502 pins, nothing open, nothing joined, 0.150 mm between nets, 0.30 mm from a hole's edge to other copper.
+  alone and compares: 3014 pins, nothing open, nothing joined, 0.151 mm between nets, 0.30 mm from a hole's edge to other copper.
 - The contacts end 0.8 mm from the edge (`tools/fingers.py`), clear of a 45 degree bevel.
 - `build.sh` stops if synthesis leaves a signal unconnected. It once did, in the VGA's port decoding, and no simulation could show it.
 - The boot and DOS simulations run everything on one clock; bus speeds are the bench's job.
-`build.sh`: on the schematic's pins `fpga_cpu` reaches 65 MHz where 40 is needed and `fpga_bridge` 69 where 50 is needed.
+`build.sh`: on the board's pins `fpga_cpu` reaches 66 MHz where 40 is needed and `fpga_bridge` 79 where 50 is needed. `zorro.sh`: 122 where 50 is needed. `video.sh`: 53 where 50 is needed, with a stand-in for the MachXO2-4000.
 
 ## Programming and first power-up
 `build.sh` leaves `cpu.bit` and `bridge.bit` in `build/full`. They are compressed and set for a 38.8 MHz flash clock, so that each FPGA is awake about 75 ms after it
@@ -264,6 +237,7 @@ starts to read. ecppack's own settings take 4 seconds, and the Amiga would have 
 | U3, through J5 | 000000 | `cpu.bit` |
 | U3, through J5 | 200000 | BIOS image from `sim/mkimage.py`: VGA BIOS at C0000, `bios/janusrom.asm` assembled at C8000, PC BIOS at F0000, as `sim/janus.sh` makes it |
 | U4, through J6 | 000000 | `bridge.bit` |
+| U40, U41, through J9, one chain | inside the chips | made with Lattice's Diamond from `rtl/fpga_zorro.v` and `rtl/fpga_video_top.v` with the pins in `zorro.lpf` and `video.lpf`. **Not done yet** |
 
 A JTAG adapter with 3.3 V signals is needed. Before the 486 and the Pico go in, measure 3.3 V, 2.5 V, 1.1 V and the 486's supply at the socket, with JP3 open.
 Then start with JP1 open (25 MHz).
