@@ -9,17 +9,36 @@ Nothing here has been tried on a real card yet.
 | `video.jed`, `zorro.jed` | U41, U40 | `full/diamond/build.sh` (Lattice Diamond, free licence) |
 | `bridge_hdmi.uf2` | Pico 2 | the Pico SDK, see README |
 
-Diamond 3.14 for Linux is made for Red Hat 7.9 and 8.8 and Ubuntu 20.04 and 22.04. Download it from latticesemi.com with a free account. On Ubuntu turn the RPM into a package:
+Diamond 3.14 for Linux is made for Red Hat 7.9 and 8.8 and Ubuntu 20.04 and 22.04. Get the Linux RPM from latticesemi.com/diamond with a free account, and ask there for the free
+**node-locked** licence. It wants the network card's address (`ip link`, the 12 digits after `link/ether`, without the colons) and lasts a year. It comes by e-mail as `license.dat`.
 
-    sudo apt install alien
-    sudo alien --scripts diamond_3_14*.rpm
+### On Fedora
+Newer than anything Lattice supports, so give Diamond an Ubuntu 22.04 of its own inside Fedora. Toolbx does that; your home folder is the same inside and out.
+
+    sudo dnf install toolbox git
+    git clone https://github.com/johnhomelan/bridge-board
+    toolbox create --distro ubuntu --release 22.04 diamond
+    toolbox enter diamond
+
+The rest is typed inside it, as on Ubuntu itself. `exit` leaves it, `toolbox rm -f diamond` removes it and Diamond with it.
+
+### On Ubuntu, or inside that toolbox
+    sudo apt update
+    sudo apt install alien csh python3 libxt6 libxi6 libxft2 libxext6 libxrender1 libsm6 libice6 libfontconfig1 libfreetype6 libglib2.0-0 libusb-0.1-4
+    cd ~/Downloads
+    sudo alien --scripts diamond*.rpm
     sudo dpkg -i diamond*.deb
+    ls /usr/local/diamond
+    sudo cp license.dat /usr/local/diamond/3.14/license/
+    cd ~/bridge-board
+    full/diamond/build.sh
 
-Ask Lattice for the free node-locked licence. It wants the network card's address (`ip link`, the 12 digits after `link/ether`, without colons) and lasts a year. Put `license.dat` into
-`/usr/local/diamond/3.14/license/`. Then `full/diamond/build.sh` makes both files and prints how fast each chip may run. **The video chip needs 50 MHz: do this before ordering boards.**
+Turning the RPM into a package takes a while and needs some 15 GB of free disk. If `ls` shows another name than 3.14, use that. `build.sh` makes both files and prints how fast each chip may run.
+**The video chip needs 50 MHz: do this before ordering boards.**
 
 ## 2. The adapter
-Any USB JTAG adapter with 3.3 V signals that openFPGALoader knows (`openFPGALoader --list-cables`), for example an FT232H board. Install it with `sudo apt install openfpgaloader`.
+Any USB JTAG adapter with 3.3 V signals that openFPGALoader knows (`openFPGALoader --list-cables`), for example an FT232H board. On Ubuntu: `sudo apt install openfpgaloader`. On Fedora, outside the toolbox:
+`sudo dnf copr enable mobicarte/openFPGALoader`, then `sudo dnf install openFPGALoader`.
 
 | Header pin | | FT232H |
 |---|---|---|
