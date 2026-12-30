@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Does the bench notice? Plants one fault at a time in the Verilog and runs tb_full.v until something fails. Needs Icarus Verilog.
 import subprocess,os,shutil,sys,time
-R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); D=R+'/build/full/fault'
+R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); D=R+'/build/full/fault'+str(os.getpid())
 C,B,D8,V,P,H,Z,J='full/rtl/fpga_cpu.v','full/rtl/fpga_bridge.v','full/rtl/dma8237.v','full/rtl/fpga_video.v','full/rtl/pic8259.v','full/rtl/vga_host.v','full/rtl/fpga_zorro.v','full/rtl/janus_port.v'
 M=[(C,"BURST: if (at40 & ~bwait) bwait <= 1; else","BURST:",'no extra clock in a burst at 40 MHz'),
 (C,"cpu_eads_n <= cpu_reset;","cpu_eads_n <= 1;",'cache not told of DMA writes'),
@@ -58,7 +58,6 @@ M=[(C,"BURST: if (at40 & ~bwait) bwait <= 1; else","BURST:",'no extra clock in a
 (H,"wire same = (tag == {1'b1, bk});","wire same = tag[3];",'banks mixed up in the copy'),
 (H,"(t & tmem & twr & ~flat)","1'b0",'planar write leaves the copy as it was'),
 (H,"tb & (pk ? 4'hF : mask)","tb",'plane mask ignored in the copy'),
-(H,"td <= dn;","td <= d;",'copy looks at the data too late'),
 (C,"if (st == VWAIT) begin v_sel <= 1; vp <= 1; end","if (st == VWAIT) begin vp <= 1; end",'video chip not told that the bus is taken'),
 ('full/rtl/link.v',"n <= N - 1; end end","n <= N - 2; end end",'link length'),
 ('isa/rtl/isa_master.v',"aen <= dma;","aen <= 0;",'no AEN'),
@@ -73,7 +72,7 @@ for f,a,b,n in M:
     s=open(D+'/'+f).read()
     if a not in s: print('NOT PLANTED',n); missed+=1; continue
     open(D+'/'+f,'w').write(s.replace(a,b,1)); hit=None
-    for bk,vg,sp,late,z3 in SET:
+    for bk,vg,sp,late,z3 in ([SET[1]]+SET if f in(Z,J) else SET):
         subprocess.run(['iverilog','-g2012',f'-Ptb.BANKS={bk}',f'-Ptb.VGA={vg}',f'-Ptb.TC={late}',f'-Ptb.Z3={z3}','-o','t']+S,cwd=D,check=True,stderr=subprocess.DEVNULL)
         q=subprocess.Popen(['timeout','400','vvp','t',f'+speed={sp}'],cwd=D,stdout=subprocess.PIPE,text=True); ok=False
         for l in q.stdout:

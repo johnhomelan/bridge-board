@@ -172,7 +172,7 @@ module board #(parameter ROM_BYTES = 262144, parameter BANKS = 1, parameter TC =
     wire f3 = (fitted & ~`PIN(p_soe, soe)) & (~`PIN(p_db, db) & ~`PIN(p_dtc, dtc));                 // data: SRAM and 486 buffer
     wire f4 = c_doe & ~db & dtc;                               // 486 data pins and buffer
     wire f5 = (~dio & ~did & u_z.live & u_z.dv) | (~amo & ~amd & u_z.on3 & u_z.av) | (u_z.xoe & u_br.u_j.xoe)      // buffer or bridge against the Zorro FPGA
-        | (~amo & amd & (z_ma | ~z3_bus | ~z_as_n)) | (~dio & did & (z_ma | (z_doe & ~z_read)));                    // the card against the Amiga
+        | (~amo & amd & (z_ma | ~z_doe & ~z_fcs_n | ~z3_bus | ~z_as_n)) | (~dio & did & (z_ma | (z_doe & ~z_read)));                    // the card against the Amiga
     wire f6 = u_br.adoe & ~`PIN(idb_p, idb) & ~`PIN(idd_p, idd);
     wire f7 = ~c_reset & atc & ~c_float;                       // address: buffer and 486
     wire f8 = ~c_reset & ~atc & c_float & ~c_ads_n;
