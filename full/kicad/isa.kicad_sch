@@ -3593,7 +3593,7 @@
     (pts (xy 269.24 38.1) (xy 266.7 38.1)) 
     (stroke (width 0) (type default)) 
     (uuid d9fda281-25e5-5939-8cd0-b0ce30fac84a)) 
-  (global_label "ISA_MEMW_n" 
+  (global_label "ISA_MEMR_n" 
     (shape bidirectional) 
     (at 266.7 38.1 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3602,7 +3602,7 @@
     (pts (xy 269.24 40.64) (xy 266.7 40.64)) 
     (stroke (width 0) (type default)) 
     (uuid 0dab9320-db3a-559c-aaef-ef1b45a01d1b)) 
-  (global_label "ISA_MEMR_n" 
+  (global_label "ISA_MEMW_n" 
     (shape bidirectional) 
     (at 266.7 40.64 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3647,7 +3647,7 @@
     (pts (xy 269.24 53.34) (xy 266.7 53.34)) 
     (stroke (width 0) (type default)) 
     (uuid 8c1bef2f-3dc1-5545-bd9e-d37b33dc5d4e)) 
-  (global_label "ISA_IOW_n" 
+  (global_label "ISA_AEN" 
     (shape bidirectional) 
     (at 266.7 53.34 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3656,7 +3656,7 @@
     (pts (xy 269.24 55.88) (xy 266.7 55.88)) 
     (stroke (width 0) (type default)) 
     (uuid 05e3f596-5b84-5855-a355-3aa086bdba35)) 
-  (global_label "ISA_IOR_n" 
+  (global_label "ISA_IOW_n" 
     (shape bidirectional) 
     (at 266.7 55.88 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3665,7 +3665,7 @@
     (pts (xy 269.24 58.42) (xy 266.7 58.42)) 
     (stroke (width 0) (type default)) 
     (uuid d405309f-d68f-5063-a767-1c2fb5696046)) 
-  (global_label "ISA_AEN" 
+  (global_label "ISA_IOR_n" 
     (shape bidirectional) 
     (at 266.7 58.42 180) 
     (effects (font (size 1.27 1.27)) (justify right)) 
@@ -3773,7 +3773,7 @@
     (pts (xy 299.72 38.1) (xy 302.26 38.1)) 
     (stroke (width 0) (type default)) 
     (uuid 8f916022-9ac5-5d4a-9b25-6505c48b9d6d)) 
-  (global_label "I_MEMW_n" 
+  (global_label "I_MEMR_n" 
     (shape bidirectional) 
     (at 302.26 38.1 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -3782,7 +3782,7 @@
     (pts (xy 299.72 40.64) (xy 302.26 40.64)) 
     (stroke (width 0) (type default)) 
     (uuid a77bd3d0-4776-5fe9-bcc5-93b2b19b9e9a)) 
-  (global_label "I_MEMR_n" 
+  (global_label "I_MEMW_n" 
     (shape bidirectional) 
     (at 302.26 40.64 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -3827,7 +3827,7 @@
     (pts (xy 299.72 53.34) (xy 302.26 53.34)) 
     (stroke (width 0) (type default)) 
     (uuid 871b5e19-4a60-57b4-967d-7130f13d9c61)) 
-  (global_label "I_IOW_n" 
+  (global_label "I_AEN" 
     (shape bidirectional) 
     (at 302.26 53.34 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -3836,7 +3836,7 @@
     (pts (xy 299.72 55.88) (xy 302.26 55.88)) 
     (stroke (width 0) (type default)) 
     (uuid 0b7877fe-0b5d-5442-a42a-d7646c5af518)) 
-  (global_label "I_IOR_n" 
+  (global_label "I_IOW_n" 
     (shape bidirectional) 
     (at 302.26 55.88 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -3845,7 +3845,7 @@
     (pts (xy 299.72 58.42) (xy 302.26 58.42)) 
     (stroke (width 0) (type default)) 
     (uuid 8c6fd01c-b869-596b-ada9-92309ec00a4e)) 
-  (global_label "I_AEN" 
+  (global_label "I_IOR_n" 
     (shape bidirectional) 
     (at 302.26 58.42 0) 
     (effects (font (size 1.27 1.27)) (justify left)) 
@@ -4052,14 +4052,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 53a305b8-ca53-5a7d-909e-a6e84e58bbc4) 
-    (property "Reference" "#PWR224" (at 289.56 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR223" (at 289.56 163.83 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 289.56 161.29 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 289.56 157.48 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 289.56 157.48 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/0046a805-bf64-5f04-b745-095c7f512511" 
-          (reference "#PWR224") 
+          (reference "#PWR223") 
           (unit 1))))) 
   (wire 
     (pts (xy 302.26 142.24) (xy 304.8 142.24)) 
@@ -4159,14 +4159,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 407d0c2b-5177-59a1-9077-b820a2eeac5b) 
-    (property "Reference" "#PWR225" (at 289.56 120.65 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR224" (at 289.56 120.65 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 289.56 113.284 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 289.56 116.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 289.56 116.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/0046a805-bf64-5f04-b745-095c7f512511" 
-          (reference "#PWR225") 
+          (reference "#PWR224") 
           (unit 1))))) 
   (wire 
     (pts (xy 276.86 127.0) (xy 274.32 127.0)) 
@@ -4273,14 +4273,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 4171f757-adc4-5283-b5b8-f39638ba16f2) 
-    (property "Reference" "#PWR226" (at 289.56 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR225" (at 289.56 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+5V" (at 289.56 184.404 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 289.56 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 289.56 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/0046a805-bf64-5f04-b745-095c7f512511" 
-          (reference "#PWR226") 
+          (reference "#PWR225") 
           (unit 1))))) 
   (wire 
     (pts (xy 276.86 198.12) (xy 274.32 198.12)) 
@@ -4344,14 +4344,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid f97fe135-6426-5f14-a031-edbe12ec8cc8) 
-    (property "Reference" "#PWR227" (at 289.56 227.33 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR226" (at 289.56 227.33 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 289.56 224.79 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 289.56 220.98 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 289.56 220.98 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/0046a805-bf64-5f04-b745-095c7f512511" 
-          (reference "#PWR227") 
+          (reference "#PWR226") 
           (unit 1))))) 
   (wire 
     (pts (xy 302.26 210.82) (xy 304.8 210.82)) 

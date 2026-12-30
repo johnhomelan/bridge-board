@@ -139,13 +139,15 @@ module board #(parameter ROM_BYTES = 262144, parameter BANKS = 1, parameter TC =
     assign za_c = (~amo & ~amd) ? za_l : 16'bz, zd_c = (~dio & ~did) ? zd_l : 16'bz;
     assign z_di = (~dio & did) ? zd_c : 16'hFFFF, z3_ad = {zd_l, za_l};
 `endif
-    wire dtn, cin; assign z_dtack = ~dtn, z_cinh = ~cin;
+    // the gates U45-U49, (A and B) or C: /FCS going high lets go of the bus
+    wire gsl, gdt, gci, gz3, gam, gdo; wire gfc = z_fcs_n | ~z3_bus; assign amo = (gfc & amd) | gam, dio = (gfc & amd) | gdo, z_slave_n = (gfc & gz3) | gsl;
+    wire dtn = gfc | gdt, cin = gfc | gci; assign z_dtack = ~dtn, z_cinh = ~cin;
     fpga_zorro u_z (.clk50(clk), .z_rst_n(z_rst_n), .z_as_n(z_as_n), .z_uds_n(z_uds_n), .z_lds_n(z_lds_n), .z_read(z_read), .z_doe(z_doe), .z_cfgin_n(z_cfgin_n), .z_fcs_n(z_fcs_n | ~z3_bus), .z_ds1_n(z_ds1_n | ~z3_bus), .z_ds0_n(z_ds0_n | ~z3_bus), .z_berr_n(z_berr_n),
-        .z_sense3(z3_bus), .z_fc(z_fc), .z_al(z_a[7:1]), .z_am(za_c), .z_d(zd_c), .z_slave_n(z_slave_n), .z_cfgout_n(z_cfgout_n), .z_dtack_n(dtn), .z_cinh_n(cin), .z3_on(), .led(), .am_oe_n(amo), .am_out(amd), .d_oe_n(dio), .d_out(did), .jp_z2_n(jp_z2_n), .jp_io_n(jp_io_n),
+        .z_sense3(z3_bus), .z_fc(z_fc), .z_al(z_a[7:1]), .z_am(za_c), .z_d(zd_c), .z_slave_n(gsl), .z_cfgout_n(z_cfgout_n), .z_dtack_n(gdt), .z_cinh_n(gci), .z3_on(gz3), .led(), .am_oe_n(gam), .am_out(amd), .d_oe_n(gdo), .d_out(did), .jp_z2_n(jp_z2_n), .jp_io_n(jp_io_n),
         .zs(zs), .busy(zbusy), .zrst(zrst), .zc(zcc), .zx(zx));
 `endif
 `ifdef DELAYS
-    // ISA
+    wire idb_p, idd_p, lh_p, ll_p;                             // ISA
     wire [15:0] if_r = u_br.adoe ? u_br.ado : 16'bz; wire [15:0] ifq, iw_, ir1, ir2, ir3, il_; dly #(16, 1, `D_IAD) x0 (if_r, ifq); dly #(16, 0, 0.3, 1.5, 0.3, 1.0) x1 (ifq, iw_);
     dly #(16, 0, 1.5, 6.0, 1.0, 3.0) x2 (iw_, il_); swt #(16, 5.5, 6.6, 2.0, 1.5) x3 (il_, ~idb & idd, i_dw);
     dly #(16, 0, 1.5, 6.0, 1.0, 3.0) x4 (i_dr, ir1); swt #(16, 5.5, 6.6, 2.0, 1.5) x5 (ir1, ~idb & ~idd, ir2); dly #(16, 1, `I_IAD) x6 (ir2, ir3); assign iad = u_br.adoe ? 16'bz : ir3;

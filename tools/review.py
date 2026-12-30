@@ -46,7 +46,7 @@ def pl(refs,net,total):
 at=lambda net: [(mm(v.GetPosition().x),mm(v.GetPosition().y)) for v in vias if v.GetNetname()==net]
 nearv=lambda net,ref,n: sorted(at(net),key=lambda q:math.dist(q,next((mm(p.GetPosition().x),mm(p.GetPosition().y)) for r,k,z,p in pads if (r,k)==(ref,n))))[:4]
 S=['U12','U13','U14','U15','U34','U35','U36','U37']
-print('3.3 V, 1.6 A: worst drop %.0f mV at %s'%sheet('+3V3',nearv('+3V3','L1','2'),pl(S,'+3V3',.35)+pl(['U1','U2'],'+3V3',.5)+pl([f'U{i}' for i in(8,9,10,11,16,17,18,20,21,22,23,24,6)],'+3V3',.75)))
+print('3.3 V, 1.9 A: worst drop %.0f mV at %s'%sheet('+3V3',nearv('+3V3','L1','2'),pl(S,'+3V3',.35)+pl(['U1','U2'],'+3V3',.5)+pl(['U41'],'+3V3',.15)+pl(['U42'],'+3V3',.1)+pl(['U40'],'+3V3',.05)+pl([f'U{i}' for i in(8,9,10,11,16,17,18,20,21,22,23,24,6)],'+3V3',.75)))
 print('1.1 V, 0.8 A: worst drop %.0f mV at %s'%sheet('+1V1',nearv('+1V1','L2','2'),pl(['U1'],'+1V1',.5)+pl(['U2'],'+1V1',.3)))
 print('486 supply, 1.5 A: worst drop %.0f mV at %s'%sheet('VCPU',nearv('VCPU','L3','2'),pl(['U5'],'VCPU',1.5)))
 f5=[(mm(p.GetPosition().x),123.4) for r,n,z,p in pads if r in('J1','J4') and z=='+5V']

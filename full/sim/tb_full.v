@@ -120,8 +120,11 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
     reg fcs = 1, ds1 = 1, ds0 = 1, z3a = 0, z3d = 0, jpz2 = (Z3 != 2); reg [2:0] zfc = 5; reg [31:0] z3o = 0, z3v; wire [31:0] z3i; wire dtk, cinh; integer zdl = 0, z3max = 0, z3n = 0; realtime z3t, z3b = 0;
     // A Zorro III cycle as short as the specification lets the bus controller make it: address out 15 ns before /FCS and 10 after, strobes 40 ns after it
     task z3cyc(input [31:0] ad, input r, input [3:0] ds, input [31:0] d, input lock, input mine); begin
-        za = {16'd0, ad[7:2], ~lock}; za[23:8] = 16'hxxxx; z3o = ad; z3a = 1; rd = r; zfc = 5; #15 fcs = 0; z3t = $realtime; #10 z3a = 0; z3o = 32'hx; #15 check(slv == ~mine, "Zorro III: /SLAVE within 25 ns"); check(cinh == mine, "not to be cached");
-        if (~r) begin z3o = d; z3d = 1; end #(zdl) zdoe = 1; #10 {uds, lds, ds1, ds0} = ~ds; if (mine) begin fork : w begin wait (dtk); disable w; end begin #2000 check(0, "/DTACK"); disable w; end join
+        za = {16'd0, ad[7:2], ~lock}; za[23:8] = 16'hxxxx; z3o = ad; z3a = 1; rd = r; zfc = 5; #15 fcs = 0; z3t = $realtime; #10 z3a = 0; z3o = 32'hx; #15 check(slv == ~mine, "Zorro III: /SLAVE within 25 ns"); `ifndef DELAYS
+        check(cinh == mine, "not to be cached");
+`endif
+       
+        if (~r) begin z3o = d; z3d = 1; end #(zdl) zdoe = 1; #10 {uds, lds, ds1, ds0} = ~ds; if (mine) begin fork : w begin wait (dtk); check(cinh, "/CINH before /DTACK"); disable w; end begin #2000 check(0, "/DTACK"); disable w; end join
             #10 z3v = z3i; end else #300; fcs = 1; {uds, lds, ds1, ds0} = 15; zdoe = 0; if ($realtime - z3t > z3max) z3max = $realtime - z3t; z3b = z3b + ($realtime - z3t); z3n = z3n + 1;
         #15 z3d = 0; if (b.amo === 1'b0) check(~b.amd, "Zorro III: off the bus after 15 ns"); if (b.dio === 1'b0) check(~b.did, "Zorro III: off the bus after 15 ns"); z3o = 32'hx; rd = 1; #10; end endtask
     wire [31:0] Z3B = 32'h40000000;

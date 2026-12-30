@@ -53,7 +53,7 @@ def graph(B,net):
         nd=[ids[(l,round(x,2),round(y,2))] for l in LN.values()]; vias.append(nd)
     return [[l,p,q,top(a),top(c)] for l,p,q,a,c in pieces if top(a)!=top(c)],[[top(i) for i in v] for v in vias],{k:top(v) for k,v in pins.items()}
 def part(ref):                                               # what a pin looks like: capacitance, clamp to ground, clamp to 3.3 V
-    if ref in('U1','U2'): return 8e-12,1,1
+    if ref in('U1','U2','U40','U41'): return 8e-12,1,1
     if ref in('U12','U13','U14','U15','U34','U35','U36','U37'): return 7e-12,0,0
     if ref=='U5': return 14e-12,1,1
     if ref[0]=='U': return 8e-12,1,0
@@ -100,7 +100,7 @@ def judge(rows,k,tr):
     v=[r[k] for r in rows]; return max(s),max(v)-3.3,-min(v),back
 BUF=lambda r:r in('U8','U9','U10','U11','U33')
 STR={'buffer':{'strong':(12,.8e-9),'normal':(20,1.2e-9),'weak':(38,2.2e-9)},'sram':{'strong':(18,.9e-9),'normal':(28,1.3e-9),'weak':(45,2e-9)},'fpga':{'strong':(25,.7e-9),'normal':(40,1e-9),'weak':(60,1.6e-9)}}
-kind=lambda r:'fpga' if r in('U1','U2') else 'buffer' if BUF(r) else 'sram'
+kind=lambda r:'fpga' if r in('U1','U2','U40','U41') else 'buffer' if BUF(r) else 'sram'
 def one(job):
     B,net,drv,st,extra=job; o=[]; pins,N=circuit(B,net,'n',None,o,[]); R,tr=STR[kind(drv.split('.')[0])][st]; R+=extra; pulse(o,'drv',N(pins[drv]),R,tr); rx=[p for p in pins if p!=drv and p[0]=='U']; rows=spice(o,[N(pins[p]) for p in rx])
     return net,drv,st,extra,{p:judge(rows,i+1,tr) for i,p in enumerate(rx)}
@@ -109,7 +109,7 @@ def jobs(B,extra=0,fx=0):
     J=[]
     for n in memnets(B):
         us=[f'{r}.{q}' for r,q,_,_ in B.pad[n] if r[0]=='U']; g=lambda *k:[u for u in us if u.split('.')[0] in k]
-        if n[:2]=='LD': d=[(x,extra) for x in g('U10','U11')]+[(x,0) for x in g('U12','U13','U14','U15','U34','U35','U36','U37')]
+        if n[:2]=='LD': d=[(x,extra) for x in g('U10','U11')]+[(x,0) for x in g('U41')]+[(x,0) for x in g('U12','U13','U14','U15','U34','U35','U36','U37')]
         elif n[:3]=='SR_' and n[3:5]!='CE': d=[(x,fx) for x in g('U1')]
         elif n[:5]=='SR_CE': d=[(x,0) for x in g('U33')]
         else: d=[(x,extra) for x in g('U8','U9')]

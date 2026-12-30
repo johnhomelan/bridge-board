@@ -26,7 +26,7 @@ module fpga_zorro (
     // the bus, through buffers for 5 V
     input  wire        z_rst_n, z_as_n, z_uds_n, z_lds_n, z_read, z_doe, z_cfgin_n, z_fcs_n, z_ds1_n, z_ds0_n, z_berr_n, z_sense3, input wire [2:0] z_fc,
     input  wire [7:1]  z_al, inout wire [23:8] z_am, inout wire [15:0] z_d,
-    output wire        z_slave_n, z_cfgout_n, z_dtack_n, z_cinh_n, z3_on, led,     // /DTACK and /CINH open a driver to ground. z3_on: a Zorro III bus. led: configured
+    output wire        z_slave_n, z_cfgout_n, z_dtack_n, z_cinh_n, z3_on, led,     // /DTACK and /CINH open a driver to ground. z3_on: from now on Zorro III cycles only. led: configured
     output wire        am_oe_n, output reg am_out, output wire d_oe_n, output reg d_out,          // buffers of A23-A8 and D15-D0, on and outwards
     input  wire        jp_z2_n, jp_io_n,                      // jumpers: Zorro II in any slot; Zorro II I/O space, which is not cached
     // to the bridge FPGA
@@ -50,7 +50,7 @@ module fpga_zorro (
     wire match3 = z3 & configured & (z_d[15:8] == base[31:24]) & (z_am[23:19] == base[23:19]) & (z_fc[1] ^ z_fc[0]);
     reg hit3 = 0, lk3 = 0; reg [18:2] a3; reg rd3; always @(negedge z_fcs_n) begin hit3 <= match3; a3 <= {z_am[18:8], z_al[7:2]}; rd3 <= z_read; lk3 <= match3 & ~z_al[1]; end
     wire on3 = hit3 & ~z_fcs_n & ~rst;
-    assign z3_on = z3, led = configured;
+    assign z3_on = z3 & configured, led = configured;         // z3_on lets the gate at /SLAVE act: not before the card has its address, because that is given with Zorro II cycles, /FCS high
     assign z_slave_n = ~((sel2 & as) | on3), z_cinh_n = ~on3, z_cfgout_n = ~(ci[1] & (configured | shutup));
 
     // ---- when the strobes are there. What belongs to a Zorro III cycle is cleared by its end itself, so nothing is left over for the next one, however soon it comes ----

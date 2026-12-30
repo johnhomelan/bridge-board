@@ -540,14 +540,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid e4437a6e-2118-5023-a6b8-9ca2be4f535f) 
-    (property "Reference" "#PWR301" (at 274.32 138.43 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR300" (at 274.32 138.43 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 274.32 135.89 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 274.32 132.08 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 274.32 132.08 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR301") 
+          (reference "#PWR300") 
           (unit 1))))) 
   (wire 
     (pts (xy 264.16 119.38) (xy 261.62 119.38)) 
@@ -576,14 +576,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 22d94934-b4d2-5f41-88ed-6b7cf2a87342) 
-    (property "Reference" "#PWR302" (at 274.32 115.57 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR301" (at 274.32 115.57 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 274.32 108.204 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 274.32 111.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 274.32 111.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR302") 
+          (reference "#PWR301") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:Crystal") 
@@ -656,14 +656,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid d7e69983-a0af-50a3-ac79-75e99a9d30b5) 
-    (property "Reference" "#PWR303" (at 218.44 157.48 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR302" (at 218.44 157.48 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 218.44 154.94 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 218.44 151.13 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 218.44 151.13 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR303") 
+          (reference "#PWR302") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -701,14 +701,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 6089df3d-7352-5f93-9175-db3ba45997af) 
-    (property "Reference" "#PWR304" (at 248.92 157.48 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR303" (at 248.92 157.48 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 248.92 154.94 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 248.92 151.13 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 248.92 151.13 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR304") 
+          (reference "#PWR303") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:Battery_Cell") 
@@ -746,14 +746,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 034aeb4e-ca06-5fc0-b38b-8aecc37d509b) 
-    (property "Reference" "#PWR305" (at 335.28 135.89 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR304" (at 335.28 135.89 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 335.28 133.35 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 335.28 129.54 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 335.28 129.54 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR305") 
+          (reference "#PWR304") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:R") 
@@ -828,14 +828,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid d1b7b2c6-3b5c-5703-b31a-7d6323cc68b6) 
-    (property "Reference" "#PWR306" (at 309.88 152.4 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR305" (at 309.88 152.4 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 309.88 149.86 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 309.88 146.05 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 309.88 146.05 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR306") 
+          (reference "#PWR305") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -864,14 +864,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 833f6c41-9109-57b0-8032-e1a9213f4938) 
-    (property "Reference" "#PWR307" (at 325.12 142.24 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR306" (at 325.12 142.24 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 325.12 134.874 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 325.12 138.43 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 325.12 138.43 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR307") 
+          (reference "#PWR306") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -881,14 +881,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 9da49ad1-f6af-5c2a-9c2f-bff31461630b) 
-    (property "Reference" "#PWR308" (at 325.12 152.4 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR307" (at 325.12 152.4 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 325.12 149.86 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 325.12 146.05 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 325.12 146.05 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR308") 
+          (reference "#PWR307") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:R") 
@@ -917,14 +917,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 4bc43ba3-87ca-5455-b4a8-b978cc4e329c) 
-    (property "Reference" "#PWR309" (at 365.76 116.84 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR308" (at 365.76 116.84 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 365.76 109.474 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 365.76 113.03 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 365.76 113.03 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR309") 
+          (reference "#PWR308") 
           (unit 1))))) 
   (wire 
     (pts (xy 365.76 120.65) (xy 365.76 123.19)) 
@@ -971,14 +971,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid fc7cfffa-d568-5a97-867b-dd0787d88d87) 
-    (property "Reference" "#PWR310" (at 60.96 64.77 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR309" (at 60.96 64.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 60.96 62.23 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 60.96 58.42 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 60.96 58.42 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR310") 
+          (reference "#PWR309") 
           (unit 1))))) 
   (wire 
     (pts (xy 68.58 48.26) (xy 71.12 48.26)) 
@@ -1069,14 +1069,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid d8bdabd5-2db9-5b79-9460-6be4755c8b6e) 
-    (property "Reference" "#PWR311" (at 106.68 45.72 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR310" (at 106.68 45.72 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 106.68 38.354 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 106.68 41.91 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 106.68 41.91 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR311") 
+          (reference "#PWR310") 
           (unit 1))))) 
   (wire 
     (pts (xy 106.68 49.53) (xy 106.68 52.07)) 
@@ -1123,14 +1123,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 01d0a93c-4d43-5d3d-aa51-510e71bfc832) 
-    (property "Reference" "#PWR312" (at 106.68 93.98 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR311" (at 106.68 93.98 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 106.68 91.44 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 106.68 87.63 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 106.68 87.63 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR312") 
+          (reference "#PWR311") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1159,14 +1159,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 3184d5dd-d8ba-53ce-a9fe-911b24909e2e) 
-    (property "Reference" "#PWR313" (at 38.1 55.88 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR312" (at 38.1 55.88 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+5V" (at 38.1 48.514 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 38.1 52.07 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 38.1 52.07 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR313") 
+          (reference "#PWR312") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -1176,14 +1176,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 0a14fedf-2db1-5755-9a67-279f8d499059) 
-    (property "Reference" "#PWR314" (at 38.1 66.04 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR313" (at 38.1 66.04 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 38.1 63.5 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 38.1 59.69 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 38.1 59.69 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR314") 
+          (reference "#PWR313") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1212,14 +1212,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 84914c86-7449-5997-92dc-d86b469c136c) 
-    (property "Reference" "#PWR315" (at 121.92 55.88 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR314" (at 121.92 55.88 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 121.92 48.514 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 121.92 52.07 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 121.92 52.07 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR315") 
+          (reference "#PWR314") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -1229,14 +1229,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 2fa168bc-f703-522e-ab65-21213fc73efd) 
-    (property "Reference" "#PWR316" (at 121.92 66.04 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR315" (at 121.92 66.04 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 121.92 63.5 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 121.92 59.69 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 121.92 59.69 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR316") 
+          (reference "#PWR315") 
           (unit 1))))) 
   (symbol 
     (lib_id "Regulator_Switching:TLV62569DBV") 
@@ -1274,14 +1274,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 6baf9e24-1a49-5c67-9092-26e3cc740bc6) 
-    (property "Reference" "#PWR317" (at 193.04 64.77 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR316" (at 193.04 64.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 193.04 62.23 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 193.04 58.42 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 193.04 58.42 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR317") 
+          (reference "#PWR316") 
           (unit 1))))) 
   (wire 
     (pts (xy 200.66 48.26) (xy 203.2 48.26)) 
@@ -1372,14 +1372,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid e3a18751-26ad-57df-a195-1afce6c78231) 
-    (property "Reference" "#PWR318" (at 238.76 45.72 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR317" (at 238.76 45.72 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 238.76 38.354 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 238.76 41.91 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 238.76 41.91 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR318") 
+          (reference "#PWR317") 
           (unit 1))))) 
   (wire 
     (pts (xy 238.76 49.53) (xy 238.76 52.07)) 
@@ -1426,14 +1426,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 37fa1d2e-c4f8-5dea-afa9-0e7e14689359) 
-    (property "Reference" "#PWR319" (at 238.76 93.98 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR318" (at 238.76 93.98 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 238.76 91.44 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 238.76 87.63 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 238.76 87.63 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR319") 
+          (reference "#PWR318") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1462,14 +1462,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 5bb92cac-202f-523f-9324-5d2da554fcc2) 
-    (property "Reference" "#PWR320" (at 170.18 55.88 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR319" (at 170.18 55.88 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+5V" (at 170.18 48.514 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 170.18 52.07 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 170.18 52.07 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR320") 
+          (reference "#PWR319") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -1479,14 +1479,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 88db6610-e0cf-5467-ac07-bde69a6e6783) 
-    (property "Reference" "#PWR321" (at 170.18 66.04 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR320" (at 170.18 66.04 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 170.18 63.5 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 170.18 59.69 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 170.18 59.69 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR321") 
+          (reference "#PWR320") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1515,14 +1515,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid f348ac69-97c6-584c-ad45-1c6a00ee8b3a) 
-    (property "Reference" "#PWR322" (at 254.0 55.88 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR321" (at 254.0 55.88 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 254.0 48.514 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 254.0 52.07 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 254.0 52.07 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR322") 
+          (reference "#PWR321") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -1532,14 +1532,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 287914fd-a677-55ae-bdbf-0fd2ad67fd8e) 
-    (property "Reference" "#PWR323" (at 254.0 66.04 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR322" (at 254.0 66.04 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 254.0 63.5 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 254.0 59.69 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 254.0 59.69 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR323") 
+          (reference "#PWR322") 
           (unit 1))))) 
   (symbol 
     (lib_id "Regulator_Linear:AP2112K-2.5") 
@@ -1577,14 +1577,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 5260cd80-db02-53ac-8e9e-616f793aac98) 
-    (property "Reference" "#PWR324" (at 60.96 130.81 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR323" (at 60.96 130.81 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 60.96 128.27 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 60.96 124.46 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 60.96 124.46 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR324") 
+          (reference "#PWR323") 
           (unit 1))))) 
   (wire 
     (pts (xy 53.34 116.84) (xy 50.8 116.84)) 
@@ -1631,14 +1631,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid e0b270d7-fe70-5728-87b5-4dbee8021754) 
-    (property "Reference" "#PWR325" (at 33.02 121.92 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR324" (at 33.02 121.92 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 33.02 114.554 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 33.02 118.11 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 33.02 118.11 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR325") 
+          (reference "#PWR324") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -1648,14 +1648,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 6b6b2717-6d92-5379-9fe8-bd170d43b11b) 
-    (property "Reference" "#PWR326" (at 33.02 132.08 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR325" (at 33.02 132.08 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 33.02 129.54 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 33.02 125.73 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 33.02 125.73 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR326") 
+          (reference "#PWR325") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1684,14 +1684,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 59430a86-d8cb-5d14-baa7-2635d2f46926) 
-    (property "Reference" "#PWR327" (at 91.44 121.92 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR326" (at 91.44 121.92 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+2V5" (at 91.44 114.554 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 91.44 118.11 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 91.44 118.11 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR327") 
+          (reference "#PWR326") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -1701,14 +1701,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 60e9a72e-4b72-5d31-8dcd-bb4417d52207) 
-    (property "Reference" "#PWR328" (at 91.44 132.08 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR327" (at 91.44 132.08 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 91.44 129.54 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 91.44 125.73 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 91.44 125.73 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR328") 
+          (reference "#PWR327") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:FerriteBead_Small") 
@@ -1737,14 +1737,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid dc94501c-bb3e-5c54-9402-1cb4e72ee7ef) 
-    (property "Reference" "#PWR329" (at 111.76 118.11 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR328" (at 111.76 118.11 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+2V5" (at 111.76 110.744 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 111.76 114.3 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 111.76 114.3 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR329") 
+          (reference "#PWR328") 
           (unit 1))))) 
   (wire 
     (pts (xy 111.76 119.38) (xy 111.76 121.92)) 
@@ -1791,14 +1791,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 063d2f16-0da3-512e-82e8-9d02af5a2c58) 
-    (property "Reference" "#PWR330" (at 132.08 132.08 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR329" (at 132.08 132.08 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 132.08 129.54 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 132.08 125.73 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 132.08 125.73 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR330") 
+          (reference "#PWR329") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1827,14 +1827,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid c4cd6442-5225-5e23-9177-5c56c24cb91e) 
-    (property "Reference" "#PWR331" (at 35.56 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR330" (at 35.56 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 35.56 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 35.56 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 35.56 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR331") 
+          (reference "#PWR330") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -1844,14 +1844,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 9e7cfd14-a3b5-5a68-b462-f3e55c1eaaec) 
-    (property "Reference" "#PWR332" (at 35.56 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR331" (at 35.56 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 35.56 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 35.56 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 35.56 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR332") 
+          (reference "#PWR331") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1880,14 +1880,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid ff3ff682-eaaf-553a-bf0a-bda2d74fb9f4) 
-    (property "Reference" "#PWR333" (at 48.26 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR332" (at 48.26 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 48.26 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 48.26 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 48.26 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR333") 
+          (reference "#PWR332") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -1897,14 +1897,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 76137da9-1ac3-5a72-a0e9-f7b1ec1df968) 
-    (property "Reference" "#PWR334" (at 48.26 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR333" (at 48.26 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 48.26 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 48.26 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 48.26 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR334") 
+          (reference "#PWR333") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1933,14 +1933,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 7e6512fb-53b8-5c27-8ab2-aa3970f65b92) 
-    (property "Reference" "#PWR335" (at 60.96 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR334" (at 60.96 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 60.96 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 60.96 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 60.96 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR335") 
+          (reference "#PWR334") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -1950,14 +1950,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 4fb20dcb-215a-56c8-80a7-06de64d4bd63) 
-    (property "Reference" "#PWR336" (at 60.96 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR335" (at 60.96 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 60.96 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 60.96 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 60.96 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR336") 
+          (reference "#PWR335") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -1986,14 +1986,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid fef957e9-77ea-5b57-8db5-371253c0736d) 
-    (property "Reference" "#PWR337" (at 73.66 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR336" (at 73.66 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 73.66 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 73.66 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 73.66 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR337") 
+          (reference "#PWR336") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2003,14 +2003,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid b42fb2bd-882b-5515-9d8a-546fce96d481) 
-    (property "Reference" "#PWR338" (at 73.66 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR337" (at 73.66 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 73.66 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 73.66 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 73.66 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR338") 
+          (reference "#PWR337") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2039,14 +2039,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 700390f9-393b-5300-b86a-9854e550f57c) 
-    (property "Reference" "#PWR339" (at 86.36 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR338" (at 86.36 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 86.36 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 86.36 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 86.36 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR339") 
+          (reference "#PWR338") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2056,14 +2056,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 8ea059f3-39b1-51dd-bdf6-5d771c7346c0) 
-    (property "Reference" "#PWR340" (at 86.36 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR339" (at 86.36 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 86.36 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 86.36 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 86.36 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR340") 
+          (reference "#PWR339") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2092,14 +2092,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 6693febe-2d53-5094-8cca-5e2e0c18b8ab) 
-    (property "Reference" "#PWR341" (at 99.06 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR340" (at 99.06 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 99.06 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 99.06 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 99.06 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR341") 
+          (reference "#PWR340") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2109,14 +2109,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid b4544769-4239-5939-8bbf-4eab905ff3e0) 
-    (property "Reference" "#PWR342" (at 99.06 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR341" (at 99.06 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 99.06 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 99.06 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 99.06 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR342") 
+          (reference "#PWR341") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2145,14 +2145,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 79c2be2f-74d3-580e-ab32-7bab5c232c30) 
-    (property "Reference" "#PWR343" (at 111.76 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR342" (at 111.76 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 111.76 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 111.76 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 111.76 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR343") 
+          (reference "#PWR342") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2162,14 +2162,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 75071276-779c-5b00-8641-8c7084a7b6c9) 
-    (property "Reference" "#PWR344" (at 111.76 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR343" (at 111.76 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 111.76 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 111.76 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 111.76 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR344") 
+          (reference "#PWR343") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2198,14 +2198,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 2addbca4-e2b8-5ec9-9602-a1c1229e5272) 
-    (property "Reference" "#PWR345" (at 124.46 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR344" (at 124.46 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 124.46 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 124.46 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 124.46 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR345") 
+          (reference "#PWR344") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2215,14 +2215,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 240a16fc-67e2-5539-867a-9ee3f7a89582) 
-    (property "Reference" "#PWR346" (at 124.46 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR345" (at 124.46 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 124.46 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 124.46 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 124.46 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR346") 
+          (reference "#PWR345") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2251,14 +2251,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid ab1eb107-be66-5bd2-a769-fc7518e9a616) 
-    (property "Reference" "#PWR347" (at 137.16 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR346" (at 137.16 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 137.16 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 137.16 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 137.16 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR347") 
+          (reference "#PWR346") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2268,14 +2268,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid b818bb7a-a7e4-5ae6-96fd-bbd389a17af2) 
-    (property "Reference" "#PWR348" (at 137.16 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR347" (at 137.16 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 137.16 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 137.16 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 137.16 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR348") 
+          (reference "#PWR347") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2313,14 +2313,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 3a0c0e38-1cec-5be1-8e22-a779505cad4f) 
-    (property "Reference" "#PWR349" (at 157.48 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR348" (at 157.48 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 157.48 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 157.48 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 157.48 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR349") 
+          (reference "#PWR348") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2358,14 +2358,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 992b33a7-2dfc-5e0c-b57b-d92efb12ce72) 
-    (property "Reference" "#PWR350" (at 170.18 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR349" (at 170.18 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 170.18 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 170.18 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 170.18 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR350") 
+          (reference "#PWR349") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2403,14 +2403,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 8f8632e9-f164-5218-8b46-7901701ee876) 
-    (property "Reference" "#PWR351" (at 182.88 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR350" (at 182.88 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 182.88 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 182.88 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 182.88 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR351") 
+          (reference "#PWR350") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2448,14 +2448,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 48fcbd27-44da-534b-96df-3e61ba88eae8) 
-    (property "Reference" "#PWR352" (at 195.58 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR351" (at 195.58 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 195.58 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 195.58 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 195.58 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR352") 
+          (reference "#PWR351") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2484,14 +2484,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 0117a6a4-fd00-5de8-8820-303eca187221) 
-    (property "Reference" "#PWR353" (at 213.36 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR352" (at 213.36 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 213.36 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 213.36 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 213.36 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR353") 
+          (reference "#PWR352") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2501,14 +2501,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 7ce4b51e-e1bb-5b7a-948f-338c1cdf8316) 
-    (property "Reference" "#PWR354" (at 213.36 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR353" (at 213.36 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 213.36 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 213.36 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 213.36 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR354") 
+          (reference "#PWR353") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2537,14 +2537,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 97226733-cf0c-59c5-92bb-15bb7d100e80) 
-    (property "Reference" "#PWR355" (at 226.06 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR354" (at 226.06 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 226.06 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 226.06 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 226.06 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR355") 
+          (reference "#PWR354") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2554,14 +2554,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 74f09ade-1a40-5da9-9c85-3865c94e781b) 
-    (property "Reference" "#PWR356" (at 226.06 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR355" (at 226.06 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 226.06 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 226.06 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 226.06 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR356") 
+          (reference "#PWR355") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2590,14 +2590,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 39ccebd9-ab0e-5727-84b2-0893fba93b5b) 
-    (property "Reference" "#PWR357" (at 238.76 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR356" (at 238.76 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 238.76 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 238.76 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 238.76 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR357") 
+          (reference "#PWR356") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2607,14 +2607,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 45c7a21b-b56f-536c-aebf-71ac66eb0d56) 
-    (property "Reference" "#PWR358" (at 238.76 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR357" (at 238.76 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 238.76 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 238.76 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 238.76 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR358") 
+          (reference "#PWR357") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2643,14 +2643,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 311ecb12-077d-5c96-ae51-56906ee8adab) 
-    (property "Reference" "#PWR359" (at 251.46 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR358" (at 251.46 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 251.46 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 251.46 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 251.46 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR359") 
+          (reference "#PWR358") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2660,14 +2660,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid ddcf2232-fcc1-553d-b428-51ea27855bba) 
-    (property "Reference" "#PWR360" (at 251.46 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR359" (at 251.46 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 251.46 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 251.46 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 251.46 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR360") 
+          (reference "#PWR359") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2696,14 +2696,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 1bf748cd-663c-5642-b697-9a06ad421bf4) 
-    (property "Reference" "#PWR361" (at 264.16 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR360" (at 264.16 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 264.16 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 264.16 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 264.16 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR361") 
+          (reference "#PWR360") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2713,14 +2713,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 935dd5b6-917e-5198-adbc-9fcb265203b4) 
-    (property "Reference" "#PWR362" (at 264.16 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR361" (at 264.16 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 264.16 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 264.16 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 264.16 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR362") 
+          (reference "#PWR361") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2749,14 +2749,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 79546be9-9e04-57d1-aaf4-908a5ec06cea) 
-    (property "Reference" "#PWR363" (at 276.86 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR362" (at 276.86 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 276.86 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 276.86 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 276.86 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR363") 
+          (reference "#PWR362") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2766,14 +2766,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid ceabe1f5-7834-5259-b601-6f4388ea58d3) 
-    (property "Reference" "#PWR364" (at 276.86 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR363" (at 276.86 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 276.86 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 276.86 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 276.86 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR364") 
+          (reference "#PWR363") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2802,14 +2802,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 8a64ac87-91ee-5c4e-b023-1d5d4ee9193d) 
-    (property "Reference" "#PWR365" (at 289.56 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR364" (at 289.56 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 289.56 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 289.56 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 289.56 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR365") 
+          (reference "#PWR364") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2819,14 +2819,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 7790195e-9640-5982-b82f-e3c00af2f29c) 
-    (property "Reference" "#PWR366" (at 289.56 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR365" (at 289.56 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 289.56 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 289.56 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 289.56 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR366") 
+          (reference "#PWR365") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2855,14 +2855,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid a01ac393-2049-5758-9cb8-f53cc2b54d01) 
-    (property "Reference" "#PWR367" (at 302.26 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR366" (at 302.26 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 302.26 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 302.26 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 302.26 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR367") 
+          (reference "#PWR366") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2872,14 +2872,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 622abc1e-28e4-5ec9-8f54-23372f787752) 
-    (property "Reference" "#PWR368" (at 302.26 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR367" (at 302.26 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 302.26 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 302.26 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 302.26 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR368") 
+          (reference "#PWR367") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2908,14 +2908,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 6ef1a8f6-0839-565b-89bd-8359b2e0dbab) 
-    (property "Reference" "#PWR369" (at 314.96 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR368" (at 314.96 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 314.96 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 314.96 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 314.96 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR369") 
+          (reference "#PWR368") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2925,14 +2925,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 8ecf09cc-bd40-52af-87cf-15c3ec56e03b) 
-    (property "Reference" "#PWR370" (at 314.96 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR369" (at 314.96 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 314.96 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 314.96 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 314.96 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR370") 
+          (reference "#PWR369") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -2961,14 +2961,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 30bf3255-ea2d-50e6-abaf-c26e0eeea983) 
-    (property "Reference" "#PWR371" (at 330.2 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR370" (at 330.2 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 330.2 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 330.2 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 330.2 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR371") 
+          (reference "#PWR370") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -2978,14 +2978,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 88b47681-a065-5a43-a7c6-56537ba2c7ee) 
-    (property "Reference" "#PWR372" (at 330.2 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR371" (at 330.2 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 330.2 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 330.2 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 330.2 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR372") 
+          (reference "#PWR371") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3014,14 +3014,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 90d5de08-6b7e-5e25-a666-0a3bf8e88816) 
-    (property "Reference" "#PWR373" (at 342.9 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR372" (at 342.9 187.96 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 342.9 180.594 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 342.9 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 342.9 184.15 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR373") 
+          (reference "#PWR372") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -3031,14 +3031,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid cd3458f6-4717-51b1-b2da-0c65a3c76694) 
-    (property "Reference" "#PWR374" (at 342.9 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR373" (at 342.9 198.12 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 342.9 195.58 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 342.9 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 342.9 191.77 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR374") 
+          (reference "#PWR373") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3067,14 +3067,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid d8f38ad0-c6d1-59ca-af64-0ac87eb76b2e) 
-    (property "Reference" "#PWR375" (at 35.56 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR374" (at 35.56 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 35.56 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 35.56 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 35.56 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR375") 
+          (reference "#PWR374") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -3084,14 +3084,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 04b0f39e-62f5-5921-be39-7827bdcb5e76) 
-    (property "Reference" "#PWR376" (at 35.56 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR375" (at 35.56 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 35.56 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 35.56 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 35.56 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR376") 
+          (reference "#PWR375") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3120,14 +3120,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 470023b0-0c06-557f-9fb3-7379b6edd343) 
-    (property "Reference" "#PWR377" (at 48.26 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR376" (at 48.26 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 48.26 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 48.26 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 48.26 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR377") 
+          (reference "#PWR376") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -3137,14 +3137,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid d35adbc6-9ec5-5544-ac32-f0147c8507b4) 
-    (property "Reference" "#PWR378" (at 48.26 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR377" (at 48.26 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 48.26 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 48.26 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 48.26 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR378") 
+          (reference "#PWR377") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3173,14 +3173,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 3c3bfa34-1f10-5d0f-b098-b6875bd264b7) 
-    (property "Reference" "#PWR379" (at 60.96 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR378" (at 60.96 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 60.96 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 60.96 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 60.96 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR379") 
+          (reference "#PWR378") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -3190,14 +3190,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid f77eee03-62ca-5564-914d-4d80b8985266) 
-    (property "Reference" "#PWR380" (at 60.96 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR379" (at 60.96 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 60.96 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 60.96 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 60.96 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR380") 
+          (reference "#PWR379") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3226,14 +3226,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid c970a764-c02c-55a7-8017-c04653bcbe3c) 
-    (property "Reference" "#PWR381" (at 73.66 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR380" (at 73.66 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 73.66 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 73.66 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 73.66 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR381") 
+          (reference "#PWR380") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -3243,14 +3243,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid d239ae3a-427a-564e-baec-176104271ba7) 
-    (property "Reference" "#PWR382" (at 73.66 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR381" (at 73.66 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 73.66 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 73.66 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 73.66 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR382") 
+          (reference "#PWR381") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3279,14 +3279,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid cf469ebc-c933-5d7f-895e-9d05eb114e2e) 
-    (property "Reference" "#PWR383" (at 86.36 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR382" (at 86.36 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 86.36 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 86.36 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 86.36 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR383") 
+          (reference "#PWR382") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -3296,14 +3296,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 210decf1-c224-5361-a330-53c5d90d9bbf) 
-    (property "Reference" "#PWR384" (at 86.36 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR383" (at 86.36 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 86.36 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 86.36 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 86.36 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR384") 
+          (reference "#PWR383") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3332,14 +3332,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 9ac5b2e4-c67b-5bfb-ac5c-3fd4a3c41045) 
-    (property "Reference" "#PWR385" (at 99.06 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR384" (at 99.06 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 99.06 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 99.06 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 99.06 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR385") 
+          (reference "#PWR384") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -3349,14 +3349,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid f45eb86d-6bc2-52e9-84d8-5452f4e11b87) 
-    (property "Reference" "#PWR386" (at 99.06 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR385" (at 99.06 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 99.06 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 99.06 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 99.06 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR386") 
+          (reference "#PWR385") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3385,14 +3385,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 0d2bfe64-b7ee-5b4d-8546-ed2ac4c0c0f5) 
-    (property "Reference" "#PWR387" (at 111.76 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR386" (at 111.76 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 111.76 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 111.76 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 111.76 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR387") 
+          (reference "#PWR386") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -3402,14 +3402,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 82a8dfac-b348-57d2-a573-b0e7c5d69e30) 
-    (property "Reference" "#PWR388" (at 111.76 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR387" (at 111.76 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 111.76 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 111.76 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 111.76 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR388") 
+          (reference "#PWR387") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3438,14 +3438,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 661e5f7b-4b5e-5f28-a829-3131d8480cb9) 
-    (property "Reference" "#PWR389" (at 124.46 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR388" (at 124.46 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 124.46 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 124.46 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 124.46 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR389") 
+          (reference "#PWR388") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -3455,14 +3455,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 8caea60e-06ac-565f-991a-bbce5c854495) 
-    (property "Reference" "#PWR390" (at 124.46 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR389" (at 124.46 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 124.46 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 124.46 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 124.46 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR390") 
+          (reference "#PWR389") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3491,14 +3491,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid ea827b98-8c32-511e-a734-aca35fdc1811) 
-    (property "Reference" "#PWR391" (at 137.16 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR390" (at 137.16 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+1V1" (at 137.16 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 137.16 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 137.16 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR391") 
+          (reference "#PWR390") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -3508,14 +3508,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid ff22cf84-b61d-55f4-b49d-83cca9fc0bd1) 
-    (property "Reference" "#PWR392" (at 137.16 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR391" (at 137.16 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 137.16 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 137.16 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 137.16 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR392") 
+          (reference "#PWR391") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3553,14 +3553,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid b18ff8af-001c-52d8-99ce-f6ce622d8919) 
-    (property "Reference" "#PWR393" (at 157.48 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR392" (at 157.48 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 157.48 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 157.48 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 157.48 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR393") 
+          (reference "#PWR392") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3598,14 +3598,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid bc0f794e-7019-54ec-9d49-05219dd6b3c5) 
-    (property "Reference" "#PWR394" (at 170.18 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR393" (at 170.18 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 170.18 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 170.18 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 170.18 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR394") 
+          (reference "#PWR393") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3643,14 +3643,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 1dcb425d-fd0f-5bf1-9607-a3d75b438af3) 
-    (property "Reference" "#PWR395" (at 182.88 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR394" (at 182.88 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 182.88 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 182.88 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 182.88 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR395") 
+          (reference "#PWR394") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3688,14 +3688,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid fae6aa51-3fb9-5faa-91fe-299cbeb0e4ae) 
-    (property "Reference" "#PWR396" (at 195.58 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR395" (at 195.58 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 195.58 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 195.58 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 195.58 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR396") 
+          (reference "#PWR395") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3724,14 +3724,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid b71c0eca-7fbe-5b37-a077-be9c965b7c83) 
-    (property "Reference" "#PWR397" (at 213.36 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR396" (at 213.36 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 213.36 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 213.36 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 213.36 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR397") 
+          (reference "#PWR396") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -3741,14 +3741,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 8920aae3-15cb-583f-851a-0ac5a2bbaa73) 
-    (property "Reference" "#PWR398" (at 213.36 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR397" (at 213.36 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 213.36 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 213.36 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 213.36 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR398") 
+          (reference "#PWR397") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3777,14 +3777,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid a7634127-73bc-5252-96da-d70d25dbaf89) 
-    (property "Reference" "#PWR399" (at 226.06 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR398" (at 226.06 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 226.06 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 226.06 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 226.06 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR399") 
+          (reference "#PWR398") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -3794,14 +3794,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 6734a60f-2848-5fc2-95f8-4d93489b1e14) 
-    (property "Reference" "#PWR400" (at 226.06 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR399" (at 226.06 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 226.06 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 226.06 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 226.06 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR400") 
+          (reference "#PWR399") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3830,14 +3830,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 922cb7e6-bf2b-5272-bb5b-d8c2dc482256) 
-    (property "Reference" "#PWR401" (at 238.76 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR400" (at 238.76 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 238.76 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 238.76 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 238.76 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR401") 
+          (reference "#PWR400") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -3847,14 +3847,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 42e1a07a-3552-52e8-a75e-e344a5821805) 
-    (property "Reference" "#PWR402" (at 238.76 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR401" (at 238.76 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 238.76 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 238.76 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 238.76 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR402") 
+          (reference "#PWR401") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3883,14 +3883,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 846c6162-0051-5eb9-a417-379e1bd71e92) 
-    (property "Reference" "#PWR403" (at 251.46 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR402" (at 251.46 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 251.46 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 251.46 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 251.46 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR403") 
+          (reference "#PWR402") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -3900,14 +3900,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 0a10becf-70aa-5f2d-8130-8c8a1bfcb4b9) 
-    (property "Reference" "#PWR404" (at 251.46 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR403" (at 251.46 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 251.46 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 251.46 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 251.46 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR404") 
+          (reference "#PWR403") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3936,14 +3936,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid fcb32abf-b332-5ce5-845f-09bcf3d19142) 
-    (property "Reference" "#PWR405" (at 264.16 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR404" (at 264.16 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 264.16 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 264.16 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 264.16 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR405") 
+          (reference "#PWR404") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -3953,14 +3953,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 09b165d1-0cc9-5fc6-90f2-586dfc454469) 
-    (property "Reference" "#PWR406" (at 264.16 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR405" (at 264.16 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 264.16 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 264.16 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 264.16 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR406") 
+          (reference "#PWR405") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -3989,14 +3989,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 84c4a5f9-4601-5199-98d0-10453876c5e4) 
-    (property "Reference" "#PWR407" (at 276.86 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR406" (at 276.86 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 276.86 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 276.86 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 276.86 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR407") 
+          (reference "#PWR406") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -4006,14 +4006,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 8b5e1f1a-af6e-51ea-a877-50755a1e702b) 
-    (property "Reference" "#PWR408" (at 276.86 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR407" (at 276.86 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 276.86 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 276.86 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 276.86 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR408") 
+          (reference "#PWR407") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -4042,14 +4042,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid abaa2741-f930-52bf-9024-66aa02461a1d) 
-    (property "Reference" "#PWR409" (at 289.56 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR408" (at 289.56 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 289.56 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 289.56 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 289.56 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR409") 
+          (reference "#PWR408") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -4059,14 +4059,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 78accf73-e26b-52cd-bebf-8df69c7bd188) 
-    (property "Reference" "#PWR410" (at 289.56 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR409" (at 289.56 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 289.56 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 289.56 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 289.56 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR410") 
+          (reference "#PWR409") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -4095,14 +4095,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 7fcd61f6-fc02-5902-ade7-a75a2ee9e618) 
-    (property "Reference" "#PWR411" (at 302.26 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR410" (at 302.26 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 302.26 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 302.26 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 302.26 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR411") 
+          (reference "#PWR410") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -4112,14 +4112,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 453a6255-92cf-5ee4-89a3-9c0513c6e83f) 
-    (property "Reference" "#PWR412" (at 302.26 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR411" (at 302.26 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 302.26 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 302.26 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 302.26 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR412") 
+          (reference "#PWR411") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -4148,14 +4148,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid a8ce9596-6fbb-5db5-96f3-a7b3a8856cce) 
-    (property "Reference" "#PWR413" (at 314.96 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR412" (at 314.96 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 314.96 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 314.96 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 314.96 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR413") 
+          (reference "#PWR412") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -4165,14 +4165,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid d46a3956-a69e-52f7-b769-808edc14dbd3) 
-    (property "Reference" "#PWR414" (at 314.96 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR413" (at 314.96 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 314.96 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 314.96 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 314.96 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR414") 
+          (reference "#PWR413") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -4201,14 +4201,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid a7508d7f-3116-53b1-a205-7ec9cb219646) 
-    (property "Reference" "#PWR415" (at 330.2 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR414" (at 330.2 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 330.2 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 330.2 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 330.2 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR415") 
+          (reference "#PWR414") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -4218,14 +4218,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 013adf9a-9f9e-502a-9cd1-9ee9223bfa93) 
-    (property "Reference" "#PWR416" (at 330.2 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR415" (at 330.2 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 330.2 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 330.2 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 330.2 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR416") 
+          (reference "#PWR415") 
           (unit 1))))) 
   (symbol 
     (lib_id "Device:C") 
@@ -4254,14 +4254,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid be13e125-6a6d-56fd-b7b2-056b84f0741b) 
-    (property "Reference" "#PWR417" (at 342.9 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR416" (at 342.9 228.6 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "+3V3" (at 342.9 221.234 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 342.9 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 342.9 224.79 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR417") 
+          (reference "#PWR416") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:GND") 
@@ -4271,14 +4271,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 5c7ee921-dc0e-5323-b12b-484b948143cd) 
-    (property "Reference" "#PWR418" (at 342.9 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR417" (at 342.9 238.76 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 342.9 236.22 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 342.9 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 342.9 232.41 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR418") 
+          (reference "#PWR417") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:PWR_FLAG") 
@@ -4331,14 +4331,14 @@
     (on_board yes) 
     (dnp no) 
     (uuid 2bedc39c-5e63-57e9-9353-952e10f54aef) 
-    (property "Reference" "#PWR520" (at 302.26 46.99 0) (effects (font (size 1.27 1.27)) hide)) 
+    (property "Reference" "#PWR519" (at 302.26 46.99 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Value" "GND" (at 302.26 44.45 0) (effects (font (size 1.27 1.27)))) 
     (property "Footprint" "" (at 302.26 40.64 0) (effects (font (size 1.27 1.27)) hide)) 
     (property "Datasheet" "" (at 302.26 40.64 0) (effects (font (size 1.27 1.27)) hide)) 
     (instances 
       (project "bridgeboard486" 
         (path "/181f5986-e94e-5448-91db-1c820e8f4254/22036e50-8d08-59e9-a474-0c3aeff018d4" 
-          (reference "#PWR520") 
+          (reference "#PWR519") 
           (unit 1))))) 
   (symbol 
     (lib_id "power:PWR_FLAG") 

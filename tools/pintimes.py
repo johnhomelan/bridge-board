@@ -84,11 +84,6 @@ if __name__=='__main__':
     put('I_AD40',c.inp('cpu_ads_n','^ads_q'))                 # the only one that counts at 40 MHz
     for n,p in dict(I_ADS='cpu_ads_n',I_WR='cpu_wr',I_CTL='cpu_(dc|mio|a31)',I_LCK='cpu_lock_n',I_BLA='cpu_blast_n',I_LA=r'la\[\d+\]',I_LBE=r'lbe_n\[\d\]',I_LD=r'ld\[\d+\]',I_LK2=r'lk_in\[\d\]').items(): put(n,c.inp(p))
     put('D_LK1',c.out(r'lk_out\[\d\]')); put('D_LK2',b.out(r'lk_out\[\d\]')); put('I_LK1',b.inp(r'lk_in\[\d\]'))
-    z=lambda n,pin='I': [b.arr(c+'/'+pin) for c in b.io if re.fullmatch(n,c[:-6])]
-    def any_(n,pin='I',only=None): v=[y for x in z(n,pin) for k,y in x.items() if not only or re.match(only,k)]; e=(OUT if pin=='I' else EN); return min(y[0] for y in v)+e[0],max(y[1] for y in v)+e[1]
-    for n,p in dict(D_ZAB='z_abuf_oe_n',D_ZDB='z_dbuf_oe_n',D_ZDD='z_dbuf_dir').items(): put(n,any_(p,only='clk|pad z_as'),True)
-    put('D_ZSL',any_('z_slave_n',only='pad z_as'),True); x,y=any_(r'z_ad\[\d+\]'),any_(r'z_ad\[\d+\]','T'); put('D_ZAD',(min(x[0],y[0]),max(x[1],y[1]))); x,y=any_(r'isa_ad\[\d+\]'),any_(r'isa_ad\[\d+\]','T'); put('D_IAD',(min(x[0],y[0]),max(x[1],y[1])))
-    put('D_IC',b.out('isa_(dbuf_oe_n|dbuf_dir|le_hi|le_lo)'))
-    for n,p in dict(I_ZAH=r'z_ah\[\d+\]',I_ZAD=r'z_ad\[\d+\]',I_IAD=r'isa_ad\[\d+\]').items(): put(n,b.inp(p))
-    for n,p in dict(I_ZAS='z_as_n',I_ZC='z_(rst_n|uds_n|lds_n|read|cfgin_n)').items(): put(n,b.inp(p)[:2],True)
+    put('D_VSEL',c.out('v_sel')); put('I_VOK',c.inp('v_ok')); x,y=b.out(r'zx\[\d+\]'),b.out(r'zx\[\d+\]','T'); put('D_BX',(min(x[0],y[0]),max(x[1],y[1]))); put('I_BX',b.inp(r'zx\[\d+\]|zc\[\d\]|zs|zrst|zbusy'))
+    x,y=b.out(r'isa_ad\[\d+\]'),b.out(r'isa_ad\[\d+\]','T'); put('D_IAD',(min(x[0],y[0]),max(x[1],y[1]))); put('D_IC',b.out('isa_(dbuf_oe_n|dbuf_dir|le_hi|le_lo)')); put('I_IAD',b.inp(r'isa_ad\[\d+\]'))
     if len(sys.argv)>3: open(sys.argv[3],'w').write('// Written by tools/pintimes.py from the place and route of these images. Slow corner: first change, settled; fast corner: the same.\n'+'\n'.join(o)+'\n')

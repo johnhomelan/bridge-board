@@ -246,7 +246,7 @@ B245('U16','74LVC16245A','zorro',75,14,bufnets([(f'Z_AL{i}',f'ZS_A{i}') for i in
 B245('U17','74LVC16245A','zorro',75,42,bufnets([(f'Z_AM{i}',f'ZS_A{i}') for i in range(8,24)],'AM_OUT','AM_BUF_n'))
 B245('U18','74LVC16245A','zorro',75,70,bufnets([(f'Z_D{i}',f'ZS_D{i}') for i in range(16)],'D_OUT','D_BUF_n'))
 add('U19','74xx','74LS125','74LVC125A','Package_SO:SOIC-14_3.9x8.7mm_P1.27mm','zorro',[(1,120*g,18*g),(2,120*g,29*g),(3,120*g,40*g),(4,120*g,51*g),(5,138*g,18*g)],
-    {1:'GND',2:'SLAVE_G_n',3:'ZS_SLAVE_n',4:'GND',5:'Z_CFGOUT_n',6:'ZS_CFGOUT_n',10:'DTACK_G_n',9:'GND',8:'ZS_DTACK_n',13:'CINH_G_n',12:'GND',11:'ZS_CINH_n',14:'+3V3',7:'GND'})
+    {1:'+3V3',2:'GND',3:None,4:'GND',5:'Z_CFGOUT_n',6:'ZS_CFGOUT_n',10:'DTACK_G_n',9:'GND',8:'ZS_DTACK_n',13:'CINH_G_n',12:'GND',11:'ZS_CINH_n',14:'+3V3',7:'GND'})
 add('Q1','Transistor_FET','BSS138','BSS138','Package_TO_SOT_SMD:SOT-23','zorro',[(1,120*g,64*g)],{1:'INT2_DRIVE',2:'GND',3:'ZS_INT2_n'})
 for i,(a,b) in enumerate((('+3V3','Z_SLAVE_n'),('+3V3','Z_CFGOUT_n'),('+3V3','D_OE_n'),('+3V3','AM_OE_n'),('D_OUT','GND'),('INT2_DRIVE','GND'))): Rz('4.7k','zorro',110+i*7,82,a,b)
 Rz('10k','zorro',152,82,'Z_SPARE','GND')
@@ -305,7 +305,7 @@ for k,y in ((0,74),(1,90)):
 XP='Package_QFP:TQFP-144_20x20mm_P0.5mm'
 zxn=xnets('Z',ZM); zxn.update({'130':'X_TMS','131':'X_TCK','136':'X_TDI','137':'X_CHAIN'}); add('U40','bridgeboard','LCMXO2_TG144','LCMXO2-1200HC-6TG144C',XP,'zorro2',[(1,30*g,14*g),(2,82*g,14*g),(3,126*g,14*g)],zxn)
 add('U44','74xx','74LS245','74LVC245A','Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm','zorro2',[(1,26*g,56*g)],{1:'GND',19:'GND',10:'GND',20:'+3V3',2:'Z_DS0_n',18:'ZS_DS0_n',3:'Z_BERR_n',17:'ZS_BERR_n',4:'Z_FC0',16:'ZS_FC0',5:'Z_FC1',15:'ZS_FC1',6:'Z_FC2',14:'ZS_FC2',7:'Z_SENSE3',13:'ZS_SENSE3',8:None,12:'Z_SPARE',9:None,11:'Z_SPARE'})
-for i,(u,a_,b_,c_,y_) in enumerate((('U45','ZS_FCS_n','AM_OUT','AM_OE_n','AM_BUF_n'),('U46','ZS_FCS_n','AM_OUT','D_OE_n','D_BUF_n'),('U47','Z_FCS_n','Z3_ON','Z_SLAVE_n','SLAVE_G_n'),('U48','Z_FCS_n','+3V3','Z_DTACK_n','DTACK_G_n'),('U49','Z_FCS_n','+3V3','Z_CINH_n','CINH_G_n'))):
+for i,(u,a_,b_,c_,y_) in enumerate((('U45','ZS_FCS_n','AM_OUT','AM_OE_n','AM_BUF_n'),('U46','ZS_FCS_n','AM_OUT','D_OE_n','D_BUF_n'),('U47','Z_FCS_n','Z3_ON','Z_SLAVE_n','ZS_SLAVE_n'),('U48','Z_FCS_n','+3V3','Z_DTACK_n','DTACK_G_n'),('U49','Z_FCS_n','+3V3','Z_CINH_n','CINH_G_n'))):
     add(u,'74xGxx','74LVC1G0832','SN74LVC1G0832DBV','Package_TO_SOT_SMD:SOT-23-6_Handsoldering','zorro2',[(1,(54+i*21)*g,(56+i%2*8)*g)],{1:a_,2:'GND',3:b_,4:y_,5:'+3V3',6:c_})
 add('JP6','Connector_Generic','Conn_01x02','Fit to be a Zorro II card in any slot','Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical','zorro2',[(1,140*g,74*g)],{1:'JP_Z2_n',2:'GND'}); Rz('10k','zorro2',152,74,'+3V3','JP_Z2_n')
 for i,(vv,a,b) in enumerate((('4.7k','+3V3','Z_DTACK_n'),('4.7k','+3V3','Z_CINH_n'),('4.7k','AM_OUT','GND'),('4.7k','Z3_ON','GND'),('10k','+3V3','ZS_SENSE3'),('4.7k','ZRST','+3V3'),('4.7k','ZS','GND'),('4.7k','ZBUSY','GND'),('4.7k','+3V3','X_PROGRAMN_Z'))): Rz(vv,'zorro2',46+i*9,76,a,b)
@@ -349,7 +349,7 @@ text('fpga1','CPU_CLK = 25, 33.3 or 40 MHz from the PLL; everything else keeps t
 text('config','CFG[2:0] = 010: each FPGA loads itself from its own flash. U3 also holds the BIOS, from 200000.',16,9)
 text('zorro','On Zorro III, A8-A23 and D0-D15 carry the address first and then 32 bits of data: U17 and U18 turn round.',60,10); text('zorro','These resistors keep the card silent on the bus until the FPGAs are ready.',104,72,1.5)
 text('zorro2','U40 finds out from pin 91 (SENSE3) which slot it is in: ground in a Zorro II slot, open in a Zorro III one. JP6 fitted: Zorro II always.',14,9,1.8)
-text('zorro2','U45-U49, (A and B) or C, let go of the bus when /FCS rises. The Zorro III specification gives 15 ns.',46,50,1.6)
+text('zorro2','U45-U49, (A and B) or C, let go of the bus when /FCS rises. U47 drives the slot itself: /SLAVE has 25 ns. The Zorro III specification gives 15 ns.',46,50,1.6)
 text('video','U41: VGA. It listens to the bus between U1 and the SRAMs. JP5 (sheet HDMI) tells U1 to leave it alone.',14,9,1.8); text('video','J9 programs U40 and U41, which are in a chain. They keep what they are given: no flash chip.',98,48,1.5); text('video','One driver a clock line.',56,48,1.5)
 text('zorro','J1 seen from the component side, fingers down: pin 2 far right, even pins front, odd pins back.',18,74,1.5)
 text('isa','U20, U21 hold the address while AD carries data.',56,9); text('isa','U25: code 4 selects no channel, and is what the resistors give before the FPGA has loaded.',94,71,1.5)

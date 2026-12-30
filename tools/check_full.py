@@ -18,7 +18,7 @@ for n,q in nets.items():
     if len(q)<2 and not n.startswith('unconnected-'): say('net with one pin:',n,q)
 # 5 V and 3.3 V sides may only meet in parts meant for it
 five=lambda n:bool(re.match(r'(ZS|I|P)_',n)) and n!='P_CLK'
-ok5={'U5','U6','JP4','U8','U9','U10','U11','U16','U17','U18','U19','U20','U21','U22','U23','U24','U25','U26','U27','U28','J1','J4','Q1','U44','U45','U46'}
+ok5={'U5','U6','JP4','U8','U9','U10','U11','U16','U17','U18','U19','U20','U21','U22','U23','U24','U25','U26','U27','U28','J1','J4','Q1','U44','U45','U46','U47'}
 for n,q in nets.items():
     if five(n):
         for ref,_ in q:
@@ -96,7 +96,6 @@ print(n,'486 address and data lines followed to FPGA and SRAM')
 bp={v:k for k,v in j['bridge'].items()}
 for i in range(6):
     if pin[('U1',port[f'lk_out[{i}]'])]!=pin[('U2',bp[f'lk_in[{i}]'])] or pin[('U2',bp[f'lk_out[{i}]'])]!=pin[('U1',port[f'lk_in[{i}]'])]: say('link',i)
-Z={9:('z_slave_n','U19',2,3),11:('z_cfgout_n','U19',5,6)}
 zor="GND GND GND GND 5 5 OWN -5 SLAVE 12 CFGOUT CFGIN GND C3 CDAC C1 OVR XRDY INT2 -12".split()
 def zpin(name): return [p for p in range(1,101) if pin.get(('J1',str(p)))==name][0]
 zp={v:k for k,v in j['zorro'].items()}; vp_={v:k for k,v in j['video'].items()}
@@ -151,7 +150,7 @@ for sg,name in {'z_as_n':'AS_n','z_uds_n':'UDS_n','z_lds_n':'LDS_n','z_read':'RE
 g=lambda u:[pin[(u,str(k))] for k in(1,3,6,4)]; z_=lambda s_:pin[('U40',zp[s_])]            # (A and B) or C -> Y
 if g('U45')!=['ZS_FCS_n',z_('am_out'),z_('am_oe_n'),pin[('U17','48')]] or pin[('U17','25')]!=pin[('U17','48')] or {pin[('U17','1')],pin[('U17','24')]}!={z_('am_out')}: say('U17 control')
 if g('U46')!=['ZS_FCS_n',z_('am_out'),z_('d_oe_n'),pin[('U18','48')]] or pin[('U18','25')]!=pin[('U18','48')] or {pin[('U18','1')],pin[('U18','24')]}!={z_('d_out')}: say('U18 control')
-if g('U47')!=[z_('z_fcs_n'),z_('z3_on'),z_('z_slave_n'),pin[('U19','2')]] or pin[('U19','3')]!=pin[('J1','9')]: say('/SLAVE')
+if g('U47')!=[z_('z_fcs_n'),z_('z3_on'),z_('z_slave_n'),pin[('J1','9')]]: say('/SLAVE')
 if g('U48')!=[z_('z_fcs_n'),'+3V3',z_('z_dtack_n'),pin[('U19','10')]] or pin[('U19','8')]!=pin[('J1','66')] or pin[('U19','9')]!='GND': say('/DTACK')
 if g('U49')!=[z_('z_fcs_n'),'+3V3',z_('z_cinh_n'),pin[('U19','13')]] or pin[('U19','11')]!=pin[('J1','17')] or pin[('U19','12')]!='GND': say('/CINH')
 if pin[('U19','6')]!=pin[('J1','11')] or pin[('U19','5')]!=z_('z_cfgout_n'): say('/CFGOUT')

@@ -1,9 +1,10 @@
 # Lays the memory lines again as straight runs along the two rows of SRAM, chip after chip, so that they do not ring like a
 # branching tree. Every line is a list of hops from pin to pin; a hop may push others out of its way, for a fee that rises
-# each time (negotiated congestion). memroute.py in.kicad_pcb out.kicad_pcb
+# each time (negotiated congestion). memroute.py in.kicad_pcb out.kicad_pcb [REF.PIN:width ...]: connections left open that are to be closed in the same go;
+# a supply pin may go down to its supply layer anywhere
 import os,sys,ctypes,subprocess,math,time,collections,re,random
 import numpy as np
-os.environ.setdefault('LAYERS','6'); SRC,DST=sys.argv[1:3]; HERE=os.path.dirname(os.path.abspath(__file__)); R_=open(HERE+'/route_full.py').read(); __file__=HERE+'/route_full.py'; exec(R_[:R_.index("\nif sys.argv[1]=='prep'")])
+os.environ.setdefault('LAYERS','6'); SRC,DST=sys.argv[1:3]; EXTRA=[(q.split(':')[0].split('.'),float(q.split(':')[1])) for q in sys.argv[3:]]; HERE=os.path.dirname(os.path.abspath(__file__)); R_=open(HERE+'/route_full.py').read(); __file__=HERE+'/route_full.py'; exec(R_[:R_.index("\nif sys.argv[1]=='prep'")])
 subprocess.check_call(['gcc','-O3','-march=native','-shared','-fPIC',HERE+'/maze.c','-o','/tmp/maze.so','-lm']); M=ctypes.CDLL('/tmp/maze.so'); M.maze2.restype=ctypes.c_int; D_=ctypes.c_double
 class Sh(ctypes.Structure): _fields_=[(k,ctypes.c_double) for k in('x0','y0','x1','y1','r')]+[(k,ctypes.c_int) for k in('mask','kind','net')]
 SIG=[P.F_Cu,P.In2_Cu,P.In3_Cu,P.B_Cu]; IX={l:i for i,l in enumerate(SIG)}; T_=P.ToMM; G_=.05
@@ -12,8 +13,10 @@ netid=lambda n: names.setdefault(n,len(names)+1)
 S_=[]                                                        # x0,y0,x1,y1,r,mask,kind,net,owner(-1 fixed, -2 another net's track, >=0 hop),isvia,item
 for f in b.GetFootprints():
     for p in f.Pads():
+        rnd=p.GetShape()==P.PAD_SHAPE_CIRCLE or p.GetShape()==P.PAD_SHAPE_OVAL and p.GetSize().x==p.GetSize().y; num=p.GetNumber()
+        while num and (f.GetReference(),num) in PIN: num+="'"                  # two pads of one number: both must be reached
         q=p.GetBoundingBox(); c=xy(p.GetPosition()); th=p.GetAttribute() in(P.PAD_ATTRIB_PTH,P.PAD_ATTRIB_NPTH); m=15 if th else sum(1<<i for l,i in IX.items() if p.IsOnLayer(l)); n=netid(p.GetNetname()) if p.GetNetname() else 0
-        bx=(T_(q.GetX()),T_(q.GetY()),T_(q.GetRight()),T_(q.GetBottom())); S_.append((c[0],c[1],c[0],c[1],T_(p.GetSize().x)/2,m,1,n,-1,0) if p.GetShape()==P.PAD_SHAPE_CIRCLE else (*bx,0,m,0,n,-1,0)); ROUND.update([(f.GetReference(),p.GetNumber())] if p.GetShape()==P.PAD_SHAPE_CIRCLE else []); PIN[f.GetReference(),p.GetNumber()]=(p.GetNetname(),c,bx,m)
+        bx=(T_(q.GetX()),T_(q.GetY()),T_(q.GetRight()),T_(q.GetBottom())); S_.append((c[0],c[1],c[0],c[1],T_(p.GetSize().x)/2,m,1,n,-1,0) if rnd else (*bx,0,m,0,n,-1,0)); ROUND.update([(f.GetReference(),num)] if rnd else []); PIN[f.GetReference(),num]=(p.GetNetname(),c,bx,m)
         if th: h=p.GetDrillSize(); S_.append((*c,*c,T_(max(h.x,h.y))/2,15,1,-9,-1,0))
 rows=(('U12','U14','U34','U36'),('U13','U15','U35','U37')); pin=lambda net,ref:[(r,p) for (r,p),v in PIN.items() if r==ref and v[0]==net]
 HOPS=[]; memo=set()
@@ -33,6 +36,10 @@ for n in sorted({v[0] for v in PIN.values()}):
     known={x for h in HOPS if h[0]==n for x in h[1:]}
     for k,v in PIN.items():
         if v[0]==n and k not in known: hop(n,min(known,key=lambda e:math.dist(PIN[e][1],v[1])),k)
+WID={}; GOAL={}
+for (r_,p_),w_ in EXTRA:
+    n=PIN[r_,p_][0]; o_=[k for k,v in PIN.items() if v[0]==n and k!=(r_,p_) and k[0]!=r_ and (n!='+5V' or k[0] in('J1','J4'))]; hop(n,(r_,p_),min(o_,key=lambda e:math.dist(PIN[e][1],PIN[r_,p_][1]))); WID[len(HOPS)-1]=w_
+    if n in A: GOAL[n]=unary_union([Polygon([xy(o.CPoint(i)) for i in range(o.PointCount())]).buffer(0) for z in b.Zones() if z.GetNetname()==n and z.IsOnLayer(L['P']) for ps in [z.GetFilledPolysList(L['P'])] for o in [ps.Outline(k) for k in range(ps.OutlineCount())]]).buffer(-.3)
 print(len(memo),'memory lines,',len(HOPS),'hops')
 drop=[]
 for t in b.GetTracks():
@@ -65,17 +72,20 @@ def shapes(h,win):
 def route(h):
     net,a,z=HOPS[h]; pa,pz=PIN[a][1],PIN[z][1]
     for margin in(5,12,30):
-        x0=max(50.9,min(pa[0],pz[0])-margin); x1=min(343.9,max(pa[0],pz[0])+margin); y0=max(29.6,min(pa[1],pz[1])-margin); y1=min(123.7,max(pa[1],pz[1])+margin); x0=round(x0/G_)*G_; y0=round(y0/G_)*G_
-        W,H=int((x1-x0)/G_),int((y1-y0)/G_); o,fee=shapes(h,(x0,y0,x1,y1)); arr=(Sh*len(o))(*[Sh(*map(float,q[:5]),*map(int,q[5:])) for q in o]); fa=(ctypes.c_float*len(o))(*fee); nov=np.zeros((H,W),np.uint8); pl=np.zeros((H,W),np.uint8)
+        x0=max(50.9,min(pa[0],pz[0])-margin); x1=min(343.9,max(pa[0],pz[0])+margin); y0=max(29.6,min(pa[1],pz[1])-margin); y1=min(126.8 if {a[0],z[0]}&{'J1','J4'} else 123.7,max(pa[1],pz[1])+margin); x0=round(x0/G_)*G_; y0=round(y0/G_)*G_
+        W,H=int((x1-x0)/G_),int((y1-y0)/G_); o,fee=shapes(h,(x0,y0,x1,y1)); arr=(Sh*len(o))(*[Sh(*map(float,q[:5]),*map(int,q[5:])) for q in o]); fa=(ctypes.c_float*len(o))(*fee); nov=np.zeros((H,W),np.uint8); pl=np.zeros((H,W),np.uint8); w_=WID.get(h,.16)
         X=x0+G_*np.arange(W); Y=y0+G_*np.arange(H)
         for (r,p),v in PIN.items():                          # no via in or right beside a surface pad
             if v[3]==15 or v[2][2]<x0 or v[2][0]>x1 or v[2][3]<y0 or v[2][1]>y1: continue
             nov[np.ix_((Y>v[2][1]-.27)&(Y<v[2][3]+.27),(X>v[2][0]-.27)&(X<v[2][2]+.27))]=1
+        nov[np.ix_((Y>47.3)&(Y<51.7),(X>196)&(X<220))]=1     # the 1.1 V strip in the supply layer stays whole
+        nov[Y>123.7,:]=1                                    # no holes among the contacts
+        if h in WID and net in GOAL: import shapely; XX,YY=np.meshgrid(X,Y); pl=shapely.contains_xy(GOAL[net],XX,YY).astype(np.uint8)
         lay=(ctypes.c_int*4)(0,1,2,3); out=(D_*60000)(); ptr=lambda q:q.ctypes.data_as(ctypes.c_void_p)
-        n=M.maze2(len(o),arr,fa,4,lay,D_(x0),D_(y0),W,H,D_(G_),D_(.16),D_(.5),D_(.152),D_(.4),ptr(pl),ptr(nov),D_(VC),20000,out)
+        n=M.maze2(len(o),arr,fa,4,lay,D_(x0),D_(y0),W,H,D_(G_),D_(w_),D_(.5),D_(.152),D_(.4),ptr(pl),ptr(nov),D_(VC),20000,out)
         if n: break
     if not n: return None
-    path=[(round(out[3*i],3),round(out[3*i+1],3),int(out[3*i+2])) for i in range(n)]; L=[]; vs=[c for g,q in COP.items() if HOPS[g][0]==net for c in q if c[5]<0]
+    path=[(round(out[3*i],3),round(out[3*i+1],3),int(out[3*i+2])) for i in range(abs(n))]; L=[(path[0][0],path[0][1],path[0][0],path[0][1],.25,-1)] if n<0 else []; vs=[c for g,q in COP.items() if HOPS[g][0]==net for c in q if c[5]<0]
     for p,q in zip(path,path[1:]):
         if p[2]!=q[2]:
             old=next((v for v in vs if math.dist(v[:2],p[:2])<.12),None); v=old or (p[0],p[1],p[0],p[1],.25,-1)
@@ -86,7 +96,7 @@ def route(h):
         if path[i][2]!=path[j][2]: i=j; continue
         dx=(round((path[j][0]-path[i][0])/G_),round((path[j][1]-path[i][1])/G_))
         while j+1<len(path) and path[j+1][2]==path[i][2] and (round((path[j+1][0]-path[j][0])/G_),round((path[j+1][1]-path[j][1])/G_))==dx: j+=1
-        L.append((*path[i][:2],*path[j][:2],.08,path[i][2])); i=j
+        L.append((*path[i][:2],*path[j][:2],w_/2,path[i][2])); i=j
     return L
 def hits(L,net):                                             # which hops and which other tracks this copper runs into
     H=set(); T=set(); n=names[net]
@@ -130,6 +140,6 @@ for h,L in COP.items():
         if (n,*c) in done or (n,c[2],c[3],c[0],c[1],c[4],c[5]) in done: continue
         done.add((n,*c))
         if c[5]<0: q=P.PCB_VIA(b); q.SetPosition(V(c[0],c[1])); q.SetWidth(mm(.5)); q.SetDrill(mm(.2))
-        else: q=P.PCB_TRACK(b); q.SetStart(V(*c[:2])); q.SetEnd(V(*c[2:4])); q.SetWidth(mm(.16)); q.SetLayer(SIG[c[5]])
+        else: q=P.PCB_TRACK(b); q.SetStart(V(*c[:2])); q.SetEnd(V(*c[2:4])); q.SetWidth(mm(2*c[4])); q.SetLayer(SIG[c[5]])
         q.SetNet(b.FindNet(n)); b.Add(q)
 P.ZONE_FILLER(b).Fill(b.Zones()); P.SaveBoard(DST,b)

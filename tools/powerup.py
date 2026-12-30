@@ -27,7 +27,7 @@ Rq1 ss1 0 100meg
 Bo1 0 v33 I='max(0,min(3,60*(3.315*min(v(ss1),1)-v(v33))))'
 Bi1 v5 0 I='max(0,min(3,60*(3.315*min(v(ss1),1)-v(v33))))*max(v(v33),0)/0.88/max(v(v5),1)'
 Co1 v33 0 {36e-6*capk}
-Bl1 v33 0 I='{load}*1.6*(v(v33)>1.5 ? v(v33)/3.3 : 0)'
+Bl1 v33 0 I='{load}*1.9*(v(v33)>1.5 ? v(v33)/3.3 : 0)'
 Bss2 0 ss2 I='(v(v5)>2.55 && v(v33)>{ven}) ? (v(ss2)<1 ? 1u/{ss2} : 0) : 0'
 C2 ss2 0 1u
 Rq2 ss2 0 100meg
