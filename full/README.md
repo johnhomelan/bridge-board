@@ -214,7 +214,7 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
   A 3.45 V chip is the better choice.
 - `sim/timing.sh`: the bench with the real delays of chips, tracks and the four placed FPGAs. Ten combinations of slow and fast chips over the three bus speeds and both Zorro slots passed with the older card's
   track figures; the ones that matter most were run again with this board's.
-- `sim/gate.sh` runs the bench on the cells Yosys made of the Verilog. **It has not been brought up to four FPGAs yet**; it last passed with the older card.
+- `sim/gate.sh`: the cells Yosys made of the Verilog run beside it on the simulated board, on the same pins, and every output pin of the four chips is compared all the time (`sim/lockstep.py`).
 - `tools/powerup.py`: the supplies in ngspice, 5 V rising in 0.2 to 20 ms. No overshoot, no dips, 3.7 A at most with a 3.45 V chip and 6.8 A for a
   moment with a 5 V one if 5 V appears in 0.2 ms. Lattice wants the flash's 3.3 V up before the 1.1 V: typically 0.23 ms in hand. With every tolerance the wrong
   way it is 0.2 ms late; the FPGA then still spends its own start-up time (up to 33 ms) before it reads. If an FPGA fails to load when cold but loads with SW1 or
@@ -237,9 +237,9 @@ starts to read. ecppack's own settings take 4 seconds, and the Amiga would have 
 | U3, through J5 | 000000 | `cpu.bit` |
 | U3, through J5 | 200000 | BIOS image from `sim/mkimage.py`: VGA BIOS at C0000, `bios/janusrom.asm` assembled at C8000, PC BIOS at F0000, as `sim/janus.sh` makes it |
 | U4, through J6 | 000000 | `bridge.bit` |
-| U40, U41, through J9, one chain | inside the chips | made with Lattice's Diamond from `rtl/fpga_zorro.v` and `rtl/fpga_video_top.v` with the pins in `zorro.lpf` and `video.lpf`. **Not done yet** |
+| U40, U41, through J9, one chain | inside the chips | `zorro.jed`, `video.jed`, made with Lattice's Diamond by `diamond/build.sh`. **Not done yet** |
 
-A JTAG adapter with 3.3 V signals is needed. Before the 486 and the Pico go in, measure 3.3 V, 2.5 V, 1.1 V and the 486's supply at the socket, with JP3 open.
+A JTAG adapter with 3.3 V signals is needed. The commands, step by step: `PROGRAMMING.md`. Before the 486 and the Pico go in, measure 3.3 V, 2.5 V, 1.1 V and the 486's supply at the socket, with JP3 open.
 Then start with JP1 open (25 MHz).
 
 ## Open

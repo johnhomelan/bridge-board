@@ -37,7 +37,7 @@ module clocks (input wire clk50, input wire [1:0] speed, output wire cclk, cpu);
     reg b = 0; real h;
     always @* case (speed) 0: h = 20.0; 2: h = 12.5; default: h = 15.0; endcase
     initial h = 20.0;
-    always begin #(h) b = ~b; end
+    real ph; initial begin if (!$value$plusargs("phase=%f", ph)) ph = 0; #(ph) forever begin #(h) b = ~b; end end      // phase: keeps its edges from falling together with clk50's (gate.sh)
     real lead; initial if (!$value$plusargs("lead=%f", lead)) lead = 2.5;
     reg c = 0; always @(b) c <= #(lead) b;
     assign cpu = b, cclk = c;                                // cpu as the 486 sees it

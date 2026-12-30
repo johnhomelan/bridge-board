@@ -279,8 +279,10 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
             fork begin zcyc(Z + 24'h06400, 0, 1, 0, 16'h0100); zcyc(Z + 24'h06480, 1, 1, 0, 0); g1 = zv[8]; zfin = 1; end begin pass(1 + 7 * (i % 163)); bus(1, 1, 1, 32'hD6480, 1, 1); bus(1, 1, 0, 32'hD6400, 1, 0); g2 = v[0]; while (~zfin) pass(50); end join
             if (~g1 & ~g2) nstale = nstale + 1; if (g1 ^ g2) nold = nold + 1; end check(nstale == 0, "never both first"); check(nold > 50, "though often one"); 
         // said all over again while the Amiga writes just where that is going on
+`ifndef LOCKSTEP                                             // it reaches into the source, where the cells beside it would not follow (gate.sh)
         for (i = 0; i < 32768; i = i + 1) b.u_cpu.u_cp.lane[0].m[i] = 8'hEE; for (i = 0; i < 32768; i = i + 1) b.u_cpu.u_cp.lane[3].m[i] = 8'hEE; b.u_cpu.hello = 1; pass(2000); check(b.u_br.all, "the bridge says it all again");
         zfin = 0; fork begin i = 0; while (b.u_br.all) begin zcyc(Z + {7'd0, b.u_br.rfa + 16'd2 + i[2:0], 1'b0}, 0, 1, 1, 16'hB000 + i); #(i % 61); i = i + 1; end zfin = 1; end while (~zfin) pass(100); join pass(3000); check(i > 500, "many times"); copies("and gets it right"); zc(Z + 24'h10000, 0, 1, 1, 16'h4107);
+`endif
         if (Z3 == 1) begin : zz                                   // ---- Zorro III: 32 bits, any bytes, back to back, and cycles that are for others
             reg [31:0] m [0:15]; reg [3:0] w; reg [31:0] x; integer c, t3; for (c = 0; c < 16; c = c + 1) begin m[c] = $random; z3cyc(Z3B + 32'h8000 + 4*c, 0, 15, m[c], 0, 1); end
             fork begin for (c = 0; c < 3000; c = c + 1) begin x = $random; w = $random; if (w == 0) w = 6; zdl = $random & 63; j = $random & 15; if (c % 7 == 0) z3cyc((c & 1) ? 32'h40088000 + 4*j : 32'hC0008000 + 4*j, c & 1, 15, x, 0, 0);

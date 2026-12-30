@@ -53,7 +53,9 @@ What stands in the way of more, with 1 MB on the chip:
 
 - With real delays of chips and tracks (`sim/timing.sh`): the local bus with this chip on it, and its own SRAM, whose address, write pulse and data keep the data sheet's times.
 
-Not checked: a real Pico, MachXO2 or SRAM; Doom with this chip.
+- Doom (`sim/doom.sh`), its demo and a game under JEMM386: 29 pictures and 476,000 reads against the second VGA, no dot different.
+
+Not checked: a real Pico, MachXO2 or SRAM.
 
 ## Known differences from a real VGA
 - A 256-colour read answered from the copy does not load the latches.
