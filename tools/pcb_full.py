@@ -40,11 +40,11 @@ put('J1',Z1-62.23,YB); put('J4',I1,YB)
 put('U5',76.5,57,90)
 for u,y in (('U10',37.7),('U11',51.1),('U9',64.5),('U8',77.9)): put(u,107,y)
 for k,(lo,hi) in enumerate((('U12','U13'),('U14','U15'),('U34','U35'),('U36','U37'))): put(lo,123.6+13.2*k,45,90); put(hi,123.6+13.2*k,71.5,270)
-put('U1',187,58,0); put('U2',184,96.5,0)
+put('U1',187,58,0); put('U2',184,96.5,0); put('U40',*json.load(open(ROOT+'/tools/full_places.json'))['U40']); put('U41',*json.load(open(ROOT+'/tools/full_places.json'))['U41'])
 put('U39',311,58); put('J8',XR-3.5,84,90)
 put('H1',I1+20.85,YB-68.45); put('H2',I1+20.85,YB-11.9)      # Keystone 9202: 20.40 or 21.29 from A1, 11.88-11.94 and 68.40-68.51 above the fingers' edge
 X=lambda u:sum(q for q in [at(j,n)[0] for j in('J1','J4') for n,_,_,net in pads[j] if net and net in {z for _,_,_,z in pads[u]} and not net.startswith('+') and net!='GND'])/max(1,len([1 for j in('J1','J4') for n,_,_,net in pads[j] if net and net in {z for _,_,_,z in pads[u]} and not net.startswith('+') and net!='GND']))
-if os.environ.get('MEANS'): print({u:round(X(u),1) for u in 'U16 U17 U18 U19 U20 U21 U22 U23 U24 U25 U26 U27 U28 RN1 RN2 RN3 RN4 RN6'.split()}); sys.exit()
+if os.environ.get('MEANS'): print({u:round(X(u),1) for u in 'U16 U17 U18 U19 U20 U21 U22 U23 U24 U25 U26 U27 U28 U44 RN1 RN2 RN3 RN4 RN6'.split()}); sys.exit()
 json_=json.load(open(ROOT+'/tools/full_places.json')) 
 for k,v in json_['fixed'].items(): put(k,*v)
 def buck(u,cin,ind,rt,rb,c1,x,y): put(cin,x,y,270); put(u,x+4.6,y,180); put(ind,x+10.4,y); put(c1,x+15,y,90); put(rt,x+3,y+3.6); put(rb,x+7.2,y+3.6)
@@ -69,15 +69,17 @@ spread(take(1,'486 socket and control signals','100n','+3V3'),G(['U6'])); s='486
 spread(take(22,s,'100n','VCPU'),G(['U5'],'VCPU')); spread(take(2,s,'10u 10V','VCPU'),G(['U5'],'VCPU'))
 spread(take(16,'486 address and data buffers','100n','+3V3'),G(['U8','U9','U10','U11'])); spread(take(17,'SRAM','100n','+3V3'),G('U12 U13 U14 U15 U34 U35 U36 U37 U33'.split()))
 spread(take(1,'CPU FPGA','100n','+3V3'),G(['X1'])); spread(take(2,'FPGA configuration and JTAG','100n','+3V3'),G(['U3','U4']))
-spread(take(13,'Zorro II connector and buffers','100n','+3V3'),G(['U16','U17','U18','U19'])); spread(take(1,'Zorro II connector and buffers','47u 10V','+5V'),G(['J1'],'+5V'))
+spread(take(13,'Zorro connector and buffers','100n','+3V3'),G(['U16','U17','U18','U19'])); spread(take(1,'Zorro connector and buffers','47u 10V','+5V'),G(['J1'],'+5V'))
 s='ISA interrupts, DMA requests'; spread(take(21,s,'100n','+3V3'),G('U20 U21 U22 U23 U24 U26 U27 U28 X2'.split())); spread(take(1,s,'100n','+5V'),G(['U25'],'+5V')); spread(take(1,s,'100n','+5V'),[pinsof('J4','+5V')]); spread(take(1,s,'47u 10V','+5V'),[pinsof('J4','+5V')[1:]])
+s='Zorro FPGA, II or III'; spread(take(12,s,'100n','+3V3'),G(['U40'])); spread(take(4,s,'100n','+3V3'),G(['U44','U45','U47','U48'])); spread(take(1,s,'10u','+3V3'),[pinsof('U40','+3V3')[3:]])
+s='Video FPGA and its memory'; spread(take(12,s,'100n','+3V3'),G(['U41'])); spread(take(3,s,'100n','+3V3'),G(['U42','U43'])); spread(take(1,s,'10u','+3V3'),[pinsof('U41','+3V3')[3:]])
 s='Power and battery-backed clock'; spread(take(1,s,'100n','+3V3'),G(['U29'])); spread(take(1,s,'1u','+3V3'),G(['U32'])); spread(take(1,s,'10u','+2V5'),G(['U32'],'+2V5')); spread(take(1,s,'10u','VCCAUX'),G(['FB1'],'VCCAUX'))
 for u in ('U1','U2'):
     spread(take(8,s,'100n','+1V1'),G([u],'+1V1')); spread(take(4,s,'100n','VCCAUX'),G([u],'VCCAUX')); spread(take(9,s,'100n','+3V3'),G([u])); spread(take(2,s,'1u','+3V3'),[pinsof(u,'+3V3')[::3]]); spread(take(1,s,'10u','+1V1'),[pinsof(u,'+1V1')[2:]])
 left={k:v for k,v in caps.items() if v and k[2] in RAIL}; assert not left,left
 # ---------- the small parts ----------
 S=0.25; NX,NY=int((XR-XL)/S),int((YB-YT)/S); occ=np.zeros((2,NX,NY),np.int16); gx=XL+S*np.arange(NX); gy=YT+S*np.arange(NY)
-WIDE={'U1':1.6,'U2':1.6,**{u:.7 for u in('U8','U9','U10','U11','U16','U17','U18','U20','U21','U22','U23')}}
+WIDE={'U1':1.6,'U2':1.6,'U40':1.6,'U41':1.6,'U42':.8,**{u:.7 for u in('U8','U9','U10','U11','U16','U17','U18','U20','U21','U22','U23')}}
 def rect(x0,y0,x1,y1): return max(0,int(math.floor((x0-XL)/S))),max(0,int(math.floor((y0-YT)/S))),min(NX,int(math.ceil((x1-XL)/S))),min(NY,int(math.ceil((y1-YT)/S)))
 def mark(ref,d):
     if box[ref] is None: return

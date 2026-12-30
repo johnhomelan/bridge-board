@@ -139,8 +139,9 @@ module board #(parameter ROM_BYTES = 262144, parameter BANKS = 1, parameter TC =
     assign za_c = (~amo & ~amd) ? za_l : 16'bz, zd_c = (~dio & ~did) ? zd_l : 16'bz;
     assign z_di = (~dio & did) ? zd_c : 16'hFFFF, z3_ad = {zd_l, za_l};
 `endif
+    wire dtn, cin; assign z_dtack = ~dtn, z_cinh = ~cin;
     fpga_zorro u_z (.clk50(clk), .z_rst_n(z_rst_n), .z_as_n(z_as_n), .z_uds_n(z_uds_n), .z_lds_n(z_lds_n), .z_read(z_read), .z_doe(z_doe), .z_cfgin_n(z_cfgin_n), .z_fcs_n(z_fcs_n | ~z3_bus), .z_ds1_n(z_ds1_n | ~z3_bus), .z_ds0_n(z_ds0_n | ~z3_bus), .z_berr_n(z_berr_n),
-        .z_sense3(z3_bus), .z_fc(z_fc), .z_al(z_a[7:1]), .z_am(za_c), .z_d(zd_c), .z_slave_n(z_slave_n), .z_cfgout_n(z_cfgout_n), .z_dtack(z_dtack), .z_cinh(z_cinh), .am_oe_n(amo), .am_out(amd), .d_oe_n(dio), .d_out(did), .jp_z2_n(jp_z2_n), .jp_io_n(jp_io_n),
+        .z_sense3(z3_bus), .z_fc(z_fc), .z_al(z_a[7:1]), .z_am(za_c), .z_d(zd_c), .z_slave_n(z_slave_n), .z_cfgout_n(z_cfgout_n), .z_dtack_n(dtn), .z_cinh_n(cin), .z3_on(), .led(), .am_oe_n(amo), .am_out(amd), .d_oe_n(dio), .d_out(did), .jp_z2_n(jp_z2_n), .jp_io_n(jp_io_n),
         .zs(zs), .busy(zbusy), .zrst(zrst), .zc(zcc), .zx(zx));
 `endif
 `ifdef DELAYS

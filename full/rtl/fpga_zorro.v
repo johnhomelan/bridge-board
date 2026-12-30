@@ -1,4 +1,4 @@
-// Zorro FPGA (MachXO2-4000): the card's end of the Amiga's bus, as a Zorro II or a Zorro III board. It needs no loading from a flash chip, so it is there
+// Zorro FPGA (MachXO2-1200): the card's end of the Amiga's bus, as a Zorro II or a Zorro III board. It needs no loading from a flash chip, so it is there
 // when the Amiga begins to look for boards.
 //
 // The slot says which bus it is: pin 91 is ground on a Zorro II backplane and floats on a Zorro III one. A jumper can hold the card to Zorro II.
@@ -26,7 +26,7 @@ module fpga_zorro (
     // the bus, through buffers for 5 V
     input  wire        z_rst_n, z_as_n, z_uds_n, z_lds_n, z_read, z_doe, z_cfgin_n, z_fcs_n, z_ds1_n, z_ds0_n, z_berr_n, z_sense3, input wire [2:0] z_fc,
     input  wire [7:1]  z_al, inout wire [23:8] z_am, inout wire [15:0] z_d,
-    output wire        z_slave_n, z_cfgout_n, z_dtack, z_cinh,                     // the last two high for an open-collector driver
+    output wire        z_slave_n, z_cfgout_n, z_dtack_n, z_cinh_n, z3_on, led,     // /DTACK and /CINH open a driver to ground. z3_on: a Zorro III bus. led: configured
     output wire        am_oe_n, output reg am_out, output wire d_oe_n, output reg d_out,          // buffers of A23-A8 and D15-D0, on and outwards
     input  wire        jp_z2_n, jp_io_n,                      // jumpers: Zorro II in any slot; Zorro II I/O space, which is not cached
     // to the bridge FPGA
@@ -50,7 +50,8 @@ module fpga_zorro (
     wire match3 = z3 & configured & (z_d[15:8] == base[31:24]) & (z_am[23:19] == base[23:19]) & (z_fc[1] ^ z_fc[0]);
     reg hit3 = 0, lk3 = 0; reg [18:2] a3; reg rd3; always @(negedge z_fcs_n) begin hit3 <= match3; a3 <= {z_am[18:8], z_al[7:2]}; rd3 <= z_read; lk3 <= match3 & ~z_al[1]; end
     wire on3 = hit3 & ~z_fcs_n & ~rst;
-    assign z_slave_n = ~((sel2 & as) | on3), z_cinh = on3, z_cfgout_n = ~(ci[1] & (configured | shutup));
+    assign z3_on = z3, led = configured;
+    assign z_slave_n = ~((sel2 & as) | on3), z_cinh_n = ~on3, z_cfgout_n = ~(ci[1] & (configured | shutup));
 
     // ---- when the strobes are there. What belongs to a Zorro III cycle is cleared by its end itself, so nothing is left over for the next one, however soon it comes ----
     reg [2:0] a_s, d_s, t_s; always @(posedge clk) begin a_s <= {a_s[1:0], as}; d_s <= {d_s[1:0], ds2}; t_s <= {t_s[1:0], ~(z_uds_n & z_lds_n & z_ds1_n & z_ds0_n)}; end
@@ -95,7 +96,8 @@ module fpga_zorro (
             endcase
             if (a_s[2] & ~a_s[1]) begin if (pcfg) configured <= 1; if (pshut) shutup <= 1; pcfg <= 0; pshut <= 0; end      // between two cycles
         end
-    // ---- driving the bus. The end of the cycle switches everything off by gates alone, as a Zorro III card has 15 ns; at its start the buffers are off while they turn ----
+    // ---- driving the bus. The end of the cycle switches everything off by gates alone, as a Zorro III card has 15 ns. Gates on the board (U45-U49) do the same
+    // from /FCS itself, which is quicker than through this chip; at its start the buffers are off while they turn ----
     reg up2, dt3 = 0, up3 = 0, av = 0, dv; wire rd2 = sel2 & z_read & ds2 & z_doe, z2c = ~z3 | cfg_rd;  // z2c: a Zorro II cycle
     wire live = on3 | (z2c & as); initial begin am_out = 0; d_out = 0; dv = 0; up2 = 0; end
     always @(posedge clk or negedge live) if (~live) begin d_out <= 0; dv <= 0; up2 <= 0; end
@@ -106,6 +108,6 @@ module fpga_zorro (
     assign d_oe_n = ~((z2c & rd2 & up2) | r3 | (~d_out & ~dv & ~turn & ~(z2c & sel2 & as & z_read)));
     assign am_oe_n = ~(r3 | (~am_out & ~av & ~turn));
     assign z_d = (live & dv) ? rq[31:16] : 16'hzzzz, z_am = (on3 & av) ? {rq[15:8], rq[7:0]} : 16'hzzzz;
-    assign z_dtack = on3 & dt3;
+    assign z_dtack_n = ~(on3 & dt3);
 endmodule
 `default_nettype wire

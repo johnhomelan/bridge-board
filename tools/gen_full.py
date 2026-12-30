@@ -68,27 +68,61 @@ SRP=dict(zip(range(1,49),'A4 A3 A2 A1 A0 NC CS# IO0 IO1 IO2 IO3 VDD VSS IO4 IO5 
 sp=lambda n:[p for p,v in SRP.items() if v==n][0]
 sram=box('IS61WV204816BLL','U',[([(str(sp(f'A{i}')),f'A{i}','input') for i in range(21)]+[None]+[(str(sp(n)),'~{%s}'%n[:-1],'input') for n in ('CS#','OE#','WE#','LB#','UB#')],
   [(str(sp(f'IO{i}')),f'IO{i}','bidirectional') for i in range(16)]+[None]+[(str(p),SRP[p],'power_in') for p in (12,36,13,37)]+[None]+[(str(p),'NC','no_connect') for p in (6,19)],12.7)],'Package_SO:TSOP-I-48_18.4x12mm_P0.5mm')
-CUST={**CUST,'i486_PGA168':cpu,'Raspberry_Pi_Pico_2':pico,'IS61WV204816BLL':sram,'74LVCH16245A':[Q('74LVCH16245A') if x=='74LVC16245A' else x for x in json.loads(json.dumps(buf))]}
+# ---------- MachXO2 in TQFP-144. Signal pins from Project Trellis (tools/xo2_tq144.json); supply pins as in Lattice's breakout board guide EB68, the same on an open board with the 4000 ----------
+XT=json.load(open(HERE+'/xo2_tq144.json')); XV={36:'VCC',72:'VCC',108:'VCC',144:'VCC',118:'VCCIO0',123:'VCCIO0',135:'VCCIO0',79:'VCCIO1',88:'VCCIO1',102:'VCCIO1',37:'VCCIO2',51:'VCCIO2',66:'VCCIO2',30:'VCCIO3',16:'VCCIO4',7:'VCCIO5'}
+XG=(8,18,29,46,53,64,80,90,101,116,124,134); assert set(XV)|set(XG)|{129}==set(range(1,145))-{int(k) for k in XT['4000']} and set(XT['1200'])<set(XT['4000'])
+XJ={130:'TMS',131:'TCK',136:'TDI',137:'TDO'}
+def xpin(p): f=XT['4000'][str(p)][2].replace('/',' '); return (str(p),f'{p}'+(' '+f if f else '')+('' if str(p) in XT['1200'] else ' (none on -1200)'),'bidirectional')
+def xb(*b): return [xpin(p) for p in sorted(map(int,XT['4000'])) if XT['4000'][str(p)][0] in b and p not in XJ]
+xo2=box('LCMXO2_TG144','U',[(xb(3,4,5),xb(1),17.78),(xb(2),xb(0),17.78),([(str(p),XV[p],'power_in') for p in sorted(XV)],[(str(p),'GND','power_in') for p in XG]+[None]+[(str(p),n,'output' if n=='TDO' else 'input') for p,n in XJ.items()]+[None,('129','NC','no_connect')],12.7)],'Package_QFP:TQFP-144_20x20mm_P0.5mm')
+# 512K x 16 SRAM, TSOP-II-44: ISSI's data sheet for the IS61WV51216BLL, Rev. F
+VRP=dict(zip(range(1,45),'A0 A1 A2 A3 A4 CE# IO0 IO1 IO2 IO3 VDD GND IO4 IO5 IO6 IO7 WE# A5 A6 A7 A8 A9 A10 A11 A12 A13 A14 A18 IO8 IO9 IO10 IO11 VDD GND IO12 IO13 IO14 IO15 LB# UB# OE# A15 A16 A17'.split()))
+vp=lambda n:[p for p,v in VRP.items() if v==n][0]
+vram=box('IS61WV51216BLL','U',[([(str(vp(f'A{i}')),f'A{i}','input') for i in range(19)]+[None]+[(str(vp(n)),'~{%s}'%n[:-1],'input') for n in ('CE#','OE#','WE#','LB#','UB#')],
+  [(str(vp(f'IO{i}')),f'IO{i}','bidirectional') for i in range(16)]+[None]+[(str(p),VRP[p],'power_in') for p in (11,33,12,34)],12.7)],'Package_SO:TSOP-II-44_10.16x18.41mm_P0.8mm')
+CUST={**CUST,'LCMXO2_TG144':xo2,'IS61WV51216BLL':vram,'i486_PGA168':cpu,'Raspberry_Pi_Pico_2':pico,'IS61WV204816BLL':sram,'74LVCH16245A':[Q('74LVCH16245A') if x=='74LVC16245A' else x for x in json.loads(json.dumps(buf))]}
 CUST['74LVCH16245A']=box('74LVCH16245A','U',[(L,Rr,12.7),(gnds,[],7.62)],'Package_SO:TSSOP-48_6.1x12.5mm_P0.5mm')
 # ---------- FPGA pins: a list of ports in perimeter order for each chip ----------
 b8=[39,40,41,44,45,48,50,51,52]                                # shared with configuration: outputs only
 ring=[p for p in list(range(110,145))+list(range(1,38))+list(range(67,109)) if p in IO and p!=93]
 v=lambda n,a,b:[f'{n}[{i}]' for i in (range(a,b+1) if b>=a else range(a,b-1,-1))]
 cpu_ports=v('ld',31,0)+['lbe_n[3]','lbe_n[2]','lbe_n[1]','lbe_n[0]','sr_oe_n','sr_we_n']+v('la',2,24)+['abuf_to_cpu','dbuf_oe_n','dbuf_to_cpu','cpu_a31','cpu_mio','cpu_dc','cpu_wr','cpu_ads_n','cpu_blast_n','cpu_lock_n','cpu_clk',
-  'cpu_reset','cpu_brdy_n','cpu_ken_n','rtc_sda']+v('lk_in',0,5)+v('lk_out',3,5)
-cpu_b8=['speaker','cpu_eads_n','cpu_a20m_n','cpu_boff_n','cpu_intr','cpu_nmi','lk_out[0]','lk_out[1]','lk_out[2]']
-br_ports=v('z_ad',15,0)+['z_dbuf_oe_n','z_dbuf_dir','z_abuf_oe_n']+v('z_ah',23,16)+['z_rst_n','z_as_n','z_uds_n','z_lds_n','z_read','z_doe','z_cfgin_n','z_slave_n','z_cfgout_n','int2_drive']+v('lk_in',0,5)+['v_clk','v_d[0]','v_d[1]']+v('isa_ad',15,0)+\
+  'cpu_reset','cpu_brdy_n','cpu_ken_n','v_ok']+v('lk_in',0,5)+v('lk_out',3,5)
+cpu_b8=['v_sel','cpu_eads_n','cpu_a20m_n','cpu_boff_n','cpu_intr','cpu_nmi','lk_out[0]','lk_out[1]','lk_out[2]']
+br_ports=v('zx',15,0)+v('zc',0,5)+['zs','zbusy','zrst','int2_drive','rtc_sda']+v('lk_in',0,5)+v('isa_ad',15,0)+\
   ['isa_le_lo','isa_le_hi','isa_dbuf_oe_n','isa_dbuf_dir','isa_bale','isa_bclk','isa_ior_n','isa_iow_n','isa_memr_n','isa_memw_n','isa_iochrdy','isa_memcs16_n','isa_iocs16_n','isa_smemr_n','isa_smemw_n','isa_refresh_n','isa_resetdrv','isa_aen','isa_tc',
   'isa_dack[0]','isa_dack[1]','isa_dack[2]','sh_d']
-br_b8=['led_configured','sh_ld_n','sh_clk']+v('lk_out',0,5)
+br_b8=['speaker','sh_ld_n','sh_clk']+v('lk_out',0,5)
 assert len(ring)==85 and len(cpu_ports)<=85 and len(br_ports)<=85,(len(ring),len(cpu_ports),len(br_ports))
 def pinmap(pf,ports,b8p,flash):
     m={93:'clk50'}; m.update((a,b) for a,b in zip(ring,ports) if b); m.update(zip(b8,b8p)); m.update(flash); return m
-CP=pinmap('C',cpu_ports,cpu_b8,{46:'fl_so',47:'fl_si',49:'fl_cs_n'}); BP=pinmap('B',br_ports,br_b8,{})
+CP=pinmap('C',cpu_ports,cpu_b8,{46:'fl_so',47:'fl_si',49:'fl_cs_n'})
+for n_,p_ in (('sr_we_n',121),('cpu_clk',108)): q_=next(k for k,v_ in CP.items() if v_==n_); CP[q_],CP[p_]=CP.get(p_),n_     # full/build.sh places logic beside these two
+CP={k:v_ for k,v_ in CP.items() if v_}
+BP=pinmap('B',br_ports,br_b8,{})
 # the board's wishes: tools/pins_full.py has exchanged pins of equal standing so that the wires cross less
 OV=json.load(open(HERE+'/full_pins.json')) if os.path.exists(HERE+'/full_pins.json') else None; json.dump(sorted(IO),open(B+'/iopins.json','w'))
 if OV:
     for new,old in ((OV['cpu'],CP),(OV['bridge'],BP)): assert sorted(new.values())==sorted(old.values()); old.clear(); old.update({int(p):q for p,q in new.items()})
+# the two MachXO2: clocks on pins that lead to the clock network, the pins that say something while the chip starts up only as outputs or not at all
+ZPORTS=['z_rst_n','z_as_n','z_uds_n','z_lds_n','z_read','z_doe','z_cfgin_n','z_ds1_n','z_ds0_n','z_berr_n','z_sense3']+v('z_fc',0,2)+v('z_al',1,7)+v('z_am',8,23)+v('z_d',0,15)+['z_slave_n','z_cfgout_n','z_dtack_n','z_cinh_n','z3_on','led','am_oe_n','am_out','d_oe_n','d_out','jp_z2_n','jp_io_n',
+  'zs','busy','zrst']+v('zc',0,5)+v('zx',0,15)
+VPORTS=['v_sel','h_wr','h_mio','v_ok']+v('la',2,19)+v('lbe_n',0,3)+v('ld',0,31)+v('s_d',0,15)+['s_we_n','s_oe_n','s_be_n[0]','s_be_n[1]']+v('s_a',0,15)+v('p_d',0,7)+['p_ctl','p_clk','p_lreq']
+ZFIX={128:'clk50',92:'z_fcs_n'}; VFIX={128:'clk50',49:'hclk',109:'s_a[16]',110:'s_a[17]',120:'s_a[18]'}
+zfree=[p for p in sorted(map(int,XT['1200'])) if p not in XJ and p not in ZFIX and p not in(109,110,119,120,40,44,45,70,71)]; vfree=[p for p in sorted(map(int,XT['4000'])) if p not in XJ and p not in VFIX and p!=119]
+assert len(ZPORTS)<=len(zfree) and len(VPORTS)==len(vfree),(len(ZPORTS),len(zfree),len(VPORTS),len(vfree)); ZM={**ZFIX,**dict(zip(zfree,ZPORTS))}; VM={**VFIX,**dict(zip(vfree,VPORTS))}
+if OV and 'zorro' in OV:
+    for new,old in ((OV['zorro'],ZM),(OV['video'],VM)): assert sorted(new.values())==sorted(old.values()); old.clear(); old.update({int(p):q for p,q in new.items()})
+def xn(t,q):                                                 # net name of a port of the Zorro (Z) or video (V) FPGA
+    q=re.sub(r'\[(\d+)\]',r'\1',q)
+    if q=='clk50': return 'CLK50_'+t
+    if q=='hclk': return 'H_CLK'
+    if t=='Z': return {'busy':'ZBUSY','led':'LED_CONFIGURED','jp_z2_n':'JP_Z2_n','jp_io_n':'JP_IO_n','z_sense3':'Z_SENSE3'}.get(q, q.upper().replace('_N','_n'))
+    m=re.fullmatch(r'(s_be_n|lbe_n)(\d)',q)
+    if m: return ('VR_BE' if m[1][0]=='s' else 'LBE')+m[2]+'_n'
+    if q[:2]=='s_': return 'VR_'+q[2:].upper().replace('_N','_n')
+    return {'h_wr':'CPU_WR','h_mio':'CPU_MIO','p_ctl':'V_CTL','p_clk':'V_STB','p_lreq':'V_LREQ'}.get(q,re.sub(r'^P_D','V_D',q.upper()))
+def xnets(t,m): f={str(p):'+3V3' for p in XV}; f.update({str(p):'GND' for p in XG}); f['129']=None; f.update({str(p):None for p in map(int,XT['4000']) if p not in XJ}); f.update({str(p):xn(t,q) for p,q in m.items()}); f['119']='X_PROGRAMN_'+t; return f
 net=lambda s:re.sub(r'\[(\d+)\]',r'\1',s).upper().replace('_N','_n') if True else s
 def nn(pf,port):                                             # net name for a port of FPGA pf
     b=re.sub(r'_n(?=$|\d|\[)','#',port); b=re.sub(r'\[(\d+)\]',r'\1',b).upper()
@@ -121,7 +155,7 @@ FP='Package_QFP:TQFP-144_20x20mm_P0.5mm'
 add('U1','bridgeboard','LFE5U-45F-TG144','LFE5U-45F-6TG144C',FP,'fpga1',[(1,22*g,16*g),(2,78*g,16*g),(3,108*g,16*g),(5,140*g,18*g)],fpganets('C',CP)); parts[-1]['more']=[('config',4,34*g,14*g)]
 add('U2','bridgeboard','LFE5U-45F-TG144','LFE5U-45F-6TG144C',FP,'fpga2',[(1,22*g,16*g),(2,78*g,16*g),(3,108*g,16*g),(5,140*g,18*g)],fpganets('B',BP)); parts[-1]['more']=[('config',4,34*g,60*g)]
 add('X1','Oscillator','ASV-xxxMHz','50 MHz 3.3V','Oscillator:Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm_HandSoldering','fpga1',[(1,30*g,72*g)],{1:'OSC_EN',2:'GND',3:'CLK50_R',4:'+3V3'})
-Rz('10k','fpga1',18,71,'+3V3','OSC_EN'); Rz('33','fpga1',44,72,'CLK50_R','CLK50_C'); Rz('33','fpga1',52,72,'CLK50_R','CLK50_B'); Cz('100n','fpga1',60,72,'+3V3')
+Rz('10k','fpga1',18,71,'+3V3','OSC_EN'); Rz('33','fpga1',44,72,'CK_C','CLK50_C'); Rz('33','fpga1',52,72,'CK_B','CLK50_B'); Cz('100n','fpga1',60,72,'+3V3')
 def Lz(ref,v,sh,x,y,a): add(ref,'Device','LED',v,LD,sh,[(1,x*g,y*g)],{1:'GND',2:a})
 Rz('1k','fpga1',78,70,'+3V3','LED1_A'); add('D1','Device','LED','486 running',LD,'fpga1',[(1,82*g,80*g)],{1:'CPU_RESET',2:'LED1_A'}); Rz('1k','fpga1',96,70,'+3V3','LED2_A'); Lz('D2','3V3 power','fpga1',100,80,'LED2_A')
 Rz('1k','fpga2',30,72,'LED_CONFIGURED','LED3_A'); Lz('D3','Amiga has configured the card','fpga2',34,82,'LED3_A')
@@ -157,16 +191,16 @@ Nc('RN9','10k','cpu',140,62,'VCPU',['P_MIO_n','P_BLAST_n','P_FERR_n','P_DP0','P_
 for i,(vv,a,b) in enumerate((('4.7k','P_A30','GND'),('4.7k','P_A31','GND'),('1k','P_AHOLD','GND'),('1k','P_SRESET','GND'),('1k','P_WBWT_n','GND'),('1k','P_HOLD','GND'),
     ('4.7k','+3V3','CPU_RESET'),('4.7k','+3V3','CPU_BRDY_n'),('4.7k','+3V3','CPU_EADS_n'),('4.7k','+3V3','CPU_A20M_n'),('4.7k','CPU_KEN_n','GND'),('4.7k','+3V3','CPU_BOFF_n'),('4.7k','CPU_INTR','GND'),('4.7k','CPU_NMI','GND'),('4.7k','CPU_CLK','GND'))): Rz(vv,'cpu',16+i*9,88,a,b)
 Cz('100n','cpu',104,102,'+3V3')
-# -- HDMI: the bridge FPGA sends the picture over three wires; the Pico's HSTX pins drive the pairs through 270 ohms, as on Raspberry Pi's own DVI board --
+# -- HDMI: the video FPGA sends the picture over eleven wires; the Pico's HSTX pins drive the pairs through 270 ohms, as on Raspberry Pi's own DVI board --
 npi={p:('GND' if x in('GND','AGND') else None) for p,x in PICO.items()}
-npi.update({26:'PI_CLK',27:'PI_D0',29:'PI_D1',39:'PI_VSYS'})
+npi.update({1:'V_D0',2:'V_D1',4:'V_D2',5:'V_D3',6:'V_D4',7:'V_D5',9:'V_D6',10:'V_D7',11:'PI_STB',12:'PI_CTL',14:'PI_LREQ',39:'PI_VSYS'})
 TM=[(16,1,'D2P'),(17,3,'D2N'),(19,4,'D1P'),(20,6,'D1N'),(21,7,'D0P'),(22,9,'D0N'),(24,10,'CKP'),(25,12,'CKN')]   # Pico pin, HDMI pin
 nh={p:'GND' for p in (2,5,8,11,17,'SH')}; nh.update({13:None,14:None,15:None,16:None,18:'HDMI_5V',19:None})
 for i,(p,h,nm) in enumerate(TM): npi[p]='PI_'+nm; nh[h]='TM_'+nm; Rz('270','hdmi',74+i*8,24,'PI_'+nm,'TM_'+nm)
 add('U39','bridgeboard','Raspberry_Pi_Pico_2','Raspberry Pi Pico 2','bridgeboard:Raspberry_Pi_Pico_2','hdmi',[(1,40*g,18*g)],npi)
 add('J8','Connector','HDMI_A','10029449-111RLF','Connector_HDMI:HDMI_A_Amphenol_10029449-x01xLF_Horizontal','hdmi',[(1,100*g,56*g)],nh)
 add('F1','Device','Polyfuse','0.2A PTC','Fuse:Fuse_1206_3216Metric_Pad1.42x1.75mm_HandSolder','hdmi',[(1,78*g,48*g)],{1:'+5V',2:'HDMI_5V'}); Cz('100n','hdmi',86,48,'HDMI_5V')
-for i,(a,b) in enumerate((('V_CLK','PI_CLK'),('V_D0','PI_D0'),('V_D1','PI_D1'))): Rz('33','hdmi',16+i*8,58,a,b)
+for i,(a,b) in enumerate((('V_STB','PI_STB'),('V_CTL','PI_CTL'),('PI_LREQ','V_LREQ'))): Rz('33','hdmi',16+i*8,58,a,b)
 add('D5','Device','D_Schottky','SS14','Diode_SMD:D_SMA_Handsoldering','hdmi',[(1,50*g,62*g)],{1:'PI_VSYS',2:'+5V'}); Cz('10u 10V','hdmi',60,62,'PI_VSYS'); Cz('100n','hdmi',66,62,'PI_VSYS')
 add('JP5','Connector_Generic','Conn_01x02','Fit to turn HDMI off','Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical','hdmi',[(1,134*g,70*g)],{1:'JP_VGA_n',2:'GND'}); Rz('10k','hdmi',124,68,'+3V3','JP_VGA_n')
 for i in (1,2): add(f'H{i}','Mechanical','MountingHole_Pad','Card bracket, Keystone 9202','bridgeboard:Bracket_Slot','hdmi',[(1,(128+i*8)*g,24*g)],{1:'GND'})
@@ -203,17 +237,18 @@ for i,s in enumerate(('SR_OE_n','SR_WE_n')): Rz('4.7k','sram',88+i*8,92,'+3V3',s
 for i in range(17): Cz('100n','sram',14+i*5.4,108,'+3V3')
 # -- Zorro --
 add('J1','bridgeboard','Zorro_II_Edge','Zorro II 100-pin edge','bridgeboard:Zorro_II_CardEdge','zorro',[(1,33*g,16*g)],{})
-ZC=['RST_n','AS_n','UDS_n','LDS_n','READ','DOE','CFGIN_n']; zn={}
+# What the slot's pins are called, Zorro II names; Zorro III uses some for other things (full/ZORRO3.md)
+ZC=['RST_n','AS_n','UDS_n','LDS_n','READ','DOE','CFGIN_n']; Z3={17:'CINH_n',31:'FC0',33:'FC1',35:'FC2',46:'BERR_n',51:'DS0_n',66:'DTACK_n',91:'SENSE3',97:'FCS_n',98:'DS1_n'}; zn={}
 for p in ZP:
-    n=ZP[p]; c=clean(n); zn[p]='GND' if n=='GND' else '+5V' if n=='+5V' else 'ZS_'+c if (c in ZC or c in('SLAVE_n','CFGOUT_n','INT2_n') or re.fullmatch(r'A([1-9]|1\d|2[0-3])|D\d+',c)) else None
+    n=ZP[p]; c=clean(n); zn[p]='ZS_'+Z3[p] if p in Z3 else 'GND' if n=='GND' else '+5V' if n=='+5V' else 'ZS_'+c if (c in ZC or c in('SLAVE_n','CFGOUT_n','INT2_n') or re.fullmatch(r'A([1-9]|1\d|2[0-3])|D\d+',c)) else None
 parts[-1]['nets']={str(p):vv for p,vv in zn.items()}
-B245('U16','74LVC16245A','zorro',75,14,bufnets([(f'Z_AD{i}',f'ZS_A{i}') for i in range(1,16)]+[('Z_AD0','Z_SPARE')],'GND','Z_ABUF_OE_n'))
-B245('U17','74LVC16245A','zorro',75,42,bufnets([(f'Z_AH{i}',f'ZS_A{i}') for i in range(16,24)]+[('Z_'+n,'ZS_'+n) for n in ZC]+[(None,'Z_SPARE')],'GND','GND'))
-B245('U18','74LVC16245A','zorro',75,70,bufnets([(f'Z_AD{i}',f'ZS_D{i}') for i in range(16)],'Z_DBUF_DIR','Z_DBUF_OE_n'))
+B245('U16','74LVC16245A','zorro',75,14,bufnets([(f'Z_AL{i}',f'ZS_A{i}') for i in range(1,8)]+[('Z_'+n,'ZS_'+n) for n in ZC+['FCS_n','DS1_n']],'GND','GND'))
+B245('U17','74LVC16245A','zorro',75,42,bufnets([(f'Z_AM{i}',f'ZS_A{i}') for i in range(8,24)],'AM_OUT','AM_BUF_n'))
+B245('U18','74LVC16245A','zorro',75,70,bufnets([(f'Z_D{i}',f'ZS_D{i}') for i in range(16)],'D_OUT','D_BUF_n'))
 add('U19','74xx','74LS125','74LVC125A','Package_SO:SOIC-14_3.9x8.7mm_P1.27mm','zorro',[(1,120*g,18*g),(2,120*g,29*g),(3,120*g,40*g),(4,120*g,51*g),(5,138*g,18*g)],
-    {1:'GND',2:'Z_SLAVE_n',3:'ZS_SLAVE_n',4:'GND',5:'Z_CFGOUT_n',6:'ZS_CFGOUT_n',10:'GND',9:'GND',8:None,13:'GND',12:'GND',11:None,14:'+3V3',7:'GND'})
+    {1:'GND',2:'SLAVE_G_n',3:'ZS_SLAVE_n',4:'GND',5:'Z_CFGOUT_n',6:'ZS_CFGOUT_n',10:'DTACK_G_n',9:'GND',8:'ZS_DTACK_n',13:'CINH_G_n',12:'GND',11:'ZS_CINH_n',14:'+3V3',7:'GND'})
 add('Q1','Transistor_FET','BSS138','BSS138','Package_TO_SOT_SMD:SOT-23','zorro',[(1,120*g,64*g)],{1:'INT2_DRIVE',2:'GND',3:'ZS_INT2_n'})
-for i,(a,b) in enumerate((('+3V3','Z_SLAVE_n'),('+3V3','Z_CFGOUT_n'),('+3V3','Z_DBUF_OE_n'),('+3V3','Z_ABUF_OE_n'),('Z_DBUF_DIR','GND'),('INT2_DRIVE','GND'))): Rz('4.7k','zorro',110+i*7,82,a,b)
+for i,(a,b) in enumerate((('+3V3','Z_SLAVE_n'),('+3V3','Z_CFGOUT_n'),('+3V3','D_OE_n'),('+3V3','AM_OE_n'),('D_OUT','GND'),('INT2_DRIVE','GND'))): Rz('4.7k','zorro',110+i*7,82,a,b)
 Rz('10k','zorro',152,82,'Z_SPARE','GND')
 for i in range(13): Cz('100n','zorro',18+i*5,102,'+3V3')
 Cz('47u 10V','zorro',88,102,'+5V',fp=CB)
@@ -236,7 +271,7 @@ add('U24','74xx','74LS245','74LVC245A','Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm',
     5:None,15:'U24_SPARE',6:None,14:'U24_SPARE',7:None,13:'U24_SPARE',8:None,12:'U24_SPARE',9:None,11:'U24_SPARE'})
 add('U25','74xx','74LS138','74AHCT138','Package_SO:SOIC-16_3.9x9.9mm_P1.27mm','isa',[(1,114*g,80*g)],{1:'ISA_DACK0',2:'ISA_DACK1',3:'ISA_DACK2',4:'GND',5:'GND',6:'+5V',8:'GND',16:'+5V',
     15:I('DACK0_n'),14:I('DACK1_n'),13:I('DACK2_n'),12:I('DACK3_n'),11:None,10:I('DACK5_n'),9:I('DACK6_n'),7:I('DACK7_n')})
-line=lambda i:{0:I('IOCHCK_n'),1:'JP0_n',2:'JP1_n',8:'JP_IO_n',13:'P_FERR_n'}.get(i, I(f'IRQ{i}') if i in(3,4,5,6,7,9,10,11,12,14,15) else 'GND'); drq=lambda i:'JP_VGA_n' if i==4 else I(f'DRQ{i}')
+line=lambda i:{0:I('IOCHCK_n'),1:'JP0_n',2:'JP1_n',13:'P_FERR_n'}.get(i, I(f'IRQ{i}') if i in(3,4,5,6,7,9,10,11,12,14,15) else 'GND'); drq=lambda i:'JP_VGA_n' if i==4 else I(f'DRQ{i}')
 for ref,x,f,ds,q7 in (('U26',24,[drq(i) for i in range(8)],'SH_IRQ_HI','SH_D'),('U27',50,[line(i) for i in range(8,16)],'SH_IRQ_LO','SH_IRQ_HI'),('U28',76,[line(i) for i in range(8)],'GND','SH_IRQ_LO')):
     add(ref,'74xx','74HC165','74LVC165A','Package_SO:SOIC-16_3.9x9.9mm_P1.27mm','isa2',[(1,x*g,24*g)],{1:'SH_LD_n',2:'SH_CLK',15:'GND',10:ds,11:f[0],12:f[1],13:f[2],14:f[3],3:f[4],4:f[5],5:f[6],6:f[7],9:q7,7:None,8:'GND',16:'+3V3'})
 add('X2','Oscillator','ASV-xxxMHz','14.31818 MHz 3.3V','Oscillator:Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm_HandSoldering','isa2',[(1,104*g,24*g)],{1:'+3V3',2:'GND',3:'OSC14',4:'+3V3'})
@@ -266,6 +301,26 @@ for k,y in ((0,74),(1,90)):
     for i in range(4): Cz('100n','power',62+i*5,y,'VCCAUX')
     for i in range(9): Cz('100n','power',84+i*5,y,'+3V3')
     for i in range(2): Cz('1u','power',130+i*5,y,'+3V3')
+# -- the Zorro FPGA: inputs through U16 and U44, addresses and data through U17 and U18. U45-U49, (A and B) or C, let go of the bus as soon as /FCS rises --
+XP='Package_QFP:TQFP-144_20x20mm_P0.5mm'
+zxn=xnets('Z',ZM); zxn.update({'130':'X_TMS','131':'X_TCK','136':'X_TDI','137':'X_CHAIN'}); add('U40','bridgeboard','LCMXO2_TG144','LCMXO2-1200HC-6TG144C',XP,'zorro2',[(1,30*g,14*g),(2,82*g,14*g),(3,126*g,14*g)],zxn)
+add('U44','74xx','74LS245','74LVC245A','Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm','zorro2',[(1,26*g,56*g)],{1:'GND',19:'GND',10:'GND',20:'+3V3',2:'Z_DS0_n',18:'ZS_DS0_n',3:'Z_BERR_n',17:'ZS_BERR_n',4:'Z_FC0',16:'ZS_FC0',5:'Z_FC1',15:'ZS_FC1',6:'Z_FC2',14:'ZS_FC2',7:'Z_SENSE3',13:'ZS_SENSE3',8:None,12:'Z_SPARE',9:None,11:'Z_SPARE'})
+for i,(u,a_,b_,c_,y_) in enumerate((('U45','ZS_FCS_n','AM_OUT','AM_OE_n','AM_BUF_n'),('U46','ZS_FCS_n','AM_OUT','D_OE_n','D_BUF_n'),('U47','Z_FCS_n','Z3_ON','Z_SLAVE_n','SLAVE_G_n'),('U48','Z_FCS_n','+3V3','Z_DTACK_n','DTACK_G_n'),('U49','Z_FCS_n','+3V3','Z_CINH_n','CINH_G_n'))):
+    add(u,'74xGxx','74LVC1G0832','SN74LVC1G0832DBV','Package_TO_SOT_SMD:SOT-23-6_Handsoldering','zorro2',[(1,(54+i*21)*g,(56+i%2*8)*g)],{1:a_,2:'GND',3:b_,4:y_,5:'+3V3',6:c_})
+add('JP6','Connector_Generic','Conn_01x02','Fit to be a Zorro II card in any slot','Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical','zorro2',[(1,140*g,74*g)],{1:'JP_Z2_n',2:'GND'}); Rz('10k','zorro2',152,74,'+3V3','JP_Z2_n')
+for i,(vv,a,b) in enumerate((('4.7k','+3V3','Z_DTACK_n'),('4.7k','+3V3','Z_CINH_n'),('4.7k','AM_OUT','GND'),('4.7k','Z3_ON','GND'),('10k','+3V3','ZS_SENSE3'),('4.7k','ZRST','+3V3'),('4.7k','ZS','GND'),('4.7k','ZBUSY','GND'),('4.7k','+3V3','X_PROGRAMN_Z'))): Rz(vv,'zorro2',46+i*9,76,a,b)
+for i in range(16): Cz('100n','zorro2',14+i*5.8,98,'+3V3')
+Cz('10u','zorro2',108,98,'+3V3')
+# -- the video FPGA and its memory --
+vxn=xnets('V',VM); vxn.update({'130':'X_TMS','131':'X_TCK','136':'X_CHAIN','137':'X_TDO'}); add('U41','bridgeboard','LCMXO2_TG144','LCMXO2-4000HC-6TG144C',XP,'video',[(1,30*g,14*g),(2,82*g,14*g),(3,126*g,14*g)],vxn)
+vn={}
+for p,x in VRP.items(): vn[p]='+3V3' if x=='VDD' else 'GND' if x in('GND','CE#') else {'OE#':'VR_OE_n','WE#':'VR_WE_n','LB#':'VR_BE0_n','UB#':'VR_BE1_n'}.get(x) or ('VR_A'+x[1:] if x[0]=='A' else 'VR_D'+x[2:])
+add('U42','bridgeboard','IS61WV51216BLL','IS61WV51216BLL-10TLI','Package_SO:TSOP-II-44_10.16x18.41mm_P0.8mm','video',[(1,26*g,58*g)],vn)
+add('U43','74xx','74LS125','74LVC125A','Package_SO:SOIC-14_3.9x8.7mm_P1.27mm','video',[(1,60*g,54*g),(2,60*g,65*g),(3,82*g,54*g),(4,82*g,65*g),(5,100*g,56*g)],{1:'GND',2:'CLK50_R',3:'CK_C',4:'GND',5:'CLK50_R',6:'CK_B',10:'GND',9:'CLK50_R',8:'CK_Z',13:'GND',12:'CLK50_R',11:'CK_V',14:'+3V3',7:'GND'})
+for i,(vv,a,b) in enumerate((('33','CK_Z','CLK50_Z'),('33','CK_V','CLK50_V'),('33','CPU_CLK','H_CLK'),('4.7k','+3V3','VR_OE_n'),('4.7k','+3V3','VR_WE_n'),('4.7k','V_OK','GND'),('4.7k','V_SEL','GND'),('4.7k','+3V3','X_PROGRAMN_V'),('4.7k','X_TCK','GND'),('4.7k','+3V3','X_TMS'),('4.7k','+3V3','X_TDI'))): Rz(vv,'video',56+i*9,82,a,b)
+add('J9','Connector_Generic','Conn_01x06','JTAG Zorro and video FPGA','Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical','video',[(1,134*g,56*g)],{1:'+3V3',2:'GND',3:'X_TCK',4:'X_TDI',5:'X_TDO',6:'X_TMS'})
+for i in range(15): Cz('100n','video',14+i*5.8,103,'+3V3')
+Cz('10u','video',103,103,'+3V3')
 for i,(n,x,y) in enumerate([('+5V',112,16),('GND',119,16),('+3V3',126,16),('+1V1',133,16),('VCCAUX',140,16),('VBAT',147,16),('VCPU',154,16),('HDMI_5V',154,26)]): add(f'#FLG{i+1:02d}','power','PWR_FLAG','PWR_FLAG','','power',[(1,x*g,y*g)],{1:n})
 # ---------- drawing, by gen.py ----------
 if OV:
@@ -274,9 +329,9 @@ if OV:
     assert have()==was                                       # nothing lost, nothing twice
 D=SRC[SRC.index(M2):SRC.index(M3)]
 a=D.index("SHEETS=["); b=D.index('\n',a)
-D=D[:a]+'''SHEETS=['cpu','cpupwr','membuf','sram','fpga1','fpga2','config','zorro','isa','isa2','hdmi','power']
-TIT=dict(cpu='486 socket and control signals',hdmi='HDMI output, Raspberry Pi Pico 2',cpupwr='486 supply voltage, multiplier',membuf='486 address and data buffers',sram='SRAM',fpga1='CPU FPGA',fpga2='Bridge FPGA: Amiga and ISA',config='FPGA configuration and JTAG',
-  zorro='Zorro II connector and buffers',isa='ISA edge, latches, buffers, DACK',isa2='ISA interrupts, DMA requests',power='Power and battery-backed clock')
+D=D[:a]+'''SHEETS=['cpu','cpupwr','membuf','sram','fpga1','fpga2','config','zorro','zorro2','isa','isa2','video','hdmi','power']
+TIT=dict(cpu='486 socket and control signals',hdmi='HDMI output, Raspberry Pi Pico 2',cpupwr='486 supply voltage, multiplier',membuf='486 address and data buffers',sram='SRAM',fpga1='CPU FPGA',fpga2='Bridge FPGA: Janus and ISA',config='FPGA configuration and JTAG',
+  zorro='Zorro connector and buffers',zorro2='Zorro FPGA, II or III',video='Video FPGA and its memory',isa='ISA edge, latches, buffers, DACK',isa2='ISA interrupts, DMA requests',power='Power and battery-backed clock')
 '''+D[b+1:]
 exec(D)
 text('cpu','486 inputs from the FPGA are TTL level and take 3.3 V, the clock too. Pull-ups go to VCPU so that a 3.45 V chip never sees 5 V from them.',14,9,1.6)
@@ -290,17 +345,20 @@ text('cpupwr','JP4: open x3 (DX4-100, DX4-120), fitted x2 (3 V DX2; x4 on Am5x86
 text('cpupwr','0.6 V x (1 + 100k/21k) = 3.46 V',22,16,1.6); text('cpupwr','With 5 V chosen the buck is off and Q3 is on.',92,16,1.6)
 text('membuf','LVCH parts hold a floating bus at its last level. U8, U9 are off in reset and turn round for cache invalidation; U10, U11 turn round for reads.',30,9)
 text('sram','T1 T2 T2, then two clocks a word in a burst, three at 40 MHz.',14,9); text('sram','Fit chips in pairs, in order: U12+U13 8 MB, U14+U15 16 MB, U34+U35 24 MB, U36+U37 32 MB. The card counts them at power-up.',14,49)
-text('fpga1','CPU_CLK = 25, 33.3 or 40 MHz from the PLL; everything else keeps time from X1.',14,64); text('fpga2','JP1 bus speed: none 25 MHz, A 33 MHz, B 40 MHz. Read at power-up through the shift registers.',44,66,1.6); text('fpga2','JP2: see full/README.md, Accelerators and caches.',94,69,1.6)
+text('fpga1','CPU_CLK = 25, 33.3 or 40 MHz from the PLL; everything else keeps time from X1, through U43.',14,64); text('fpga2','JP1 bus speed: none 25 MHz, A 33 MHz, B 40 MHz. Read at power-up through the shift registers.',44,66,1.6); text('fpga2','JP2 is read by U40: see full/README.md, Accelerators and caches.',94,69,1.6)
 text('config','CFG[2:0] = 010: each FPGA loads itself from its own flash. U3 also holds the BIOS, from 200000.',16,9)
-text('zorro','U16 is off while U18 drives the shared lines: A1-A15 and D0-D15 take turns.',60,10); text('zorro','These resistors keep the card silent on the bus until the FPGA has loaded.',104,72,1.5)
+text('zorro','On Zorro III, A8-A23 and D0-D15 carry the address first and then 32 bits of data: U17 and U18 turn round.',60,10); text('zorro','These resistors keep the card silent on the bus until the FPGAs are ready.',104,72,1.5)
+text('zorro2','U40 finds out from pin 91 (SENSE3) which slot it is in: ground in a Zorro II slot, open in a Zorro III one. JP6 fitted: Zorro II always.',14,9,1.8)
+text('zorro2','U45-U49, (A and B) or C, let go of the bus when /FCS rises. The Zorro III specification gives 15 ns.',46,50,1.6)
+text('video','U41: VGA. It listens to the bus between U1 and the SRAMs. JP5 (sheet HDMI) tells U1 to leave it alone.',14,9,1.8); text('video','J9 programs U40 and U41, which are in a chain. They keep what they are given: no flash chip.',98,48,1.5); text('video','One driver a clock line.',56,48,1.5)
 text('zorro','J1 seen from the component side, fingers down: pin 2 far right, even pins front, odd pins back.',18,74,1.5)
 text('isa','U20, U21 hold the address while AD carries data.',56,9); text('isa','U25: code 4 selects no channel, and is what the resistors give before the FPGA has loaded.',94,71,1.5)
 text('isa2','Shift order: DRQ7 ... DRQ0, IRQ15 ... IRQ0 (bit 0 is IOCHCK). Spare inputs read jumpers and FERR#, or are tied to GND.',14,11); text('isa2','DMA request lines rest low.',126,48,1.5)
 text('power','3.31 V',12,10); text('power','1.10 V, starts after 3.3 V',64,10); text('power','2.5 V for VCCAUX',12,40); text('power','Clock chip: wired, not used by the logic yet',86,36); text('power','Upper row: U1. Lower row: U2. One 100n beside each supply pin. Each buck sees 10 to 47 uF in total.',12,64)
 E1=SRC[SRC.index(M4):SRC.index(M5)]
-E1=E1.replace("('A2000 ISA prototype: ' if ISA else 'A2000 bridgeboard prototype: ')","'A2000 486 bridgeboard: '").replace("'Zorro II / Janus / ISA test card, no 386 fitted' if ISA","'Zorro II / Janus / ISA / 486' if ISA").replace("Q('2026-12-26')","Q('2026-12-27')")
+E1=E1.replace("('A2000 ISA prototype: ' if ISA else 'A2000 bridgeboard prototype: ')","'A2000 486 bridgeboard: '").replace("'Zorro II / Janus / ISA test card, no 386 fitted' if ISA","'Zorro II and III / Janus / ISA / 486' if ISA").replace("Q('2026-12-26')","Q('2026-12-30')")
 E1=E1.replace("'Zorro II + ISA prototype card for the A2000 386DX bridgeboard' if ISA","'486 bridgeboard for the Amiga 2000' if ISA").replace("Sheets connect through global labels. Z_ nets are 5 V Zorro signals; F_ nets are 3.3 V FPGA signals.","Sheets connect through global labels. 5 V side: ZS_ Zorro slot, I_ ISA slot, P_ 486. Everything else is 3.3 V.")
-E1=E1.replace("X,Y=50.8+(i%2)*139.7,63.5+(i//2)*(66.04 if ISA else 76.2)","X,Y=25.4+(i%3)*127.0,63.5+(i//3)*55.88").replace("['size','101.6','45.72']","['size','101.6','38.1']").replace("Y+46.5","Y+38.9")
+E1=E1.replace("X,Y=50.8+(i%2)*139.7,63.5+(i//2)*(66.04 if ISA else 76.2)","X,Y=19.05+(i%4)*97.79,63.5+(i//4)*55.88").replace("['size','101.6','45.72']","['size','88.9','38.1']").replace("Y+46.5","Y+38.9")
 exec(E1)
 # ---------- pin files, BOM, record for the checks ----------
 FAST={'sr_oe_n','sr_we_n','cpu_brdy_n','cpu_ken_n','cpu_eads_n','cpu_clk','dbuf_oe_n','dbuf_to_cpu','abuf_to_cpu','z_slave_n'}
@@ -309,11 +367,15 @@ for t,pm,top in (('cpu',CP,['FREQUENCY PORT "clk50" 50.0 MHZ;','FREQUENCY NET "c
     for p in sorted(pm):
         q=pm[p]; l+=[f'LOCATE COMP "{q}" SITE "{p}";',f'IOBUF PORT "{q}" IO_TYPE=LVCMOS33 PULLMODE='+('DOWN' if q.startswith('lk_in') else 'NONE')+(' DRIVE=8 SLEWRATE=FAST' if q in FAST else '')+';']
     open(ROOT+f'/full/{t}.lpf','w').write('\n'.join(l)+'\n')
+for t,m,top in (('zorro',ZM,['FREQUENCY PORT "clk50" 50.0 MHZ;']),('video',VM,['FREQUENCY PORT "clk50" 50.0 MHZ;','FREQUENCY PORT "hclk" 40.0 MHZ;'])):
+    l=['# Generated with the schematic by tools/gen_full.py.','SYSCONFIG JTAG_PORT=ENABLE SDM_PORT=DISABLE SLAVE_SPI_PORT=DISABLE MASTER_SPI_PORT=DISABLE I2C_PORT=DISABLE;']+top
+    for p in sorted(m): q=m[p]; l+=[f'LOCATE COMP "{q}" SITE "{p}";',f'IOBUF PORT "{q}" IO_TYPE=LVCMOS33 PULLMODE=NONE'+(' DRIVE=8 SLEWRATE=FAST' if t=='video' and re.match(r's_|ld|v_ok',q) or q in('z_slave_n','am_oe_n','d_oe_n') else ' DRIVE=4' if q[:2]=='p_' and q!='p_lreq' else '')+';']
+    open(ROOT+f'/full/{t}.lpf','w').write('\n'.join(l)+'\n')
 G=collections.OrderedDict()
 for p in parts:
     if p['ref'][0]!='#': G.setdefault((p['val'],p['fp']),[]).append(p['ref'])
 with open(OUT+'bom.csv','w',newline='') as f:
     w=csv.writer(f,lineterminator='\n'); w.writerow(['Qty','Value','References','Footprint'])
     for (vv,fp),r in G.items(): w.writerow([len(r),vv,' '.join(r),fp])
-json.dump({'parts':[{'ref':p['ref'],'nets':p['nets'],'val':p['val'],'fp':p['fp']} for p in parts],'cpu':CP,'bridge':BP},open(B+'/intent.json','w'))
-print(len([p for p in parts if p['ref'][0]!='#']),'parts;',len(CP),'and',len(BP),'FPGA pins used')
+json.dump({'parts':[{'ref':p['ref'],'nets':p['nets'],'val':p['val'],'fp':p['fp']} for p in parts],'cpu':CP,'bridge':BP,'zorro':ZM,'video':VM},open(B+'/intent.json','w'))
+print(len([p for p in parts if p['ref'][0]!='#']),'parts;',len(CP),'and',len(BP),len(ZM),len(VM),'FPGA pins used')

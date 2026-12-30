@@ -18,11 +18,11 @@ for n,q in nets.items():
     if len(q)<2 and not n.startswith('unconnected-'): say('net with one pin:',n,q)
 # 5 V and 3.3 V sides may only meet in parts meant for it
 five=lambda n:bool(re.match(r'(ZS|I|P)_',n)) and n!='P_CLK'
-ok5={'U5','U6','JP4','U8','U9','U10','U11','U16','U17','U18','U19','U20','U21','U22','U23','U24','U25','U26','U27','U28','J1','J4','Q1'}
+ok5={'U5','U6','JP4','U8','U9','U10','U11','U16','U17','U18','U19','U20','U21','U22','U23','U24','U25','U26','U27','U28','J1','J4','Q1','U44','U45','U46'}
 for n,q in nets.items():
     if five(n):
         for ref,_ in q:
-            if ref in('U1','U2','U3','U4','U12','U13','U14','U15','U33','U34','U35','U36','U37'): say('5 V net',n,'on 3.3 V part',ref)
+            if ref in('U1','U2','U40','U41','U42','U43','U3','U4','U12','U13','U14','U15','U33','U34','U35','U36','U37'): say('5 V net',n,'on 3.3 V part',ref)
             if ref[0] in'UJQ' and ref not in ok5: say('5 V net',n,'on',ref)
 # 486 to SRAM and FPGA: follow every line through its buffer
 bus=[2,3,5,6,8,9,11,12,13,14,16,17,19,20,22,23]; fp=[47,46,44,43,41,40,38,37,36,35,33,32,30,29,27,26]
@@ -99,13 +99,14 @@ for i in range(6):
 Z={9:('z_slave_n','U19',2,3),11:('z_cfgout_n','U19',5,6)}
 zor="GND GND GND GND 5 5 OWN -5 SLAVE 12 CFGOUT CFGIN GND C3 CDAC C1 OVR XRDY INT2 -12".split()
 def zpin(name): return [p for p in range(1,101) if pin.get(('J1',str(p)))==name][0]
+zp={v:k for k,v in j['zorro'].items()}; vp_={v:k for k,v in j['video'].items()}
 tz=dict(A1=29,A2=27,A3=26,A4=24,A5=21,A6=23,A7=28,A8=30,A9=32,A10=34,A11=36,A12=38,A13=39,A14=41,A15=43,A16=45,A17=47,A18=52,A19=54,A20=56,A21=58,A22=57,A23=59)   # Amiga Hardware Reference Manual
 for a,p in tz.items():
-    i=int(a[1:]); q=bp[f'z_ad[{i}]'] if i<16 else bp[f'z_ah[{i}]']
+    i=int(a[1:]); q=zp[f'z_al[{i}]'] if i<8 else zp[f'z_am[{i}]']
     if zpin('ZS_'+a)!=p: print('note: Zorro',a,'is on pin',zpin('ZS_'+a),'(remembered',p,')')
-    if across(('U16','U17'),'ZS_'+a)!=pin[('U2',q)]: say('Zorro',a)
+    if across(('U16','U17'),'ZS_'+a)!=pin[('U40',q)]: say('Zorro',a)
 for i in range(16):
-    if across(('U18',),f'ZS_D{i}')!=pin[('U2',bp[f'z_ad[{i}]'])]: say('Zorro D',i)
+    if across(('U18',),f'ZS_D{i}')!=pin[('U40',zp[f'z_d[{i}]'])]: say('Zorro D',i)
 isa={'A':{**{2+i:f'D{7-i}' for i in range(8)},11:'AEN',**{12+i:f'SA{19-i}' for i in range(20)}},'B':{2:'RESETDRV',11:'SMEMW_n',12:'SMEMR_n',13:'IOW_n',14:'IOR_n',19:'REFRESH_n',20:'BCLK',27:'TC',28:'BALE'},'C':{1:'SBHE_n',**{2+i:f'LA{23-i}' for i in range(7)},9:'MEMR_n',10:'MEMW_n',**{11+i:f'D{8+i}' for i in range(8)}}}
 for c,d in isa.items():
     for k,s in d.items():
@@ -119,7 +120,7 @@ for c in Y:
     if pin[('U26',str(Q[c]))]!=pin[('J4',fr[c])]: say('DRQ',c)
 for i,f in fi.items():
     if pin[('U28' if i<8 else 'U27',str(Q[i%8]))]!=pin[('J4',f)]: say('IRQ',i)
-for i,n in {1:'JP0_n',2:'JP1_n',8:'JP_IO_n',13:'P_FERR_n'}.items():
+for i,n in {1:'JP0_n',2:'JP1_n',13:'P_FERR_n'}.items():
     if pin[('U28' if i<8 else 'U27',str(Q[i%8]))]!=n: say('scan input',i)
 if pin[('U26',str(Q[4]))]!='JP_VGA_n' or pin[('JP5','1')]!='JP_VGA_n': say('VGA jumper')
 # HDMI: from the firmware's pin numbers to the socket; the link in the order link.pio reads it
@@ -134,7 +135,38 @@ if 'GP12+ 13- pair 2 (red), GP14+ 15- pair 1 (green), GP16+ 17- pair 0 (blue), G
 for q,h in((12,1),(13,3),(14,4),(15,6),(16,7),(17,9),(18,10),(19,12)):         # HDMI type A: D2 1/3, D1 4/6, D0 7/9, clock 10/12
     if rthru(pin[('U39',str(GP[q]))])!=('270',pin[('J8',str(h))]): say('HDMI GP',q)
 if any(pin[('J8',str(h))]!='GND' for h in(2,5,8,11,17)) or pin[('J8','18')]!=pin[('F1','2')] or pin[('F1','1')]!='+5V': say('HDMI supply')
-for q,sg in((20,'v_clk'),(21,'v_d[0]'),(22,'v_d[1]')):
-    if rthru(pin[('U39',str(GP[q]))])[1]!=pin[('U2',bp[sg])]: say('Pico link',sg)
+GP.update({0:1,1:2,2:4,3:5,4:6,5:7,6:9,7:10,8:11,9:12,10:14})
+for q in range(8):
+    if pin[('U39',str(GP[q]))]!=pin[('U41',vp_[f'p_d[{q}]'])]: say('Pico data',q)
+for q,sg in((8,'p_clk'),(9,'p_ctl'),(10,'p_lreq')):
+    if rthru(pin[('U39',str(GP[q]))])[1]!=pin[('U41',vp_[sg])]: say('Pico link',sg)
+# the Zorro FPGA's other lines, slot pin by pin (Zorro III specification, table of the 100 pins)
+for q,sg in {7:None,94:None}.items(): pass
+via44=lambda net:next((pin[('U44',str(20-p))] for p in range(11,19) if pin.get(('U44',str(p)))==net),None)
+for p_,sg in {91:'z_sense3',97:'z_fcs_n',98:'z_ds1_n',51:'z_ds0_n',46:'z_berr_n',31:'z_fc[0]',33:'z_fc[1]',35:'z_fc[2]'}.items():
+    n_=pin[('J1',str(p_))]; got=across(('U16',),n_) or via44(n_)
+    if got!=pin[('U40',zp[sg])]: say('Zorro III',p_,sg,got)
+for sg,name in {'z_as_n':'AS_n','z_uds_n':'UDS_n','z_lds_n':'LDS_n','z_read':'READ','z_doe':'DOE','z_cfgin_n':'CFGIN_n','z_rst_n':'RST_n'}.items():
+    if across(('U16',),'ZS_'+name)!=pin[('U40',zp[sg])]: say('Zorro',name)
+g=lambda u:[pin[(u,str(k))] for k in(1,3,6,4)]; z_=lambda s_:pin[('U40',zp[s_])]            # (A and B) or C -> Y
+if g('U45')!=['ZS_FCS_n',z_('am_out'),z_('am_oe_n'),pin[('U17','48')]] or pin[('U17','25')]!=pin[('U17','48')] or {pin[('U17','1')],pin[('U17','24')]}!={z_('am_out')}: say('U17 control')
+if g('U46')!=['ZS_FCS_n',z_('am_out'),z_('d_oe_n'),pin[('U18','48')]] or pin[('U18','25')]!=pin[('U18','48')] or {pin[('U18','1')],pin[('U18','24')]}!={z_('d_out')}: say('U18 control')
+if g('U47')!=[z_('z_fcs_n'),z_('z3_on'),z_('z_slave_n'),pin[('U19','2')]] or pin[('U19','3')]!=pin[('J1','9')]: say('/SLAVE')
+if g('U48')!=[z_('z_fcs_n'),'+3V3',z_('z_dtack_n'),pin[('U19','10')]] or pin[('U19','8')]!=pin[('J1','66')] or pin[('U19','9')]!='GND': say('/DTACK')
+if g('U49')!=[z_('z_fcs_n'),'+3V3',z_('z_cinh_n'),pin[('U19','13')]] or pin[('U19','11')]!=pin[('J1','17')] or pin[('U19','12')]!='GND': say('/CINH')
+if pin[('U19','6')]!=pin[('J1','11')] or pin[('U19','5')]!=z_('z_cfgout_n'): say('/CFGOUT')
+for a_,b_ in [(f'zx[{i}]',)*2 for i in range(16)]+[(f'zc[{i}]',)*2 for i in range(6)]+[('zs','zs'),('busy','zbusy'),('zrst','zrst')]:
+    if z_(a_)!=pin[('U2',bp[b_])]: say('Zorro to bridge',a_)
+# the video FPGA on the 486's bus, and its memory
+w_=lambda s_:pin[('U41',vp_[s_])]
+for a_,b_ in [(f'la[{i}]',)*2 for i in range(2,20)]+[(f'ld[{i}]',)*2 for i in range(32)]+[(f'lbe_n[{i}]',)*2 for i in range(4)]+[('v_sel','v_sel'),('v_ok','v_ok'),('h_wr','cpu_wr'),('h_mio','cpu_mio')]:
+    if w_(a_)!=pin[('U1',port[b_])]: say('video FPGA',a_)
+if rthru('H_CLK')[1]!=pin[('U1',port['cpu_clk'])] or w_('hclk')!='H_CLK': say('video bus clock')
+VR={7:'d0',8:'d1',9:'d2',10:'d3',13:'d4',14:'d5',15:'d6',16:'d7',29:'d8',30:'d9',31:'d10',32:'d11',35:'d12',36:'d13',37:'d14',38:'d15'}; m_=lambda k:pin[('U42',str(k))]
+lo={w_(f's_d[{i}]') for i in range(8)}; hi_={w_(f's_d[{i}]') for i in range(8,16)}
+if {m_(k) for k in VR if k<20}!=lo or {m_(k) for k in VR if k>20}!=hi_ or (m_(39),m_(40),m_(41),m_(17),m_(6))!=(w_('s_be_n[0]'),w_('s_be_n[1]'),w_('s_oe_n'),w_('s_we_n'),'GND') or {m_(11),m_(33)}!={'+3V3'} or {m_(12),m_(34)}!={'GND'}: say('video memory')
+if {m_(k) for k in (1,2,3,4,5,18,19,20,21,22,23,24,25,26,27,28,42,43,44)}!={w_(f's_a[{i}]') for i in range(19)}: say('video memory address')
+for t_,u_ in(('zorro','U40'),('video','U41')):
+    if rthru(pin[(u_,next(k for k,v in j[t_].items() if v=='clk50'))])[1] not in('CK_Z','CK_V'): say('clock',u_)
 print('HDMI followed from the Pico to the socket')
 print('slot, DMA and interrupt lines followed'); print('PASS' if not bad else f'{bad} problems'); sys.exit(bad!=0)
