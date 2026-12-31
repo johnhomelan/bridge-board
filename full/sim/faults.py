@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Does the bench notice? Plants one fault at a time in the Verilog and runs tb_full.v until something fails. Needs Icarus Verilog.
-import subprocess,os,shutil,sys,time
+import subprocess,os,re,shutil,sys,time
 R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); D=R+'/build/full/fault'+str(os.getpid())
 C,B,D8,V,P,H,Z,J='full/rtl/fpga_cpu.v','full/rtl/fpga_bridge.v','full/rtl/dma8237.v','full/rtl/fpga_video.v','full/rtl/pic8259.v','full/rtl/vga_host.v','full/rtl/fpga_zorro.v','full/rtl/janus_port.v'
 M=[(C,"BURST: if (at40 & ~bwait) bwait <= 1; else","BURST:",'no extra clock in a burst at 40 MHz'),
@@ -64,8 +64,8 @@ M=[(C,"BURST: if (at40 & ~bwait) bwait <= 1; else","BURST:",'no extra clock in a
 ('full/rtl/chipset.v',"am3 & ~taken[3]","1'b0",'Amiga interrupt too short')]
 S=['full/sim/tb_full.v','full/sim/board.v']+['full/rtl/'+f for f in sorted(os.listdir(R+'/full/rtl')) if not f.endswith('_top.v')]+['isa/rtl/isa_master.v']+['rtl/'+f for f in('janus_regs.v','janus_ram.v')]
 SET=[(4,1,2,0,0),(1,0,1,0,1),(1,0,1,0,0),(1,1,1,0,0),(1,1,2,1300000,0)]     # banks, VGA, speed, CPU FPGA late by, Zorro III
-missed=0; pick=sys.argv[1:]
-for f,a,b,n in M:
+missed=0; pick=sys.argv[1:]; part=[int(p[1:]) for p in pick if re.fullmatch(r'\+\d+',p)]; pick=[p for p in pick if p[0]!='+']      # words from the names pick faults; +N starts at the Nth, from 0
+for f,a,b,n in M[part[0] if part else 0:]:
     if pick and not any(p in n for p in pick): continue
     shutil.rmtree(D,ignore_errors=True)
     for p in S: os.makedirs(D+'/'+os.path.dirname(p),exist_ok=True); shutil.copy(R+'/'+p,D+'/'+p)

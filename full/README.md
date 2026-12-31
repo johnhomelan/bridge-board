@@ -237,8 +237,8 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
   (C148 pin 1) still sits in a solder pad and fourteen touch one: use a little more solder there.
 - **5 V chips:** an early DX2-66 may draw 1.9 A, and Q3 then loses up to 0.11 V. Measure 5 V at the slot first; the chip wants 4.75 V.
   A 3.45 V chip is the better choice.
-- `sim/timing.sh`: the bench with the real delays of chips, tracks and the four placed FPGAs. Ten combinations of slow and fast chips over the three bus speeds and both Zorro slots passed with the older card's
-  track figures; the ones that matter most were run again with this board's.
+- `sim/timing.sh`: the bench with the real delays of chips, tracks and the four placed FPGAs. Ten combinations of slow and fast chips over the three bus speeds and both Zorro slots pass with this board's track figures,
+  also with the tails of `tools/si/cavity.py` added to every memory line: 0.4 ns on data and 0.1 on addresses for slow chips, 1.0 ns on both for fast ones. With 1.0 ns on both and slow chips 33 MHz fails: that is about where the reserve ends.
 - `sim/gate.sh`: the cells Yosys made of the Verilog run beside it on the simulated board, on the same pins, and every output pin of the four chips is compared all the time (`sim/lockstep.py`).
 - `tools/powerup.py`: the supplies in ngspice, 5 V rising in 0.2 to 20 ms. No overshoot, no dips, 3.7 A at most with a 3.45 V chip and 6.8 A for a
   moment with a 5 V one if 5 V appears in 0.2 ms. Lattice wants the flash's 3.3 V up before the 1.1 V: typically 0.23 ms in hand. With every tolerance the wrong

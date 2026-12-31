@@ -179,7 +179,8 @@ module board #(parameter ROM_BYTES = 262144, parameter BANKS = 1, parameter TC =
     wire f6 = u_br.adoe & ~`PIN(idb_p, idb) & ~`PIN(idd_p, idd);
     wire f7 = ~c_reset & atc & ~c_float;                       // address: buffer and 486
     wire f8 = ~c_reset & ~atc & c_float & ~c_ads_n;
-    reg [7:0] fa8 = 0, fb8 = 0; assign fights = fa8 | fb8;
+    reg [7:0] fa8 = 0, fb8 = 0; reg fx = 0; assign fights = fa8 | fb8 | {1'b0, fx, 6'd0};
+    realtime t7 = 0; always @(posedge f7) t7 = $realtime; always @(negedge f7) if ($realtime - t7 > 2 & $realtime > 100) fx <= 1;     // also between two clock edges: over long before the next one
     always @(posedge u_cpu.clk) fa8 <= fa8 | {f8 === 1'b1, f7 === 1'b1, f9 === 1'b1, 1'b0, f4 === 1'b1, f3 === 1'b1, f2 === 1'b1, f1 === 1'b1};
     always @(posedge clk)       fb8 <= fb8 | {2'b00, f6 === 1'b1, f5 === 1'b1, 4'b0000};
 endmodule
