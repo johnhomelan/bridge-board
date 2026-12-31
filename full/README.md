@@ -144,8 +144,8 @@ has to wait for them. With the video chip on them the lines are longer than on t
 | Bus | Verdict |
 |---|---|
 | 25 MHz | safe |
-| 33 MHz | safe; the tightest path, the address into `fpga_cpu`, has 1.4 ns over |
-| 40 MHz | safe, with its one clock more a word; the tightest path has 2.0 ns over |
+| 33 MHz | passes with every chip and track at its slowest, but only just: the address into `fpga_cpu` may come 0.4 ns later, not 0.5. Data and the address at the SRAMs may come at least 1 ns later |
+| 40 MHz | safe, with its one clock more a word: every memory line may come 6 ns later, not 8 |
 
 - With all neighbours switching at once WE# and OE# move by at most 0.34 V, the video SRAM's WE# by 0.48 V, the 486's clock by 0.10 V and the video chip's copy of it by 0.22 V, against 0.8 V allowed. ISA_IOW# moves by 0.31 V: it was laid again at a distance from its neighbours (`APART=` in `tools/memroute.py`; 0.90 V before).
 - **Gaps in the supply layer** (`tools/si/cavity.py`, `tools/splits.py`): `si.py` takes unbroken copper under every track, but In4 is cut into four areas. This solves the areas, the ground layer above them, the ground
@@ -239,7 +239,8 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
 - **5 V chips:** an early DX2-66 may draw 1.9 A, and Q3 then loses up to 0.11 V. Measure 5 V at the slot first; the chip wants 4.75 V.
   A 3.45 V chip is the better choice.
 - `sim/timing.sh`: the bench with the real delays of chips, tracks and the four placed FPGAs. Ten combinations of slow and fast chips over the three bus speeds and both Zorro slots pass with this board's track figures,
-  also with the tails of `tools/si/cavity.py` added to every memory line: 0.4 ns on data and 0.1 on addresses for slow chips, 1.0 ns on both for fast ones. With 1.0 ns on both and slow chips 33 MHz fails: that is about where the reserve ends.
+  also with the tails of `tools/si/cavity.py` added to every memory line: 0.4 ns on data and 0.1 on addresses for slow chips, 1.0 ns on both for fast ones. The verdicts under TIMING were found by adding delay until it failed.
+  At 40 MHz it was also run with VGA on, with slow and with fast chips and in a Zorro III slot.
 - `sim/gate.sh`: the cells Yosys made of the Verilog run beside it on the simulated board, on the same pins, and every output pin of the four chips is compared all the time (`sim/lockstep.py`).
 - `tools/powerup.py`: the supplies in ngspice, 5 V rising in 0.2 to 20 ms. No overshoot, no dips, 3.7 A at most with a 3.45 V chip and 6.8 A for a
   moment with a 5 V one if 5 V appears in 0.2 ms. Lattice wants the flash's 3.3 V up before the 1.1 V: typically 0.23 ms in hand. With every tolerance the wrong
