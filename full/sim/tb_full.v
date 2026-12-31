@@ -267,6 +267,9 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         // the same words from both sides: whoever comes last, both must see the same
         zfin = 0; fork begin for (i = 0; i < 300; i = i + 1) begin zcyc(Z + 24'h05200 + 2*(i % 5), 0, i % 3 != 1, i % 3 != 2, 16'hA000 + i); #(5 * (i % 29)); end zfin = 1; end begin for (j = 0; j < 1200; j = j + 1) begin bus(1, 1, 1, 32'hD5200 + 2*(j % 5), (j % 5) & 1 ? 12 : 3, {2{16'h5000 + j[15:0]}}); pass(j % 17); end while (~zfin) pass(50); end join
         pass(3000); copies("one order of writes for both");
+        // each word of the Amiga's once only, while the PC writes elsewhere without a break: one that is not said shows at the end
+        zfin = 0; fork begin for (i = 0; i < 700; i = i + 1) begin zcyc(Z + 24'h07000 + 2*i, 0, 1, 1, 16'hC000 + i); #(i % 23); end zfin = 1; end begin j = 0; while (~zfin) begin bus(1, 1, 1, 32'hD8000 + 4*(j % 512), 15, 32'h60000000 + j); j = j + 1; end end join
+        pass(3000); copies("no write of the Amiga is forgotten while the PC writes");
         // data, then a flag: in the copy, in the area that is not copied, and as an interrupt
         nstale = 0; n3l = n3; fork for (i = 1; i <= 100; i = i + 1) begin for (k1 = 0; k1 < 4; k1 = k1 + 1) zcyc(Z + 24'h06000 + 2*k1, 0, 1, 1, 16'h0101 * i[7:0] + k1); zcyc(i[0] ? Z + 24'h06100 : Z + 24'h00320, 0, 1, 0, {i[7:0], 8'h00}); if (i % 3 == 0) zreg(13'h1FFB, 8'hF9); while (pcseen != i) #20; end
              for (j = 1; j <= 100; j = j + 1) begin if (j % 3 == 0) begin while (n3 == n3l) state(0); n3l = n3; end v = 0; while (v[7:0] !== j[7:0]) bus(1, 1, 0, j[0] ? 32'hD6100 : 32'hD0320, 1, 0); bus(1, 1, 0, 32'hD6004, 15, 0); if (v !== {j[7:0] + 8'd3, j[7:0], j[7:0] + 8'd2, j[7:0]}) nstale = nstale + 1; pcseen = j; end join
