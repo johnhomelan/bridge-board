@@ -146,6 +146,7 @@ def bufnets(pairs,d1,o1,d2=None,o2=None):
 FB='Package_SO:TSSOP-48_6.1x12.5mm_P0.5mm'
 RF='Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder'; CF='Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder'; CB='Capacitor_SMD:C_1210_3225Metric_Pad1.33x2.70mm_HandSolder'
 rc=[0];cc=[0]
+BUCK='Package_TO_SOT_SMD:SOT-23-6_Handsoldering'      # the 6-pin case sheds heat far better than the 5-pin one: 106 against 188 degrees a watt (TI)
 def Rz(v,sheet,x,y,a,b): rc[0]+=1; add(f'R{rc[0]}','Device','R',v,RF,sheet,[(1,x*g,y*g)],{1:a,2:b})
 def Cz(v,sheet,x,y,a,b='GND',fp=CF): cc[0]+=1; add(f'C{cc[0]}','Device','C',v,fp,sheet,[(1,x*g,y*g)],{1:a,2:b})
 def B245(ref,val,sheet,x,y,nets): add(ref,'bridgeboard',val,val,FB,sheet,[(1,x*g,y*g),(2,(x+21)*g,(y+3)*g)],nets)
@@ -205,7 +206,7 @@ add('D5','Device','D_Schottky','SS14','Diode_SMD:D_SMA_Handsoldering','hdmi',[(1
 add('JP5','Connector_Generic','Conn_01x02','Fit to turn HDMI off','Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical','hdmi',[(1,134*g,70*g)],{1:'JP_VGA_n',2:'GND'}); Rz('10k','hdmi',124,68,'+3V3','JP_VGA_n')
 for i in (1,2): add(f'H{i}','Mechanical','MountingHole_Pad','Card bracket, Keystone 9202','bridgeboard:Bracket_Slot','hdmi',[(1,(128+i*8)*g,24*g)],{1:'GND'})
 # -- 486 supply: 3.45 V from a buck, or 5 V through Q3. 5 V needs JP3 fitted AND the VOLDET pin open; 3 V chips ground it --
-add('U38','Regulator_Switching','TLV62569DBV','TLV62569DBV','Package_TO_SOT_SMD:SOT-23-5_HandSoldering','cpupwr',[(1,30*g,24*g)],{1:'CPU5_n',2:'GND',3:'SWC',4:'+5V',5:'FBC'}); add('L3','Device','L','2.2u Isat 3A+','Inductor_SMD:L_Bourns-SRN4018','cpupwr',[(1,42*g,23*g)],{1:'SWC',2:'VCPU'})
+add('U38','Regulator_Switching','TLV62569DDC','TLV62569PDDC',BUCK,'cpupwr',[(1,30*g,24*g)],{1:'CPU5_n',2:'GND',3:'SWC',4:'+5V',5:None,6:'FBC'}); add('L3','Device','L','2.2u Isat 3A+','Inductor_SMD:L_Bourns-SRN4018','cpupwr',[(1,42*g,23*g)],{1:'SWC',2:'VCPU'})
 Rz('100k 1%','cpupwr',50,22,'VCPU','FBC'); Rz('21.0k 1%','cpupwr',50,37,'FBC','GND'); Cz('10u 10V','cpupwr',18,26,'+5V'); Cz('10u 10V','cpupwr',60,26,'VCPU'); Cz('10u 10V','cpupwr',66,26,'VCPU'); Cz('10u 10V','cpupwr',72,26,'VCPU')
 add('Q3','Transistor_FET','AO3401A','AO3401A','Package_TO_SOT_SMD:SOT-23','cpupwr',[(1,100*g,26*g)],{1:'CPU5_n',2:'+5V',3:'VCPU'})
 add('Q2','Transistor_FET','BSS138','BSS138','Package_TO_SOT_SMD:SOT-23','cpupwr',[(1,100*g,48*g)],{1:'VOLDET',2:'JP3_A',3:'CPU5_n'})
@@ -248,7 +249,7 @@ B245('U18','74LVC16245A','zorro',75,70,bufnets([(f'Z_D{i}',f'ZS_D{i}') for i in 
 add('U19','74xx','74LS125','74LVC125A','Package_SO:SOIC-14_3.9x8.7mm_P1.27mm','zorro',[(1,120*g,18*g),(2,120*g,29*g),(3,120*g,40*g),(4,120*g,51*g),(5,138*g,18*g)],
     {1:'+3V3',2:'GND',3:None,4:'GND',5:'Z_CFGOUT_n',6:'ZS_CFGOUT_n',10:'DTACK_G_n',9:'GND',8:'ZS_DTACK_n',13:'CINH_G_n',12:'GND',11:'ZS_CINH_n',14:'+3V3',7:'GND'})
 add('Q1','Transistor_FET','BSS138','BSS138','Package_TO_SOT_SMD:SOT-23','zorro',[(1,120*g,64*g)],{1:'INT2_DRIVE',2:'GND',3:'ZS_INT2_n'})
-for i,(a,b) in enumerate((('+3V3','Z_SLAVE_n'),('+3V3','Z_CFGOUT_n'),('+3V3','D_OE_n'),('+3V3','AM_OE_n'),('D_OUT','GND'),('INT2_DRIVE','GND'))): Rz('4.7k','zorro',110+i*7,82,a,b)
+for i,(a,b) in enumerate((('+3V3','Z_SLAVE_n'),('+3V3','Z_CFGOUT_n'),('+3V3','D_OE_n'),('+3V3','AM_OE_n'),('D_OUT','GND'),('INT2_DRIVE','GND'))): Rz('2.2k' if i<4 else '4.7k','zorro',110+i*7,82,a,b)      # 2.2k: a MachXO2 that is blank or waking up pulls its pins down with up to 305 uA
 Rz('10k','zorro',152,82,'Z_SPARE','GND')
 for i in range(13): Cz('100n','zorro',18+i*5,102,'+3V3')
 Cz('47u 10V','zorro',88,102,'+5V',fp=CB)
@@ -277,7 +278,7 @@ for ref,x,f,ds,q7 in (('U26',24,[drq(i) for i in range(8)],'SH_IRQ_HI','SH_D'),(
 add('X2','Oscillator','ASV-xxxMHz','14.31818 MHz 3.3V','Oscillator:Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm_HandSoldering','isa2',[(1,104*g,24*g)],{1:'+3V3',2:'GND',3:'OSC14',4:'+3V3'})
 def Nz(ref,vv,x,y,com,p): add(ref,'Device','R_Network08',vv,'Resistor_THT:R_Array_SIP9','isa2',[(1,x*g,y*g)],{1:com,**{i+2:n for i,n in enumerate(p)}})
 Nz('RN1','10k',24,54,'+5V',[I(f'D{i}') for i in range(8)]); Nz('RN2','10k',46,54,'+5V',[I(f'D{i}') for i in range(8,16)]); Nz('RN3','10k',68,54,'+5V',[I(f'IRQ{i}') for i in (3,4,5,6,7,9,10,11)])
-Nz('RN4','10k',90,54,'+5V',[I('IRQ12'),I('IRQ14'),I('IRQ15'),I('IOCHCK_n'),I('MASTER_n'),None,None,None])
+Nz('RN4','10k',90,54,'+5V',[I('IRQ12'),I('IRQ14'),I('IRQ15'),I('IOCHCK_n'),I('MASTER_n'),I('MEMCS16_n'),I('IOCS16_n'),None])
 Nz('RN5','4.7k',112,54,'+3V3',['ISA_IOR_n','ISA_IOW_n','ISA_MEMR_n','ISA_MEMW_n','ISA_SMEMR_n','ISA_SMEMW_n','ISA_REFRESH_n','ISA_RESETDRV']); Nz('RN6','10k',134,54,'GND',[I(f'DRQ{i}') for i in (0,1,2,3,5,6,7)]+[None])
 for i,(vv,a,b) in enumerate((('4.7k','+3V3','ISA_DBUF_OE_n'),('4.7k','ISA_LE_LO','GND'),('4.7k','ISA_LE_HI','GND'),('4.7k','ISA_BALE','GND'),('4.7k','ISA_AEN','GND'),('4.7k','ISA_TC','GND'),('4.7k','+3V3','ISA_DACK2'),('4.7k','ISA_DACK0','GND'),('4.7k','ISA_DACK1','GND'),
     ('1k','+5V',I('IOCHRDY')),('10k','U24_SPARE','GND'),('10k','U23_SPARE','GND'))): Rz(vv,'isa2',16+i*8,80,a,b)
@@ -291,7 +292,7 @@ Rz('4.7k','power',144,46,'+3V3','RTC_SDA')
 # -- power --
 SOT='Package_TO_SOT_SMD:SOT-23-5_HandSoldering'
 for ref,x,en,out,ind,r2,sw,fb in (('U30',24,'+5V','+3V3','L1','22.1k 1%','SW33','FB33'),('U31',76,'+3V3','+1V1','L2','120k 1%','SW11','FB11')):
-    add(ref,'Regulator_Switching','TLV62569DBV','TLV62569DBV',SOT,'power',[(1,x*g,20*g)],{1:en,2:'GND',3:sw,4:'+5V',5:fb}); add(ind,'Device','L','2.2u Isat 3A+','Inductor_SMD:L_Bourns-SRN4018','power',[(1,(x+12)*g,19*g)],{1:sw,2:out})
+    add(ref,'Regulator_Switching','TLV62569DDC','TLV62569PDDC',BUCK,'power',[(1,x*g,20*g)],{1:en,2:'GND',3:sw,4:'+5V',5:None,6:fb}); add(ind,'Device','L','2.2u Isat 3A+','Inductor_SMD:L_Bourns-SRN4018','power',[(1,(x+12)*g,19*g)],{1:sw,2:out})
     Rz('100k 1%','power',x+18,18,out,fb); Rz(r2,'power',x+18,33,fb,'GND'); Cz('10u 10V','power',x-9,22,'+5V'); Cz('22u 6.3V' if out=='+3V3' else '10u','power',x+24,22,out)
 add('U32','Regulator_Linear','AP2112K-2.5','AP2112K-2.5',SOT,'power',[(1,24*g,46*g)],{1:'+3V3',2:'GND',3:'+3V3',4:None,5:'+2V5'}); Cz('1u','power',13,48,'+3V3'); Cz('10u','power',36,48,'+2V5')
 add('FB1','Device','FerriteBead_Small','120R @100MHz','Inductor_SMD:L_0805_2012Metric_Pad1.05x1.20mm_HandSolder','power',[(1,44*g,46*g)],{1:'+2V5',2:'VCCAUX'}); Cz('10u','power',52,48,'VCCAUX')
@@ -308,7 +309,7 @@ add('U44','74xx','74LS245','74LVC245A','Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm',
 for i,(u,a_,b_,c_,y_) in enumerate((('U45','ZS_FCS_n','AM_OUT','AM_OE_n','AM_BUF_n'),('U46','ZS_FCS_n','AM_OUT','D_OE_n','D_BUF_n'),('U47','Z_FCS_n','Z3_ON','Z_SLAVE_n','ZS_SLAVE_n'),('U48','Z_FCS_n','+3V3','Z_DTACK_n','DTACK_G_n'),('U49','Z_FCS_n','+3V3','Z_CINH_n','CINH_G_n'))):
     add(u,'74xGxx','74LVC1G0832','SN74LVC1G0832DBV','Package_TO_SOT_SMD:SOT-23-6_Handsoldering','zorro2',[(1,(54+i*21)*g,(56+i%2*8)*g)],{1:a_,2:'GND',3:b_,4:y_,5:'+3V3',6:c_})
 add('JP6','Connector_Generic','Conn_01x02','Fit to be a Zorro II card in any slot','Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical','zorro2',[(1,140*g,74*g)],{1:'JP_Z2_n',2:'GND'}); Rz('10k','zorro2',152,74,'+3V3','JP_Z2_n')
-for i,(vv,a,b) in enumerate((('4.7k','+3V3','Z_DTACK_n'),('4.7k','+3V3','Z_CINH_n'),('4.7k','AM_OUT','GND'),('4.7k','Z3_ON','GND'),('10k','+3V3','ZS_SENSE3'),('4.7k','ZRST','+3V3'),('4.7k','ZS','GND'),('4.7k','ZBUSY','GND'),('4.7k','+3V3','X_PROGRAMN_Z'))): Rz(vv,'zorro2',46+i*9,76,a,b)
+for i,(vv,a,b) in enumerate((('2.2k','+3V3','Z_DTACK_n'),('2.2k','+3V3','Z_CINH_n'),('4.7k','AM_OUT','GND'),('4.7k','Z3_ON','GND'),('10k','+3V3','ZS_SENSE3'),('2.2k','ZRST','+3V3'),('4.7k','ZS','GND'),('4.7k','ZBUSY','GND'),('4.7k','+3V3','X_PROGRAMN_Z'))): Rz(vv,'zorro2',46+i*9,76,a,b)
 for i in range(16): Cz('100n','zorro2',14+i*5.8,98,'+3V3')
 Cz('10u','zorro2',108,98,'+3V3')
 # -- the video FPGA and its memory --
@@ -322,6 +323,7 @@ add('J9','Connector_Generic','Conn_01x06','JTAG Zorro and video FPGA','Connector
 for i in range(15): Cz('100n','video',14+i*5.8,103,'+3V3')
 Cz('10u','video',103,103,'+3V3')
 for i,(n,x,y) in enumerate([('+5V',112,16),('GND',119,16),('+3V3',126,16),('+1V1',133,16),('VCCAUX',140,16),('VBAT',147,16),('VCPU',154,16),('HDMI_5V',154,26)]): add(f'#FLG{i+1:02d}','power','PWR_FLAG','PWR_FLAG','','power',[(1,x*g,y*g)],{1:n})
+for i,q in enumerate(('ZS_FCS_n','ZS_DS1_n')): Rz('10k','zorro2',127+i*36,74+i*0,'+3V3',q)      # a Zorro II slot leaves these two pins open
 # ---------- drawing, by gen.py ----------
 if OV:
     N={p['ref']:p['nets'] for p in parts if p['ref'] in OV['nets']}; have=lambda: sorted(str(N[r].get(q)) for r,o in OV['nets'].items() for q in o); was=have()

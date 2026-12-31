@@ -147,7 +147,7 @@ has to wait for them. With the video chip on them the lines are longer than on t
 | 33 MHz | safe; the tightest path, the address into `fpga_cpu`, has 1.4 ns over |
 | 40 MHz | safe, with its one clock more a word; the tightest path has 2.0 ns over |
 
-- With all neighbours switching at once WE# and OE# move by at most 0.34 V, the video SRAM's WE# by 0.48 V, the 486's clock by 0.10 V and the video chip's copy of it by 0.22 V, against 0.8 V allowed. ISA_IOW# reaches 0.84 V, but only if lines that stand still during a write all switch at once.
+- With all neighbours switching at once WE# and OE# move by at most 0.34 V, the video SRAM's WE# by 0.48 V, the 486's clock by 0.10 V and the video chip's copy of it by 0.22 V, against 0.8 V allowed. ISA_IOW# reaches 0.90 V, but only if lines that stand still during a write all switch at once.
 - The 486's clock goes from one pin through R35 to the 486 and through R118 to the video chip, which sees each edge about 1 ns earlier. Neither end rings (`tools/si/clk.py`).
 - 74LVCH162245A in place of U8-U11 (same pins, 30 ohm built in) would damp the ringing but settle too late: 12 ns on the address lines before they were laid again.
 - `tools/memroute.py` lays every memory line chip after chip along the two rows; Freerouting had joined them like a tree. That
@@ -195,7 +195,7 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
   16 KB passed over and back, 200 interrupts one way and 100 the other, a key, and one counter that both raise 1000 times behind a TAS/XCHG lock.
 - `sim/janus.sh`: Commodore's own Binddrivers and janus.library 36.83 on that Amiga, its pc.boot on the 486. They find each other through the card with the add-on ROM
   `bios/janusrom.asm` in the flash at C8000: see `simulation/README.md`, which also says how to set all of this up and run it. With `COPY` DOS copies files to and from the Amiga, with `DISK` its hard disk is a file there. Passes under AROS on a 68000 and Kickstart 3.2 on a 68030.
-- `tools/pcb_full.py` places the 413 parts, 166 of them on the back, on a 294 x 106 mm board and discards any routing: no overlaps, no clearance errors.
+- `tools/pcb_full.py` places the 415 parts, 168 of them on the back, on a 294 x 106 mm board and discards any routing: no overlaps, no clearance errors.
   `tools/pins_full.py` then exchanges FPGA pins and buffer channels so that fewer wires cross, and `tools/gen_full.py` draws the
   schematic to match.
 - The rear edge is 25.4 mm past ISA pin A1, as on PC cards, with two holes (H1, H2) for a standard ISA bracket, Keystone 9202. Two
@@ -206,8 +206,16 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
   A 4-layer attempt with the older card did not converge. `tools/route_full.py` prepares the supplies, Freerouting 1.9.0 did
   the bulk, `tools/memroute.py` laid the memory lines again chip after chip and closed the last seven connections, `tools/edge5v.py` strengthened the
   +5 V contacts and `tools/labels.py` placed the part numbers.
-- `tools/audit_full.py` and KiCad's rule check: all 3006 pins as in the schematic, nothing open, no shorts, no gaps too small. What
-  is left: 12 harmless track ends, two labels that touch another line, and about 200 notes that the solder mask is open between the contacts, which is meant. Height 106.0 mm, 98.2 mm above the edge connector.
+- `tools/audit_full.py` and KiCad's rule check: all 3013 pins as in the schematic, nothing open, no shorts, no gaps too small. What
+  is left: 13 harmless track ends, two labels that touch another line, and about 200 notes that the solder mask is open between the contacts, which is meant.
+  The rule check cannot tell a contact's own track from a stray one there, so the audit looks for bare tracks among the contacts and near the bevel itself. Height 106.0 mm, 98.2 mm above the edge connector.
+- `tools/necks.py`, run by the audit: how much copper is left at the tightest place on the way to each regulator and FPGA supply, holes taken off. Least: 1.64 mm for the 2 A of
+  U30 and U31, 0.96 mm for 1.2 A from the 86-pin Zorro contacts. 1.4 mm carries 2 A some 20 degrees warmer (IPC-2221, 1 oz inside).
+- **Boards made from the files of before 31 December 2026 must not be built**: I_AEN and I_IRQ3 ran bare between the ISA contacts, where the bevel cuts them, and the 5 V for the whole
+  card had to pass 0.27 mm of copper beside J9.
+- U30, U31 and U38 are the 6-pin TLV62569PDDC, which sheds heat better than the 5-pin one (106 instead of 188 degrees per watt); pin 5 stays open. The pull-ups that keep the card off the
+  buses while the MachXO2 chips wake are 2.2k, since those chips pull down with up to 0.3 mA until then.
+- `tools/eco.py` takes a change of the schematic over into the routed board; `ONLY=1` makes `tools/memroute.py` lay just what is missing.
 - `tools/review.py` looks for what the rule check does not judge. Voltage lost in the supply layers: 24 mV at most. One hole
   (C148 pin 1) still sits in a solder pad and fourteen touch one: use a little more solder there.
 - **5 V chips:** an early DX2-66 may draw 1.9 A, and Q3 then loses up to 0.11 V. Measure 5 V at the slot first; the chip wants 4.75 V.
@@ -222,7 +230,7 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
 - FPGA pins: all 144 agree with Lattice's table FPGA-SC-02034, the 98 signal pins with Project Trellis as well. The Zorro edge agrees with LIV2's RIPPLE IDE
   card in position, side and signal of all 100 contacts, the ISA edge with KiCad's, the 486 socket's orientation with ST's top view.
 - `tools/fab.sh` makes the files for PCBWay in `fab/` and `tools/gerbcheck.py` reads them back with gerbonara, rebuilds the connections from copper and holes
-  alone and compares: 3014 pins, nothing open, nothing joined, 0.151 mm between nets, 0.30 mm from a hole's edge to other copper.
+  alone and compares: 3021 pins, nothing open, nothing joined, 0.151 mm between nets, 0.30 mm from a hole's edge to other copper.
 - The contacts end 0.8 mm from the edge (`tools/fingers.py`), clear of a 45 degree bevel.
 - `build.sh` stops if synthesis leaves a signal unconnected. It once did, in the VGA's port decoding, and no simulation could show it.
 - The boot and DOS simulations run everything on one clock; bus speeds are the bench's job.

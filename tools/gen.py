@@ -273,7 +273,7 @@ def place(s,ref,lib,name,val,fp,unit,x,y,hideval=False):
         a=[i for i in pr[k] if isinstance(i,list) and i[0]=='at'][0] if k in pr else ['at','0','0','0']
         px,py=float(a[1]),float(a[2]); jl=None
         if name in('R','C'): px,py,jl=(2.0,1.0 if k=='Reference' else -1.4,'left')
-        O={'TLV62569DBV':(-5,8.6),'AP2112K-2.5':(-5,8.6),'W25Q128JVS':(9,9),'ASV-xxxMHz':(6.5,-5.5),'BSS138':(5.5,1.3),'L':(2,1.3),'FerriteBead_Small':(3,1.3),'74LS125':(2,6)}
+        O={'TLV62569DBV':(-5,8.6),'TLV62569DDC':(-5,8.6),'AP2112K-2.5':(-5,8.6),'W25Q128JVS':(9,9),'ASV-xxxMHz':(6.5,-5.5),'BSS138':(5.5,1.3),'L':(2,1.3),'FerriteBead_Small':(3,1.3),'74LS125':(2,6)}
         if name in O:
             px,py=O[name]; jl='left'; py=py if k=='Reference' else py-2.6
             if name=='74LS125' and unit==5: px,py=8,(1.3 if k=='Reference' else -1.3)

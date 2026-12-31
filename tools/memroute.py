@@ -1,10 +1,10 @@
 # Lays the memory lines again as straight runs along the two rows of SRAM, chip after chip, so that they do not ring like a
 # branching tree. Every line is a list of hops from pin to pin; a hop may push others out of its way, for a fee that rises
-# each time (negotiated congestion). memroute.py in.kicad_pcb out.kicad_pcb [REF.PIN:width ...]: connections left open that are to be closed in the same go;
-# a supply pin may go down to its supply layer anywhere
+# each time (negotiated congestion). memroute.py in.kicad_pcb out.kicad_pcb [REF.PIN:width or REF.PIN>REF.PIN:width ...]: connections left open that are to be closed in the same go;
+# a supply pin may go down to its supply layer anywhere. For repairs: ONLY=1 leaves the memory lines as they are, NETS=A,B lays these nets again from nothing.
 import os,sys,ctypes,subprocess,math,time,collections,re,random
 import numpy as np
-os.environ.setdefault('LAYERS','6'); SRC,DST=sys.argv[1:3]; EXTRA=[(q.split(':')[0].split('.'),float(q.split(':')[1])) for q in sys.argv[3:]]; HERE=os.path.dirname(os.path.abspath(__file__)); R_=open(HERE+'/route_full.py').read(); __file__=HERE+'/route_full.py'; exec(R_[:R_.index("\nif sys.argv[1]=='prep'")])
+os.environ.setdefault('LAYERS','6'); SRC,DST=sys.argv[1:3]; EXTRA=[(q.split(':')[0].split('>')[0].split('.'),float(q.split(':')[1])) for q in sys.argv[3:]]; TO={tuple(q.split('>')[0].split('.')):tuple(q.split('>')[1].split(':')[0].split('.')) for q in sys.argv[3:] if '>' in q}; HERE=os.path.dirname(os.path.abspath(__file__)); R_=open(HERE+'/route_full.py').read(); __file__=HERE+'/route_full.py'; exec(R_[:R_.index("\nif sys.argv[1]=='prep'")])
 subprocess.check_call(['gcc','-O3','-march=native','-shared','-fPIC',HERE+'/maze.c','-o','/tmp/maze.so','-lm']); M=ctypes.CDLL('/tmp/maze.so'); M.maze2.restype=ctypes.c_int; D_=ctypes.c_double
 class Sh(ctypes.Structure): _fields_=[(k,ctypes.c_double) for k in('x0','y0','x1','y1','r')]+[(k,ctypes.c_int) for k in('mask','kind','net')]
 SIG=[P.F_Cu,P.In2_Cu,P.In3_Cu,P.B_Cu]; IX={l:i for i,l in enumerate(SIG)}; T_=P.ToMM; G_=.05
@@ -19,10 +19,10 @@ for f in b.GetFootprints():
         bx=(T_(q.GetX()),T_(q.GetY()),T_(q.GetRight()),T_(q.GetBottom())); S_.append((c[0],c[1],c[0],c[1],T_(p.GetSize().x)/2,m,1,n,-1,0) if rnd else (*bx,0,m,0,n,-1,0)); ROUND.update([(f.GetReference(),num)] if rnd else []); PIN[f.GetReference(),num]=(p.GetNetname(),c,bx,m)
         if th: h=p.GetDrillSize(); S_.append((*c,*c,T_(max(h.x,h.y))/2,15,1,-9,-1,0))
 rows=(('U12','U14','U34','U36'),('U13','U15','U35','U37')); pin=lambda net,ref:[(r,p) for (r,p),v in PIN.items() if r==ref and v[0]==net]
-HOPS=[]; memo=set()
+HOPS=[]; memo=set(); ONLY=os.environ.get('ONLY'); AGAIN=[n for n in os.environ.get('NETS','').split(',') if n]; MEM=r'L[AD]\d+|LBE\d_n|SR_(OE|WE)_n'
 def hop(net,a,z): HOPS.append((net,a,z))
 for n in sorted({v[0] for v in PIN.values()}):
-    if not re.fullmatch(r'L[AD]\d+|LBE\d_n|SR_(OE|WE)_n',n): continue
+    if ONLY or not re.fullmatch(MEM,n): continue
     ch=[[pin(n,u)[0] for u in r if pin(n,u)] for r in rows]; ch=[c for c in ch if c]
     if not ch: continue
     memo.add(n); fp=pin(n,'U1')[0]; buf=[p for u in('U8','U9','U10','U11') for p in pin(n,u)]; rs=[k for k,v in PIN.items() if v[0]==n and k[0][0]=='R']; ends=[]
@@ -36,15 +36,19 @@ for n in sorted({v[0] for v in PIN.values()}):
     known={x for h in HOPS if h[0]==n for x in h[1:]}
     for k,v in PIN.items():
         if v[0]==n and k not in known: hop(n,min(known,key=lambda e:math.dist(PIN[e][1],v[1])),k)
+def tree_(m):                                               # a net as a tree of hops between its pins
+    ps=[q for q,v in PIN.items() if v[0]==m]; tree=[ps.pop(0)]
+    while ps: a,z=min(((a,z) for a in tree for z in ps),key=lambda e:math.dist(PIN[e[0]][1],PIN[e[1]][1])); ps.remove(z); tree.append(z); hop(m,a,z)
+for m_ in AGAIN: memo.add(m_); tree_(m_)
 WID={}; GOAL={}
 for (r_,p_),w_ in EXTRA:
-    n=PIN[r_,p_][0]; o_=[k for k,v in PIN.items() if v[0]==n and k!=(r_,p_) and k[0]!=r_ and (n!='+5V' or k[0] in('J1','J4'))]; hop(n,(r_,p_),min(o_,key=lambda e:math.dist(PIN[e][1],PIN[r_,p_][1]))); WID[len(HOPS)-1]=w_
+    n=PIN[r_,p_][0]; o_=[k for k,v in PIN.items() if v[0]==n and k!=(r_,p_) and k[0]!=r_ and (n!='+5V' or k[0] in('J1','J4'))]; hop(n,(r_,p_),TO.get((r_,p_)) or min(o_,key=lambda e:math.dist(PIN[e][1],PIN[r_,p_][1]))); WID[len(HOPS)-1]=w_
     if n in A: GOAL[n]=unary_union([Polygon([xy(o.CPoint(i)) for i in range(o.PointCount())]).buffer(0) for z in b.Zones() if z.GetNetname()==n and z.IsOnLayer(L['P']) for ps in [z.GetFilledPolysList(L['P'])] for o in [ps.Outline(k) for k in range(ps.OutlineCount())]]).buffer(-.3)
 print(len(memo),'memory lines,',len(HOPS),'hops')
 drop=[]
 for t in b.GetTracks():
     if t.GetNetname() in memo: drop.append(t); continue
-    a,z=xy(t.GetStart()),xy(t.GetEnd()); v=t.GetClass()=='PCB_VIA'; own=-1 if t.GetNetname() in A or t.GetNetname() in POWER+['P_CLK','CPU_CLK','CLK50_R','CLK50_B','CLK50_C'] or t.GetNetname()[:3] in('TM_','PI_') else -2
+    a,z=xy(t.GetStart()),xy(t.GetEnd()); v=t.GetClass()=='PCB_VIA'; own=-1 if t.GetNetname() in A or t.GetNetname() in POWER+['P_CLK','CPU_CLK','CLK50_R','CLK50_B','CLK50_C'] or t.GetNetname()[:3] in('TM_','PI_') or ONLY and re.fullmatch(MEM+'|H_CLK|CLK50_[ZV]|CK_.',t.GetNetname()) else -2
     S_.append((*a,*z,T_(t.GetWidth())/2,15 if v else 1<<IX[t.GetLayer()],1,netid(t.GetNetname()),own,1 if v else 0))
     if v: S_.append((*a,*a,T_(t.GetDrillValue())/2,15,1,-9,own,2))
 for t in drop: b.Delete(t)
@@ -72,13 +76,15 @@ def shapes(h,win):
 def route(h):
     net,a,z=HOPS[h]; pa,pz=PIN[a][1],PIN[z][1]
     for margin in(5,12,30):
-        x0=max(50.9,min(pa[0],pz[0])-margin); x1=min(343.9,max(pa[0],pz[0])+margin); y0=max(29.6,min(pa[1],pz[1])-margin); y1=min(126.8 if {a[0],z[0]}&{'J1','J4'} else 123.7,max(pa[1],pz[1])+margin); x0=round(x0/G_)*G_; y0=round(y0/G_)*G_
+        x0=max(50.9,min(pa[0],pz[0])-margin); x1=min(343.9,max(pa[0],pz[0])+margin); y0=max(29.6,min(pa[1],pz[1])-margin); y1=min(125.85 if {a[0],z[0]}&{'J1','J4'} else 123.7,max(pa[1],pz[1])+margin); x0=round(x0/G_)*G_; y0=round(y0/G_)*G_
         W,H=int((x1-x0)/G_),int((y1-y0)/G_); o,fee=shapes(h,(x0,y0,x1,y1)); arr=(Sh*len(o))(*[Sh(*map(float,q[:5]),*map(int,q[5:])) for q in o]); fa=(ctypes.c_float*len(o))(*fee); nov=np.zeros((H,W),np.uint8); pl=np.zeros((H,W),np.uint8); w_=WID.get(h,.16)
         X=x0+G_*np.arange(W); Y=y0+G_*np.arange(H)
         for (r,p),v in PIN.items():                          # no via in or right beside a surface pad
             if v[3]==15 or v[2][2]<x0 or v[2][0]>x1 or v[2][3]<y0 or v[2][1]>y1: continue
             nov[np.ix_((Y>v[2][1]-.27)&(Y<v[2][3]+.27),(X>v[2][0]-.27)&(X<v[2][2]+.27))]=1
         nov[np.ix_((Y>47.3)&(Y<51.7),(X>196)&(X<220))]=1     # the 1.1 V strip in the supply layer stays whole
+        nov[np.ix_((Y>54)&(Y<118.5),(X>200.7)&(X<202.8))]=1   # and the 5 V strip up to the regulators
+        for u0,v0,u1,v1 in((200.7,54,202.8,118),(203.6,80.5,218,85),(200,92,224,109),(200,109,204.4,118),(204,117.6,252,123.9),(176,117.6,200,123.9),(190.6,67,194.9,87.5)): nov[np.ix_((Y>v0)&(Y<v1),(X>u0)&(X<u1))]=1     # the tight stretches of the supply strips (necks.py)
         nov[Y>123.7,:]=1                                    # no holes among the contacts
         if h in WID and net in GOAL: import shapely; XX,YY=np.meshgrid(X,Y); pl=shapely.contains_xy(GOAL[net],XX,YY).astype(np.uint8)
         lay=(ctypes.c_int*4)(0,1,2,3); out=(D_*60000)(); ptr=lambda q:q.ctypes.data_as(ctypes.c_void_p)

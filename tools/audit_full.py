@@ -1,5 +1,5 @@
 # Checks the routed full card against the netlist, independently of the scripts that drew it, and measures what matters for speed.
-import os,sys,collections
+import os,sys,collections,math
 import pcbnew as P, xml.etree.ElementTree as E
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); mm=P.ToMM
 b=P.LoadBoard(sys.argv[1] if len(sys.argv)>1 else ROOT+'/full/kicad/bridgeboard486.kicad_pcb'); r=E.parse(ROOT+'/build/full/netlist.xml').getroot(); bad=0
@@ -20,4 +20,15 @@ group('SRAM address',lambda n:re.fullmatch(r'LA\d+',n)); group('SRAM data',lambd
 print('vias',sum(vias.values()),dict((k,vias[k]) for k in('GND','+3V3','+1V1','+5V','VCPU'))); print('narrowest supply tracks',{k:round(W[k],2) for k in('+5V','+2V5','VCCAUX','VCPU','+3V3','+1V1') if k in W})
 for z in b.Zones():
     f=z.GetFilledPolysList(z.GetLayer()); print('zone',z.GetNetname(),b.GetLayerName(z.GetLayer()),f.OutlineCount(),'piece(s)')
+# Bare copper: from y 126 down there is no solder mask. Only the contacts' own tracks may be there, away from other contacts and above the bevel. KiCad does not look at this.
+from shapely.geometry import LineString,box
+Q=[(p.GetNetname(),p,box(mm(q.GetX()),mm(q.GetY()),mm(q.GetRight()),mm(q.GetBottom()))) for f in b.GetFootprints() if f.GetReference() in('J1','J4') for p in f.Pads() for q in [p.GetBoundingBox()]]; low=0
+for t in b.GetTracks():
+    if t.GetClass()=='PCB_VIA' or not (t.IsOnLayer(P.F_Cu) or t.IsOnLayer(P.B_Cu)): continue
+    g=LineString([(mm(t.GetStart().x),mm(t.GetStart().y)),(mm(t.GetEnd().x),mm(t.GetEnd().y))]).buffer(mm(t.GetWidth())/2).intersection(box(0,126,400,140))
+    if g.is_empty: continue
+    if g.bounds[3]>134.3 or any(n!=t.GetNetname() and p.IsOnLayer(t.GetLayer()) and k.distance(g)<.5 for n,p,k in Q): low+=1; print('bare track among the contacts',t.GetNetname(),[round(v,1) for v in g.bounds])
+bad+=low; print('bare tracks among the contacts:',low)
+# Supply strips: is there enough copper at the tightest place on the way to every regulator?
+import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import necks; bad+=necks.check(b)
 print('PASS' if not bad else 'FAIL')

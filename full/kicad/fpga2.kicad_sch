@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid fba21c6a-9484-5151-803b-7d6a9980cb9b) 
+  (uuid 453cbcc1-10f0-59d1-9d66-b5833654a4a6) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: Bridge FPGA: Janus and ISA") 
@@ -2270,8 +2270,8 @@
   (text "JP1 bus speed: none 25 MHz, A 33 MHz, B 40 MHz. Read at power-up through the shift registers." 
     (at 111.76 167.64 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid a83294cb-32e2-56bd-be14-d2ee042d8e87)) 
+    (uuid d7bf41e2-1c5a-537d-a0ad-3d40fe5f4ab9)) 
   (text "JP2 is read by U40: see full/README.md, Accelerators and caches." 
     (at 238.76 175.26 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid f3f01e09-d210-5896-94ab-69a5e000f0ff)))
+    (uuid 807db97f-a7e0-55e3-955b-ef5be4bfe501)))

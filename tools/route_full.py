@@ -12,7 +12,8 @@ if LAYERS==6: L['P']=P.In4_Cu                                # front, ground, tw
 # ---------- the supply layer. 3.3 V is all that is left over ----------
 A={'+1V1':unary_union([box(177.4,48.4,196.6,67.6),box(174.4,86.9,193.6,106.1),box(190.9,67,194.6,87.5),box(196,45.8,220,53.4)]),       # inside both rings of FPGA pins, and to the regulator
    'VCPU':unary_union([box(E0,T,100.6,88.8),box(61.0,88,100.6,104)]),                                                                # under the 486
-   '+5V':unary_union([box(E0,118.2,322,BOT),box(E0,89.1,60.7,BOT),box(199.9,55,203.6,BOT)])}                                         # along the fingers, up to the regulators
+   '+5V':unary_union([box(E0,118.2,322,BOT),box(E0,89.1,60.7,BOT),box(199.9,55,209.5,BOT),box(199.9,75,218,88),box(199.9,90,224,109)])}   # wide, and wider still at the pin rows of J9, RN5 and RN4, which would leave a narrow strip next to nothing (necks.py)
+#    along the fingers, up to the regulators
 OTHER=unary_union([a.buffer(.3,join_style=2) for a in A.values()]); BOARD=box(E0,T,E1,BOT); A['+3V3']=BOARD.difference(OTHER); A['GND']=BOARD
 xy=lambda p:(P.ToMM(p.x),P.ToMM(p.y))
 HEAVY={('L1','2'):4,('L2','2'):4,('L3','2'):4,('Q3','2'):3,('Q3','3'):3,('C8','1'):4,('C80','1'):4,('C104','1'):3,('C110','1'):2,('C112','1'):2,('C9','1'):2,('U38','2'):2,('U30','2'):2,('U31','2'):2}
