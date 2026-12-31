@@ -201,6 +201,19 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
 - The rear edge is 25.4 mm past ISA pin A1, as on PC cards, with two holes (H1, H2) for a standard ISA bracket, Keystone 9202. Two
   published cards put them 20.4 and 21.3 mm from A1, so they are 4 mm wide: use M3 or 4-40 screws with washers. The bracket needs
   an opening for the HDMI plug. Not tried in a real A2000.
+- **Fit in an A2000, A3000 and A4000**, on paper only; nothing has been tried. `kicad/bridgeboard486-fit-template.pdf` (`tools/template.py`) is the card at its real size on one A4 sheet.
+  Commodore's drawing of a card with Zorro and ISA contacts (The Zorro III Bus Specification, 7.2) allows 337.2 mm by 114.5 mm above the slot; this one is 294.3 by 98.2 mm.
+
+  | From Zorro pin 1, mm | D1 | A1 |
+  |---|---|---|
+  | this card | 55.65 | 142.00 |
+  | Commodore's drawing | 55.88 | 142.24 |
+  | A2000 recreations (rhaamo, iansbremner) | 55.65, 55.63 | 142.00, 141.99 |
+  | A3000 daughterboard recreation (iansbremner) | 57.15 | 142.88 |
+
+  The 0.24 mm to Commodore's figure is taken up by the ISA tongues, which are 0.9 and 0.3 mm narrower than Commodore's: none reaches more than 0.1 mm past where Commodore's would, the drawing's own tolerance. The A3000 recreation would not take Commodore's own cards either, so it is probably what is wrong: measure a real one.
+  The rear edge is 25.4 mm from A1, Commodore's 23.5 mm, and the bracket holes are a PC bracket's, not a Commodore one's. Slots are 20.3 mm apart (A3000 about 20.8), so socket, 486 and heatsink
+  have about 16 mm before they touch the next card; with a fan the next slot stays empty. The front end stops 43 mm short of the front card guides.
 - **Layout: 6 layers** (signals, GND, signals, signals, supplies, signals), 0.16 mm tracks, 0.15 mm gaps, 0.5 mm vias with 0.2 mm holes, which leaves the
   0.15 mm of copper round a hole that PCBWay asks for (`tools/fabfix.py`).
   A 4-layer attempt with the older card did not converge. `tools/route_full.py` prepares the supplies, Freerouting 1.9.0 did
