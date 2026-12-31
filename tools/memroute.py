@@ -1,7 +1,8 @@
 # Lays the memory lines again as straight runs along the two rows of SRAM, chip after chip, so that they do not ring like a
 # branching tree. Every line is a list of hops from pin to pin; a hop may push others out of its way, for a fee that rises
 # each time (negotiated congestion). memroute.py in.kicad_pcb out.kicad_pcb [REF.PIN:width or REF.PIN>REF.PIN:width ...]: connections left open that are to be closed in the same go;
-# a supply pin may go down to its supply layer anywhere. For repairs: ONLY=1 leaves the memory lines as they are, NETS=A,B lays these nets again from nothing.
+# a supply pin may go down to its supply layer anywhere. For repairs: ONLY=1 leaves the memory lines as they are, NETS=A,B lays these nets again from nothing,
+# APART=A,B keeps these at least 0.4 mm from their neighbours where that costs little.
 import os,sys,ctypes,subprocess,math,time,collections,re,random
 import numpy as np
 os.environ.setdefault('LAYERS','6'); SRC,DST=sys.argv[1:3]; EXTRA=[(q.split(':')[0].split('>')[0].split('.'),float(q.split(':')[1])) for q in sys.argv[3:]]; TO={tuple(q.split('>')[0].split('.')):tuple(q.split('>')[1].split(':')[0].split('.')) for q in sys.argv[3:] if '>' in q}; HERE=os.path.dirname(os.path.abspath(__file__)); R_=open(HERE+'/route_full.py').read(); __file__=HERE+'/route_full.py'; exec(R_[:R_.index("\nif sys.argv[1]=='prep'")])
@@ -19,7 +20,7 @@ for f in b.GetFootprints():
         bx=(T_(q.GetX()),T_(q.GetY()),T_(q.GetRight()),T_(q.GetBottom())); S_.append((c[0],c[1],c[0],c[1],T_(p.GetSize().x)/2,m,1,n,-1,0) if rnd else (*bx,0,m,0,n,-1,0)); ROUND.update([(f.GetReference(),num)] if rnd else []); PIN[f.GetReference(),num]=(p.GetNetname(),c,bx,m)
         if th: h=p.GetDrillSize(); S_.append((*c,*c,T_(max(h.x,h.y))/2,15,1,-9,-1,0))
 rows=(('U12','U14','U34','U36'),('U13','U15','U35','U37')); pin=lambda net,ref:[(r,p) for (r,p),v in PIN.items() if r==ref and v[0]==net]
-HOPS=[]; memo=set(); ONLY=os.environ.get('ONLY'); AGAIN=[n for n in os.environ.get('NETS','').split(',') if n]; MEM=r'L[AD]\d+|LBE\d_n|SR_(OE|WE)_n'
+HOPS=[]; memo=set(); ONLY=os.environ.get('ONLY'); AGAIN=[n for n in os.environ.get('NETS','').split(',') if n]; APART=os.environ.get('APART','').split(','); MEM=r'L[AD]\d+|LBE\d_n|SR_(OE|WE)_n'
 def hop(net,a,z): HOPS.append((net,a,z))
 for n in sorted({v[0] for v in PIN.values()}):
     if ONLY or not re.fullmatch(MEM,n): continue
@@ -61,6 +62,7 @@ def shapes(h,win):
         k=int(q[7]); ow=int(q[8])
         if k==-9: o.append((*q[:5],15,1,3)); fee.append(0)
         elif k==n: continue
+        elif net in APART and q[9]==0 and bin(int(q[5])).count('1')==1: o.append((*q[:5],int(q[5]),int(q[6]),0 if ow==-1 else 4)); fee.append(FEE2); o.append((*q[:4],q[4]+.25,int(q[5]),int(q[6]),4)); fee.append(1.2)
         else: o.append((*q[:5],int(q[5]),int(q[6]),0 if ow==-1 else 4)); fee.append(FEE2)
     for g,L in COP.items():
         same=HOPS[g][0]==net
@@ -69,7 +71,9 @@ def shapes(h,win):
             v=c[5]<0
             if same:
                 if v: o.append((*c[:4],c[4],15,1,5)); fee.append(0); o.append((*c[:4],.15,15,1,3)); fee.append(0)
-            else: o.append((*c[:4],c[4],15 if v else 1<<c[5],1,4)); fee.append(FEE*(1+hist[g]))
+            else:
+                o.append((*c[:4],c[4],15 if v else 1<<c[5],1,4)); fee.append(FEE*(1+hist[g]))
+                if not v and (net in APART or HOPS[g][0] in APART): o.append((*c[:4],c[4]+.25,1<<c[5],1,4)); fee.append(1.2)
     for e,k in((a,1),(z,2)):
         _,c,bx,mk=PIN[e]; o.append((*c,*c,(bx[2]-bx[0])/2,mk,1,k) if e in ROUND else (*bx,0,mk,0,k)); fee.append(0)
     return o,fee
@@ -84,7 +88,7 @@ def route(h):
             nov[np.ix_((Y>v[2][1]-.27)&(Y<v[2][3]+.27),(X>v[2][0]-.27)&(X<v[2][2]+.27))]=1
         nov[np.ix_((Y>47.3)&(Y<51.7),(X>196)&(X<220))]=1     # the 1.1 V strip in the supply layer stays whole
         nov[np.ix_((Y>54)&(Y<118.5),(X>200.7)&(X<202.8))]=1   # and the 5 V strip up to the regulators
-        for u0,v0,u1,v1 in((200.7,54,202.8,118),(203.6,80.5,218,85),(200,92,224,109),(200,109,204.4,118),(204,117.6,252,123.9),(176,117.6,200,123.9),(190.6,67,194.9,87.5)): nov[np.ix_((Y>v0)&(Y<v1),(X>u0)&(X<u1))]=1     # the tight stretches of the supply strips (necks.py)
+        for u0,v0,u1,v1 in((200.7,54,202.8,118),(203.6,80.5,218,85),(203.6,63,209.5,69),(200,92,224,109),(200,109,204.4,118),(204,117.6,252,123.9),(176,117.6,200,123.9),(190.6,67,194.9,87.5)): nov[np.ix_((Y>v0)&(Y<v1),(X>u0)&(X<u1))]=1     # the tight stretches of the supply strips (necks.py)
         nov[Y>123.7,:]=1                                    # no holes among the contacts
         if h in WID and net in GOAL: import shapely; XX,YY=np.meshgrid(X,Y); pl=shapely.contains_xy(GOAL[net],XX,YY).astype(np.uint8)
         lay=(ctypes.c_int*4)(0,1,2,3); out=(D_*60000)(); ptr=lambda q:q.ctypes.data_as(ctypes.c_void_p)

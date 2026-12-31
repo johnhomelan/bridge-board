@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid a809218a-e107-5e6b-9297-728ec528b648) 
+  (uuid 6571fa2c-f912-5949-9a9f-23436978497d) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: 486 address and data buffers") 
@@ -3447,4 +3447,4 @@
   (text "LVCH parts hold a floating bus at its last level. U8, U9 are off in reset and turn round for cache invalidation; U10, U11 turn round for reads." 
     (at 76.2 22.86 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 25c3db79-81e4-57f1-accd-fca2f5a4b43e)))
+    (uuid e3af04b2-13fb-591b-8139-1ae65928d382)))

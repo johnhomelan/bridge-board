@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid 6a2ca864-3a35-509e-9a0a-e137b54470af) 
+  (uuid 9549dbd3-36c4-5620-b96d-73898f7e1d9f) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: ISA interrupts, DMA requests") 
@@ -3439,8 +3439,8 @@
   (text "Shift order: DRQ7 ... DRQ0, IRQ15 ... IRQ0 (bit 0 is IOCHCK). Spare inputs read jumpers and FERR#, or are tied to GND." 
     (at 35.56 27.94 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 7775c636-8d4c-59c5-9efb-330401591a22)) 
+    (uuid a23d0aa6-e580-5092-b898-cae1e184cc11)) 
   (text "DMA request lines rest low." 
     (at 320.04 121.92 0) 
     (effects (font (size 1.5 1.5)) (justify left bottom)) 
-    (uuid 7eef7b1b-1ef9-5dc9-97c4-d03a51c942bb)))
+    (uuid 9ed09042-b00b-5ae0-9b4d-faf2593d2900)))

@@ -62,7 +62,7 @@ M=[(C,"BURST: if (at40 & ~bwait) bwait <= 1; else","BURST:",'no extra clock in a
 ('full/rtl/link.v',"n <= N - 1; end end","n <= N - 2; end end",'link length'),
 ('isa/rtl/isa_master.v',"aen <= dma;","aen <= 0;",'no AEN'),
 ('full/rtl/chipset.v',"am3 & ~taken[3]","1'b0",'Amiga interrupt too short')]
-S=['full/sim/tb_full.v','full/sim/board.v']+['full/rtl/'+f for f in sorted(os.listdir(R+'/full/rtl'))]+['isa/rtl/isa_master.v']+['rtl/'+f for f in('janus_regs.v','janus_ram.v')]
+S=['full/sim/tb_full.v','full/sim/board.v']+['full/rtl/'+f for f in sorted(os.listdir(R+'/full/rtl')) if not f.endswith('_top.v')]+['isa/rtl/isa_master.v']+['rtl/'+f for f in('janus_regs.v','janus_ram.v')]
 SET=[(4,1,2,0,0),(1,0,1,0,1),(1,0,1,0,0),(1,1,1,0,0),(1,1,2,1300000,0)]     # banks, VGA, speed, CPU FPGA late by, Zorro III
 missed=0; pick=sys.argv[1:]
 for f,a,b,n in M:

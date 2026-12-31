@@ -165,6 +165,31 @@ C193,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,265.519,-75.500,180.0,bott
 C194,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,199.520,-86.000,0.0,bottom
 C195,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,256.519,-74.500,0.0,bottom
 C196,10u,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,241.520,-76.250,180.0,bottom
+C197,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,209.250,-79.250,0.0,bottom
+C198,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,198.250,-80.500,180.0,bottom
+C199,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,212.750,-79.500,90.0,bottom
+C200,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,216.000,-82.500,0.0,bottom
+C201,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,206.750,-88.250,0.0,bottom
+C203,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,221.250,-93.250,0.0,bottom
+C204,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,203.750,-109.000,-90.0,bottom
+C205,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,73.750,-120.000,0.0,bottom
+C206,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,95.750,-120.750,90.0,bottom
+C207,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,116.000,-117.750,0.0,bottom
+C208,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,137.250,-121.750,0.0,bottom
+C209,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,152.250,-121.000,-90.0,bottom
+C210,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,210.750,-121.750,0.0,bottom
+C211,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,221.250,-121.750,0.0,bottom
+C212,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,239.500,-119.000,0.0,bottom
+C213,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,270.250,-121.750,0.0,bottom
+C215,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,303.000,-121.000,0.0,bottom
+C216,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,318.000,-121.000,90.0,bottom
+C217,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,153.000,-39.000,0.0,bottom
+C218,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,163.750,-40.750,0.0,bottom
+C219,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,181.750,-38.250,90.0,bottom
+C220,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,144.750,-49.250,0.0,bottom
+C221,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,159.750,-51.500,0.0,bottom
+C222,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,185.000,-39.750,0.0,bottom
+C223,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,201.500,-112.500,0.0,bottom
 R127,10k,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,138.750,-115.212,-90.0,bottom
 R128,10k,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,132.000,-115.212,-90.0,bottom
 BT1,CR2032,BatteryHolder_Keystone_3002_1x2032,276.000,-43.000,0.0,top
@@ -198,6 +223,8 @@ C109,10u 10V,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,203.000,-36.000,-90.0,t
 C110,22u 6.3V,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,218.000,-36.000,90.0,top
 C111,10u 10V,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,203.000,-48.000,-90.0,top
 C112,10u,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,218.000,-48.000,90.0,top
+C202,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,207.000,-94.250,90.0,top
+C214,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,284.250,-120.250,180.0,top
 D1,486 running,LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder,183.270,-42.250,0.0,top
 D2,3V3 power,LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder,53.020,-93.250,-90.0,top
 D3,Amiga has configured the card,LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder,56.270,-91.750,180.0,top

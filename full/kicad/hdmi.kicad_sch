@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid dfa5e9fd-c0f6-54bc-a5da-4afdac4cb40b) 
+  (uuid f7a3f912-e24d-5471-9a61-4c23db3ddf10) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: HDMI output, Raspberry Pi Pico 2") 
@@ -1892,12 +1892,12 @@
   (text "The Pico runs full/pico. It stands on headers, so its USB socket stays free for loading; D5 lets USB and card power be on together." 
     (at 35.56 25.4 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 32d85236-ec51-50d8-8e43-d7f333ddbe72)) 
+    (uuid 276a96cb-e509-5bef-8be3-01ae456daf87)) 
   (text "JP5 fitted: no video on the card. A0000-BFFFF, 3B0-3DF and C0000-C7FFF then belong to a VGA card in an ISA slot. Leave U39 off too if it is not wanted." 
     (at 35.56 208.28 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 13082a69-b089-53d5-8728-29d3c1fa996b)) 
+    (uuid a49c80dc-b470-5efc-b8aa-85612a89b9f2)) 
   (text "Keep each pair short, side by side and equal, resistors next to the Pico. Picture only: DVI signals, no sound, no display ID." 
     (at 187.96 35.56 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid 3765e406-56f3-5a38-9b98-34dd484cdf0a)))
+    (uuid 5fa554cd-f3ef-5ad1-80c5-d6171546b1b5)))

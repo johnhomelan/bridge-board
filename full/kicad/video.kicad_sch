@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid 486e3e97-4f17-5a48-97e2-147dd4209488) 
+  (uuid 3dceb8c4-f73c-5fe7-a3d0-6118b47be6d6) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: Video FPGA and its memory") 
@@ -4665,12 +4665,12 @@
   (text "U41: VGA. It listens to the bus between U1 and the SRAMs. JP5 (sheet HDMI) tells U1 to leave it alone." 
     (at 35.56 22.86 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid cfcb4bbb-fd94-5560-9951-d1a23bdfeea4)) 
+    (uuid 3fec84c5-4875-5fe3-8126-c3419a141fc1)) 
   (text "J9 programs U40 and U41, which are in a chain. They keep what they are given: no flash chip." 
     (at 248.92 121.92 0) 
     (effects (font (size 1.5 1.5)) (justify left bottom)) 
-    (uuid 19e4b13a-94fd-5dc1-9193-e806ee8a953a)) 
+    (uuid ece507d1-0771-56c9-9072-3cfc52e79314)) 
   (text "One driver a clock line." 
     (at 142.24 121.92 0) 
     (effects (font (size 1.5 1.5)) (justify left bottom)) 
-    (uuid 5631c9f0-ce59-5392-a854-7717f036b3e5)))
+    (uuid 1538a51b-9afa-55e8-a63f-da0b1bc89fbe)))

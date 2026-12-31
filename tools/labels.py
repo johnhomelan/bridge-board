@@ -6,7 +6,7 @@ from shapely.strtree import STRtree
 PATH=sys.argv[1]; b=P.LoadBoard(PATH); mm=P.ToMM; V=lambda x,y:P.VECTOR2I(P.FromMM(x),P.FromMM(y))
 bb=lambda q,m=0:box(mm(q.GetX())-m,mm(q.GetY())-m,mm(q.GetRight())+m,mm(q.GetBottom())+m)
 OLD=('5V 486 ONLY','5V 486','5V CPU','CLOCK X2','JTAG BRIDGE FPGA','JP3 FITTED = 5V 486 ONLY')
-WORDS={'JP4':'JP4 = CLOCK X2','J5':'JTAG CPU FPGA','J6':'J6 = JTAG BRIDGE','J9':'J9 = JTAG ZORRO VIDEO','JP6':'JP6 = ZORRO II','J7':'SPEAKER','SW1':'RELOAD CPU FPGA','SW2':'RELOAD BRIDGE','D1':'486 RUNS','D2':'3.3V','D3':'CONFIGURED','D4':'486 AT 5V'}
+WORDS={'JP4':'JP4 = CLOCK X2','J5':'JTAG CPU FPGA','J6':'J6 = JTAG BRIDGE','J9':'J9 = JTAG ZORRO VIDEO','JP6':'JP6 = ZORRO II','J7':'SPEAKER','SW1':'RELOAD CPU FPGA','SW2':'RELOAD BRIDGE','TP1':'1.1V','TP2':'2.5V','TP3':'486 V','TP4':'GND','TP5':'GND','TP6':'3.3V','J10':'J10 BENCH 5V, SQUARE = +','D1':'486 RUNS','D2':'3.3V','D3':'CONFIGURED','D4':'486 AT 5V'}
 F=[f for f in b.GetFootprints()]; edge=box(50.27+.3,29.3,344.53-.3,124.4)
 for back in(False,True):
     lay=P.B_SilkS if back else P.F_SilkS; cu=P.B_Cu if back else P.F_Cu

@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid b08ec8ad-9f0e-57aa-8442-661ba7730c19) 
+  (uuid 6967c575-e414-531f-b645-b895f595015a) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: 486 supply voltage, multiplier") 
@@ -2118,16 +2118,16 @@
   (text "JP3 open: 3.45 V, for any DX4 and 3 V DX2. JP3 fitted: 5 V, for 5 V chips. A chip that grounds VOLDET gets 3.45 V whatever JP3 says; D4 lights at 5 V." 
     (at 35.56 30.48 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid c219f8ef-dd5c-5d93-8647-76dbfddf4945)) 
+    (uuid 1bee82f6-fa3f-573f-b751-d467a631bfa0)) 
   (text "JP4: open x3 (DX4-100, DX4-120), fitted x2 (3 V DX2; x4 on Am5x86). A 5 V DX2 has no such pin." 
     (at 35.56 111.76 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 287730a2-20bf-5a01-8db5-53bce96303a8)) 
+    (uuid 6baff3a8-8b60-5707-b65a-208866fed1f1)) 
   (text "0.6 V x (1 + 100k/21k) = 3.46 V" 
     (at 55.88 40.64 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid 6f34838b-16be-5fb0-9ed1-dd3efcafa790)) 
+    (uuid edc3daa7-46ef-5221-9a41-c4714387725c)) 
   (text "With 5 V chosen the buck is off and Q3 is on." 
     (at 233.68 40.64 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid ca609a0a-bfd4-5598-9485-32204a7c1720)))
+    (uuid f05e310a-7a43-5d8e-9387-d07e618aa5c3)))

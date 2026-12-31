@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid 61949e32-46af-5e3b-be7a-ea8dbc7d211b) 
+  (uuid 1521dfca-340b-56a5-b58f-5a2146fc9095) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: Zorro connector and buffers") 
@@ -4575,12 +4575,12 @@
   (text "On Zorro III, A8-A23 and D0-D15 carry the address first and then 32 bits of data: U17 and U18 turn round." 
     (at 152.4 25.4 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid ea73cf91-1833-5c0e-8d70-26d76f299751)) 
+    (uuid 5b8beb92-335a-5478-b630-f6d5f20b6220)) 
   (text "These resistors keep the card silent on the bus until the FPGAs are ready." 
     (at 264.16 182.88 0) 
     (effects (font (size 1.5 1.5)) (justify left bottom)) 
-    (uuid 16025343-08dc-53cc-8388-6ae8ee43d132)) 
+    (uuid 1c01c4e6-841d-53bd-8dad-506662af2e7e)) 
   (text "J1 seen from the component side, fingers down: pin 2 far right, even pins front, odd pins back." 
     (at 45.72 187.96 0) 
     (effects (font (size 1.5 1.5)) (justify left bottom)) 
-    (uuid f6f790f2-82e3-55a3-adbc-17085c6563f6)))
+    (uuid db8e8fc9-98f3-5825-833c-1843dd6edaf9)))

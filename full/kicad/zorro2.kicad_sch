@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid 7c3a43ee-204d-542e-9220-2af42d2092b3) 
+  (uuid 6906df7f-e0ca-5da7-8731-c1f9b82d17e4) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: Zorro FPGA, II or III") 
@@ -4413,8 +4413,8 @@
   (text "U40 finds out from pin 91 (SENSE3) which slot it is in: ground in a Zorro II slot, open in a Zorro III one. JP6 fitted: Zorro II always." 
     (at 35.56 22.86 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 7200ce08-22aa-57ff-9640-0084fc89db02)) 
+    (uuid 81183494-dc29-5dd4-a948-19ca44ed18c4)) 
   (text "U45-U49, (A and B) or C, let go of the bus when /FCS rises. U47 drives the slot itself: /SLAVE has 25 ns. The Zorro III specification gives 15 ns." 
     (at 116.84 127.0 0) 
     (effects (font (size 1.6 1.6)) (justify left bottom)) 
-    (uuid 014dc55c-19d5-52bc-af7f-e42748c2fe92)))
+    (uuid a2c10d89-0570-530a-8ee3-d6d4a5cb6b72)))

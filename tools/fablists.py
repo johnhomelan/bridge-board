@@ -5,7 +5,7 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; MB=int(sys.ar
 N={'LFE5U-45F-6TG144C':('Lattice','LFE5U-45F-6TG144C'),'50 MHz 3.3V':('Abracon','ASV-50.000MHZ-EJ-T'),'14.31818 MHz 3.3V':('Abracon','ASV-14.31818MHZ-E-T'),
 'W25Q128JVS':('Winbond','W25Q128JVSIQ'),'74LVC245A':('Texas Instruments','SN74LVC245ADWR'),'10029449-111RLF':('Amphenol','10029449-111RLF'),'0.2A PTC':('Bourns','MF-NSMF020-2'),
 'SS14':('onsemi','SS14'),'TLV62569PDDC':('Texas Instruments','TLV62569PDDCR'),'2.2u Isat 3A+':('Bourns','SRN4018-2R2M'),'AO3401A':('Alpha & Omega','AO3401A'),'BSS138':('onsemi','BSS138'),
-'74LVCH16245A':('Nexperia','74LVCH16245ADGG,11'),'74LVC16245A':('Nexperia','74LVC16245ADGG,118'),'74LVC16373A':('Nexperia','74LVC16373ADGG,118'),'IS61WV204816BLL-10TLI':('ISSI','IS61WV204816BLL-10TLI'),'IS61WV51216BLL-10TLI':('ISSI','IS61WV51216BLL-10TLI'),
+'74LVCH16245A':('Texas Instruments','SN74LVCH16245ADGGR'),'74LVC16245A':('Nexperia','74LVC16245ADGG,118'),'74LVC16373A':('Nexperia','74LVC16373ADGG,118'),'IS61WV204816BLL-10TLI':('ISSI','IS61WV204816BLL-10TLI'),'IS61WV51216BLL-10TLI':('ISSI','IS61WV51216BLL-10TLI'),
 'LCMXO2-1200HC-6TG144C':('Lattice','LCMXO2-1200HC-6TG144C'),'LCMXO2-4000HC-6TG144C':('Lattice','LCMXO2-4000HC-6TG144C'),'SN74LVC1G0832DBV':('Texas Instruments','SN74LVC1G0832DBVR'),
 '74LVC139A':('Texas Instruments','SN74LVC139ADR'),'74LVC125A':('Texas Instruments','SN74LVC125ADR'),'74AHCT138':('Texas Instruments','SN74AHCT138DR'),'74LVC165A':('Nexperia','74LVC165AD,118'),
 'MCP7940N-I/SN':('Microchip','MCP7940N-I/SN'),'CR2032':('Keystone','3002'),'AP2112K-2.5':('Diodes Inc','AP2112K-2.5TRG1'),'120R @100MHz':('Murata','BLM21PG121SN1D'),'47u 10V':('Murata','GRM32ER71A476KE15L')}
@@ -14,7 +14,7 @@ NOTE={'CR2032':'Holder only, no battery','TLV62569PDDC':'','0.2A PTC':''}
 rows={}; hand=[]
 for r in csv.DictReader(open(R+'full/kicad/bom.csv')):
     v,f,refs=r['Value'],r['Footprint'].split(':')[-1],r['References'].split(); d='';m=('','')
-    if 'Edge' in f or 'edge' in v: continue
+    if 'Edge' in f or 'edge' in v or 'TestPoint' in f: continue
     smd=not any(x in f for x in('PinHeader','SIP9','PGA168','Pico','Bracket','Crystal'))
     late=v.startswith('IS61') and '(' in v and int(v.split('for ')[1].split()[0])>MB
     if v.startswith('IS61WV2048'): v='IS61WV204816BLL-10TLI'

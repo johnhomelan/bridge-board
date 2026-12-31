@@ -147,7 +147,11 @@ has to wait for them. With the video chip on them the lines are longer than on t
 | 33 MHz | safe; the tightest path, the address into `fpga_cpu`, has 1.4 ns over |
 | 40 MHz | safe, with its one clock more a word; the tightest path has 2.0 ns over |
 
-- With all neighbours switching at once WE# and OE# move by at most 0.34 V, the video SRAM's WE# by 0.48 V, the 486's clock by 0.10 V and the video chip's copy of it by 0.22 V, against 0.8 V allowed. ISA_IOW# reaches 0.90 V, but only if lines that stand still during a write all switch at once.
+- With all neighbours switching at once WE# and OE# move by at most 0.34 V, the video SRAM's WE# by 0.48 V, the 486's clock by 0.10 V and the video chip's copy of it by 0.22 V, against 0.8 V allowed. ISA_IOW# moves by 0.31 V: it was laid again at a distance from its neighbours (`APART=` in `tools/memroute.py`; 0.90 V before).
+- **Gaps in the supply layer** (`tools/si/cavity.py`, `tools/splits.py`): `si.py` takes unbroken copper under every track, but In4 is cut into four areas. This solves the areas, the ground layer above them, the ground
+  copper on the back and every capacitor as a grid in time while a whole bus switches one way. It asked for 27 more capacitors of 100 nF (C197 to C223) where fast lines cross and under the contacts, which had none.
+  The 5 V copper under the ISA contacts then moves 1.4 V instead of 5.2, strobes and clocks at most 0.51 V (V_SEL was at 0.71), and a memory data line that changes with all others is at most
+  0.9 ns late instead of 1.5. That is with strong, fast chips; with slow ones (`-weak`), the corner in which the timing is tight, 0.3 ns. The grid leaves out losses in the tracks.
 - The 486's clock goes from one pin through R35 to the 486 and through R118 to the video chip, which sees each edge about 1 ns earlier. Neither end rings (`tools/si/clk.py`).
 - 74LVCH162245A in place of U8-U11 (same pins, 30 ohm built in) would damp the ringing but settle too late: 12 ns on the address lines before they were laid again.
 - `tools/memroute.py` lays every memory line chip after chip along the two rows; Freerouting had joined them like a tree. That
@@ -195,7 +199,7 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
   16 KB passed over and back, 200 interrupts one way and 100 the other, a key, and one counter that both raise 1000 times behind a TAS/XCHG lock.
 - `sim/janus.sh`: Commodore's own Binddrivers and janus.library 36.83 on that Amiga, its pc.boot on the 486. They find each other through the card with the add-on ROM
   `bios/janusrom.asm` in the flash at C8000: see `simulation/README.md`, which also says how to set all of this up and run it. With `COPY` DOS copies files to and from the Amiga, with `DISK` its hard disk is a file there. Passes under AROS on a 68000 and Kickstart 3.2 on a 68030.
-- `tools/pcb_full.py` places the 415 parts, 168 of them on the back, on a 294 x 106 mm board and discards any routing: no overlaps, no clearance errors.
+- `tools/pcb_full.py` places the 449 parts, 193 of them on the back, on a 294 x 106 mm board and discards any routing: no overlaps, no clearance errors.
   `tools/pins_full.py` then exchanges FPGA pins and buffer channels so that fewer wires cross, and `tools/gen_full.py` draws the
   schematic to match.
 - The rear edge is 25.4 mm past ISA pin A1, as on PC cards, with two holes (H1, H2) for a standard ISA bracket, Keystone 9202. Two
@@ -219,17 +223,17 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
   A 4-layer attempt with the older card did not converge. `tools/route_full.py` prepares the supplies, Freerouting 1.9.0 did
   the bulk, `tools/memroute.py` laid the memory lines again chip after chip and closed the last seven connections, `tools/edge5v.py` strengthened the
   +5 V contacts and `tools/labels.py` placed the part numbers.
-- `tools/audit_full.py` and KiCad's rule check: all 3013 pins as in the schematic, nothing open, no shorts, no gaps too small. What
+- `tools/audit_full.py` and KiCad's rule check: all 3075 pins as in the schematic, nothing open, no shorts, no gaps too small. What
   is left: 13 harmless track ends, two labels that touch another line, and about 200 notes that the solder mask is open between the contacts, which is meant.
   The rule check cannot tell a contact's own track from a stray one there, so the audit looks for bare tracks among the contacts and near the bevel itself. Height 106.0 mm, 98.2 mm above the edge connector.
-- `tools/necks.py`, run by the audit: how much copper is left at the tightest place on the way to each regulator and FPGA supply, holes taken off. Least: 1.64 mm for the 2 A of
+- `tools/necks.py`, run by the audit: how much copper is left at the tightest place on the way to each regulator and FPGA supply, holes taken off. Least: 1.62 mm for the 2 A of
   U30 and U31, 0.96 mm for 1.2 A from the 86-pin Zorro contacts. 1.4 mm carries 2 A some 20 degrees warmer (IPC-2221, 1 oz inside).
 - **Boards made from the files of before 31 December 2026 must not be built**: I_AEN and I_IRQ3 ran bare between the ISA contacts, where the bevel cuts them, and the 5 V for the whole
   card had to pass 0.27 mm of copper beside J9.
 - U30, U31 and U38 are the 6-pin TLV62569PDDC, which sheds heat better than the 5-pin one (106 instead of 188 degrees per watt); pin 5 stays open. The pull-ups that keep the card off the
   buses while the MachXO2 chips wake are 2.2k, since those chips pull down with up to 0.3 mA until then.
 - `tools/eco.py` takes a change of the schematic over into the routed board; `ONLY=1` makes `tools/memroute.py` lay just what is missing.
-- `tools/review.py` looks for what the rule check does not judge. Voltage lost in the supply layers: 24 mV at most. One hole
+- `tools/review.py` looks for what the rule check does not judge. Voltage lost in the supply layers: 25 mV at most. One hole
   (C148 pin 1) still sits in a solder pad and fourteen touch one: use a little more solder there.
 - **5 V chips:** an early DX2-66 may draw 1.9 A, and Q3 then loses up to 0.11 V. Measure 5 V at the slot first; the chip wants 4.75 V.
   A 3.45 V chip is the better choice.
@@ -242,8 +246,13 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
   SW2, look here first.
 - FPGA pins: all 144 agree with Lattice's table FPGA-SC-02034, the 98 signal pins with Project Trellis as well. The Zorro edge agrees with LIV2's RIPPLE IDE
   card in position, side and signal of all 100 contacts, the ISA edge with KiCad's, the 486 socket's orientation with ST's top view.
+- Read a second time, from the makers' papers and without the notes above: the regulators, gates, SRAM (its drawing), HDMI socket and Pico; both MachXO2 against Lattice's pinout file (pin 129, called VCCP in places, is not
+  connected inside and open on Lattice's own board too); all 198 contacts of J1 and J4 against two recreated A2000 boards and an A3000 one. No differences.
+- `tools/placecheck.py` builds every part anew from the placement list and looks for its pads on the board: all 2262 fall where they should. It also draws `fab/bridgeboard486-assembly.pdf`, with pin 1 in red.
+- Parts looked up on 31 December 2026: Nexperia's 74LVCH16245ADGG is out of production, so U8 to U11 are TI's SN74LVCH16245ADGGR: same pins, 4.0 instead of 4.5 ns, and its slower switching off is what the bench had already.
+  U40 (LCMXO2-1200HC-6TG144C) was out of stock at DigiKey, with more due in January 2027. The small parts were not looked up again.
 - `tools/fab.sh` makes the files for PCBWay in `fab/` and `tools/gerbcheck.py` reads them back with gerbonara, rebuilds the connections from copper and holes
-  alone and compares: 3021 pins, nothing open, nothing joined, 0.151 mm between nets, 0.30 mm from a hole's edge to other copper.
+  alone and compares: 3083 pins, nothing open, nothing joined, 0.151 mm between nets, 0.30 mm from a hole's edge to other copper.
 - The contacts end 0.8 mm from the edge (`tools/fingers.py`), clear of a 45 degree bevel.
 - `build.sh` stops if synthesis leaves a signal unconnected. It once did, in the VGA's port decoding, and no simulation could show it.
 - The boot and DOS simulations run everything on one clock; bus speeds are the bench's job.
@@ -260,7 +269,7 @@ starts to read. ecppack's own settings take 4 seconds, and the Amiga would have 
 | U4, through J6 | 000000 | `bridge.bit` |
 | U40, U41, through J9, one chain | inside the chips | `zorro.jed`, `video.jed`, made with Lattice's Diamond by `diamond/build.sh`. **Not done yet** |
 
-A JTAG adapter with 3.3 V signals is needed. The commands, step by step: `PROGRAMMING.md`. Before the 486 and the Pico go in, measure 3.3 V, 2.5 V, 1.1 V and the 486's supply at the socket, with JP3 open.
+A JTAG adapter with 3.3 V signals is needed. The commands, step by step: `PROGRAMMING.md`. **The first power-up, on the bench and then in the Amiga: `FIRST-POWER.md`.** Before the 486 and the Pico go in, measure 3.3 V, 2.5 V, 1.1 V and the 486's supply at the socket, with JP3 open.
 Then start with JP1 open (25 MHz).
 
 ## Open

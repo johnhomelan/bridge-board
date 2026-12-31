@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid 3a98c5ff-c10d-5479-95a8-e6e329d133a1) 
+  (uuid 4ce629c4-d177-5c0f-8618-3987c7411b6a) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: SRAM") 
@@ -5122,8 +5122,8 @@
   (text "T1 T2 T2, then two clocks a word in a burst, three at 40 MHz." 
     (at 35.56 22.86 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid eeedee81-6e93-5698-bdf6-df170ee973e9)) 
+    (uuid 847d15d5-b1cd-5e74-b3a6-aa6d1de8909d)) 
   (text "Fit chips in pairs, in order: U12+U13 8 MB, U14+U15 16 MB, U34+U35 24 MB, U36+U37 32 MB. The card counts them at power-up." 
     (at 35.56 124.46 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 9bdcd472-ecc1-5497-8220-8d7d7d08d10f)))
+    (uuid 127cd680-0e3b-545b-822b-389836d178cb)))

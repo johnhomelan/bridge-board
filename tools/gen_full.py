@@ -324,6 +324,13 @@ for i in range(15): Cz('100n','video',14+i*5.8,103,'+3V3')
 Cz('10u','video',103,103,'+3V3')
 for i,(n,x,y) in enumerate([('+5V',112,16),('GND',119,16),('+3V3',126,16),('+1V1',133,16),('VCCAUX',140,16),('VBAT',147,16),('VCPU',154,16),('HDMI_5V',154,26)]): add(f'#FLG{i+1:02d}','power','PWR_FLAG','PWR_FLAG','','power',[(1,x*g,y*g)],{1:n})
 for i,q in enumerate(('ZS_FCS_n','ZS_DS1_n')): Rz('10k','zorro2',127+i*36,74+i*0,'+3V3',q)      # a Zorro II slot leaves these two pins open
+# -- where fast lines cross from one supply area to another, and under the contacts: the return current changes over here (tools/si/cavity.py) --
+JOIN=[('+5V',x,y) for x,y in((204.5,70),(203,77),(213,78),(216,84),(205,87),(203,93),(218,97),(206,103),(75,121),(95,121),(115,121),(135,121),(155,121),(212,121),(225,121),(240,121),(265,121),(285,121),(303,121),(318,121))]+[('+3V3',x,y) for x,y in((151,37),(165,37),(180,37),(145,53),(158,55),(189,47),(209,110))]
+for i,(n,_,_) in enumerate(JOIN): Cz('100n','power',*((10+i*5,103) if i<21 else (140+(i-21)%4*5,74+(i-21)//4*16)),n)
+json.dump({f'C{cc[0]-len(JOIN)+1+i}':q for i,q in enumerate(JOIN)},open(B+'/join.json','w'))      # for eco.py: where they go
+# -- for the first power-up --
+for i,(n,v) in enumerate((('+1V1','1.1 V'),('VCCAUX','2.5 V'),('VCPU','486 supply'),('GND','GND'),('GND','GND'),('+3V3','3.3 V'))): add(f'TP{i+1}','Connector','TestPoint',v,'TestPoint:TestPoint_Pad_D1.5mm','power',[(1,(112+i*7)*g,31*g)],{1:n})
+add('J10','Connector_Generic','Conn_01x02','Bench 5 V','Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical','power',[(1,152*g,58*g)],{1:'+5V',2:'GND'})
 # ---------- drawing, by gen.py ----------
 if OV:
     N={p['ref']:p['nets'] for p in parts if p['ref'] in OV['nets']}; have=lambda: sorted(str(N[r].get(q)) for r,o in OV['nets'].items() for q in o); was=have()
@@ -356,6 +363,7 @@ text('video','U41: VGA. It listens to the bus between U1 and the SRAMs. JP5 (she
 text('zorro','J1 seen from the component side, fingers down: pin 2 far right, even pins front, odd pins back.',18,74,1.5)
 text('isa','U20, U21 hold the address while AD carries data.',56,9); text('isa','U25: code 4 selects no channel, and is what the resistors give before the FPGA has loaded.',94,71,1.5)
 text('isa2','Shift order: DRQ7 ... DRQ0, IRQ15 ... IRQ0 (bit 0 is IOCHCK). Spare inputs read jumpers and FERR#, or are tied to GND.',14,11); text('isa2','DMA request lines rest low.',126,48,1.5)
+text('power','Test pads',112,28); text('power','C197 to C223: where fast lines change over from one supply area to another',10,96.5); text('power','To test the card outside the Amiga.\nNever connect it in a slot.',142,64)
 text('power','3.31 V',12,10); text('power','1.10 V, starts after 3.3 V',64,10); text('power','2.5 V for VCCAUX',12,40); text('power','Clock chip: wired, not used by the logic yet',86,36); text('power','Upper row: U1. Lower row: U2. One 100n beside each supply pin. Each buck sees 10 to 47 uF in total.',12,64)
 E1=SRC[SRC.index(M4):SRC.index(M5)]
 E1=E1.replace("('A2000 ISA prototype: ' if ISA else 'A2000 bridgeboard prototype: ')","'A2000 486 bridgeboard: '").replace("'Zorro II / Janus / ISA test card, no 386 fitted' if ISA","'Zorro II and III / Janus / ISA / 486' if ISA").replace("Q('2026-12-26')","Q('2026-12-30')")

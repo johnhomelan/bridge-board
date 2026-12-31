@@ -1,7 +1,7 @@
 (kicad_sch 
   (version 20230121) 
   (generator eeschema) 
-  (uuid d7697d04-2957-5b2a-b4db-a64fd8ee5a7e) 
+  (uuid 87ef1b36-8590-53e5-a519-10a955f6eb0a) 
   (paper "A3") 
   (title_block 
     (title "A2000 486 bridgeboard: ISA edge, latches, buffers, DACK") 
@@ -4365,8 +4365,8 @@
   (text "U20, U21 hold the address while AD carries data." 
     (at 142.24 22.86 0) 
     (effects (font (size 1.8 1.8)) (justify left bottom)) 
-    (uuid 521a2bd9-3ad8-5514-ac36-3e751d282f01)) 
+    (uuid 6209bb46-146d-5f0b-b0db-ffe073be0cd3)) 
   (text "U25: code 4 selects no channel, and is what the resistors give before the FPGA has loaded." 
     (at 238.76 180.34 0) 
     (effects (font (size 1.5 1.5)) (justify left bottom)) 
-    (uuid fba21c6a-9484-5151-803b-7d6a9980cb9b)))
+    (uuid 620f1ed7-aa64-568c-82cf-d8bbe7e0cc27)))
