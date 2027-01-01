@@ -46,7 +46,10 @@ PC time, the ISA bus and the Amiga side always run from the 50 MHz oscillator, s
   come out of the FPGA, and the line takes 7 clocks instead of 9, 11 instead of 13 at 40 MHz. Writes go to the SRAM and into the cache, DMA puts the line out, the BIOS copy and
   shared memory never get in. **It gains little:** of 3.5 million lines that Doom fetched in play a quarter were hits, and the run as a whole took 0.5 % less time. The 486's own
   cache has had most of the repeats already (`tools/l2study.cpp` shows other sizes: 64 KB would hit two times in three). `CACHE = 0` in `fpga_cpu` leaves it out.
-- More than half of the memory's time in Doom is writes, which no read cache helps.
+- More than half of the memory's time in Doom is writes, which no read cache helps. At 40 MHz a write takes 3 clocks, not 4: the FPGA looks at the address while it waits for it, and
+  the data buffers go on half a clock early. That took 5.4 % off the Doom run. The simulated 486 waits for every write; a real one has four write buffers and may gain less.
+  33 MHz with both jumpers keeps 4 clocks, as the setting with time to spare.
+  At 40 MHz every memory line may now be 4 ns slower than worst case before the bench fails; without the quick write it was 6.
 - **The Janus shared memory is there twice.** The real 128 KB are in `fpga_bridge`; `fpga_cpu` has a copy (64 of its memory blocks), from which the 486 reads without crossing
   the link. At 25 MHz a word takes 245 ns to read (825 before) and 400 ns to write (784); at 33 MHz 185 and 300. The rules that keep the two the same:
   - every write, by either side, is done in `fpga_bridge` first and then said over the link in that order; interrupts and answers wait until all writes before them have been said;
@@ -150,7 +153,7 @@ has to wait for them. With the video chip on them the lines are longer than on t
 | Bus | Verdict |
 |---|---|
 | 25 MHz | safe |
-| 33 MHz | passes with every chip and track at its slowest. The tightest path of the card is here, the address into `fpga_cpu`: 1.9 ns over, line by line (`tools/pintimes.py`; `build.sh` keeps the best of 12 placements). The bench pairs the slowest track with the slowest pin and allows less |
+| 33 MHz | passes with every chip and track at its slowest. The tightest path of the card is here, the address into `fpga_cpu`. Its registers are now placed beside their pins (`tools/pin_regs.py`), which leaves 3.8 ns where it was 1.4 and no longer depends on luck (`tools/pintimes.py`; `build.sh` keeps the best of 12 placements) |
 | 33 MHz, A and B | a clock more a word, as at 40 |
 | 40 MHz | safe, with its one clock more a word: every memory line may come 6 ns later, not 8 |
 
@@ -164,7 +167,7 @@ has to wait for them. With the video chip on them the lines are longer than on t
 - `tools/memroute.py` lays every memory line chip after chip along the two rows; Freerouting had joined them like a tree. That
   took the worst dip below ground on the older card from 2.15 to 1.72 V and cleaned up WE# and OE#, but did not shorten the settling.
 - The 486 must see each clock edge a little before the FPGA does. How much depends on the routes inside the FPGA, which nextpnr reports but does not
-  check. `tools/pintimes.py` adds them up from its delay file: 3 to 4 ns, and at least 1.5 ns to spare on every path of the 486 and the SRAM in the images
+  check. `tools/pintimes.py` adds them up from its delay file: 3 to 4 ns, and at least 1.8 ns to spare on every path of the 486 and the SRAM in the images
   that `build.sh` makes now. It refuses a placement with less than 1 ns. **Until this was looked at the images had a lead of 10 ns instead of the 2.5 meant,
   and would have failed at any speed**: the 486 moved its address while the SRAM was still being written.
 - Pad delays are Project Trellis's, the clock tree is worked out from Lattice's data sheet and the fastest chip is taken as twice as fast as the slowest.
@@ -201,7 +204,7 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
   delays, drives X until then and checks setup and hold; the Amiga runs at 7.09 MHz; ISA cards cover memory, I/O and DMA. It also checks that
   two drivers are never on one wire. `sim/faults.py` plants faults one
   at a time. All are caught with this board's logic. Running them all again showed three things the bench or the list had got wrong, none in the
-  card: two drivers on the address lines for less than a clock went unseen, one fault no longer matched the text of the logic, and one had become harmless and was replaced. With the line cache the list has 71, eleven of them in the cache; all are caught.
+  card: two drivers on the address lines for less than a clock went unseen, one fault no longer matched the text of the logic, and one had become harmless and was replaced. With the line cache and the quick write the list has 74; all are caught, and one more by the bench with delays (the last run of all 71 was before the quick write, after it those nearest to it were run again).
   The bench with delays also turned down a first placement with the cache: W/R# and M/IO# reached the registers too late at 33 MHz. `tools/pintimes.py` now looks at those lines too.
 - `sim/amiga.sh`: two processors at once. vAmiga's 68000 boots a Kickstart (the free AROS one; `KICK=` takes your own) and every one of its accesses to the card is a
   Zorro II cycle on this Verilog, while the 486 runs a small ROM. Kickstart finds and places the card; then bytes, words, longs, MOVEM and TAS in the shared memory,

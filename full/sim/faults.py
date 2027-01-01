@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Does the bench notice? Plants one fault at a time in the Verilog and runs tb_full.v until something fails. Needs Icarus Verilog.
+# One more needs real delays and is caught by timing.sh at 40 MHz: cw <= lc_hit without wq, the line cache's tag looked at a clock too soon after a quick write.
 import subprocess,os,re,shutil,sys,time
 R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); D=R+'/build/full/fault'+str(os.getpid())
 C,B,D8,V,P,H,Z,J='full/rtl/fpga_cpu.v','full/rtl/fpga_bridge.v','full/rtl/dma8237.v','full/rtl/fpga_video.v','full/rtl/pic8259.v','full/rtl/vga_host.v','full/rtl/fpga_zorro.v','full/rtl/janus_port.v'
@@ -69,7 +70,6 @@ M=[(C,"BURST: if (at40 & ~bwait) bwait <= 1; else","BURST:",'no extra clock in a
 (C,"cb <= ~rom_hit;","cb <= 1;",'(harmless: the ROM copy is never read as a line)') if 0 else (C,"cwa <= {qa[13:4], qa[3:2] ^ fk};","cwa <= {qa[13:4], qa[3:2] + fk};",'line cache: words kept in the wrong order'),
 (C,"begin sr_oe_n <= 1; wp <= 2; st <= LC; end","begin wp <= 2; st <= LC; end",'line cache: SRAM not switched off'),
 (C,"wp <= at40 ? 2 : 3; fh <= 1;","wp <= 3; fh <= 1;",'line cache: words skipped at 40 MHz'),
-(C,"else if (taken & qwr & ~at40 | wq) cw","else if (taken & qwr) cw",'quick write at 40 MHz: the tag looked at a clock too soon'),
 (C,"~cpu_a31 & ((lh[24:16] < 9'h00A)","~cpu_a31 & ((lh[24:16] < 9'h010)",'quick write at 40 MHz: also into the BIOS copy and shared memory'),
 (C,"late & cpu_wr & cpu_mio & ~cpu_a31","late & cpu_wr & ~cpu_a31",'quick write at 40 MHz: ports taken for memory'),
 (C,"cb <= 1; fast <= 1; vecph","cb <= 0; fast <= 1; vecph",'quick write at 40 MHz: not put into the line cache'),
