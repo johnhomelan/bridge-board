@@ -66,6 +66,7 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
     always @(din) begin tdi = $realtime; if (tr_ > 0 && $realtime - tr_ < 3) check(0, "read data held 3 ns"); end
 `endif
     wire [1:0] one_wait = (speed >= 2) ? 2 : 1;              // every SRAM cycle is T1 T2 T2, and one more T2 at 40 MHz or with both jumpers
+    wire [1:0] wr_wait = (speed == 3) ? 2 : 1;               // but a write is no longer at 40 MHz
     task edge1; @(posedge c2); endtask
     // setup and hold of what the card drives
     realtime cf = 0; always @(boff_n) cf = $realtime;
@@ -192,7 +193,7 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         fill(32'h00100000); check(filled, "cached above 1 MB"); fill(32'h0009FFF0); check(filled, "cached to 640K"); fill(32'h000FFFF0); check(~filled, "ROM copy not cached"); fill(32'h000D0000); check(~filled, "shared memory not cached"); fill(32'h000B8000); check(~filled, "nor the screen"); fill(32'h000E0000); check(~filled, "nor ISA memory");
         cval = 0;
         // ---- RAM: back-to-back cycles, no waits, byte lanes, both sides of 1 MB
-        for (i = 0; i < 64; i = i + 1) begin mw32(32'h1000 + 4*i, 32'h01010101 * i ^ 32'hA5C33C5A); check(waits == one_wait, "RAM write wait states"); end
+        for (i = 0; i < 64; i = i + 1) begin mw32(32'h1000 + 4*i, 32'h01010101 * i ^ 32'hA5C33C5A); check(waits == wr_wait, "RAM write wait states"); end
         ok = 1; for (i = 0; i < 64; i = i + 1) begin mr32(32'h1000 + 4*i); if (v !== (32'h01010101 * i ^ 32'hA5C33C5A) || waits != one_wait) ok = 0; end check(ok, "RAM read back, wait states");
         mw32(32'h2000, 32'h11223344); for (i = 1; i < 16; i = i + 1) begin mw32(32'h2000, 32'h11223344); bus(1, 1, 1, 32'h2000, i, 32'hAABBCCDD); mr32(32'h2000); x = 32'h11223344;
             for (j = 0; j < 4; j = j + 1) if (i[j]) x[8*j +: 8] = 32'hAABBCCDD >> (8*j); check(v == x, "byte lanes"); end
@@ -263,7 +264,7 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         for (k1 = 0; k1 < 4000; k1 = k1 + 1) begin lci = $random & 15; lcj = ($random & 7) < 5 ? lct[lci] : $random & 3; if (lcj < 0) lcj = 0; lck = $random & 3; lca = lcad(lcj, lci, lck); i = lct[lci] == lcj;
             case ($random & 7)
             0, 1: begin lcrd(lca, i); lct[lci] = lcj; end
-            2, 3, 4: bus(1, 1, 1, lca, 1 + ($unsigned($random) % 15), $random);
+            2, 3, 4: begin bus(1, 1, 1, lca, 1 + ($unsigned($random) % 15), $random); check(waits == wr_wait, "a write's clocks"); end
             5: begin mr32(lca); check(v === b.ram[lca[24:2]] && waits == one_wait, "line cache: a single read"); end        // neither uses nor fills it
             6: begin two(lca); check(v0 === b.ram[lca[24:2]] && v === b.ram[lca[24:2] ^ 1], "line cache: two words in one cycle"); if (!i) lct[lci] = -1; end        // half a line is no line
             7: repeat ($random & 7) state(0);

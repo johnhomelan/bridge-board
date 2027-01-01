@@ -31,7 +31,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
     input  wire        cpu_ads_n, cpu_wr, cpu_dc, cpu_mio, cpu_a31, cpu_blast_n, cpu_lock_n,
     // local 3.3 V bus, shared by the 486 buffers, the SRAM and this FPGA
     inout  wire [24:2] la, inout wire [3:0] lbe_n, inout wire [31:0] ld,
-    output reg         abuf_to_cpu, dbuf_oe_n, dbuf_to_cpu,  // the address buffers are off while cpu_reset is high
+    output reg         abuf_to_cpu, output wire dbuf_oe_n, output reg dbuf_to_cpu,  // the address buffers are off while cpu_reset is high
     output reg         sr_oe_n, output wire sr_we_n,         // the chips are selected by A24-A23 through a 74LVC139
     // BIOS flash
     output reg         fl_cs_n, output reg fl_si, input wire fl_so,
@@ -44,7 +44,8 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
 );
     wire clk;
     // safe levels from the moment the chip is configured, before the first clock
-    initial begin cpu_reset = 1; cpu_boff_n = 1; cpu_brdy_n = 1; cpu_ken_n = 0; cpu_eads_n = 1; cpu_a20m_n = 1; abuf_to_cpu = 0; dbuf_oe_n = 1; dbuf_to_cpu = 0; sr_oe_n = 1; fl_cs_n = 1; fl_si = 0; v_sel = 0;
+    reg db_off, db_on;
+    initial begin cpu_reset = 1; cpu_boff_n = 1; cpu_brdy_n = 1; cpu_ken_n = 0; cpu_eads_n = 1; cpu_a20m_n = 1; abuf_to_cpu = 0; db_off = 1; dbuf_to_cpu = 0; sr_oe_n = 1; fl_cs_n = 1; fl_si = 0; v_sel = 0;
         own = 0; od_oe = 0; we_p = 0; we_n = 0; end
     reg [2:0] banks = 1;                                    // 8 MB banks fitted, counted at power-up
     // The jumper setting comes over the link. Until it does, clk idles at the lowest speed in reset.
@@ -204,6 +205,11 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
     reg lk_cpu; reg lk_busy; reg ka; reg bwait; wire at40 = speed[1];      // one clock more for each word: 40 MHz, and 33 with both jumpers. speed never changes while the 486 runs
     // At 40 MHz the address comes too late to be used at the end of T1: only ADS# is taken there, the rest a clock later. Every cycle is one clock longer.
     reg ads_q, room_q; wire late = at40 & ~ads_q & room_q;   // a cycle has begun and its address is taken at the end of this clock
+    // Writes to SRAM at 40 MHz take three clocks all the same: in the clock in which the address is waited for it is also looked at, and the next one is the last. The data
+    // must be through the buffers by then, so those are switched on half a clock early (db_on); they point that way whenever nothing is read.
+    reg [24:16] lh = 0; always @(negedge clk) lh <= la[24:16];      // registers of its own, in the middle of that clock: the pins must not be loaded with more, 33 MHz is tight
+    wire quick = (speed == 2'b10) & late & cpu_wr & cpu_mio & ~cpu_a31 & ((lh[24:16] < 9'h00A) | ((lh[24:20] != 0) & ({1'b0, lh[24:23]} < banks)));
+    assign dbuf_oe_n = db_off & ~db_on; always @(negedge clk) db_on <= (speed == 2'b10) & late & cpu_wr; initial db_on = 0;      // db_off is low before db_on ends
     wire [24:14] pm = qa[24:14];
     wire low_ram  = (pm[24:16] < 9'h00A);
     wire ext_ram  = (pm[24:20] != 0) & ({1'b0, pm[24:23]} < banks);
@@ -295,14 +301,14 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
     // The first word of a burst comes from the SRAM in any case, and while it does the tag is looked up. On a hit the SRAM is switched off and the other three come from here,
     // one a clock (two at 40 MHz). On a miss all four are kept as they go past. A write of the 486's goes into a line that is here; DMA throws the line out.
     reg cb, fh; reg [1:0] wp, fk; wire lc_eq; wire lc_hit = (CACHE != 0) & cb & lc_eq; wire [31:0] lc_q;      // cb: a cycle for cacheable SRAM; fh: words are coming from the cache
-    reg cw, tw, tv; reg [13:2] cwa; reg [3:0] cwb; reg [31:0] cwd; reg [13:4] ti; reg [24:14] tg; reg [13:4] sweep = 0;
+    reg cw, tw, tv, wq = 0; reg [13:2] cwa; reg [3:0] cwb; reg [31:0] cwd; reg [13:4] ti; reg [24:14] tg; reg [13:4] sweep = 0;
     line_cache u_lc (.clk(clk), .a(qa), .n(wp), .hit(lc_eq), .q(lc_q), .d_we(cw), .d_a(cwa), .d_be(cwb), .d_d(cwd), .t_we(tw), .t_a(ti), .t_v(tv), .t_d(tg));
     wire taken = (st == RDY) & cb & ~fh;                    // the 486 has just taken a word from the SRAM, or given one
     always @(posedge clk) begin
-        if (taken) begin cwd <= li; cwa <= {qa[13:4], qa[3:2] ^ fk}; cwb <= qwr ? pend : 4'b1111; end cw <= 0; tw <= 0; tg <= qa[24:14]; ti <= qa[13:4]; tv <= 0; sweep <= sweep + 1'b1;
+        wq <= taken & qwr & at40; if (taken) begin cwd <= li; cwa <= {qa[13:4], qa[3:2] ^ fk}; cwb <= qwr ? pend : 4'b1111; end cw <= 0; tw <= 0; tg <= qa[24:14]; ti <= qa[13:4]; tv <= 0; sweep <= sweep + 1'b1;
         if (~loaded) begin ti <= sweep; tw <= 1; end        // after a reset of the card: nothing is here
         else if ((bs == B_ACC) & mem_we & m_ok) begin ti <= ma[13:4]; tw <= 1; end
-        else if (taken & qwr) cw <= lc_hit;
+        else if (taken & qwr & ~at40 | wq) cw <= lc_hit;         // at 40 MHz the tag is out a clock later
         else if ((st == BURST) & cb & ~bwait) begin cw <= 1; tw <= (fk == 1); end      // more words are to come: the first puts out the line that was here
         else if (taken & (fk == 3)) begin cw <= 1; tw <= 1; tv <= 1; end               // the fourth: a line again
     end
@@ -325,7 +331,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
 
     always @(posedge clk)
         if (rst) begin
-            st <= IDLE; cpu_reset <= 1; cpu_boff_n <= 1; cpu_brdy_n <= 1; cpu_ken_n <= 0; cpu_eads_n <= 1; cpu_a20m_n <= 1; vecph <= 1; hw <= 0; fast <= 0; abuf_to_cpu <= 0; dbuf_oe_n <= 1; dbuf_to_cpu <= 0;
+            st <= IDLE; cpu_reset <= 1; cpu_boff_n <= 1; cpu_brdy_n <= 1; cpu_ken_n <= 0; cpu_eads_n <= 1; cpu_a20m_n <= 1; vecph <= 1; hw <= 0; fast <= 0; abuf_to_cpu <= 0; db_off <= 1; dbuf_to_cpu <= 0;
             sr_oe_n <= 1; own <= 1; oa <= 0; obe <= 0; we_p <= 0; lk_v <= 0; lk_d <= 0; lk_busy <= 0; lk_cpu <= 0;
             io_a <= 0; io_rd <= 0; io_wr <= 0; io_d <= 0; inta <= 0; bs <= B_OFF; boff_q <= 1; ilock <= 0; v_sel <= 0; v_take <= 0; vp <= 0; vfw <= 0; spk_s <= 0; is_ld <= 0; m_done <= 0; m_ack <= 0; m_rd <= 0; i_ack <= 0;
             rcnt <= 0; cold <= 1; swr <= 0; shut <= 0; pend <= 0; qd <= 0; n <= 0; idx3b <= 0; idx3d <= 0; fcr80 <= 0; step16 <= 0; stepodd <= 0;
@@ -337,11 +343,13 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
 
             // ---- 486 side ----
             case (st)
-            IDLE: if (at40 ? late : (~cpu_ads_n & room)) begin
-                qa <= la; q31 <= cpu_a31; qwr <= cpu_wr; qdc <= cpu_dc; qmio <= cpu_mio; qlk <= ~cpu_lock_n; pend <= ~lbe_n; n <= 0; cb <= 0; fh <= 0; wp <= 1; fk <= 0;
-                dbuf_to_cpu <= ~cpu_wr; dbuf_oe_n <= 0; sr_oe_n <= cpu_wr;   // any read: it is not known yet if it is for the SRAM, and the fewer lines looked at here the better
+            IDLE: begin dbuf_to_cpu <= 0; qa <= la;             // always: these sit beside their pins (tools/pin_regs.py), too far off for ADS# to reach them in time
+                if (at40 ? late : (~cpu_ads_n & room)) begin
+                q31 <= cpu_a31; qwr <= cpu_wr; qdc <= cpu_dc; qmio <= cpu_mio; qlk <= ~cpu_lock_n; pend <= ~lbe_n; n <= 0; cb <= 0; fh <= 0; wp <= 1; fk <= 0;
+                dbuf_to_cpu <= ~cpu_wr; db_off <= 0; sr_oe_n <= cpu_wr;   // any read: it is not known yet if it is for the SRAM, and the fewer lines looked at here the better
                 st <= CHK;
-            end
+                if (quick) begin st <= RDY; cpu_brdy_n <= 0; we_p <= ~we_p; cb <= 1; fast <= 1; vecph <= 0; end
+            end end
             CHK: begin
                 fast <= hit; if (~q31) vecph <= 0;           // A20M# stays off until the 486 has left the reset vector
                 if (v_hit) begin                             // written data stand on the bus in the clock of BRDY#; the video chip and the copy take them there
@@ -357,7 +365,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
             RDY: begin                                       // the 486 has just sampled BRDY#
                 bwait <= 0;
                 cpu_brdy_n <= 1; fk <= fk + 1'b1; if (fh) wp <= wp + 1'b1;
-                if (~cpu_blast_n) begin dbuf_oe_n <= 1; sr_oe_n <= 1; cpu_ken_n <= 0; st <= IDLE; end
+                if (~cpu_blast_n) begin db_off <= 1; sr_oe_n <= 1; cpu_ken_n <= 0; st <= IDLE; end
                 else if (fh) begin if (at40) st <= LC2; else cpu_brdy_n <= 0; end      // the next word, at once
                 else if (lc_hit & (fk == 0)) begin sr_oe_n <= 1; wp <= 2; st <= LC; end      // the second word is out of the cache by now, the third is fetched
                 else st <= fast ? BURST : NEXT;
@@ -458,7 +466,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
                 if (want & ~cpu_reset & boff_q & (st == IDLE) & ~late) begin cpu_boff_n <= 0; is_ld <= 0; bs <= B_HOLD; end
                 if (want & ~cpu_reset & boff_q & ((st == VW & ~qwr & ~vok_r) | (st == VWAIT & ~vp & (n == 3) & ~vok_r))) begin       // a slow read is broken off; the 486 will begin it again
                     if (st == VWAIT) begin v_sel <= 1; vp <= 1; end
-                    dbuf_oe_n <= 1; cpu_ken_n <= 0; st <= IDLE; cpu_boff_n <= 0; is_ld <= 0; bs <= B_HOLD;
+                    db_off <= 1; cpu_ken_n <= 0; st <= IDLE; cpu_boff_n <= 0; is_ld <= 0; bs <= B_HOLD;
                 end
             end
             B_HOLD: begin                                    // the 486 floats a clock later: turn the address buffers round
@@ -499,7 +507,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
                 if (want_rst) rcnt <= 0; else if (~&rcnt) rcnt <= rcnt + 1'b1;
                 if (~want_rst & (&rcnt) & (bs == B_CPU) & ~own) cpu_reset <= 0;
             end else if ((want_rst | swr) & (bs == B_CPU) & ((st == IDLE & ~late) || st == DONE) & ~want & cpu_boff_n) begin
-                cpu_reset <= 1; rcnt <= 0; bs <= B_OFF; dbuf_oe_n <= 1; sr_oe_n <= 1; cpu_brdy_n <= 1; cpu_ken_n <= 0; st <= IDLE; cpu_boff_n <= 1;
+                cpu_reset <= 1; rcnt <= 0; bs <= B_OFF; db_off <= 1; sr_oe_n <= 1; cpu_brdy_n <= 1; cpu_ken_n <= 0; st <= IDLE; cpu_boff_n <= 1;
             end
         end
 

@@ -13,6 +13,7 @@ for t in ${1:-cpu bridge}; do
   yosys -q -l build/full/$t.syn.log -p "read_verilog -DSYNTHESIS $S; synth_ecp5 -top fpga_$t; $PIN write_json build/full/$t.json"
   # what simulation accepts and synthesis quietly leaves unconnected
   if grep -E "implicitly declared|has no driver" build/full/$t.syn.log; then echo "$t: something is not connected"; exit 1; fi
+  [ $t = cpu ] && python3 tools/pin_regs.py build/full/cpu.json full/cpu.lpf
   LPF=; [ -f full/$t.lpf ] && LPF="--lpf full/$t.lpf"
   # placement is a matter of luck near the limit. Bridge: try seeds until every clock passes. CPU FPGA: the pins and the clock lead must pass too (tools/pintimes.py), and of
   # SEEDS placements (12) the one with the largest least reserve there is kept: the address at 33 MHz is the tightest path of the card

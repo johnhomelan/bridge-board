@@ -48,7 +48,9 @@ module board #(parameter ROM_BYTES = 262144, parameter BANKS = 1, parameter TC =
     dly #(7, 0, 0.7, 1.3, 0.6, 0.8) e6 (cq, {c_boff_n, c_brdy_n, c_ken_n, c_eads_n, c_a20m_n, c_intr, c_nmi});
     // inputs of the FPGA: buffer U6 or U8-U11 and track, then pad and routing to the first register
     wire [5:0] ci, co; dly #(6, 0, 2.0, 6.0, 1.5, 3.0) e7 ({c_ads_n, c_wr, c_dc, c_mio, c_a[31], c_blast_n}, ci);
-    wire a33_, a40_; dly #(1, 1, `I_ADS) ff0 (ci[5], a33_); dly #(1, 1, `I_AD40) ff4 (ci[5], a40_); assign co[5] = u_cpu.speed[1] ? a40_ : a33_; dly #(1, 1, `I_WR) ff1 (ci[4], co[4]); dly #(3, 1, `I_CTL) ff2 (ci[3:1], co[3:1]); dly #(1, 1, `I_BLA) ff3 (ci[0], co[0]);
+    wire a33_, a40_; dly #(1, 1, `I_ADS) ff0 (ci[5], a33_); dly #(1, 1, `I_AD40) ff4 (ci[5], a40_); assign co[5] = u_cpu.speed[1] ? a40_ : a33_; wire [3:0] cl3, cl4; dly #(1, 1, `I_WR) ff1 (ci[4], cl3[3]); dly #(3, 1, `I_CTL) ff2 (ci[3:1], cl3[2:0]);
+    dly #(1, 1, `I_WR40) ff6 (ci[4], cl4[3]); dly #(3, 1, `I_CTL40) ff7 (ci[3:1], cl4[2:0]); wire q40 = (u_cpu.speed == 2); assign co[4:1] = q40 ? cl4 : cl3;       // at 40 MHz more hangs on these, and on the address (quick in fpga_cpu.v)
+    dly #(1, 1, `I_BLA) ff3 (ci[0], co[0]);
     wire cl_, clk_n; dly #(1, 0, 2.0, 6.0, 1.5, 3.0) e8 (c_lock_n, cl_); dly #(1, 1, `I_LCK) ff5 (cl_, clk_n);
     // address: 486 or FPGA drives. LA24-LA23 go through U33 to the chip selects.
     wire [22:0] ao_r = u_cpu.own ? u_cpu.oa[24:2] : 23'bz; wire [22:0] ab_o, ao, as1, as2, sa_, af, afp; wire [3:0] bo_r = u_cpu.own ? ~u_cpu.obe : 4'bz; wire [3:0] bb_o, bo, bs1, bs2, sb_, bf, bfp;
@@ -57,7 +59,7 @@ module board #(parameter ROM_BYTES = 262144, parameter BANKS = 1, parameter TC =
     dly #(21, 0, 2.5, 11.6, 1.5, 12.8) h0 (ab_o[20:0], as1[20:0]); dly #(2, 0, 4.0, 15.0, 2.5, 13.0) h1 (ab_o[22:21], as1[22:21]); dly #(4, 0, 2.5, 9.1, 1.5, 5.9) h2 (bb_o, bs1);
     dly #(21, 0, 0.5, 8.1, 0.5, 10.8) h3 (ao[20:0], as2[20:0]);     dly #(2, 0, 2.0, 16.3, 1.5, 15.0) h4 (ao[22:21], as2[22:21]);   dly #(4, 0, 0.5, 4.6, 0.5, 3.9) h5 (bo, bs2);
     assign sa_ = as1, sa_ = as2, sb_ = bs1, sb_ = bs2;
-    dly #(23, 0, 2.0, 13.5, 1.2, 11.1) h6 (ab_o, af); dly #(23, 1, `I_LA) h7 (af, afp); dly #(4, 0, 2.0, 8.1, 1.2, 4.4) h8 (bb_o, bf); dly #(4, 1, `I_LBE) h9 (bf, bfp);
+    dly #(23, 0, 2.0, 13.5, 1.2, 11.1) h6 (ab_o, af); wire [22:0] af3, af4; dly #(23, 1, `I_LA) h7 (af, af3); dly #(23, 1, `I_LA40) h11 (af, af4); assign afp = q40 ? af4 : af3; dly #(4, 0, 2.0, 8.1, 1.2, 4.4) h8 (bb_o, bf); dly #(4, 1, `I_LBE) h9 (bf, bfp);
     assign la = u_cpu.own ? 23'bz : afp; assign lbe_n = u_cpu.own ? 4'bz : bfp;
     // data
     wire [31:0] do_r = u_cpu.od_oe ? u_cpu.od : 32'bz; wire [31:0] dw, dof, dsr, ds_, df_, db_, s1, s2, q1, q2, w1, w2, dfp, dbo;
