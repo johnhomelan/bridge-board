@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."; mkdir -p build/full
 PNR=$(command -v nextpnr-ecp5 || command -v yowasp-nextpnr-ecp5)
-CPU="full/rtl/fpga_cpu.v full/rtl/vga_host.v full/rtl/clocks.v full/rtl/chipset.v full/rtl/link.v full/rtl/pit8254.v full/rtl/pic8259.v full/rtl/dma8237.v full/rtl/rtc_cmos.v full/rtl/kbc8042.v"
+CPU="full/rtl/fpga_cpu.v full/rtl/vga_host.v full/rtl/line_cache.v full/rtl/clocks.v full/rtl/chipset.v full/rtl/link.v full/rtl/pit8254.v full/rtl/pic8259.v full/rtl/dma8237.v full/rtl/rtc_cmos.v full/rtl/kbc8042.v"
 BR="full/rtl/fpga_bridge.v full/rtl/janus_port.v full/rtl/link.v full/rtl/isa_scan.v isa/rtl/isa_master.v rtl/janus_regs.v rtl/janus_ram.v"
 for t in ${1:-cpu bridge}; do
   [ $t = cpu ] && S=$CPU || S=$BR
@@ -28,7 +28,7 @@ for t in ${1:-cpu bridge}; do
   done
   if [ $t = cpu ] && [ $best -ge 0 ]; then ok=1; seed=$bs; for x in config sdf rpt pnr.log pins; do mv build/full/best.$x build/full/cpu.$x; done; cat build/full/cpu.pins; fi
   if [ $ok = 0 ]; then echo "$t: no placement met timing"; exit 1; fi; echo "$t: seed $seed"
-  grep -E "TRELLIS_IO|DP16KD|TRELLIS_COMB|TRELLIS_FF|EHXPLLL|MULT18" build/full/$t.pnr.log | head -8; grep "Max frequency" build/full/$t.pnr.log | tail -2 | cut -c1-120
+  grep -E "TRELLIS_IO:|DP16KD|TRELLIS_COMB|TRELLIS_FF|EHXPLLL|MULT18" build/full/$t.pnr.log | head -8; grep "Max frequency" build/full/$t.pnr.log | tail -2 | cut -c1-120
   # the image for the flash, at address 0. Compressed and clocked fast it loads in about 75 ms; ecppack's own settings take
   # 4 seconds, and the Amiga would have finished looking for cards by then.
   PACK=$(command -v ecppack || command -v yowasp-ecppack); (cd build/full && $PACK --compress --freq 38.8 $t.config --bit $t.bit); wc -c build/full/$t.bit

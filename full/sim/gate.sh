@@ -5,7 +5,7 @@
 # RUNS="speed vga zorro, ...": as in tb.sh. An hour and a half each; CHIPS="zorro video" compares only those, and is quicker. KEEP=1 leaves out Yosys.
 set -e; N=$(echo $CHIPS | tr -d ' ')
 cd "$(dirname "$0")/../.."; G=build/full/gate; mkdir -p $G; Y=$(command -v yosys || command -v yowasp-yosys)
-CPU="full/rtl/fpga_cpu.v full/rtl/vga_host.v $G/clk.v full/rtl/chipset.v full/rtl/link.v full/rtl/pit8254.v full/rtl/pic8259.v full/rtl/dma8237.v full/rtl/rtc_cmos.v full/rtl/kbc8042.v"
+CPU="full/rtl/fpga_cpu.v full/rtl/vga_host.v full/rtl/line_cache.v $G/clk.v full/rtl/chipset.v full/rtl/link.v full/rtl/pit8254.v full/rtl/pic8259.v full/rtl/dma8237.v full/rtl/rtc_cmos.v full/rtl/kbc8042.v"
 BR="full/rtl/fpga_bridge.v full/rtl/janus_port.v full/rtl/link.v full/rtl/isa_scan.v isa/rtl/isa_master.v rtl/janus_regs.v rtl/janus_ram.v"
 # the clock part becomes an empty box, to be filled in by lock.v
 { echo '(* blackbox *) module clocks (input wire clk50, input wire [1:0] speed, output wire cclk, cpu); endmodule'; sed '/^module clocks /,/^endmodule/d' full/rtl/clocks.v; } > $G/clk.v

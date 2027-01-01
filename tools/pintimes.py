@@ -5,10 +5,10 @@
 # (LVCMOS33, speed grade 6: in 0.99-1.14, out 1.99-2.67, enable 2.20-3.02 ns), the tree from the data sheet's clock-to-output, 6.8 ns less pads and register.
 import re,sys,collections,json
 sys.setrecursionlimit(100000)
-IN,OUT,EN,TREE,FAST=(.99,1.14),(1.99,2.67),(2.20,3.02),(1.3,1.8),.5     # FAST: the quickest chip against nextpnr's slow figures, an assumption
+IN,OUT,EN,TREE,FAST,REG=(.99,1.14),(1.99,2.67),(2.20,3.02),(1.3,1.8),.5,(1.2,1.03)     # FAST: the quickest chip against nextpnr's slow figures, an assumption; REG: see out()
 class T:
     def __init__(s,f):
-        t=open(f).read(); un=lambda x:x.replace('\\',''); s.E=collections.defaultdict(list); s.R=collections.defaultdict(list); s.su={}; s.io=set(); s.kind={}
+        t=re.sub(r'\bpad\\?\[(\d+)\\?\]\\?\.p(?=[/$\\)])',r'ld[\1]$tr_io',open(f).read()); un=lambda x:x.replace('\\',''); s.E=collections.defaultdict(list); s.R=collections.defaultdict(list); s.su={}; s.io=set(); s.kind={}
         for a,b,mn,mx in re.findall(r'\(INTERCONNECT (\S+) (\S+) \((\d+):\d+:\d+\) \(\d+:\d+:(\d+)\)\)',t): s.E[un(a)].append((un(b),int(mn)/1000,int(mx)/1000))
         for blk in t.split('(CELL\n')[1:]:
             k=re.search(r'CELLTYPE "(\S+)"',blk)[1]; i=re.search(r'\(INSTANCE (\S*)\)',blk)
@@ -38,7 +38,8 @@ class T:
                 for q,mn,mx in s.E[p]: go(q,l+mn,u+mx,d+1)
         go(a,0,0,0); return (min(x[0] for x in best),max(x[1] for x in best)) if best else None
     def out(s,name,pin='I',src='clk'):
-        v=[s.arr(c+'/'+pin).get(src) for c in s.io if re.fullmatch(name,c[:-6])]; v=[x for x in v if x]
+        # a register in the pad itself is not in nextpnr's file: Project Trellis's figures for it, clock to IOLDO and to IOLTO
+        v=[(REG[pin=='T'],)*2 if c+'$IOL' in s.kind else s.arr(c+'/'+pin).get(src) for c in s.io if re.fullmatch(name,c[:-6])]; v=[x for x in v if x]
         return min(x[0] for x in v)+(OUT if pin=='I' else EN)[0],max(x[1] for x in v)+(OUT if pin=='I' else EN)[1]
     def inp(s,name,where=None):
         """pad to register, setup included; an IO cell's own register counts as setup .44"""
@@ -62,13 +63,14 @@ def check(c):
     L=lead(c); bad=[]; lo={k:min(v) for k,v in L.items()}; hi={k:max(v) for k,v in L.items()}; p=lambda n,w=None: c.inp(n,w)[1]
     la=json.load(open(__file__.replace('pintimes.py','si/la_u1.json'))); adr=max(14+4.5+t+p(rf'la\[{n[2:]}\]') for n,t in la.items())       # 486, buffer, the line as it settles at the FPGA (si.py ring), pin to register: line by line
     rise=max((c.walk(k+'/CLK','sr_we_n$tr_io/I') or (0,0))[1] for k in c.kind if k.startswith('we_n_TRELLIS_FF'))+OUT[1]
-    def need(what,have): print(f'  {what:44} {have:5.1f} ns over'); NEED.append(have); bad.append(what) if have<1 else None      # 1 ns to spare: the clock tree is an estimate
+    def need(what,have): print(f'  {what:50} {have:5.1f} ns over'); NEED.append(have); bad.append(what) if have<1 else None      # 1 ns to spare: the clock tree is an estimate
     for k,T_ in(('33',30),('40',25)):
         l=L[k][1]                                             # the slow chip's own lead
-        if k=='33': need('33 MHz: ADS# at the end of T1',T_+l-20-p('cpu_ads_n')); need('33 MHz: address at the end of T1',T_+l-adr)
+        if k=='33': need('33 MHz: ADS# at the end of T1',T_+l-20-p('cpu_ads_n')); need('33 MHz: address at the end of T1',T_+l-adr); need('33 MHz: W/R#, M/IO#, D/C#, A31 at the end of T1',T_+l-20-p('cpu_(wr|dc|mio|a31|lock_n)')); need('33 MHz: byte enables at the end of T1',T_+l-14-8.1-p(r'lbe_n\[\d\]'))
         else: need('40 MHz: ADS# at the end of T1',T_+l-20-p('cpu_ads_n','^ads_q')); need('40 MHz: address a clock later',2*T_+l-adr)
         need(k+' MHz: BLAST# after a burst word',(T_ if k=='33' else 2*T_)+l-20-p('cpu_blast_n')); need(k+' MHz: write ends before the address moves',T_/2+5.5-l-rise-7.9)
         need(k+' MHz: BRDY#, KEN#, BOFF# at the 486',T_-l-c.out('cpu_(boff_n|brdy_n|ken_n|eads_n)')[1]-1.3-5)
+    need('33 MHz: a word of the line cache in one clock',30-L['33'][1]-max(c.out(r'ld\[\d+\]')[1],c.out(r'ld\[\d+\]','T')[1])-7.2-4.5-5)      # pad, track as it settles at the 486's buffers, buffer, setup
     for k in L: need(k+' MHz: the 486 keeps its signals long enough',3+2+c.inp('cpu_(ads_n|blast_n|lock_n|wr|dc|mio|a31)')[0]*FAST-hi[k]); need(k+' MHz: and so does the FPGA',lo[k]+c.out('cpu_(boff_n|brdy_n|ken_n|eads_n)')[0]*FAST+.6-3)
     print(f'RESERVE {round(100*min(NEED))}')
     return not bad

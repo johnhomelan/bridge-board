@@ -104,6 +104,14 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         if (filled) begin ctag = adr[31:4]; cval = 1; v = ln[adr[3:2]]; end
         ncyc = ncyc + 1; mark = $time;
     end endtask
+    // the line cache in the CPU FPGA: what it holds must be what the SRAMs hold, always
+    function integer lclk(input h); lclk = ((speed >= 2) ? 13 : 9) - (h ? 2 : 0); endfunction
+    integer lcn, lcb; reg [31:0] lcx; task lcsame(input [8*40-1:0] what); integer l; begin lcn = 0; lcb = 0; for (l = 0; l < 4096; l = l + 1) if (b.u_cpu.u_lc.tag[l >> 2][11] !== 1'b0) begin lcn = lcn + 1;
+        lcx = {b.u_cpu.u_lc.lane[3].m[l], b.u_cpu.u_lc.lane[2].m[l], b.u_cpu.u_lc.lane[1].m[l], b.u_cpu.u_lc.lane[0].m[l]}; if (lcx !== b.ram[{b.u_cpu.u_lc.tag[l >> 2][10:0], l[11:0]}]) lcb = lcb + 1; end
+        check(lcb == 0, "line cache and SRAM hold the same"); if (lcb != 0) $display("     %0s: %0d of %0d words", what, lcb, lcn); end endtask
+    // a read or a fill, compared with the SRAMs; h: 1 from the line cache, 0 not, 2 may be either
+    task lcrd(input [31:0] ad, input integer h); integer l; begin fill(ad); ok = filled; for (l = 0; l < 4; l = l + 1) if (ln[l] !== b.ram[{ad[24:4], l[1:0]}]) ok = 0; check(ok, "line cache: right words"); if (h == 2) check(clocks == lclk(0) || clocks == lclk(1), "line cache: clocks"); else check(clocks == lclk(h), h ? "line cache: a hit" : "line cache: a miss"); end endtask
+    integer lct [0:15]; integer lci, lcj, lck; reg [31:0] lca; function [31:0] lcad(input integer t, input integer l, input integer w_); lcad = 32'h53000 + l * 16 + w_ * 4 + (t == 1 ? 32'h4000 : t == 2 ? 32'h100000 : t == 3 ? 32'h408000 : 0); endfunction
     reg [31:0] v0; task two(input [31:0] ad); begin align; a <= #TX 30'bx; a <= #TA ad[31:2]; be_n <= #TA 0; ads_n <= #TX 1'bx; ads_n <= #TA 0; wr <= #TA 0; dc <= #TA 1; mio <= #TA 1; blast_n <= #TA 1; edge1; ads_n <= #TX 1'bx; ads_n <= #TA 1;
         waits = 0; edge1; while (rdy_n) begin edge1; waits = waits + 1; end v0 = din; a <= #TX 30'bx; a <= #TA ad[31:2] ^ 1; blast_n <= #TX 1'bx; blast_n <= #TA 0; edge1; while (rdy_n) edge1; v = din; ncyc = ncyc + 1; mark = $time; end endtask
     task bus(input m, input d, input w, input [31:0] ad, input [3:0] be, input [31:0] wd); cyc(0, m, d, w, ad, be, wd); endtask
@@ -178,9 +186,9 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         bus(1, 0, 0, 32'h000FFFF0, 15, 0); check(v == {b.flash[4+1011], b.flash[4+1010], b.flash[4+1009], b.flash[4+1008]}, "same in low memory"); check(waits == (speed >= 2 ? 4 : 2), "ROM wait states");
         bus(1, 0, 0, 32'h000FFC04, 15, 0); check(v == {b.flash[4+7], b.flash[4+6], b.flash[4+5], b.flash[4+4]}, "start of the loaded image");
         mw32(32'h000FFC04, 32'h0); mr32(32'h000FFC04); check(v == {b.flash[4+7], b.flash[4+6], b.flash[4+5], b.flash[4+4]}, "ROM cannot be written");
-        // ---- line fills: four words in nine clocks from any starting word; nothing but SRAM is cached
+        // ---- line fills: four words in nine clocks from any starting word, seven when the FPGA's line cache has them; nothing but SRAM is cached
         for (i = 0; i < 4; i = i + 1) mw32(32'h3000 + 4*i, 32'hC0DE0000 + i);
-        for (j = 0; j < 4; j = j + 1) begin fill(32'h3000 + 4*j); check(filled && clocks == (speed >= 2 ? 13 : 9), "line fill, nine clocks, thirteen at 40 MHz"); ok = 1; for (i = 0; i < 4; i = i + 1) if (ln[i] !== 32'hC0DE0000 + i) ok = 0; check(ok && v == 32'hC0DE0000 + j, "burst data"); end
+        for (j = 0; j < 4; j = j + 1) begin fill(32'h3000 + 4*j); check(filled && clocks == lclk(j != 0), "line fill, nine clocks, thirteen at 40 MHz; two less from the line cache"); ok = 1; for (i = 0; i < 4; i = i + 1) if (ln[i] !== 32'hC0DE0000 + i) ok = 0; check(ok && v == 32'hC0DE0000 + j, "burst data"); end
         fill(32'h00100000); check(filled, "cached above 1 MB"); fill(32'h0009FFF0); check(filled, "cached to 640K"); fill(32'h000FFFF0); check(~filled, "ROM copy not cached"); fill(32'h000D0000); check(~filled, "shared memory not cached"); fill(32'h000B8000); check(~filled, "nor the screen"); fill(32'h000E0000); check(~filled, "nor ISA memory");
         cval = 0;
         // ---- RAM: back-to-back cycles, no waits, byte lanes, both sides of 1 MB
@@ -246,6 +254,24 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         // ---- channel 1 again, addresses counting down, with interrupts acknowledged meanwhile
         iob(16'h0C, 0); iob(16'h0B, 8'h69); iob(16'h02, 8'h09); iob(16'h02, 8'h01); iob(16'h83, 8'h07); iob(16'h03, 8'd7); iob(16'h03, 0); iob(16'h0A, 8'h01); arm(1, 8, 0); i = 0; gap = 0; igap = 20; while (dleft > 0 && i < 3000) begin inta; i = i + 1; end igap = 4; repeat (300) state(0);
         check(ngot == 8 && tcs == 1, "8 bytes to the card, counting down"); for (i = 0; i < 8; i = i + 1) check(got[i][7:0] == 9 - i, "DMA counting down"); check(~gap, "BOFF# not between two INTAs"); iob(16'h0A, 8'h05);
+        // ---- the line cache: every bit of the tag, then 4000 cycles at random over 16 lines with four addresses each, and DMA into the same lines
+        lcsame("so far");
+        for (i = 14; i < 25; i = i + 1) if (i < 23 || (32'd1 << i) < BANKS * 32'h800000) begin for (j = 0; j < 4; j = j + 1) begin mw32(32'h3A40 + 4*j, 32'h5A000000 + i*16 + j); mw32((32'h3A40 | (32'd1 << i)) + 4*j, 32'hA5000000 + i*16 + j); end
+            lcrd(32'h3A44, i != 14); lcrd(32'h3A48, 1); lcrd(32'h3A4C | (32'd1 << i), 0); lcrd(32'h3A40 | (32'd1 << i), 1); lcrd(32'h3A48, 0); end
+        for (j = 0; j < 4; j = j + 1) for (i = 0; i < 64; i = i + 1) mw32(lcad(j, i / 4, i % 4), 32'h01010101 * i + 32'h11223344 * j);
+        for (i = 0; i < 16; i = i + 1) begin lct[i] = i & 3; lcrd(lcad(i & 3, i, i >> 2), 0); lcrd(lcad(i & 3, i, 3), 1); end
+        for (k1 = 0; k1 < 4000; k1 = k1 + 1) begin lci = $random & 15; lcj = ($random & 7) < 5 ? lct[lci] : $random & 3; if (lcj < 0) lcj = 0; lck = $random & 3; lca = lcad(lcj, lci, lck); i = lct[lci] == lcj;
+            case ($random & 7)
+            0, 1: begin lcrd(lca, i); lct[lci] = lcj; end
+            2, 3, 4: bus(1, 1, 1, lca, 1 + ($unsigned($random) % 15), $random);
+            5: begin mr32(lca); check(v === b.ram[lca[24:2]] && waits == one_wait, "line cache: a single read"); end        // neither uses nor fills it
+            6: begin two(lca); check(v0 === b.ram[lca[24:2]] && v === b.ram[lca[24:2] ^ 1], "line cache: two words in one cycle"); if (!i) lct[lci] = -1; end        // half a line is no line
+            7: repeat ($random & 7) state(0);
+            endcase end
+        pass(300); lcsame("after 4000 cycles"); check(lcn >= 32, "line cache in use");
+        iob(16'h0C, 0); iob(16'h0B, 8'h46); iob(16'h04, 8'h01); iob(16'h04, 8'h30); iob(16'h81, 8'h05); iob(16'h05, 8'd61); iob(16'h05, 0); for (i = 0; i < 16; i = i + 1) fill(lcad(0, i, 0)); lcrd(lcad(0, 0, 0), 1); iob(16'h0A, 8'h02); arm(2, 62, 1);
+        i = 0; k1 = 0; while (dleft > 0 && i < 40000) begin i = i + 1; lcrd(lcad(($random & 7) == 0, $random & 7, $random & 3), 2); if (clocks == lclk(1)) k1 = k1 + 1; if (($random & 3) == 0) bus(1, 1, 1, lcad(0, $random & 7, $random & 3), 1 + ($unsigned($random) % 15), $random); end
+        repeat (100) state(0); check(dleft == 0, "line cache: DMA done"); check(k1 > 100 && k1 < i, "line cache: hits and misses while DMA writes"); for (i = 0; i < 32; i = i + 1) lcrd(lcad(0, i & 7, 0), 2); lcsame("after DMA"); iob(16'h0A, 8'h06);
         // ---- both processors take one lock, 300 times each, at every distance between their cycles
         for (k1 = 0; k1 < 2; k1 = k1 + 1) begin lkad = k1 ? 24'h05300 : 24'h00300; owner = 0; both = 0; wins1 = 0; wins2 = 0;                  // where Janus has its locks, and in the area that is copied
         zc(Z + lkad, 0, 1, 0, 0);
@@ -351,6 +377,7 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         zc(Z + 24'h05400, 0, 1, 1, 16'hBEEF); i = ngood; fork begin #500 zr = 0; #20000 zr = 1; end pass(60000); join check(~b.u_cpu.cp_ok, "the copy is not used after a reset of the Amiga"); check(rst, "nor does the PC run");
         if (Z3 == 1) begin zc(24'hE80048, 0, 1, 0, 16'h0000); zc(24'hE80044, 0, 1, 1, 16'h4000); end else begin zc(24'hE8004A, 0, 1, 1, 16'h0000); zc(24'hE80048, 0, 1, 1, 16'h2000); end while (~b.u_cpu.cp_ok && $realtime < 115000000) pass(10000); check(ngood == i + 1, "until it has been said again"); zc(Z + 24'h05400, 1, 1, 1, 0); check(zv === 0, "shared memory cleared"); copies("the copy too");
         check(fights == 0, "never two drivers on one wire"); if (fights != 0) $display("fights %b", fights);
+        pass(300); lcsame("at the end");
         if (bad == 0) $display("PASS at %0s MHz: %0d checks (%0d 486 cycles, %0d ISA cycles, %0d DMA transfers)", speed == 0 ? "25" : speed == 2 ? "40" : speed == 3 ? "33 (a clock more)" : "33", checks, ncyc, isacyc, dmacyc); else $display("FAILED: %0d of %0d", bad, checks);
         $finish;
     end

@@ -192,10 +192,13 @@ static void tick(){
 // 8 KB, four ways of 128 sets, write-through, as in the DX2-66 and the DX4-120. EADS# drops a line. NOSNOOP=1 ignores EADS#, to
 // prove that the tests would notice.
 static struct { u32 tag[128][4]; u32 d[128][4][4]; u8 v[128][4]; u8 nx[128]; } ca; static u64 c_hit,c_fill,c_inv,c_eads; static bool nosnoop=false, nocache=false;
+// BUSLOG=file: every memory cycle on the bus, 8 bytes each, for tools/l2study.py: address, and instructions since the last (12 bits), clocks (16), kind (4: line filled with
+// code 0, with data 1, other read 2, write 3, EADS# 4)
+static u64 insn=0; static void note(u32 a,u64 clocks,int kind){ static FILE*f=getenv("BUSLOG")?fopen(getenv("BUSLOG"),"wb"):0; static u64 li=0; if(!f) return; u32 c=clocks>65535?65535:clocks, d=insn-li>4095?4095:insn-li; li=insn; u32 q[2]={a,d<<20|c<<4|(u32)kind}; fwrite(q,8,1,f); }
 static int look(u32 a){ int s=a>>4&127; for(int w=0;w<4;w++) if(ca.v[s][w]&&ca.tag[s][w]==a>>4) return w; return -1; }
 static u32 pfa[4]={1,1,1,1}, pfd[4]; static int pfn;                              // the prefetch queue: not kept up to date, as in the real one
 static void edge(){ bool e=!t->c_eads_n&&!t->c_reset; u32 a=t->c_ia<<4; tick();
-  if(e){ CHECK(t->c_float,"EADS# while the 486 has the bus"); c_eads++; int w=look(a); if(w>=0&&!nosnoop){ ca.v[a>>4&127][w]=0; c_inv++; } } }
+  if(e){ CHECK(t->c_float,"EADS# while the 486 has the bus"); c_eads++; note(a,0,4); int w=look(a); if(w>=0&&!nosnoop){ ca.v[a>>4&127][w]=0; c_inv++; } } }
 // BOFF#: off the bus in the next clock, whatever is going on; the caller starts its cycle again
 static u64 c_boff,c_again; static void floated(){ c_boff++; t->c_float=1; t->c_ads_n=1; t->c_doe=0; t->c_blast_n=1; bool h; do{ h=!t->c_boff_n; edge(); if(t->c_reset) throw Reset(); }while(h); t->c_float=0; }
 static void idle(int n){ while(n-->0){ if(t->c_reset) throw Reset(); bool h=!t->c_boff_n; edge(); if(h) floated(); } }
@@ -215,10 +218,10 @@ static u32 bus(bool mio,bool dc_,bool wr,u32 a,int be,u32 d,bool lock=false,bool
   return v; }
 static u32 rd32(u32 a,int be,bool code){                                           // a memory read as the 486 makes it: cache, then bus
   if(!t->c_a20m_n) a&=~0x100000u; int s=a>>4&127, w=look(a); if(w>=0){ c_hit++; return ca.d[s][w][a>>2&3]; }
-  u32 v=bus(true,!code,false,a,be,0,false,!nocache);
+  u64 t1=now; u32 v=bus(true,!code,false,a,be,0,false,!nocache); note(a,now-t1,filled?(code?0:1):2);
   if(filled){ c_fill++; for(w=0;w<4&&ca.v[s][w];w++); if(w==4) w=ca.nx[s]++&3; ca.v[s][w]=1; ca.tag[s][w]=a>>4; memcpy(ca.d[s][w],ln,16); }
   return v; }
-static void wr32(u32 a,int be,u32 d){ if(!t->c_a20m_n) a&=~0x100000u; int w=look(a); if(w>=0) for(int i=0;i<4;i++) if(be>>i&1) ((u8*)&ca.d[a>>4&127][w][a>>2&3])[i]=d>>(8*i); bus(true,true,true,a,be,d); }
+static void wr32(u32 a,int be,u32 d){ if(!t->c_a20m_n) a&=~0x100000u; int w=look(a); if(w>=0) for(int i=0;i<4;i++) if(be>>i&1) ((u8*)&ca.d[a>>4&127][w][a>>2&3])[i]=d>>(8*i); u64 t1=now; bus(true,true,true,a,be,d); note(a,now-t1,3); }
 static void mem_n(bool wr,u32 a,int n,u32&v,bool io=false){ u32 r=0; int got=0; while(got<n){ u32 x=a+got; int o=x&3, k=std::min(4-o,n-got); int be=((1<<k)-1)<<o; u32 m=(k==4)?~0u:((1u<<(8*k))-1);
     if(wr){ u32 d=((v>>(8*got))&m)<<(8*o); if(!io) for(auto&p:pfa) if(p==(x&~3)) p=1; if(io) bus(false,true,true,x&~3,be,d); else wr32(x&~3,be,d); } else r|=(((io?bus(false,true,false,x&~3,be,0):rd32(x&~3,be,false))>>(8*o))&m)<<(8*got); got+=k; } if(!wr) v=r; mirror(io,wr,a,n,v); }
 u32 bus_rd(u32 a,int n){ u32 v=0; mem_n(false,a,n,v); return v; }
@@ -252,7 +255,7 @@ int main(int argc,char**argv){
   while(!zq.empty()) tick(); CHECK(!t->z_cfgout_n,"not configured"); for(int i=0;i<140000;i++) tick();   // shared RAM clears itself
   z_reg(0x1ff7,(vga_on?0:0x10)|0x40); z_reg(0x1ff9,0x00); z_reg(0x1ffd,0xff-1); zr(BASE+0x60000+0x1E000+0x1ff5,1,nullptr); while(!zq.empty()) tick(); }
   CPU_CB*cb; cpu=cpui386_new(4,(char*)0x1000,1ll<<32,&cb); cb->io=0; cb->pic=0; cb->pic_read_irq=inta; cb->io_read8=ior8; cb->io_write8=iow8; cb->io_read16=ior16; cb->io_write16=iow16; cb->io_read32=ior32; cb->io_write32=iow32; cb->io_read_string=ios_r; cb->io_write_string=ios_w;
-  u64 end=(u64)(ms*50000), next_shot=0; bool found=false; int resets=0; u64 insn=0,n_pg=0,n_v86=0; double release=0;
+  u64 end=(u64)(ms*50000), next_shot=0; bool found=false; int resets=0; u64 n_pg=0,n_v86=0; double release=0;
   bool stop=false; if(zsock>=0&&!vga_on) next_shot=~0ull;
   while(!stop&&now<end&&errors<40){
     t->c_ads_n=1; t->c_doe=0; t->c_float=0; for(auto&p:pfa) p=1;
