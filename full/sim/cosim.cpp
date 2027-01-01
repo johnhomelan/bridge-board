@@ -192,7 +192,7 @@ static void tick(){
 // 8 KB, four ways of 128 sets, write-through, as in the DX2-66 and the DX4-120. EADS# drops a line. NOSNOOP=1 ignores EADS#, to
 // prove that the tests would notice.
 static struct { u32 tag[128][4]; u32 d[128][4][4]; u8 v[128][4]; u8 nx[128]; } ca; static u64 c_hit,c_fill,c_inv,c_eads; static bool nosnoop=false, nocache=false;
-// BUSLOG=file: every memory cycle on the bus, 8 bytes each, for tools/l2study.py: address, and instructions since the last (12 bits), clocks (16), kind (4: line filled with
+// BUSLOG=file: every memory cycle on the bus, 8 bytes each, for tools/l2study.cpp: address, and instructions since the last (12 bits), clocks (16), kind (4: line filled with
 // code 0, with data 1, other read 2, write 3, EADS# 4)
 static u64 insn=0; static void note(u32 a,u64 clocks,int kind){ static FILE*f=getenv("BUSLOG")?fopen(getenv("BUSLOG"),"wb"):0; static u64 li=0; if(!f) return; u32 c=clocks>65535?65535:clocks, d=insn-li>4095?4095:insn-li; li=insn; u32 q[2]={a,d<<20|c<<4|(u32)kind}; fwrite(q,8,1,f); }
 static int look(u32 a){ int s=a>>4&127; for(int w=0;w<4;w++) if(ca.v[s][w]&&ca.tag[s][w]==a>>4) return w; return -1; }
