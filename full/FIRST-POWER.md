@@ -71,7 +71,7 @@ Switch off. Start with a 3.45 V chip and JP1 open (25 MHz), JP3 open, heatsink o
 - Then the Amiga side: Commodore's Janus software as in `simulation/README.md`, and its PC window.
 
 ## 7. The rest
-The Pico with its firmware, then HDMI. ISA cards after that, one at a time. Zorro III by taking JP6 out. 33 MHz (JP1, pins 1-2) only when everything has run for a while at 25, 40 MHz (pins 3-4) last.
+The Pico with its firmware, then HDMI. ISA cards after that, one at a time. Zorro III by taking JP6 out. 33 MHz (JP1, pins 1-2) only when everything has run for a while at 25, 40 MHz (pins 3-4) last. If 33 MHz is not reliable fit both: 33 MHz with more time for the memory.
 
 ## Where to measure
 | What | Where |

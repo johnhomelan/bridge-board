@@ -62,7 +62,7 @@ def check(c):
     L=lead(c); bad=[]; lo={k:min(v) for k,v in L.items()}; hi={k:max(v) for k,v in L.items()}; p=lambda n,w=None: c.inp(n,w)[1]
     la=json.load(open(__file__.replace('pintimes.py','si/la_u1.json'))); adr=max(14+4.5+t+p(rf'la\[{n[2:]}\]') for n,t in la.items())       # 486, buffer, the line as it settles at the FPGA (si.py ring), pin to register: line by line
     rise=max((c.walk(k+'/CLK','sr_we_n$tr_io/I') or (0,0))[1] for k in c.kind if k.startswith('we_n_TRELLIS_FF'))+OUT[1]
-    def need(what,have): print(f'  {what:44} {have:5.1f} ns over'); bad.append(what) if have<1 else None      # 1 ns to spare: the clock tree is an estimate
+    def need(what,have): print(f'  {what:44} {have:5.1f} ns over'); NEED.append(have); bad.append(what) if have<1 else None      # 1 ns to spare: the clock tree is an estimate
     for k,T_ in(('33',30),('40',25)):
         l=L[k][1]                                             # the slow chip's own lead
         if k=='33': need('33 MHz: ADS# at the end of T1',T_+l-20-p('cpu_ads_n')); need('33 MHz: address at the end of T1',T_+l-adr)
@@ -70,7 +70,9 @@ def check(c):
         need(k+' MHz: BLAST# after a burst word',(T_ if k=='33' else 2*T_)+l-20-p('cpu_blast_n')); need(k+' MHz: write ends before the address moves',T_/2+5.5-l-rise-7.9)
         need(k+' MHz: BRDY#, KEN#, BOFF# at the 486',T_-l-c.out('cpu_(boff_n|brdy_n|ken_n|eads_n)')[1]-1.3-5)
     for k in L: need(k+' MHz: the 486 keeps its signals long enough',3+2+c.inp('cpu_(ads_n|blast_n|lock_n|wr|dc|mio|a31)')[0]*FAST-hi[k]); need(k+' MHz: and so does the FPGA',lo[k]+c.out('cpu_(boff_n|brdy_n|ken_n|eads_n)')[0]*FAST+.6-3)
+    print(f'RESERVE {round(100*min(NEED))}')
     return not bad
+NEED=[]
 if __name__=='__main__':
     if sys.argv[1]=='--check': c=T(sys.argv[2]); print('486 clock ahead of the FPGA by',', '.join(f'{k} MHz {min(v):.1f}-{max(v):.1f} ns' for k,v in lead(c).items())); sys.exit(0 if check(c) else 1)
     c,b=T(sys.argv[1]),T(sys.argv[2]); L=lead(c); o=[]

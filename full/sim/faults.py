@@ -34,6 +34,7 @@ M=[(C,"BURST: if (at40 & ~bwait) bwait <= 1; else","BURST:",'no extra clock in a
 (C,"& ~qwr & ~qlk & cp_ok;","& ~qwr & cp_ok;",'locked read from the copy'),
 (C,"cp_nx <= 1; st <= v_hit","st <= v_hit",'copy read a clock early in a burst'),
 (B,"else if (~e_idle) ;","else if (0) ;",'an answer overtakes a write'),
+(C,"if (i_req & ~i_ack & ~lk_busy & ~lk_v) begin","if (i_req & ~i_ack & ~lk_busy & ~lk_v & (st != STEP)) begin",'486 and DMA wait for each other'),
 (B,"if (am_we & copied(am_a)) begin eh_am <= 1;","if (am_we & copied(am_a) & (eqn == 0)) begin eh_am <= 1;",'a write of the Amiga not said'),
 (B,"lka <= ra[16:1]; pps <= 0; end","lka <= ra[16:1]; end",'locked read counted as a write'),
 (B,"rsh[1] & ~rdirty & ~eh_am & ~eh_pc & ~(am_we && am_a == rfa)","rsh[1]",'refresh over a fresh write'),

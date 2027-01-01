@@ -28,7 +28,8 @@ It replaces the Zorro + ISA card; it is not an add-on for it.
 | DX4-100 | A (33 MHz) | open | open (x3) |
 | AMD DX4-120 | B (40 MHz) | open | open (x3) |
 
-JP1 with nothing fitted is 25 MHz, the setting for a first test of any chip. A and B together are the same as A. There is no
+JP1 with nothing fitted is 25 MHz, the setting for a first test of any chip. **A and B together are 33 MHz with one clock more for each word**, as at 40: a
+cache line takes 390 ns instead of 270, and the timing has nanoseconds to spare. Use it if A alone is not reliable. There is no
 50 MHz setting: the memory path does not fit in 20 ns. So a DX2-100 (2 x 50 MHz) would run at 80 with JP1 at B.
 
 - The voltage is printed on the chip. Many 3 V chips also ground their VOLDET pin; the card then refuses 5 V even with JP3
@@ -40,7 +41,7 @@ JP1 with nothing fitted is 25 MHz, the setting for a first test of any chip. A a
 PC time, the ISA bus and the Amiga side always run from the 50 MHz oscillator, so none of this changes them.
 
 ## Bus and cache
-- SRAM: 3 clocks for a single read or write (T1 T2 T2), 9 for a cache line. At 40 MHz 4 and 13: the address comes too late there to be used at once.
+- SRAM: 3 clocks for a single read or write (T1 T2 T2), 9 for a cache line. At 40 MHz, and at 33 with both jumpers, 4 and 13: at 40 the address comes too late to be used at once.
 - **The Janus shared memory is there twice.** The real 128 KB are in `fpga_bridge`; `fpga_cpu` has a copy (64 of its memory blocks), from which the 486 reads without crossing
   the link. At 25 MHz a word takes 245 ns to read (825 before) and 400 ns to write (784); at 33 MHz 185 and 300. The rules that keep the two the same:
   - every write, by either side, is done in `fpga_bridge` first and then said over the link in that order; interrupts and answers wait until all writes before them have been said;
@@ -144,7 +145,8 @@ has to wait for them. With the video chip on them the lines are longer than on t
 | Bus | Verdict |
 |---|---|
 | 25 MHz | safe |
-| 33 MHz | passes with every chip and track at its slowest, but only just: the address into `fpga_cpu` may come 0.4 ns later, not 0.5. Data and the address at the SRAMs may come at least 1 ns later |
+| 33 MHz | passes with every chip and track at its slowest. The tightest path of the card is here, the address into `fpga_cpu`: 1.4 ns over, line by line (`tools/pintimes.py`; `build.sh` keeps the best of 12 placements). The bench pairs the slowest track with the slowest pin and allows less |
+| 33 MHz, A and B | a clock more a word, as at 40 |
 | 40 MHz | safe, with its one clock more a word: every memory line may come 6 ns later, not 8 |
 
 - With all neighbours switching at once WE# and OE# move by at most 0.34 V, the video SRAM's WE# by 0.48 V, the 486's clock by 0.10 V and the video chip's copy of it by 0.22 V, against 0.8 V allowed. ISA_IOW# moves by 0.31 V: it was laid again at a distance from its neighbours (`APART=` in `tools/memroute.py`; 0.90 V before).
@@ -193,7 +195,7 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
 - `sim/tb.sh`: 560 to 2050 checks on the whole card at each bus speed, with 8, 16, 24 and 32 MB, with VGA off and on, and with the two FPGAs waking in either order. The 486 pin model uses the slowest data sheet
   delays, drives X until then and checks setup and hold; the Amiga runs at 7.09 MHz; ISA cards cover memory, I/O and DMA. It also checks that
   two drivers are never on one wire. `sim/faults.py` plants faults one
-  at a time. All 59 are caught with this board's logic. Running them all again showed three things the bench or the list had got wrong, none in the
+  at a time. All are caught with this board's logic. Running them all again showed three things the bench or the list had got wrong, none in the
   card: two drivers on the address lines for less than a clock went unseen, one fault no longer matched the text of the logic, and one had become harmless and was replaced.
 - `sim/amiga.sh`: two processors at once. vAmiga's 68000 boots a Kickstart (the free AROS one; `KICK=` takes your own) and every one of its accesses to the card is a
   Zorro II cycle on this Verilog, while the 486 runs a small ROM. Kickstart finds and places the card; then bytes, words, longs, MOVEM and TAS in the shared memory,
@@ -234,6 +236,8 @@ With a 68020 or better in the Amiga TAS is two separate bus cycles and cannot be
 - U30, U31 and U38 are the 6-pin TLV62569PDDC, which sheds heat better than the 5-pin one (106 instead of 188 degrees per watt); pin 5 stays open. The pull-ups that keep the card off the
   buses while the MachXO2 chips wake are 2.2k, since those chips pull down with up to 0.3 mA until then.
 - `tools/eco.py` takes a change of the schematic over into the routed board; `ONLY=1` makes `tools/memroute.py` lay just what is missing.
+- **Fixed on 1 January 2027:** if an ISA DMA request came in the very clock in which the 486 was about to use the link to the bridge, each waited for the other for ever, at any speed: a PC that freezes now and then while the
+  floppy is read. The bench had not hit that clock until the new jumper setting moved it. It now aims for it ("ISA ports and DMA at the same moment"). CPU FPGA images from before must not be used.
 - `tools/review.py` looks for what the rule check does not judge. Voltage lost in the supply layers: 25 mV at most. One hole
   (C148 pin 1) still sits in a solder pad and fourteen touch one: use a little more solder there.
 - **5 V chips:** an early DX2-66 may draw 1.9 A, and Q3 then loses up to 0.11 V. Measure 5 V at the slot first; the chip wants 4.75 V.

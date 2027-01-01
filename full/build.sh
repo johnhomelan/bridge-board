@@ -14,14 +14,19 @@ for t in ${1:-cpu bridge}; do
   # what simulation accepts and synthesis quietly leaves unconnected
   if grep -E "implicitly declared|has no driver" build/full/$t.syn.log; then echo "$t: something is not connected"; exit 1; fi
   LPF=; [ -f full/$t.lpf ] && LPF="--lpf full/$t.lpf"
-  # placement is a matter of luck near the limit: try seeds until every clock passes, and in the CPU FPGA the pins and the clock lead too (tools/pintimes.py)
-  for seed in 1 2 3 4 5 6 7 8; do
+  # placement is a matter of luck near the limit. Bridge: try seeds until every clock passes. CPU FPGA: the pins and the clock lead must pass too (tools/pintimes.py), and of
+  # SEEDS placements (12) the one with the largest least reserve there is kept: the address at 33 MHz is the tightest path of the card
+  best=-1; [ $t = cpu ] && N=${SEEDS:-12} || N=8
+  for seed in $(seq $N); do
     $PNR --45k --package TQFP144 --speed 6 --json build/full/$t.json $LPF --freq 50 --timing-allow-fail --lpf-allow-unconstrained --seed $seed \
       --textcfg build/full/$t.config --sdf build/full/$t.sdf --report build/full/$t.rpt > build/full/$t.pnr.log 2>&1 || { tail -5 build/full/$t.pnr.log; exit 1; }
     ok=1; grep "Max frequency" build/full/$t.pnr.log | tail -2 | grep -q FAIL && ok=0
-    if [ $t = cpu ]; then python3 tools/pintimes.py --check build/full/cpu.sdf || ok=0; fi
-    [ $ok = 1 ] && break
+    if [ $t = cpu ]; then
+      python3 tools/pintimes.py --check build/full/cpu.sdf > build/full/cpu.pins || ok=0; r=$(sed -n 's/^RESERVE //p' build/full/cpu.pins); echo "cpu: seed $seed, least reserve at the pins 0.01 x $r ns"
+      if [ $ok = 1 ] && [ $r -gt $best ]; then best=$r; bs=$seed; for x in config sdf rpt pnr.log pins; do cp build/full/cpu.$x build/full/best.$x; done; fi
+    else [ $ok = 1 ] && break; fi
   done
+  if [ $t = cpu ] && [ $best -ge 0 ]; then ok=1; seed=$bs; for x in config sdf rpt pnr.log pins; do mv build/full/best.$x build/full/cpu.$x; done; cat build/full/cpu.pins; fi
   if [ $ok = 0 ]; then echo "$t: no placement met timing"; exit 1; fi; echo "$t: seed $seed"
   grep -E "TRELLIS_IO|DP16KD|TRELLIS_COMB|TRELLIS_FF|EHXPLLL|MULT18" build/full/$t.pnr.log | head -8; grep "Max frequency" build/full/$t.pnr.log | tail -2 | cut -c1-120
   # the image for the flash, at address 0. Compressed and clocked fast it loads in about 75 ms; ecppack's own settings take

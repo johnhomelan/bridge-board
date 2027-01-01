@@ -4,7 +4,7 @@
 `default_nettype none
 module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter TB = 0, parameter Z3 = 0);          // Z3 = 1: in a Zorro III slot; 2: there, with the jumper for Zorro II
     reg clk = 0; always #10 clk = ~clk;
-    integer speed = 2; initial if (!$value$plusargs("speed=%d", speed)) speed = 2; wire c2;    // 0-3: 25, 33, 40, 33 MHz; c2 is CLK at the 486
+    integer speed = 2; initial if (!$value$plusargs("speed=%d", speed)) speed = 2; wire c2;    // 0-3: 25, 33, 40, 33 MHz with a clock more; c2 is CLK at the 486
     integer checks = 0, bad = 0; integer t0;
     task check(input ok, input [8*40-1:0] what); begin checks = checks + 1; if (ok !== 1'b1) begin bad = bad + 1; $display("FAIL %0s at %0t", what, $time); end end endtask
 
@@ -65,7 +65,7 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
 `ifdef DELAYS
     always @(din) begin tdi = $realtime; if (tr_ > 0 && $realtime - tr_ < 3) check(0, "read data held 3 ns"); end
 `endif
-    wire [1:0] one_wait = (speed == 2) ? 2 : 1;              // every SRAM cycle is T1 T2 T2, and one more T2 at 40 MHz
+    wire [1:0] one_wait = (speed >= 2) ? 2 : 1;              // every SRAM cycle is T1 T2 T2, and one more T2 at 40 MHz or with both jumpers
     task edge1; @(posedge c2); endtask
     // setup and hold of what the card drives
     realtime cf = 0; always @(boff_n) cf = $realtime;
@@ -175,12 +175,12 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         repeat (10) state(0);
         // ---- first fetch from the top of memory, then the shadowed ROM
         bus(1, 0, 0, 32'hFFFFFFF0, 15, 0); check(v == {b.flash[4+1011], b.flash[4+1010], b.flash[4+1009], b.flash[4+1008]}, "reset vector");
-        bus(1, 0, 0, 32'h000FFFF0, 15, 0); check(v == {b.flash[4+1011], b.flash[4+1010], b.flash[4+1009], b.flash[4+1008]}, "same in low memory"); check(waits == (speed == 2 ? 4 : 2), "ROM wait states");
+        bus(1, 0, 0, 32'h000FFFF0, 15, 0); check(v == {b.flash[4+1011], b.flash[4+1010], b.flash[4+1009], b.flash[4+1008]}, "same in low memory"); check(waits == (speed >= 2 ? 4 : 2), "ROM wait states");
         bus(1, 0, 0, 32'h000FFC04, 15, 0); check(v == {b.flash[4+7], b.flash[4+6], b.flash[4+5], b.flash[4+4]}, "start of the loaded image");
         mw32(32'h000FFC04, 32'h0); mr32(32'h000FFC04); check(v == {b.flash[4+7], b.flash[4+6], b.flash[4+5], b.flash[4+4]}, "ROM cannot be written");
         // ---- line fills: four words in nine clocks from any starting word; nothing but SRAM is cached
         for (i = 0; i < 4; i = i + 1) mw32(32'h3000 + 4*i, 32'hC0DE0000 + i);
-        for (j = 0; j < 4; j = j + 1) begin fill(32'h3000 + 4*j); check(filled && clocks == (speed == 2 ? 13 : 9), "line fill, nine clocks, thirteen at 40 MHz"); ok = 1; for (i = 0; i < 4; i = i + 1) if (ln[i] !== 32'hC0DE0000 + i) ok = 0; check(ok && v == 32'hC0DE0000 + j, "burst data"); end
+        for (j = 0; j < 4; j = j + 1) begin fill(32'h3000 + 4*j); check(filled && clocks == (speed >= 2 ? 13 : 9), "line fill, nine clocks, thirteen at 40 MHz"); ok = 1; for (i = 0; i < 4; i = i + 1) if (ln[i] !== 32'hC0DE0000 + i) ok = 0; check(ok && v == 32'hC0DE0000 + j, "burst data"); end
         fill(32'h00100000); check(filled, "cached above 1 MB"); fill(32'h0009FFF0); check(filled, "cached to 640K"); fill(32'h000FFFF0); check(~filled, "ROM copy not cached"); fill(32'h000D0000); check(~filled, "shared memory not cached"); fill(32'h000B8000); check(~filled, "nor the screen"); fill(32'h000E0000); check(~filled, "nor ISA memory");
         cval = 0;
         // ---- RAM: back-to-back cycles, no waits, byte lanes, both sides of 1 MB
@@ -231,6 +231,10 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         arm(2, 13, 1); i = 0; ok = 1; while (dleft > 0 && i < 6000) begin i = i + 1; mw32(32'h6000 + 4*(i & 63), i); mr32(32'h6000 + 4*(i & 63)); if (v !== i) ok = 0; if (i % 7 == 0) begin bus(0, 1, 0, 32'h334, 4'b0011, 0); if (v[15:0] !== 16'hBEEF) ok = 0; end end
         repeat (400) state(0); check(ok, "486 unharmed by DMA"); check(neads == 13 && ninv == 1 && !cval, "DMA writes drop the cached line"); check(dleft == 0, "13 bytes asked for"); check(tcs == 1, "one terminal count");
         s = 16'h1234; for (i = 0; i < 13; i = i + 1) begin mr32(32'h53000 + ((i + 1) & ~3)); pat = v >> (8 * ((i + 1) & 3)); check(pat == s[7:0], "DMA byte"); s = s * 5 + 16'h1357; end
+        // the same with nothing but ISA ports and writes to the shared memory, a clock later each time: a request of DMA's must fall on every clock of such a cycle, and neither may wait for the other
+        ok = 1; for (k1 = 0; k1 < 24; k1 = k1 + 1) begin iob(16'h0C, 0); iob(16'h0B, 8'h46); iob(16'h04, 8'h01); iob(16'h04, 8'h31); iob(16'h81, 8'h05); iob(16'h05, 8'd12); iob(16'h05, 0); iob(16'h0A, 8'h02); arm(2, 13, 1); repeat (k1) state(0); i = 0;
+            while (dleft > 0 && i < 3000 && ok) begin i = i + 1; if (i % 3 == 2) bus(1, 1, 1, 32'hD6000 + 4*(i & 63), 15, i); else begin bus(0, 1, 0, 32'h334, 4'b0011, 0); if (v[15:0] !== 16'hBEEF) ok = 0; end repeat ((i * 7 + k1) % 5) state(0); end if (dleft != 0) ok = 0; repeat (60) state(0); end
+        check(ok, "ISA ports and DMA at the same moment");
         mr32(32'h53000); check(v[7:0] == 8'hEE, "nothing before it"); mr32(32'h5300C); check(v[31:16] == 16'hEEEE, "nothing after it"); iib(16'h08); check(q[2], "status shows channel 2 done"); iib(16'h08); check(~q[2], "and clears"); iib(16'h05); c1 = q; iib(16'h05); check({q, c1} == 16'hFFFF, "count has run out"); iib(16'h0F); check(q[2], "channel masked again");
         // ---- channel 5, words
         iob(16'hD8, 0); iob(16'hD6, 8'h45); iob(16'hC4, 8'h80); iob(16'hC4, 8'h28); iob(16'h8B, 8'h04); iob(16'hC6, 8'd9); iob(16'hC6, 0); iob(16'hD4, 8'h01); arm(5, 10, 1); i = 0; while (dleft > 0 && i < 9000) begin state(0); i = i + 1; end repeat (300) state(0);
@@ -347,7 +351,7 @@ module tb #(parameter BANKS = 1, parameter VGA = 0, parameter TC = 0, parameter 
         zc(Z + 24'h05400, 0, 1, 1, 16'hBEEF); i = ngood; fork begin #500 zr = 0; #20000 zr = 1; end pass(60000); join check(~b.u_cpu.cp_ok, "the copy is not used after a reset of the Amiga"); check(rst, "nor does the PC run");
         if (Z3 == 1) begin zc(24'hE80048, 0, 1, 0, 16'h0000); zc(24'hE80044, 0, 1, 1, 16'h4000); end else begin zc(24'hE8004A, 0, 1, 1, 16'h0000); zc(24'hE80048, 0, 1, 1, 16'h2000); end while (~b.u_cpu.cp_ok && $realtime < 115000000) pass(10000); check(ngood == i + 1, "until it has been said again"); zc(Z + 24'h05400, 1, 1, 1, 0); check(zv === 0, "shared memory cleared"); copies("the copy too");
         check(fights == 0, "never two drivers on one wire"); if (fights != 0) $display("fights %b", fights);
-        if (bad == 0) $display("PASS at %0s MHz: %0d checks (%0d 486 cycles, %0d ISA cycles, %0d DMA transfers)", speed == 0 ? "25" : speed == 2 ? "40" : "33", checks, ncyc, isacyc, dmacyc); else $display("FAILED: %0d of %0d", bad, checks);
+        if (bad == 0) $display("PASS at %0s MHz: %0d checks (%0d 486 cycles, %0d ISA cycles, %0d DMA transfers)", speed == 0 ? "25" : speed == 2 ? "40" : speed == 3 ? "33 (a clock more)" : "33", checks, ncyc, isacyc, dmacyc); else $display("FAILED: %0d of %0d", bad, checks);
         $finish;
     end
     initial begin #120000000 $display("FAIL: ran out of time"); $finish; end

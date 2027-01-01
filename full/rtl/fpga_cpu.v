@@ -2,7 +2,7 @@
 // base runs on clk, the 486's bus clock, whose speed the jumpers set (clocks.v).
 //
 // Timing. The PLL sends the 486 its clock early enough that it sees each edge about 2.5 ns before
-// this FPGA does (see TIMING in full/README.md). The same clocks serve every speed, but for bursts at 40 MHz:
+// this FPGA does (see TIMING in full/README.md). The same clocks serve every speed, but for 40 MHz, and 33 with both jumpers fitted (at40):
 //
 //   T1  | address, ADS#                  | latched at the end
 //   T2  | decoded; SRAM already reading  |
@@ -189,7 +189,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
     reg [31:0] rvq; always @(posedge clk) rvq <= rv[qa[3:2]];
     localparam IDLE = 0, RDY = 1, NEXT = 2, STEP = 3, CHIP = 4, LINK = 5, BURST = 6, DONE = 7, CAPT = 8, INTA = 9, CHK = 10, ROM = 11, PRE = 12, VW = 13, VC = 14, VWAIT = 15;
     reg [3:0] st; reg [24:2] qa; reg q31, qwr, qdc, qmio, qlk, fast; reg [3:0] pend; reg [31:0] qd; reg [1:0] n; reg step16, stepodd; reg [15:0] idx3b, idx3d; reg fcr80;
-    reg lk_cpu; reg lk_busy; reg ka; reg bwait; wire at40 = (speed == 2);      // speed never changes while the 486 runs
+    reg lk_cpu; reg lk_busy; reg ka; reg bwait; wire at40 = speed[1];      // one clock more for each word: 40 MHz, and 33 with both jumpers. speed never changes while the 486 runs
     // At 40 MHz the address comes too late to be used at the end of T1: only ADS# is taken there, the rest a clock later. Every cycle is one clock longer.
     reg ads_q, room_q; wire late = at40 & ~ads_q & room_q;   // a cycle has begun and its address is taken at the end of this clock
     wire [24:14] pm = qa[24:14];
@@ -393,7 +393,7 @@ module fpga_cpu #(parameter FLASH_BASE = 24'h200000,
             endcase
 
             // ---- DMA to and from the ISA bus ----
-            if (i_req & ~i_ack & ~lk_busy & ~lk_v & (st != STEP)) begin
+            if (i_req & ~i_ack & ~lk_busy & ~lk_v) begin          // in STEP too: there the 486 holds back as long as DMA asks, and both would wait for ever
                 lk_busy <= 1; lk_cpu <= 0; lk_v <= 1;
                 lk_d <= {i_we ? 4'd7 : 4'd6, 21'd0, i_ch, 2'b11, i_wd, i_tc, 6'd0};
             end

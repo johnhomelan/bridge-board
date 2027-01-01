@@ -5,7 +5,7 @@
 //   0      25 MHz     none              any chip, slowly; DX4-75
 //   1      33.3 MHz   A                 DX2-66, DX4-100
 //   2      40 MHz     B                 DX2-80, DX4-120
-//   3      33.3 MHz   A and B           (as A)
+//   3      33.3 MHz   A and B           as A, with the extra clock for each word that 40 MHz has: if A is not reliable
 //
 // The multiplier is the 486's own (CLKMUL pin). cpu leads cclk, so that after the pin and the track
 // the 486 sees each edge about 4 ns before the FPGA's registers do.

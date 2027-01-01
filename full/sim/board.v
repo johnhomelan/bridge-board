@@ -48,7 +48,7 @@ module board #(parameter ROM_BYTES = 262144, parameter BANKS = 1, parameter TC =
     dly #(7, 0, 0.7, 1.3, 0.6, 0.8) e6 (cq, {c_boff_n, c_brdy_n, c_ken_n, c_eads_n, c_a20m_n, c_intr, c_nmi});
     // inputs of the FPGA: buffer U6 or U8-U11 and track, then pad and routing to the first register
     wire [5:0] ci, co; dly #(6, 0, 2.0, 6.0, 1.5, 3.0) e7 ({c_ads_n, c_wr, c_dc, c_mio, c_a[31], c_blast_n}, ci);
-    wire a33_, a40_; dly #(1, 1, `I_ADS) ff0 (ci[5], a33_); dly #(1, 1, `I_AD40) ff4 (ci[5], a40_); assign co[5] = (u_cpu.speed == 2) ? a40_ : a33_; dly #(1, 1, `I_WR) ff1 (ci[4], co[4]); dly #(3, 1, `I_CTL) ff2 (ci[3:1], co[3:1]); dly #(1, 1, `I_BLA) ff3 (ci[0], co[0]);
+    wire a33_, a40_; dly #(1, 1, `I_ADS) ff0 (ci[5], a33_); dly #(1, 1, `I_AD40) ff4 (ci[5], a40_); assign co[5] = u_cpu.speed[1] ? a40_ : a33_; dly #(1, 1, `I_WR) ff1 (ci[4], co[4]); dly #(3, 1, `I_CTL) ff2 (ci[3:1], co[3:1]); dly #(1, 1, `I_BLA) ff3 (ci[0], co[0]);
     wire cl_, clk_n; dly #(1, 0, 2.0, 6.0, 1.5, 3.0) e8 (c_lock_n, cl_); dly #(1, 1, `I_LCK) ff5 (cl_, clk_n);
     // address: 486 or FPGA drives. LA24-LA23 go through U33 to the chip selects.
     wire [22:0] ao_r = u_cpu.own ? u_cpu.oa[24:2] : 23'bz; wire [22:0] ab_o, ao, as1, as2, sa_, af, afp; wire [3:0] bo_r = u_cpu.own ? ~u_cpu.obe : 4'bz; wire [3:0] bb_o, bo, bs1, bs2, sb_, bf, bfp;
